@@ -132,7 +132,7 @@ export const NEEDS = ['ahmed-evidence', 'sara-gap', 'omar-voice', 'class-mis'] a
 
 const homeAhmed = T(['His older brother is in Grade 9 and often shows him his science experiments at home.', 'أخوه الأكبر في الصف التاسع، وكثيرًا ما يريه تجاربه العلمية في البيت.']);
 const homeSara = T(['She looks after her younger brothers after school most days, so homework is done late.', 'تعتني بإخوتها الصغار بعد المدرسة معظم الأيام، فتحلّ واجباتها في وقت متأخر.']);
-const homeOmar = T(['His dad works night shifts, so mornings at home are rushed.', 'والده يعمل في نوبات ليلية، فالصباح في البيت مستعجل.']);
+const homeOmar = T(['His dad works night shifts, so mornings at home are rushed.', 'والده يعمل في نوبات ليلية، فالصباح في البيت دائمًا على عجل.']);
 
 export const STUDENTS: Student[] = [
   { id: 'ahmed', name: T(['Ahmed', 'أحمد']), x: 64, y: 50, understanding: 2, engagement: 2, idle: T(['Ahmed already has his notebook out.', 'أخرج أحمد دفتره بالفعل.']), homeNote: homeAhmed },
@@ -141,7 +141,7 @@ export const STUDENTS: Student[] = [
 ];
 
 export const OBJECTS: SceneObject[] = [
-  { id: 'board', label: T(['Interactive board', 'السبورة التفاعلية']), icon: '▭', x: 50, y: 16, idle: T(['A beaker of water on a scale, and a spoonful of sugar.', 'كأس ماء على ميزان، وملعقة سكر.']) },
+  { id: 'board', label: T(['Interactive board', 'السبورة التفاعلية']), icon: '▭', x: 50, y: 16, idle: T(['A beaker of water on a scale, and a spoonful of sugar.', 'كأس زجاجية فيها ماء على ميزان، وملعقة سكر.']) },
   { id: 'laptop', label: T(['Alef laptop', 'حاسوب «ألف»']), icon: '▣', x: 82, y: 64, idle: T(['Your lesson plan for today is open.', 'خطة درس اليوم مفتوحة.']) },
   { id: 'bookshelf', label: T(['Bookshelf', 'رفّ الكتب']), icon: '▥', x: 10, y: 30, idle: T(['Old textbooks, a globe, and something tucked behind the atlas.', 'كتب قديمة، وكرة أرضية، وشيء مخبّأ خلف الأطلس.']) },
 ];
@@ -177,8 +177,8 @@ export const uprofile = (id: string, weight: number, setFlag: string, clues: Rec
 
 const META: Record<Scenario['phase'], Pair> = {
   launch: ['Launch · Grade 7 · Science', 'الافتتاح · الصف السابع · العلوم'],
-  facilitate: ['Facilitate & Synthesise · Grade 7 · Science', 'التيسير والتوليف · الصف السابع · العلوم'],
-  extend: ['Extend & Assess · Grade 7 · Science', 'الإثراء والتقييم · الصف السابع · العلوم'],
+  facilitate: ['Facilitate & Synthesise · Grade 7 · Science', 'التيسير والتركيب · الصف السابع · العلوم'],
+  extend: ['Extend & Assess · Grade 7 · Science', 'التوسّع والتقييم · الصف السابع · العلوم'],
 };
 
 /** Scenario with the shared classroom filled in. */

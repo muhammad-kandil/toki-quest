@@ -111,7 +111,7 @@ function adaptPass(): TermPass | undefined {
       classroom = { id: `tp${n}-c`, kind: item.kind === 'outfit' ? 'outfit' : 'decor', ref: item.id, icon: item.icon, title: item.name, body: item.what ?? item.name };
     } else {
       const amount = s.classroom.kind === 'notes' ? s.classroom.notes ?? 0 : orig?.price ?? 2;
-      classroom = { id: `tp${n}-c`, kind: 'notes', amount, icon: '✉', title: t(`+${amount} Thank-you notes`, `+${amount} بطاقات شكر`), body: t('Notes from your students. Spend them in the campus shop.', 'بطاقات من طلابك. استخدميها في متجر المدرسة.') };
+      classroom = { id: `tp${n}-c`, kind: 'notes', amount, icon: '✉', title: t(`+${amount} Thank-you notes`, `+${amount} من بطاقات الشكر`), body: t('Notes from your students. Spend them in the campus shop.', 'بطاقات من طلابك. استخدميها في متجر المدرسة.') };
     }
     const p = s.professional;
     const kind = PRO_KIND[p.kind];

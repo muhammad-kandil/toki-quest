@@ -38,16 +38,16 @@ export const SHOP_ITEMS: ShopItem[] = [
   {
     id: 'toki-cap-orange', kind: 'outfit', target: 'toki', slot: 'toki-outfit', price: 3,
     name: t('Orange cap Toki', 'توكي بالقبعة البرتقالية'),
-    desc: t('Bright enough to find in any school trip crowd.', 'زاهية بما يكفي لتجده وسط زحام أي رحلة مدرسية.'),
+    desc: t('Bright enough to find in any school trip crowd.', 'زاهية بما يكفي ليُرى وسط زحام أي رحلة مدرسية.'),
   },
   {
     id: 'toki-cap-checkered', kind: 'outfit', target: 'toki', slot: 'toki-outfit', price: 4,
-    name: t('Checkered cap Toki', 'توكي بالقبعة المربّعات'),
+    name: t('Checkered cap Toki', 'توكي بالقبعة ذات المربّعات'),
     desc: t('For the days when the lesson plan works first time.', 'للأيام التي تنجح فيها خطة الدرس من المرة الأولى.'),
   },
   {
     id: 'toki-basketball', kind: 'outfit', target: 'toki', slot: 'toki-outfit', price: 4,
-    name: t('Sports day Toki', 'توكي في يوم الرياضة'),
+    name: t('Sports day Toki', 'توكي في اليوم الرياضي'),
     desc: t('Basketball kit for the house cup.', 'زيّ كرة السلة لبطولة الفِرَق.'),
   },
   {
@@ -78,7 +78,7 @@ export const SHOP_ITEMS: ShopItem[] = [
   },
   {
     id: 'mariam-sports', kind: 'outfit', target: 'mariam', slot: 'mariam-outfit', price: 4,
-    name: t('Sports day tracksuit', 'بدلة يوم الرياضة'),
+    name: t('Sports day tracksuit', 'بدلة اليوم الرياضي'),
     desc: t('Modest, comfortable, and fast enough for the teachers\' relay.', 'محتشمة ومريحة، وسريعة بما يكفي لسباق التتابع بين المعلمات.'),
   },
 
@@ -101,7 +101,7 @@ export const SHOP_ITEMS: ShopItem[] = [
   {
     id: 'room-science-corner', kind: 'accessory', target: 'classroom', slot: 'classroom-shelf', price: 3,
     name: t('Science corner', 'ركن العلوم'),
-    desc: t('Magnifiers, beakers and a jar of sand from the dunes.', 'عدسات مكبّرة وكؤوس وبرطمان رمل من الكثبان.'),
+    desc: t('Magnifiers, beakers and a jar of sand from the dunes.', 'عدسات مكبّرة وكؤوس زجاجية وقارورة رمل من الكثبان.'),
   },
   {
     id: 'room-fraction-poster', kind: 'accessory', target: 'classroom', slot: 'classroom-wall', price: 1,
@@ -137,7 +137,7 @@ export const SHOP_ITEMS: ShopItem[] = [
   {
     id: 'mariam-lanyard', kind: 'accessory', target: 'mariam', slot: 'mariam-lanyard', price: 1,
     name: t('Teal lanyard', 'شريط بطاقة فيروزي'),
-    desc: t('Keeps the staff card and the store-room key together.', 'يجمع بطاقة الموظفة ومفتاح المخزن معًا.'),
+    desc: t('Keeps the staff card and the store-room key together.', 'يجمع بطاقة العمل ومفتاح المخزن معًا.'),
   },
   {
     id: 'mariam-tote', kind: 'accessory', target: 'mariam', slot: 'mariam-bag', price: 2,
@@ -153,7 +153,7 @@ export const SHOP_ITEMS: ShopItem[] = [
   {
     id: 'toki-reading-glasses', kind: 'accessory', target: 'toki', slot: 'toki-face', price: 2,
     name: t('Reading glasses', 'نظارة القراءة'),
-    desc: t('Toki reads every exit ticket.', 'توكي يقرأ كل بطاقات الخروج.'),
+    desc: t('Toki reads every exit ticket.', 'توكي يقرأ بطاقات الخروج كلها.'),
   },
 
   /* ---------------- Power-ups (one use per lesson; see TEACHER_UI.md §8) ---------------- */
@@ -178,7 +178,7 @@ export const SHOP_ITEMS: ShopItem[] = [
     name: t('Teaching assistant', 'معلمة مساعدة'),
     desc: t(
       'A colleague with a free period keeps one table working while you deal with a moment.',
-      'زميلة لديها حصة فراغ تتابع طاولة واحدة بينما تتعاملين أنتِ مع موقف.',
+      'زميلة لديها حصة فراغ تتابع عمل طاولة واحدة بينما تتعاملين أنتِ مع موقف.',
     ),
   },
   {

@@ -27,7 +27,7 @@ export const RESOURCES: AlefResource[] = [
     ),
     monday: t(
       'Try it Monday: show today\'s learning intention before the first task, then ask one student to say it in their own words.',
-      'جرّبه يوم الاثنين: اعرض هدف التعلّم قبل المهمة الأولى، ثم اطلب من طالب أن يقوله بكلماته.',
+      'جرّبيه يوم الاثنين: اعرضي هدف التعلّم قبل المهمة الأولى، ثم اطلبي من أحد الطلاب أن يعيد صياغته بكلماته.',
     ),
     placeholder: true,
   },
@@ -38,11 +38,11 @@ export const RESOURCES: AlefResource[] = [
     title: t('Gamification', 'التلعيب'),
     what: t(
       'Gamified assessment and game elements in a lesson. In the game it is used on purpose: to pull students into the learning question, not as a reward.',
-      'تقييم بطابع اللعب وعناصر لعب داخل الدرس. وفي اللعبة يُستخدم عن قصد: لجذب الطلاب إلى سؤال التعلّم، لا كمكافأة.',
+      'تقييمات بطابع الألعاب وعناصر لعب داخل الدرس. وفي اللعبة يُستخدم عن قصد: لجذب الطلاب إلى سؤال التعلّم، لا كمكافأة.',
     ),
     monday: t(
       'Try it Monday: after any game, stop on one answer and ask "Why is that right?"',
-      'جرّبه يوم الاثنين: بعد أي لعبة، توقّف عند إجابة واحدة واسأل «لماذا هي صحيحة؟»',
+      'جرّبيه يوم الاثنين: بعد أي لعبة، توقّفي عند إجابة واحدة واسألي: «لماذا هي صحيحة؟»',
     ),
     placeholder: true,
   },
@@ -59,7 +59,7 @@ export const RESOURCES: AlefResource[] = [
     ),
     monday: t(
       'Try it Monday: when a student is stuck on what a task asks, give task guidance first, before re-explaining the whole idea.',
-      'جرّبه يوم الاثنين: حين يتعثّر طالب في فهم المطلوب، وجّهه في المهمة أولًا قبل أن تعيد شرح الفكرة كلها.',
+      'جرّبيه يوم الاثنين: حين يتعثّر طالب في فهم المطلوب، وجّهيه في المهمة أولًا قبل أن تعيدي شرح الفكرة كلها.',
     ),
     placeholder: true,
   },
@@ -70,11 +70,11 @@ export const RESOURCES: AlefResource[] = [
     title: t('See Why', 'اعرف السبب'),
     what: t(
       'For questioning the reasoning behind an answer, so a hidden or repeated misconception comes to the surface.',
-      'لمساءلة التفكير وراء الإجابة، فيظهر الفهم الخاطئ الخفي أو المتكرّر.',
+      'لاستيضاح التفكير وراء الإجابة، فيظهر الفهم الخاطئ الخفي أو المتكرّر.',
     ),
     monday: t(
       'Try it Monday: before you correct a wrong answer, ask "How did you get that?" and listen to the end.',
-      'جرّبه يوم الاثنين: قبل أن تصحّح إجابة خاطئة، اسأل «كيف وصلت إلى هذا؟» واستمع حتى النهاية.',
+      'جرّبيه يوم الاثنين: قبل أن تصحّحي إجابة خاطئة، اسألي: «كيف وصلت إلى هذا؟» واستمعي حتى النهاية.',
     ),
     placeholder: true,
   },
@@ -89,7 +89,7 @@ export const RESOURCES: AlefResource[] = [
     ),
     monday: t(
       'Try it Monday: after a student gets help from any source, ask them to tell you in one sentence what they now understand.',
-      'جرّبه يوم الاثنين: بعد أن يحصل الطالب على مساعدة من أي مصدر، اطلب منه أن يخبرك في جملة واحدة بما فهمه الآن.',
+      'جرّبيه يوم الاثنين: بعد أن يحصل الطالب على مساعدة من أي مصدر، اطلبي منه أن يخبركِ في جملة واحدة بما فهمه الآن.',
     ),
     placeholder: true,
   },
@@ -104,7 +104,7 @@ export const RESOURCES: AlefResource[] = [
     ),
     monday: t(
       'Try it Monday: give a short practice set to the students who are nearly there, before the new topic starts.',
-      'جرّبه يوم الاثنين: أعطِ مجموعة تدريب قصيرة للطلاب الذين اقتربوا، قبل أن يبدأ الموضوع الجديد.',
+      'جرّبيه يوم الاثنين: أعطي مجموعة تدريب قصيرة للطلاب الذين اقتربوا من التمكّن، قبل أن يبدأ الموضوع الجديد.',
     ),
     placeholder: true,
   },
@@ -119,7 +119,7 @@ export const RESOURCES: AlefResource[] = [
     ),
     monday: t(
       'Try it Monday: when one student asks another for help, make it a pair on purpose, with a job for each.',
-      'جرّبه يوم الاثنين: حين يطلب طالب المساعدة من زميله، اجعلهما ثنائيًا عن قصد، ولكلٍّ منهما مهمة.',
+      'جرّبيها يوم الاثنين: حين يطلب طالب المساعدة من زميله، اجعليهما ثنائيًا عن قصد، ولكلٍّ منهما مهمة.',
     ),
     placeholder: true,
   },
@@ -136,7 +136,7 @@ export const RESOURCES: AlefResource[] = [
     ),
     monday: t(
       'Try it Monday: keep one extension task ready, and give it as soon as a student shows you they are ready.',
-      'جرّبه يوم الاثنين: جهّز مهمة إثرائية واحدة، وكلّف بها الطالب ما إن يُظهر لك أنه مستعد.',
+      'جرّبيه يوم الاثنين: جهّزي مهمة إثرائية واحدة، وكلّفي بها الطالب ما إن يُظهر لكِ أنه مستعد.',
     ),
     placeholder: true,
   },
@@ -151,7 +151,7 @@ export const RESOURCES: AlefResource[] = [
     ),
     monday: t(
       'Try it Monday: before the lesson, choose the three students you will check on first, and why.',
-      'جرّبه يوم الاثنين: قبل الدرس، اختر الطلاب الثلاثة الذين ستتابعهم أولًا، ولماذا.',
+      'جرّبيه يوم الاثنين: قبل الدرس، اختاري الطلاب الثلاثة الذين ستتابعينهم أولًا، وحدّدي السبب.',
     ),
     placeholder: true,
   },
@@ -166,7 +166,7 @@ export const RESOURCES: AlefResource[] = [
     ),
     monday: t(
       'Try it Monday: end five minutes early with one question every student answers alone, then sort the answers into three piles.',
-      'جرّبها يوم الاثنين: أنهِ الدرس قبل موعده بخمس دقائق بسؤال يجيب عنه كل طالب وحده، ثم صنّف الإجابات في ثلاث مجموعات.',
+      'جرّبيها يوم الاثنين: أنهي الدرس قبل موعده بخمس دقائق بسؤال يجيب عنه كل طالب وحده، ثم صنّفي الإجابات في ثلاث مجموعات.',
     ),
     placeholder: true,
   },
@@ -181,7 +181,7 @@ export const RESOURCES: AlefResource[] = [
     ),
     monday: t(
       'Try it Monday: at the end of a unit, ask each student to show one thing they can do now that they couldn\'t before.',
-      'جرّبه يوم الاثنين: في نهاية الوحدة، اطلب من كل طالب أن يُظهر شيئًا واحدًا يستطيعه الآن ولم يكن يستطيعه من قبل.',
+      'جرّبيه يوم الاثنين: في نهاية الوحدة، اطلبي من كل طالب أن يُظهر شيئًا واحدًا يستطيعه الآن ولم يكن يستطيعه من قبل.',
     ),
     placeholder: true,
   },
@@ -196,7 +196,7 @@ export const RESOURCES: AlefResource[] = [
     ),
     monday: t(
       'Try it Monday: before revision, list the three questions your class found hardest, and start there.',
-      'جرّبه يوم الاثنين: قبل المراجعة، اكتب الأسئلة الثلاثة الأصعب على صفّك، وابدأ بها.',
+      'جرّبيه يوم الاثنين: قبل المراجعة، اكتبي الأسئلة الثلاثة التي وجدها صفّكِ الأصعب، وابدئي بها.',
     ),
     placeholder: true,
   },
@@ -211,7 +211,7 @@ export const RESOURCES: AlefResource[] = [
     ),
     monday: t(
       'Try it Monday: name one student who needs a different route through this unit, and write down the first step of it.',
-      'جرّبه يوم الاثنين: سمِّ طالبًا يحتاج إلى مسار مختلف في هذه الوحدة، واكتب الخطوة الأولى فيه.',
+      'جرّبيها يوم الاثنين: سمّي طالبًا يحتاج إلى مسار مختلف في هذه الوحدة، واكتبي الخطوة الأولى فيه.',
     ),
     placeholder: true,
   },
