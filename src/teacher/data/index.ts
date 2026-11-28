@@ -9,4 +9,5 @@ export const getAdventure = (id: string) => ADVENTURES.find((a) => a.id === id);
 export { SHOP_ITEMS } from './shop';
 export { TERM_PASS, END_OF_TERM } from './termPass';
 export { UNIVERSE } from './universe';
+export { NEXT_MORNING } from './nextMorning';
 export { TOOL_STATUS } from './resources';

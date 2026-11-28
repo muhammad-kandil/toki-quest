@@ -36,6 +36,8 @@ import { RESOURCES, LOCATIONS, SHOP_ITEMS, TERM_PASS, END_OF_TERM, UNIVERSE, TOO
 import { PASS_FIRSTS } from '../../src/teacher/data/termPass';
 import { SAMPLE_ADVENTURES, LEGACY_MISSIONS as ADVENTURES } from '../../src/teacher/data/adventures';
 import { checkUniverse } from './check-universe';
+import { NEXT_MORNING } from '../../src/teacher/data/nextMorning';
+import { NEEDS } from '../../src/teacher/data/universe/kit';
 import type { Adventure, ClassEvent, Choice } from '../../src/teacher/types';
 
 const errors: string[] = [];
@@ -396,6 +398,28 @@ console.log(`NCLE tools ${RESOURCES.length} · places ${LOCATIONS.length} · leg
 ADVENTURES.forEach((a, i) => simulate(a, i));
 SAMPLE_ADVENTURES.forEach((a) => simulate(a, ADVENTURES.length));
 checkUniverse(UNIVERSE, RESOURCES, TOOL_STATUS, err, warn);
+
+/* Next morning lines (DECISIONS.md): every need and every ending, one sentence each, EN + AR. */
+{
+  const oneSentence = (s: string) => s.trim().length > 0 && (s.trim().match(/[.!?؟]/g) ?? []).length <= 1 && /[.!?؟]$/.test(s.trim());
+  const line = (where: string, x: { en: string; ar: string } | undefined) => {
+    if (!x || !x.en?.trim() || !x.ar?.trim()) return err(`next morning ${where}: missing EN or AR`);
+    if (!oneSentence(x.en) || !oneSentence(x.ar)) err(`next morning ${where}: must be one sentence`);
+    if (/[0-9]/.test(x.ar)) err(`next morning ${where}: Arabic uses Arabic-Indic digits`);
+  };
+  const studentIds = new Set(UNIVERSE.students.map((s) => s.id));
+  for (const n of NEEDS) {
+    const m = NEXT_MORNING.needs.find((x) => x.need === n);
+    if (!m) { err(`next morning: no line for need ${n}`); continue; }
+    if (m.highlight && !studentIds.has(m.highlight)) err(`next morning ${n}: unknown student ${m.highlight}`);
+    line(n, m.line);
+  }
+  for (const m of NEXT_MORNING.needs) if (!(NEEDS as readonly string[]).includes(m.need)) err(`next morning: unknown need ${m.need}`);
+  for (const e of UNIVERSE.endings) line(e.id, NEXT_MORNING.endings[e.id]);
+  for (const id of Object.keys(NEXT_MORNING.endings)) if (!UNIVERSE.endings.some((e) => e.id === id)) err(`next morning: unknown ending ${id}`);
+  line('fallback', NEXT_MORNING.fallback);
+  console.log(`Next morning: ${NEXT_MORNING.needs.length} need lines · ${Object.keys(NEXT_MORNING.endings).length} ending lines · fallback`);
+}
 for (const w of warns) console.log('warn  ' + w);
 for (const e of errors) console.log('ERROR ' + e);
 console.log(errors.length ? `\n${errors.length} error(s)` : '\nContent OK');
