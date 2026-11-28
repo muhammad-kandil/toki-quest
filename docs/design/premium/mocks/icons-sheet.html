@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Icon set · premium</title>
+<link rel="stylesheet" href="premium.css"><script src="icons.js"></script>
+<style>
+html,body{width:780px;height:auto;overflow:visible}
+body{padding:36px 32px 40px}
+h1{font:600 32px/1.1 var(--p-serif);letter-spacing:-.015em}
+.lede{font:400 14px/1.5 var(--p-sans);color:var(--p-muted);margin-top:6px;max-width:640px}
+h2{font:600 11px/1 var(--p-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--p-stone-600);margin:26px 0 10px}
+.g{display:grid;grid-template-columns:repeat(8,1fr);grid-gap:8px}
+.t{height:84px;border-radius:14px;background:var(--p-paper-hi);box-shadow:var(--p-card-shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--p-ink)}
+.t .i{width:28px;height:28px}
+.t span{font:500 10px/1.2 var(--p-sans);color:var(--p-muted);margin-top:8px;text-align:center;padding:0 4px}
+.t.dk{background:var(--p-ink-900);color:#fff;box-shadow:none}
+.t.dk span{color:rgba(255,255,255,.6)}
+.t.tl .i{--i-accent:var(--p-teal)}
+.sizes{display:flex;align-items:flex-end;margin-top:10px}
+.sizes div{margin-right:22px;text-align:center;font:500 10px/1 var(--p-sans);color:var(--p-muted)}
+.sizes .i{display:block;margin:0 auto 6px}
+</style></head><body>
+<h1>Ink &amp; Lamplight icons</h1>
+<p class="lede">24 px grid · 1.75 px round stroke in the current ink · one warm accent shape per icon (amber; teal when found or done). Drafts for the illustrator to finalise; every name below maps to a symbol id <code>i-name</code> in <code>mocks/icons.js</code>.</p>
+<div id="out"></div>
+<script>
+var groups=[
+ ['Navigation & system',['back','next','close','skip','play','pause','replay','settings','sound','mute','haptic','language','access','info','lock','check','plus']],
+ ['Economy & meta',['xp','note','toolkit','notebook','map','community','store','pass','certificate','bell','clock']],
+ ['Investigation & scene objects',['look','evidence','student','speech','thought','tablet','desk','page','gaze','board','laptop','books','window','beaker','scale']],
+ ['NCLE tools (13)',['present-mode','gamification','need-help','see-why','ai-helper','practice','teams','assign','class-progress','exit-ticket','show-my-learning','exam-prep','pathways']],
+ ['Campus places',['office','library','staffroom','classroom','yard','canteen','noticeboard','store']],
+ ['Outcomes · stages · event kinds',['good','mixed','care','insight','launch','facilitate','extend','flag','quiet','spark','bolt','need-help']],
+ ['Ending badges',['end-evidence','end-opportunity','end-launch','end-puzzle']]];
+var h='';
+groups.forEach(function(g,gi){h+='<h2>'+g[0]+'</h2><div class="g">';g[1].forEach(function(n,k){var dk=(gi===0&&k%6===5)||(gi===6&&k%2===1);h+='<div class="t'+(dk?' dk':'')+(gi===5&&k===0?' tl':'')+'"><svg class="i"><use href="#i-'+n+'"/></svg><span>'+n+'</span></div>';});h+='</div>';});
+h+='<h2>Sizes</h2><div class="sizes"><div><svg class="i" style="width:16px;height:16px;stroke-width:2"><use href="#i-see-why"/></svg>16 · 2.0</div><div><svg class="i" style="width:20px;height:20px"><use href="#i-see-why"/></svg>20 · 1.75</div><div><svg class="i" style="width:24px;height:24px"><use href="#i-see-why"/></svg>24 · 1.75</div><div><svg class="i" style="width:32px;height:32px;stroke-width:1.6"><use href="#i-see-why"/></svg>32 · 1.6</div><div><svg class="i" style="width:48px;height:48px;stroke-width:1.5"><use href="#i-see-why"/></svg>48 · 1.5 (medallion)</div></div>';
+document.getElementById('out').innerHTML=h;
+</script>
+<div class="grain" style="position:fixed"></div>
+</body></html>

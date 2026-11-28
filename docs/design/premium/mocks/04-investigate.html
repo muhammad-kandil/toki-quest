@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Investigate · premium</title>
+<link rel="stylesheet" href="premium.css"><script src="icons.js"></script>
+<style>
+.plate{height:392px}
+/* camera pushed in on Ahmed (L1 at 1.05×) */
+.plate .img{width:1260px;height:945px;left:-118px;top:-372px;background-image:url(../../../../public/art/scenes/L1.jpg);background-size:1260px 945px}
+.plate .handoff{height:120px}
+.plate .focus{position:absolute;left:0;top:0;right:0;bottom:0;background:radial-gradient(48% 42% at 42% 52%,rgba(18,13,38,0) 0%,rgba(18,13,38,0) 55%,rgba(18,13,38,.38) 100%)}
+.say{position:absolute;left:16px;right:72px;top:236px;z-index:40;color:#fff}
+.say .who{font:600 11px/1 var(--p-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--p-amber-300)}
+.say .q{font:italic 400 19px/1.3 var(--p-serif);margin-top:6px;padding:12px 14px;border-radius:4px 16px 16px 16px}
+.panel{top:356px}
+.head{display:flex;align-items:flex-end;justify-content:space-between}
+.head .eyebrow{color:var(--p-teal-ink)}
+.head .h2{margin-top:4px}
+.dots{display:flex;align-items:center;font:500 12.5px/1 var(--p-sans);color:var(--p-muted)}
+.dots i{width:8px;height:8px;border-radius:4px;background:var(--p-stone);margin-left:5px}
+.dots i.on{background:var(--p-teal)}
+.ask{font:400 14px/1.45 var(--p-sans);color:var(--p-muted);margin-top:4px}
+.ev{margin-top:10px;padding:12px 14px 13px 14px;display:flex}
+.ev .ic{width:36px;height:36px;border-radius:12px;background:var(--p-teal-100);color:var(--p-teal-ink);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:12px}
+.ev .ic .i{width:19px;height:19px;--i-accent:var(--p-teal)}
+.ev .lab{font:600 11px/1.2 var(--p-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--p-stone-600)}
+.ev .pr{font:400 13px/1.4 var(--p-sans);color:var(--p-muted);margin-top:3px}
+.ev .ans{font:500 16.5px/1.35 var(--p-serif);color:var(--p-ink);margin-top:5px}
+.ev .ans b{font-weight:600}
+.ev.sealed{background:linear-gradient(180deg,#fffaf0,#f6ecd9);border:1.5px dashed rgba(184,115,10,.45);box-shadow:none;align-items:center}
+.ev.sealed .ic{background:var(--p-amber-100);color:var(--p-amber-ink)}
+.ev.sealed .ic .i{--i-accent:var(--p-amber)}
+.ev.sealed .t{flex:1}
+.ev.sealed .tap{font:600 13px/1 var(--p-sans);color:var(--p-amber-ink);display:flex;align-items:center}
+.ev.sealed .tap .i{width:16px;height:16px;margin-left:2px}
+.locked{margin-top:14px;display:flex;align-items:center;font:500 12.5px/1 var(--p-sans);color:var(--p-stone-800)}
+.locked .i{width:15px;height:15px;margin-right:6px;color:var(--p-stone-600)}
+.choice{margin-top:8px;height:52px;border-radius:14px;border:1.5px dashed var(--p-line-2);display:flex;align-items:center;padding:0 14px;color:var(--p-ink);font:500 15px/1.2 var(--p-sans);background:rgba(255,253,248,.5)}
+.choice span{flex:1}
+.choice em{font:500 12px/1 var(--p-sans);font-style:normal;color:var(--p-muted)}
+.fadeout{position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(180deg,rgba(251,246,236,0),#fbf6ec 80%);z-index:50}
+</style></head><body>
+<div class="plate"><div class="img"></div><div class="lamp"></div><div class="focus"></div><div class="scrim-top"></div><div class="handoff"></div></div>
+<div class="sb"><span>9:41</span><i></i></div>
+<div class="standin" style="right:12px;top:208px">stand-in art · L1.jpg, push-in</div>
+<div class="hud">
+  <div class="gbtn glass"><svg class="i flip"><use href="#i-back"/></svg></div>
+  <div class="grow"><div class="eyebrow">Ahmed · early finisher</div><h1>The First Five Minutes</h1></div>
+  <div class="bell glass"><svg class="i i-sm"><use href="#i-bell"/></svg>7:41</div>
+</div>
+<div class="rail"><span class="half"></span><span></span><span></span></div>
+<div class="say"><div class="who">Ahmed</div><div class="q glass">“Miss, I already know this. Can I do something else?”</div></div>
+
+<div class="panel">
+  <div class="head"><div><div class="eyebrow">The Confidence Detective</div><div class="h2">Three pieces of evidence</div></div><div class="dots">2 of 3<i class="on"></i><i class="on"></i><i></i></div></div>
+  <div class="ask">Look at all three before you decide what Ahmed needs.</div>
+
+  <div class="card ev"><div class="ic"><svg class="i"><use href="#i-page"/></svg></div><div>
+    <div class="lab">His prediction</div>
+    <div class="pr">“Water 200 g, sugar 10 g. After it dissolves, what will the scale read?”</div>
+    <div class="ans"><b>“210 g.”</b> Correct.</div></div></div>
+
+  <div class="card ev"><div class="ic"><svg class="i"><use href="#i-speech"/></svg></div><div>
+    <div class="lab">His explanation</div>
+    <div class="ans">“Because mass always stays the same. That’s the rule.”</div></div></div>
+
+  <div class="card ev sealed"><div class="ic"><svg class="i"><use href="#i-beaker"/></svg></div><div class="t">
+    <div class="lab" style="color:var(--p-amber-ink)">A new situation</div>
+    <div class="pr" style="margin-top:2px">Boil the water away. What does the scale read?</div></div>
+    <div class="tap">Look<svg class="i"><use href="#i-next"/></svg></div></div>
+
+  <div class="locked"><svg class="i"><use href="#i-lock"/></svg>Your choices open after the third piece of evidence</div>
+  <div class="choice"><span>Assign him a challenge</span><em>Assign</em></div>
+</div>
+<div class="fadeout"></div>
+<div class="grain"></div>
+</body></html>

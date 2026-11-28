@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hotspot picker</title>
+<style>
+  body{margin:0;font:14px/1.4 -apple-system,Inter,system-ui,sans-serif;background:#1a1433;color:#fff}
+  header{padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center}
+  header > *{margin:0 12px 8px 0}
+  select,input,button{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #5b47a8;background:#231b45;color:#fff}
+  #wrap{position:relative;display:inline-block;margin:0 16px;cursor:crosshair}
+  #wrap img{display:block;max-width:calc(100vw - 32px);max-height:78vh}
+  .pt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:6px;background:#f5a623;box-shadow:0 0 0 2px #fff}
+  .pt span{position:absolute;left:14px;top:-4px;white-space:nowrap;font-size:12px;background:rgba(0,0,0,.6);padding:1px 5px;border-radius:4px}
+  .safe{position:absolute;left:6%;right:6%;top:14%;bottom:14%;border:1px dashed rgba(42,215,190,.8);pointer-events:none}
+  textarea{width:calc(100% - 32px);margin:12px 16px;height:180px;background:#120d26;color:#d6f7f1;border:1px solid #5b47a8;border-radius:8px;font:12px/1.4 ui-monospace,monospace}
+</style></head><body>
+<header>
+  <input type="file" id="file" accept="image/*">
+  <label>Point <select id="kind">
+    <option value="head">head (tag anchor)</option>
+    <option value="figure">figure centre (label x)</option>
+    <option value="focus">focus box corner (2 clicks)</option>
+    <option value="object">object centre</option>
+    <option value="focal">plate focal point</option>
+  </select></label>
+  <input id="id" placeholder="id, e.g. ahmed / board" size="14">
+  <button id="undo">Undo</button>
+</header>
+<div id="wrap"><img id="img" alt=""><div class="safe"></div></div>
+<textarea id="out" spellcheck="false"></textarea>
+<script>
+/* Docs-only helper (docs/design/premium/ART_BRIEF.md §6). Open locally, load an
+   accepted plate, click points; the JSON block is what goes into plates.json.
+   All values are % of the source image, 1 decimal. */
+var img = document.getElementById('img'), wrap = document.getElementById('wrap');
+var out = document.getElementById('out'), name = '', W = 0, H = 0;
+var plate = { file: '', w: 0, h: 0, focal: null, spots: {} }, pts = [], pendingBox = null;
+document.getElementById('file').onchange = function (e) {
+  var f = e.target.files[0]; if (!f) return; name = f.name;
+  img.src = URL.createObjectURL(f);
+  img.onload = function () { plate = { file: name, w: img.naturalWidth, h: img.naturalHeight, focal: null, spots: {} }; pts = []; draw(); };
+};
+wrap.onclick = function (e) {
+  var r = img.getBoundingClientRect();
+  var x = +((e.clientX - r.left) / r.width * 100).toFixed(1), y = +((e.clientY - r.top) / r.height * 100).toFixed(1);
+  var kind = document.getElementById('kind').value, id = document.getElementById('id').value.trim();
+  if (kind === 'focal') { plate.focal = { x: x, y: y }; }
+  else {
+    if (!id) { alert('Type an id first'); return; }
+    var s = plate.spots[id] || (plate.spots[id] = { kind: kind === 'object' ? 'object' : 'student' });
+    if (kind === 'head') s.head = { x: x, y: y };
+    if (kind === 'figure') s.figure = { x: x, y: y };
+    if (kind === 'object') s.at = { x: x, y: y };
+    if (kind === 'focus') {
+      if (!pendingBox) { pendingBox = { x: x, y: y }; }
+      else { s.focus = { x: Math.min(x, pendingBox.x), y: Math.min(y, pendingBox.y), w: +Math.abs(x - pendingBox.x).toFixed(1), h: +Math.abs(y - pendingBox.y).toFixed(1) }; pendingBox = null; }
+    }
+  }
+  pts.push({ x: x, y: y, label: (kind === 'focal' ? 'focal' : id + ' · ' + kind) });
+  draw();
+};
+document.getElementById('undo').onclick = function () { pts.pop(); draw(); };
+function draw() {
+  [].slice.call(wrap.querySelectorAll('.pt')).forEach(function (n) { n.remove(); });
+  pts.forEach(function (p) { var d = document.createElement('div'); d.className = 'pt'; d.style.left = p.x + '%'; d.style.top = p.y + '%'; d.innerHTML = '<span>' + p.label + '</span>'; wrap.appendChild(d); });
+  out.value = JSON.stringify(plate, null, 2);
+}
+</script>
+</body></html>

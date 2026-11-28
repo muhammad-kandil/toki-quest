@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sort · premium</title>
+<link rel="stylesheet" href="premium.css"><script src="icons.js"></script>
+<style>
+.plate{height:318px}
+/* camera settles on the teacher's desk and laptop (L1 at 1.1×) */
+.plate .img{width:1320px;height:990px;left:-252px;top:-226px;background-image:url(../../../../public/art/scenes/L1.jpg);background-size:1320px 990px}
+.plate .handoff{height:110px}
+.obj{left:300px;top:152px}
+.obj .ring{background:var(--p-amber);color:var(--p-ink);border:0;box-shadow:0 0 0 6px rgba(245,166,35,.25),0 0 24px rgba(255,211,138,.9)}
+.panel{top:270px}
+.eyebrow.t{color:var(--p-teal-ink)}
+.ask{font:400 14px/1.45 var(--p-sans);color:var(--p-muted);margin-top:4px}
+.tray{margin-top:12px}
+.act{padding:12px 14px;display:flex;align-items:center;font:500 15px/1.35 var(--p-sans);color:var(--p-ink)}
+.act .grip{width:20px;color:var(--p-stone-600);margin-right:10px;flex-shrink:0}
+.act.sel{border:1.5px solid var(--p-amber);box-shadow:0 0 0 4px rgba(245,166,35,.18),var(--p-card-shadow-2);transform:translateY(-2px) rotate(-.6deg);background:#fffdf6}
+.act + .act{margin-top:8px}
+.act.rest{opacity:.92}
+.bins{display:grid;grid-template-columns:1fr 1fr;grid-gap:10px;margin-top:14px}
+.bin{border-radius:16px;padding:10px 10px 10px 10px;min-height:118px;background:var(--p-sand);box-shadow:inset 0 1px 2px rgba(35,27,69,.08);position:relative}
+.bin .bt{display:flex;align-items:flex-start;font:600 13px/1.25 var(--p-sans);color:var(--p-indigo)}
+.bin .bt .i{width:17px;height:17px;margin-right:6px;margin-top:-1px;color:var(--p-indigo-500)}
+.bin .placed{margin-top:8px;background:var(--p-paper-hi);border-radius:11px;padding:8px 10px;font:400 12.5px/1.35 var(--p-sans);color:var(--p-ink);box-shadow:var(--p-card-shadow);overflow-wrap:break-word}
+.bin.target{background:rgba(253,236,201,.7);box-shadow:inset 0 0 0 1.5px rgba(245,166,35,.9),0 0 0 4px rgba(245,166,35,.14)}
+.bin .drop{margin-top:10px;height:56px;border-radius:11px;border:1.5px dashed rgba(184,115,10,.55);display:flex;align-items:center;justify-content:center;font:600 12.5px/1 var(--p-sans);color:var(--p-amber-ink)}
+.bin .empty{margin-top:10px;height:56px;border-radius:11px;border:1.5px dashed var(--p-line-2)}
+.count{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font:500 12.5px/1 var(--p-sans);color:var(--p-muted)}
+</style></head><body>
+<div class="plate"><div class="img"></div><div class="lamp"></div><div class="vignette"></div><div class="scrim-top"></div><div class="handoff"></div></div>
+<div class="sb"><span>9:41</span><i></i></div>
+<div class="standin" style="right:12px;top:190px">stand-in art · L1.jpg, desk crop</div>
+<div class="hud">
+  <div class="gbtn glass"><svg class="i flip"><use href="#i-back"/></svg></div>
+  <div class="grow"><div class="eyebrow">Session 1 · Launch</div><h1>Choose the Right Start</h1></div>
+  <div class="bell glass"><svg class="i i-sm"><use href="#i-bell"/></svg>7:43</div>
+</div>
+<div class="rail"><span class="on"></span><span></span><span></span></div>
+<div class="obj"><div class="ring"><svg class="i"><use href="#i-laptop"/></svg></div></div>
+
+<div class="panel">
+  <div class="eyebrow t">Four ways to start today</div>
+  <div class="h2" style="margin-top:4px">Sort each start by its purpose</div>
+  <div class="tray">
+    <div class="card act sel"><svg class="i grip"><use href="#i-spark"/></svg>A puzzling demo: the sugar vanishes. Where did it go?</div>
+    <div class="card act rest"><svg class="i grip"><use href="#i-extend"/></svg>Design your own mass test, for students who are ready</div>
+  </div>
+  <div class="bins">
+    <div class="bin"><div class="bt"><svg class="i"><use href="#i-check"/></svg>Check readiness</div><div class="placed">Three warm-up questions on yesterday’s particle model</div></div>
+    <div class="bin"><div class="bt"><svg class="i"><use href="#i-books"/></svg>Activate prior knowledge</div><div class="placed">“Where have you seen something dissolve?”</div></div>
+    <div class="bin target"><div class="bt"><svg class="i"><use href="#i-spark"/></svg>Spark curiosity</div><div class="drop">Tap to place here</div></div>
+    <div class="bin"><div class="bt"><svg class="i"><use href="#i-extend"/></svg>Stretch from the start</div><div class="empty"></div></div>
+  </div>
+  <div class="count"><span>2 of 4 placed</span><span>Tap a card, then a purpose</span></div>
+</div>
+<div class="grain"></div>
+</body></html>
