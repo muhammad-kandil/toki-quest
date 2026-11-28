@@ -23,11 +23,13 @@ import { RANDOM } from './universe/random';
 
 export const SCENARIOS: UScenario[] = [...LAUNCH, ...FACILITATE, ...EXTEND, ...RANDOM];
 
+/** Studio decision (DECISIONS.md, 2026-11-29): 1 / 2 / 1 + E05 final, at most one random event per session; 6–8 minutes. */
 export const ARC: UArcStep[] = [
   { pool: 'after-launch', draws: 1 },
-  { pool: 'mid-lesson', draws: 3, endsOn: ['F03'] },
-  { pool: 'late-lesson', draws: 2, endsOn: ['E05'], final: 'E05' },
+  { pool: 'mid-lesson', draws: 2, endsOn: ['F03'] },
+  { pool: 'late-lesson', draws: 1, endsOn: ['E05'], final: 'E05' },
 ];
+export const MAX_RANDOM_PER_SESSION = 1;
 
 /** Storyboard: opening cinematic, 40 s (8 / 9 / 10 / 8 / 5). */
 export const OPENING: UOpening[] = [
@@ -151,8 +153,9 @@ export const ENDINGS: UEnding[] = [
   },
 ];
 
-export const UNIVERSE: Universe = {
-  version: '2026.11.28-1',
+export const UNIVERSE: Universe & { maxRandomPerSession: number } = {
+  version: '2026.11.29-1',
+  maxRandomPerSession: MAX_RANDOM_PER_SESSION,
   opening: OPENING,
   entry: 'L01',
   scenarios: SCENARIOS,

@@ -117,7 +117,7 @@ function adaptPass(): TermPass | undefined {
     const kind = PRO_KIND[p.kind];
     const res = p.kind === 'resource' && p.id ? resource(p.id) : undefined;
     const professional: TermReward = {
-      id: `tp${n}-p`, kind, ref: p.id, icon: res?.icon ?? PRO_ICON[kind], title: p.label, body: res ? res.what : TEXT_PENDING,
+      id: `tp${n}-p`, kind, ref: p.id, icon: res?.icon ?? PRO_ICON[kind], title: p.label, body: p.body ?? (res ? res.what : TEXT_PENDING),
     };
     return { n, classroom, professional };
   });

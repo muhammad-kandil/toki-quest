@@ -54,9 +54,9 @@ function autoPlay(pick = 0) {
 }
 const kindOf = (code: string) => scenarioByCode(U, code)!.kind;
 
-test('content: real UNIVERSE (L01 hub, 3-step arc 1/3/2 with endsOn F03 / E05, 4 needs)', () => {
+test('content: real UNIVERSE (L01 hub, 3-step arc 1/2/1 with endsOn F03 / E05, 4 needs)', () => {
   assert.equal(U.entry, 'L01');
-  assert.deepEqual(U.arc.map((a) => [a.pool, a.draws]), [['after-launch', 1], ['mid-lesson', 3], ['late-lesson', 2]]);
+  assert.deepEqual(U.arc.map((a) => [a.pool, a.draws]), [['after-launch', 1], ['mid-lesson', 2], ['late-lesson', 1]]);
   assert.deepEqual(U.arc.map((a) => a.endsOn ?? []), [[], ['F03'], ['E05']]);
   for (const c of ['L01', 'L05', 'F01', 'F06', 'E01', 'E05', 'R01', 'R06']) assert.ok(scenarioByCode(U, c), c);
   assert.ok(!U.pools.some((p) => p.entries.some((e) => e.code === 'R05')), 'R05 is in no pool (trigger only)');
