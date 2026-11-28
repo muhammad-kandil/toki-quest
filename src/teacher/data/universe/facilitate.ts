@@ -1,7 +1,8 @@
 /**
- * Facilitate & Synthesise scenarios F01–F06 (mid-lesson pool). F03 is a
- * reconvergence node: its class-view profiles stay coherent with earlier
- * state (R02's ripple forces the "shared mistake" view).
+ * Facilitate & Synthesise scenarios F01–F06 (mid-lesson pool). Grade 7 ·
+ * Science · dissolving and the particle model. F03 is a reconvergence node:
+ * its class-view profiles stay coherent with earlier state (R02's ripple
+ * forces the "shared mistake" view).
  */
 import { T, card, clue, fx, uch, uout, scenario, uprofile, type UScenario } from './kit';
 
@@ -14,32 +15,32 @@ export const F01: UScenario = scenario({
   events: [
     {
       id: 'live', kind: 'low-participation', on: 'board', interaction: 'pattern',
-      line: T(['"Which is the better deal: 4 for 10 dirhams, or 6 for 14?"', '«أيهما أوفر: ٤ بـ١٠ دراهم، أم ٦ بـ١٤؟»']),
+      line: T(['"200 g of water, 10 g of sugar. What will the scale show after it dissolves?"', '«٢٠٠ غ من الماء، و١٠ غ من السكر. ماذا سيُظهر الميزان بعد أن يذوب؟»']),
       ask: T(['Every response is on the board. Tap the patterns you see.', 'كل الإجابات على السبورة. اضغطي على الأنماط التي ترينها.']),
       task: {
         cards: [
-          card('c1', ['14 students', '١٤ طالبًا'], ['"6 for 14: 2.33 each against 2.50."', '«٦ بـ١٤: ٢٫٣٣ للواحدة مقابل ٢٫٥٠.»']),
-          card('c2', ['5 students', '٥ طلاب'], ['"4 for 10, because 10 is cheaper."', '«٤ بـ١٠، لأن ١٠ أرخص.»']),
-          card('c3', ['3 students', '٣ طلاب'], ['"The same: both go up by 2 and 4."', '«متساويان: كلاهما يزيد ٢ و٤.»']),
+          card('c1', ['14 students', '١٤ طالبًا'], ['"210 g: the sugar is still in there."', '«٢١٠ غ: السكر ما زال فيها.»']),
+          card('c2', ['5 students', '٥ طلاب'], ['"200 g: the sugar disappears."', '«٢٠٠ غ: السكر يختفي.»']),
+          card('c3', ['3 students', '٣ طلاب'], ['"Between 200 and 210: some of it melts away."', '«بين ٢٠٠ و٢١٠: جزء منه ينصهر ويذهب.»']),
           card('c4', ['2 students', '٢ طالبان'], ['No answer yet.', 'لا إجابة بعد.']),
         ],
         patterns: [
-          { id: 'unit', label: T(['Compared one each', 'قارنوا سعر الواحدة']), cards: ['c1'] },
-          { id: 'total', label: T(['Compared totals, not rates', 'قارنوا المجموع لا المعدّل']), cards: ['c2'] },
-          { id: 'additive', label: T(['Adding, not multiplying', 'الجمع بدل الضرب']), cards: ['c3'] },
+          { id: 'conserved', label: T(['Mass is conserved', 'الكتلة محفوظة']), cards: ['c1'] },
+          { id: 'gone', label: T(['The sugar disappears', 'السكر يختفي']), cards: ['c2'] },
+          { id: 'melts', label: T(['Melting, and mass decreases', 'ينصهر، وتنقص الكتلة']), cards: ['c3'] },
           { id: 'silent', label: T(['Not yet answered', 'لم يجيبوا بعد']), cards: ['c4'] },
         ],
-        note: T(['Most compare one each; five compare totals; three are still adding. The volunteers would only have shown you the fourteen.', 'معظمهم قارنوا سعر الواحدة، وخمسة قارنوا المجموع، وثلاثة ما زالوا يجمعون. المتطوّعون كانوا سيُظهرون لكِ الأربعة عشر فقط.']),
+        note: T(['Most predict 210 g; five think the sugar disappears; three think some melts away. The volunteers would only have shown you the fourteen.', 'معظمهم توقّعوا ٢١٠ غ، وخمسة يظنون أن السكر يختفي، وثلاثة يظنون أن جزءًا منه ينصهر ويذهب. المتطوّعون كانوا سيُظهرون لكِ الأربعة عشر فقط.']),
       },
       choices: [
-        uch(['Respond to the "totals" group with one question', 'استجيبي لمجموعة «المجموع» بسؤال واحد'], ['Present Mode', 'وضع العرض'], 'f1Respond'),
+        uch(['Ask the "disappears" group one question', 'اطرحي على مجموعة «يختفي» سؤالًا واحدًا'], ['Present Mode', 'وضع العرض'], 'f1Respond'),
         uch(['Take three volunteers instead', 'خذي ثلاثة متطوّعين بدلًا من ذلك'], ['Volunteers', 'المتطوّعون'], 'f1Volunteers', { minutes: 0 }),
       ],
     },
   ],
   outcomes: [
-    uout('f1Respond', 'good', ['The thinking, visible', 'التفكير، مرئيًا'], ['"Is 10 dirhams for 4 cheaper per box?" The totals group recalculates. And one of the "no answer" boards turns out to be Omar\'s, half-finished and right.', '«هل ١٠ دراهم لأربع علب أرخص للعلبة؟» تعيد مجموعة المجموع الحساب. وتتبيّن أن إحدى السبورات «دون إجابة» هي سبورة عمر، نصفها مكتوب وصحيح.'], [fx('sara', 1, 0), fx('omar', 0, 1)], { xp: 30, discover: 'present-mode', setFlag: 'u.evidence', closesNeeds: ['class-mis'], triggers: 'R05' }),
-    uout('f1Volunteers', 'mixed', ['Three right answers', 'ثلاث إجابات صحيحة'], ['Three hands, three right answers. The five comparing totals stay hidden.', 'ثلاث أيادٍ، وثلاث إجابات صحيحة. ويبقى الخمسة الذين قارنوا المجموع مخفيين.'], [], { xp: 30, opensNeeds: ['class-mis'] }),
+    uout('f1Respond', 'good', ['The thinking, visible', 'التفكير، مرئيًا'], ['"If the sugar is gone, why is the water sweet?" The "disappears" group goes quiet, then changes its answer. And one of the "no answer" boards turns out to be Omar\'s: a particle drawing, half-finished and right.', '«إذا اختفى السكر، فلماذا الماء حلو؟» تصمت مجموعة «يختفي»، ثم تغيّر إجابتها. وتتبيّن أن إحدى السبورات «دون إجابة» هي سبورة عمر: رسم جزيئات نصفه مكتوب وصحيح.'], [fx('sara', 1, 0), fx('omar', 0, 1)], { xp: 30, discover: 'present-mode', setFlag: 'u.evidence', closesNeeds: ['class-mis'], triggers: 'R05' }),
+    uout('f1Volunteers', 'mixed', ['Three right answers', 'ثلاث إجابات صحيحة'], ['Three hands, three times "210 g". The eight who think the sugar vanishes or melts stay hidden.', 'ثلاث أيادٍ، وثلاث مرات «٢١٠ غ». ويبقى الثمانية الذين يظنون أن السكر يختفي أو ينصهر مخفيين.'], [], { xp: 30, opensNeeds: ['class-mis'] }),
   ],
 });
 
@@ -52,17 +53,17 @@ export const F02: UScenario = scenario({
   events: [
     {
       id: 'roles', kind: 'new-event', on: 'omar', interaction: 'match',
-      line: T(['Time for the group task.', 'حان وقت المهمة الجماعية.']),
+      line: T(['Time for the weighing test in groups.', 'حان وقت تجربة الوزن في مجموعات.']),
       ask: T(['Match what you have seen of each student to the role that will help them.', 'طابقي ما رأيتِه من كل طالب مع الدور الذي سيساعده.']),
       task: {
         cards: [
           card('ahmed', ['Ahmed', 'أحمد'], ['Answers fast, often explains to others.', 'يجيب بسرعة، وكثيرًا ما يشرح لغيره.']),
-          card('sara', ['Sara', 'سارة'], ['Right when she checks each step, slower when she rushes.', 'تصيب حين تتحقّق من كل خطوة، وتتعثّر حين تستعجل.']),
+          card('sara', ['Sara', 'سارة'], ['Right when she checks each reading, slips when she rushes.', 'تصيب حين تتحقّق من كل قراءة، وتتعثّر حين تستعجل.']),
           card('omar', ['Omar', 'عمر'], ['Rarely volunteers; speaks after a partner first.', 'نادرًا ما يتطوّع؛ يتكلّم بعد أن يخبر زميلًا أولًا.']),
         ],
         targets: [
           card('questioner', ['Role', 'دور'], ['Questioner: asks, never tells', 'السائل: يسأل ولا يُخبر']),
-          card('checker', ['Role', 'دور'], ['Checker: checks each step', 'المدقّق: يتحقّق من كل خطوة']),
+          card('checker', ['Role', 'دور'], ['Checker: checks each scale reading', 'المدقّق: يتحقّق من كل قراءة للميزان']),
           card('reporter', ['Role', 'دور'], ['Reporter, after rehearsing with the group', 'المتحدّث، بعد التدرّب مع المجموعة']),
         ],
         answer: { ahmed: 'questioner', sara: 'checker', omar: 'reporter' },
@@ -71,14 +72,14 @@ export const F02: UScenario = scenario({
       choices: [
         uch(['Teams with these roles', 'فرق بهذه الأدوار'], ['Teams', 'الفرق'], 'f2Roles'),
         uch(['Let them group with friends', 'دعيهم يختارون أصدقاءهم'], ['Friendship groups', 'مجموعات الأصدقاء'], 'f2Friends', { minutes: 0 }),
-        uch(['Put the strongest student in charge of each group', 'اجعلي أقوى طالب قائدًا لكل مجموعة'], ['Group leaders', 'قادة المجموعات'], 'f2Leader', { minutes: 0 }),
+        uch(['Put the most confident student in charge of each group', 'اجعلي أكثر الطلاب ثقة قائدًا لكل مجموعة'], ['Group leaders', 'قادة المجموعات'], 'f2Leader', { minutes: 0 }),
       ],
     },
   ],
   outcomes: [
-    uout('f2Roles', 'good', ['A role for every voice', 'دور لكل صوت'], ['Ahmed asks "what did you do first?", Sara checks, and Omar reports the group\'s answer after one rehearsal. It is right, and the class hears him.', 'أحمد يسأل «ماذا فعلت أولًا؟»، وسارة تتحقّق، وعمر يعرض إجابة المجموعة بعد تدرّب واحد. وهي صحيحة، والصف يسمعه.'], [fx('omar', 1, 2), fx('sara', 1, 0)], { xp: 30, discover: 'teams', setFlag: 'u.peerVoice', closesNeeds: ['omar-voice'], studentDelta: [{ id: 'omar', key: 'participation', delta: 1 }] }),
-    uout('f2Friends', 'mixed', ['Comfortable, and uneven', 'مريح، وغير متوازن'], ['Friends sit together. Ahmed\'s table finishes in minutes; Omar\'s table chats.', 'يجلس الأصدقاء معًا. طاولة أحمد تنهي في دقائق، وطاولة عمر تتحدّث.'], [], { xp: 30, opensNeeds: ['omar-voice'] }),
-    uout('f2Leader', 'mixed', ['One voice per group', 'صوت واحد في كل مجموعة'], ['Each leader does the task and reports it. The groups look busy; four voices are heard.', 'كل قائد يحلّ المهمة ويعرضها. المجموعات تبدو مشغولة، ولا تُسمع إلا أربعة أصوات.'], [fx('ahmed', 0, 1)], { xp: 30, opensNeeds: ['omar-voice'] }),
+    uout('f2Roles', 'good', ['A role for every voice', 'دور لكل صوت'], ['Ahmed asks "what did the scale say before?", Sara checks both readings, and Omar reports "210 before, 210 after" after one rehearsal. The class hears him.', 'أحمد يسأل «ماذا قال الميزان قبل؟»، وسارة تتحقّق من القراءتين، وعمر يعرض «٢١٠ قبل، و٢١٠ بعد» بعد تدرّب واحد. والصف يسمعه.'], [fx('omar', 1, 2), fx('sara', 1, 0)], { xp: 30, discover: 'teams', setFlag: 'u.peerVoice', closesNeeds: ['omar-voice'], studentDelta: [{ id: 'omar', key: 'participation', delta: 1 }] }),
+    uout('f2Friends', 'mixed', ['Comfortable, and uneven', 'مريح، وغير متوازن'], ['Friends sit together. Ahmed\'s table finishes in minutes; Omar\'s table chats while the sugar dissolves.', 'يجلس الأصدقاء معًا. طاولة أحمد تنهي في دقائق، وطاولة عمر تتحدّث بينما يذوب السكر.'], [], { xp: 30, opensNeeds: ['omar-voice'] }),
+    uout('f2Leader', 'mixed', ['One voice per group', 'صوت واحد في كل مجموعة'], ['Each leader runs the test and reports it. The groups look busy; four voices are heard.', 'كل قائد يُجري التجربة ويعرضها. المجموعات تبدو مشغولة، ولا تُسمع إلا أربعة أصوات.'], [fx('ahmed', 0, 1)], { xp: 30, opensNeeds: ['omar-voice'] }),
   ],
 });
 
@@ -102,17 +103,17 @@ export const F03: UScenario = scenario({
         profiles: [
           uprofile('ripple', 1, 'u.f3:one', {
             done: ['Most are on question 3.', 'معظمهم عند السؤال الثالث.'],
-            missed: ['Question 3, by eleven students: the adding mistake you saw spread.', 'السؤال الثالث، أخطأ فيه أحد عشر طالبًا: خطأ الجمع الذي رأيتِه ينتشر.'],
+            missed: ['Question 3, by eleven students: "the mass goes down when it dissolves". The idea you saw has spread.', 'السؤال الثالث، أخطأ فيه أحد عشر طالبًا: «الكتلة تنقص حين يذوب». الفكرة التي رأيتِها انتشرت.'],
             who: ['Spread across every table.', 'موزّعون على كل الطاولات.'],
           }, 'u.ripple'),
           uprofile('one', 40, 'u.f3:one', {
             done: ['Most are on question 3.', 'معظمهم عند السؤال الثالث.'],
-            missed: ['Question 3, by eleven students: the same adding mistake.', 'السؤال الثالث، أخطأ فيه أحد عشر طالبًا: خطأ الجمع نفسه.'],
+            missed: ['Question 3, by eleven students: "the mass goes down when it dissolves".', 'السؤال الثالث، أخطأ فيه أحد عشر طالبًا: «الكتلة تنقص حين يذوب».'],
             who: ['Spread across every table.', 'موزّعون على كل الطاولات.'],
           }),
           uprofile('split', 35, 'u.f3:split', {
             done: ['Sixteen are ahead; eight are still on question 1.', 'ستة عشر متقدّمون، وثمانية ما زالوا عند السؤال الأول.'],
-            missed: ['Questions 1–2, all by the same eight.', 'السؤالان الأول والثاني، أخطأ فيهما الثمانية أنفسهم.'],
+            missed: ['Questions 1–2, the particle diagrams, all by the same eight.', 'السؤالان الأول والثاني، رسوم الجزيئات، أخطأ فيهما الثمانية أنفسهم.'],
             who: ['The same eight students.', 'الطلاب الثمانية أنفسهم.'],
           }),
           uprofile('secure', 25, 'u.f3:secure', {
@@ -123,7 +124,7 @@ export const F03: UScenario = scenario({
         ],
       },
       choices: [
-        uch(['Pause the class for one example on question 3', 'أوقفي الصف لمثال واحد على السؤال الثالث'], ['Adjust from evidence', 'التعديل بالأدلة'], 'f3Pause', { ifFlag: 'u.f3:one' }),
+        uch(['Pause: one weighing on the real scale, before and after', 'توقّفي: وزن واحد على الميزان الحقيقي، قبل وبعد'], ['Adjust from evidence', 'التعديل بالأدلة'], 'f3Pause', { ifFlag: 'u.f3:one' }),
         uch(['Carry on with the plan', 'تابعي الخطة'], ['Continue', 'متابعة'], 'f3Carry', { ifFlag: 'u.f3:one', minutes: 0 }),
         uch(['Two tracks: a side table for the eight, stretch for the rest', 'مساران: طاولة جانبية للثمانية، وإثراء للبقية'], ['Adjust from evidence', 'التعديل بالأدلة'], 'f3Tracks', { ifFlag: 'u.f3:split' }),
         uch(['Reteach everyone from the start', 'أعيدي الشرح للجميع من البداية'], ['Reteach all', 'إعادة كاملة'], 'f3All', { ifFlag: 'u.f3:split', minutes: 0 }),
@@ -133,9 +134,9 @@ export const F03: UScenario = scenario({
     },
   ],
   outcomes: [
-    uout('f3Pause', 'good', ['One example, eleven fixes', 'مثال واحد، وأحد عشر تصحيحًا'], ['"Same multiplier, both parts": one example on the board, two minutes. Question 3 goes right across the room.', '«المضاعف نفسه للطرفين»: مثال واحد على السبورة، ودقيقتان. ويصبح السؤال الثالث صحيحًا في الصف كله.'], [fx('sara', 1, 0), fx('omar', 1, 0)], { xp: 30, discover: 'class-progress', setFlag: 'u.usedEvidence', closesNeeds: ['class-mis'] }),
-    uout('f3Carry', 'mixed', ['On plan, and eleven behind', 'وفق الخطة، وأحد عشر متأخرون'], ['The lesson stays on time. The adding mistake goes into question 4 with them.', 'يبقى الدرس في موعده، ويحمل الطلاب خطأ الجمع معهم إلى السؤال الرابع.'], [], { xp: 30, discover: 'class-progress', opensNeeds: ['class-mis'] }),
-    uout('f3Tracks', 'good', ['Two doors, one lesson', 'بابان، ودرس واحد'], ['Eight at your table for five minutes; sixteen on the open problem. Both groups move.', 'ثمانية على طاولتكِ لخمس دقائق، وستة عشر على المسألة المفتوحة. والمجموعتان تتقدّمان.'], [fx('sara', 1, 1), fx('ahmed', 0, 1)], { xp: 30, discover: 'class-progress', setFlag: 'u.usedEvidence' }),
+    uout('f3Pause', 'good', ['One weighing, eleven changed minds', 'وزن واحد، وأحد عشر رأيًا تغيّر'], ['210 g before. Stir. 210 g after. Two minutes at the front, and question 3 goes right across the room.', '٢١٠ غ قبل. تحريك. ٢١٠ غ بعد. دقيقتان في مقدّمة الصف، ويصبح السؤال الثالث صحيحًا في الصف كله.'], [fx('sara', 1, 0), fx('omar', 1, 0)], { xp: 30, discover: 'class-progress', setFlag: 'u.usedEvidence', closesNeeds: ['class-mis'] }),
+    uout('f3Carry', 'mixed', ['On plan, and eleven behind', 'وفق الخطة، وأحد عشر متأخرون'], ['The lesson stays on time. "The mass goes down" goes into question 4 with them.', 'يبقى الدرس في موعده، ويحمل الطلاب فكرة «الكتلة تنقص» معهم إلى السؤال الرابع.'], [], { xp: 30, discover: 'class-progress', opensNeeds: ['class-mis'] }),
+    uout('f3Tracks', 'good', ['Two doors, one lesson', 'بابان، ودرس واحد'], ['Eight at your table drawing particles for five minutes; sixteen on the open test. Both groups move.', 'ثمانية على طاولتكِ يرسمون الجزيئات لخمس دقائق، وستة عشر على التجربة المفتوحة. والمجموعتان تتقدّمان.'], [fx('sara', 1, 1), fx('ahmed', 0, 1)], { xp: 30, discover: 'class-progress', setFlag: 'u.usedEvidence' }),
     uout('f3All', 'mixed', ['Everyone, again', 'الجميع، مرة أخرى'], ['The reteach is clear. The students who were ready spend ten minutes on what they know.', 'إعادة الشرح واضحة. والطلاب المستعدون يقضون عشر دقائق في ما يعرفونه.'], [fx('ahmed', 0, -1)], { xp: 30, discover: 'class-progress' }),
     uout('f3Move', 'good', ['Move on, with three in mind', 'المتابعة، والثلاثة في الذهن'], ['The class goes on; three students get a quick word each. Nobody waits.', 'يتابع الصف، ويحصل ثلاثة طلاب على كلمة سريعة لكل منهم. ولا أحد ينتظر.'], [fx('ahmed', 0, 1)], { xp: 30, discover: 'class-progress', setFlag: 'u.usedEvidence' }),
   ],
@@ -154,10 +155,10 @@ export const F04: UScenario = scenario({
       ask: T(['Reveal the hints one at a time. Stop at the first one that gets her moving.', 'اكشفي التلميحات واحدًا تلو الآخر. وتوقّفي عند أول تلميح يحرّكها.']),
       task: {
         hints: [
-          T(['"What do you notice about 2:3 and 6:9?"', '«ماذا تلاحظين في ٢:٣ و٦:٩؟»']),
-          T(['"What did 2 become? What did you do to it?"', '«ماذا صار الرقم ٢؟ وماذا فعلتِ به؟»']),
-          T(['"Fill in the next row of this ratio table."', '«املئي الصف التالي في جدول النسب هذا.»']),
-          T(['"Here is the first step worked out."', '«هذه الخطوة الأولى محلولة.»']),
+          T(['"What can you still taste in the water?"', '«ماذا ما زال طعمه في الماء؟»']),
+          T(['"So where could the sugar particles be?"', '«إذن أين يمكن أن تكون جزيئات السكر؟»']),
+          T(['"Draw the water particles, then add the sugar particles to the picture."', '«ارسمي جزيئات الماء، ثم أضيفي جزيئات السكر إلى الرسم.»']),
+          T(['"Here is the particle diagram, half done."', '«هذا رسم الجزيئات، نصفه منجز.»']),
         ],
         note: T(['Each hint does a little more of the thinking for her. The earlier she gets moving, the more of the learning stays hers.', 'كل تلميح يقوم بجزء أكبر من التفكير عنها. وكلما تحرّكت مبكرًا، بقي جزء أكبر من التعلّم لها.']),
       },
@@ -170,10 +171,10 @@ export const F04: UScenario = scenario({
     },
   ],
   outcomes: [
-    uout('f4Hint', 'good', ['The second hint was enough', 'التلميح الثاني كان كافيًا'], ['"2 became 6… times 3!" She does the rest herself.', '«الرقم ٢ صار ٦… ضرب ٣!» وتُكمل البقية بنفسها.'], [fx('sara', 1, 1)], { xp: 30, discover: 'need-help', setFlag: 'u.saraSupported' }),
-    uout('f4Why', 'insight', ['Her attempt explains itself', 'محاولتها تشرح نفسها'], ['"I added 4." Seeing her own step, she asks: "But 2 plus 4 is 6 and 3 plus 4 is 7…?" The question is hers.', '«أضفت ٤.» وحين ترى خطوتها تسأل: «لكن ٢ زائد ٤ تساوي ٦، و٣ زائد ٤ تساوي ٧…؟» السؤال سؤالها.'], [fx('sara', 1, 1)], { xp: 30, discover: 'see-why', setFlag: 'u.saraSupported' }),
-    uout('f4Ai', 'good', ['A hint she asked for', 'تلميح طلبته بنفسها'], ['She asks for a hint and gets the question back: "What did you multiply by?" She works it out.', 'تطلب تلميحًا فيعود إليها السؤال: «بكم ضربتِ؟» وتصل إلى الحل.'], [fx('sara', 1, 1)], { xp: 30, discover: 'ai-helper', setFlag: 'u.saraSupported' }),
-    uout('f4Answer', 'mixed', ['Answer given, thinking skipped', 'أُعطيت الإجابة، وتخطّت التفكير'], ['She copies it. On the next question she is stuck in the same place.', 'تنسخها. وفي السؤال التالي تتوقّف في المكان نفسه.'], [], { xp: 30 }),
+    uout('f4Hint', 'good', ['The first hint was enough', 'التلميح الأول كان كافيًا'], ['"It\'s sweet… so it\'s still in there!" She draws the rest herself.', '«إنه حلو… إذن ما زال موجودًا!» وترسم البقية بنفسها.'], [fx('sara', 1, 1)], { xp: 30, discover: 'need-help', setFlag: 'u.saraSupported' }),
+    uout('f4Why', 'insight', ['Her attempt explains itself', 'محاولتها تشرح نفسها'], ['"I drew it gone." Looking at her own drawing, she asks: "But then why does the scale still say 210?" The question is hers.', '«رسمته مختفيًا.» وحين تنظر إلى رسمها تسأل: «لكن لماذا ما زال الميزان يقول ٢١٠؟» السؤال سؤالها.'], [fx('sara', 1, 1)], { xp: 30, discover: 'see-why', setFlag: 'u.saraSupported' }),
+    uout('f4Ai', 'good', ['A hint she asked for', 'تلميح طلبته بنفسها'], ['She asks for a hint and gets a question back: "What would the scale show if it was really gone?" She works it out.', 'تطلب تلميحًا فيعود إليها سؤال: «ماذا سيُظهر الميزان لو اختفى فعلًا؟» وتصل إلى الحل.'], [fx('sara', 1, 1)], { xp: 30, discover: 'ai-helper', setFlag: 'u.saraSupported' }),
+    uout('f4Answer', 'mixed', ['Answer given, thinking skipped', 'أُعطيت الإجابة، وتخطّت التفكير'], ['She copies "210 g, the sugar is still there". On the next question she is stuck in the same place.', 'تنسخ «٢١٠ غ، السكر ما زال موجودًا». وفي السؤال التالي تتوقّف في المكان نفسه.'], [], { xp: 30 }),
   ],
 });
 
@@ -188,27 +189,27 @@ export const F05: UScenario = scenario({
     {
       id: 'practice', kind: 'needs-help', on: 'sara', interaction: 'order',
       line: T(['Sara is ready to try again, on her own.', 'سارة مستعدة لتجرّب مرة أخرى، وحدها.']),
-      ask: T(['Order her practice: from closest to the example to furthest from it.', 'رتّبي تدريبها: من الأقرب إلى المثال إلى الأبعد عنه.']),
+      ask: T(['Order her practice: from closest to the class demo to furthest from it.', 'رتّبي تدريبها: من الأقرب إلى عرض الصف إلى الأبعد عنه.']),
       task: {
         cards: [
-          card('o1', ['Practice', 'تدريب'], ['Same numbers as the example, one step changed', 'أعداد المثال نفسها، مع تغيير خطوة واحدة']),
-          card('o2', ['Practice', 'تدريب'], ['New numbers, same structure', 'أعداد جديدة، والبنية نفسها']),
-          card('o3', ['Practice', 'تدريب'], ['A word problem with the same structure', 'مسألة كلامية بالبنية نفسها']),
-          card('o4', ['Practice', 'تدريب'], ['A comparison she hasn\'t seen before', 'مقارنة لم ترها من قبل']),
+          card('o1', ['Practice', 'تدريب'], ['Same as the demo: 200 g water + 10 g sugar', 'مثل العرض: ٢٠٠ غ ماء + ١٠ غ سكر']),
+          card('o2', ['Practice', 'تدريب'], ['New numbers and a new solute: 150 g water + 25 g salt', 'أعداد ومذاب جديدان: ١٥٠ غ ماء + ٢٥ غ ملح']),
+          card('o3', ['Practice', 'تدريب'], ['An everyday version: three spoons of sugar in a cup of tea', 'نسخة من الحياة: ثلاث ملاعق سكر في كوب شاي']),
+          card('o4', ['Practice', 'تدريب'], ['Something new: a fizzy tablet in an open cup', 'شيء جديد: قرص فوّار في كوب مفتوح']),
         ],
         order: ['o1', 'o2', 'o3', 'o4'],
-        note: T(['Each step keeps one thing familiar and changes one thing, so success on one is evidence for the next.', 'كل خطوة تُبقي شيئًا مألوفًا وتغيّر شيئًا واحدًا، فيكون النجاح في واحدة دليلًا على التالية.']),
+        note: T(['Each step keeps one thing familiar and changes one thing; the last one tests whether she knows when mass is NOT kept (the gas leaves).', 'كل خطوة تُبقي شيئًا مألوفًا وتغيّر شيئًا واحدًا، والأخيرة تختبر هل تعرف متى لا تُحفظ الكتلة (الغاز يخرج).']),
       },
       choices: [
         uch(['Practice in that order, on her own', 'التدريب بهذا الترتيب، وحدها'], ['Practice', 'التدريب'], 'f5Ordered'),
-        uch(['Ten mixed problems', 'عشر مسائل متنوّعة'], ['Mixed set', 'مجموعة متنوّعة'], 'f5Mixed', { minutes: 0 }),
-        uch(['Copy the example once more', 'انسخي المثال مرة أخرى'], ['Copy', 'نسخ'], 'f5Copy', { minutes: 0 }),
+        uch(['Ten mixed questions', 'عشرة أسئلة متنوّعة'], ['Mixed set', 'مجموعة متنوّعة'], 'f5Mixed', { minutes: 0 }),
+        uch(['Copy the class demo once more', 'انسخي عرض الصف مرة أخرى'], ['Copy', 'نسخ'], 'f5Copy', { minutes: 0 }),
       ],
     },
   ],
   outcomes: [
-    uout('f5Ordered', 'good', ['Four steps, all hers', 'أربع خطوات، كلها لها'], ['She gets the first three alone and the fourth after one look back at her table. The gap that started this morning is closed.', 'تحلّ الثلاثة الأولى وحدها، والرابعة بعد نظرة واحدة إلى جدولها. الفجوة التي بدأت هذا الصباح سُدّت.'], [fx('sara', 2, 1)], { xp: 30, discover: 'practice', closesNeeds: ['sara-gap'], setFlag: 'u.saraClosed', studentDelta: [{ id: 'sara', key: 'understanding', delta: 1 }, { id: 'sara', key: 'confidence', delta: 1 }] }),
-    uout('f5Mixed', 'mixed', ['Too far, too soon', 'أبعد وأسرع مما ينبغي'], ['Problem 3 is a type she hasn\'t met. She stops there, and doubts the first two.', 'السؤال الثالث من نوع لم تصادفه. تتوقّف عنده، وتشكّ في الأوّلين.'], [fx('sara', 0, -1)], { xp: 30 }),
+    uout('f5Ordered', 'good', ['Four steps, all hers', 'أربع خطوات، كلها لها'], ['She gets the first three alone, and on the fizzy tablet she says, "Lighter, because the gas gets out." The gap that started this morning is closed.', 'تحلّ الثلاث الأولى وحدها، وعند القرص الفوّار تقول: «أخفّ، لأن الغاز يخرج.» الفجوة التي بدأت هذا الصباح سُدّت.'], [fx('sara', 2, 1)], { xp: 30, discover: 'practice', closesNeeds: ['sara-gap'], setFlag: 'u.saraClosed', studentDelta: [{ id: 'sara', key: 'understanding', delta: 1 }, { id: 'sara', key: 'confidence', delta: 1 }] }),
+    uout('f5Mixed', 'mixed', ['Too far, too soon', 'أبعد وأسرع مما ينبغي'], ['Question 3 is a type she hasn\'t met. She stops there, and doubts the first two.', 'السؤال الثالث من نوع لم تصادفه. تتوقّف عنده، وتشكّ في الأوّلين.'], [fx('sara', 0, -1)], { xp: 30 }),
     uout('f5Copy', 'mixed', ['Safe, not a new attempt', 'آمن، لكنه ليس محاولة جديدة'], ['She copies it perfectly. It isn\'t evidence of anything new.', 'تنسخه بإتقان. لكنه لا يدلّ على شيء جديد.'], [], { xp: 30 }),
   ],
 });
@@ -226,10 +227,10 @@ export const F06: UScenario = scenario({
       ask: T(['Sort these game ideas: which serve today\'s learning, and which only add energy?', 'صنّفي أفكار اللعب هذه: أيها يخدم تعلّم اليوم، وأيها يضيف طاقة فقط؟']),
       task: {
         cards: [
-          card('g1', ['Idea', 'فكرة'], ['Every team answers; a point only counts with a reason', 'كل فريق يجيب، والنقطة لا تُحتسب إلا مع سبب']),
+          card('g1', ['Idea', 'فكرة'], ['Every team answers; a point only counts with a particle reason', 'كل فريق يجيب، والنقطة لا تُحتسب إلا مع تعليل بالجزيئات']),
           card('g2', ['Idea', 'فكرة'], ['Speed buzzer: the first to answer wins', 'جرس السرعة: أول من يجيب يفوز']),
           card('g3', ['Idea', 'فكرة'], ['Points for the neatest notebook', 'نقاط لأرتب دفتر']),
-          card('g4', ['Idea', 'فكرة'], ['Teams race to justify the better deal', 'تتسابق الفرق لتعليل العرض الأوفر']),
+          card('g4', ['Idea', 'فكرة'], ['Teams predict the next scale reading and justify it', 'تتوقّع الفرق قراءة الميزان التالية وتعلّلها']),
         ],
         targets: [
           card('learn', ['Purpose', 'الغرض'], ['Serves today\'s learning', 'يخدم تعلّم اليوم']),
@@ -246,7 +247,7 @@ export const F06: UScenario = scenario({
     },
   ],
   outcomes: [
-    uout('f6Purpose', 'good', ['Energy with a purpose', 'طاقة لها هدف'], ['Thirty seconds to think, every team answers, a point only with a "because". Omar\'s team wins on reasons.', 'ثلاثون ثانية للتفكير، وكل فريق يجيب، والنقطة لا تُحتسب إلا مع «لأن». وفريق عمر يفوز بالأسباب.'], [fx('omar', 1, 2), fx('sara', 0, 1)], { xp: 30, discover: 'gamification', setFlag: 'u.purposefulGame', closesNeeds: ['omar-voice'], studentDelta: [{ id: 'omar', key: 'participation', delta: 1 }] }),
+    uout('f6Purpose', 'good', ['Energy with a purpose', 'طاقة لها هدف'], ['Thirty seconds to think, every team predicts the scale, and a point only counts with a "because the particles…". Omar\'s team wins on reasons.', 'ثلاثون ثانية للتفكير، وكل فريق يتوقّع قراءة الميزان، والنقطة لا تُحتسب إلا مع «لأن الجزيئات…». وفريق عمر يفوز بالأسباب.'], [fx('omar', 1, 2), fx('sara', 0, 1)], { xp: 30, discover: 'gamification', setFlag: 'u.purposefulGame', closesNeeds: ['omar-voice'], studentDelta: [{ id: 'omar', key: 'participation', delta: 1 }] }),
     uout('f6Speed', 'mixed', ['The usual winners win', 'الفائزون المعتادون يفوزون'], ['The room wakes up. Ahmed presses first every time; most students never press at all.', 'يستيقظ الصف. أحمد يضغط أولًا في كل مرة، ومعظم الطلاب لا يضغطون أبدًا.'], [fx('ahmed', 0, 1)], { xp: 30, discover: 'gamification' }),
     uout('f6Push', 'mixed', ['On, slowly', 'المتابعة، ببطء'], ['The work continues. So does the dip.', 'يستمر العمل، ويستمر الهبوط معه.'], [fx('omar', 0, -1)], { xp: 30 }),
   ],
