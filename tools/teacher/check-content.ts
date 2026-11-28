@@ -33,6 +33,7 @@
  * Exit code 1 on any error.
  */
 import { RESOURCES, LOCATIONS, SHOP_ITEMS, TERM_PASS, END_OF_TERM, UNIVERSE, TOOL_STATUS } from '../../src/teacher/data';
+import { PASS_FIRSTS } from '../../src/teacher/data/termPass';
 import { SAMPLE_ADVENTURES, LEGACY_MISSIONS as ADVENTURES } from '../../src/teacher/data/adventures';
 import { checkUniverse } from './check-universe';
 import type { Adventure, ClassEvent, Choice } from '../../src/teacher/types';
@@ -93,16 +94,23 @@ for (const s of SHOP_ITEMS) {
   if (s.kind !== 'powerup' && !s.slot) err(`shop ${s.id}: cosmetic needs a slot`);
 }
 const shopIds = new Set(SHOP_ITEMS.map((s) => s.id));
-for (const p of ['rewind', 'extra-time', 'assistant', 'second-look', 'parent-call'])
-  if (!SHOP_ITEMS.some((s) => s.id === p && s.kind === 'powerup')) err(`shop: missing power-up ${p}`);
+// Studio decisions 2026-11-29: information power-ups only; no Toki items.
+const POWERUPS = ['rewind', 'second-look', 'parent-call'];
+for (const p of POWERUPS) if (!SHOP_ITEMS.some((s) => s.id === p && s.kind === 'powerup')) err(`shop: missing power-up ${p}`);
+for (const s of SHOP_ITEMS) {
+  if (s.kind === 'powerup' && !POWERUPS.includes(s.id)) err(`shop ${s.id}: only information power-ups (${POWERUPS.join(', ')})`);
+  if (s.target === 'toki' || /toki/i.test(s.id) || /toki/i.test(s.name.en + s.desc.en)) err(`shop ${s.id}: no Toki items in the teacher game`);
+}
 if (TERM_PASS.length !== 12) err(`term pass: ${TERM_PASS.length} stages (want 12)`);
 TERM_PASS.forEach((st, i) => {
   walkTexts(st, `term pass ${st.stage}`);
   if (st.stage !== i + 1) err(`term pass: stage ${st.stage} out of order`);
   if (st.classroom.kind === 'item' && !shopIds.has(st.classroom.id ?? '')) err(`term pass ${st.stage}: unknown item ${st.classroom.id}`);
   if (st.classroom.kind === 'notes' && !(st.classroom.notes! > 0)) err(`term pass ${st.stage}: notes must be > 0`);
-  if (st.professional.kind === 'resource' && !resIds.has(st.professional.id ?? '')) err(`term pass ${st.stage}: unknown resource ${st.professional.id}`);
+  if (st.professional.kind === 'resource' || resIds.has(st.professional.id ?? '')) err(`term pass ${st.stage}: Alef tools are never Term Pass rewards`);
+  if (!st.professional.body) err(`term pass ${st.stage}: ${st.professional.kind} needs its body text`);
 });
+if (PASS_FIRSTS.length < 4) err('term pass: PASS_FIRSTS must list the meaningful firsts');
 {
   const earned = TERM_PASS.reduce((n, s) => n + (s.classroom.notes ?? 0), 0) + END_OF_TERM.notes;
   const gifted = new Set(TERM_PASS.filter((s) => s.classroom.kind === 'item').map((s) => s.classroom.id));
@@ -111,7 +119,7 @@ TERM_PASS.forEach((st, i) => {
   const pu = SHOP_ITEMS.filter((s) => s.kind === 'powerup');
   const avgPu = pu.reduce((n, s) => n + s.price, 0) / pu.length;
   console.log(`Shop: ${cosmetics.length} cosmetics (${toBuy} notes after pass gifts), ${pu.length} power-ups (avg ${avgPu.toFixed(1)}). Term earns ${earned} notes = ${Math.round((100 * Math.min(earned, toBuy)) / toBuy)}% of cosmetics, or ~80% + ${Math.floor((earned - 0.8 * toBuy) / avgPu)} power-ups.`);
-  if (earned >= toBuy + 3 * avgPu) warn('shop: one term buys everything; consider raising prices');
+  if (earned >= toBuy) err('shop: one term buys every cosmetic; it should buy most, never everything');
   if (earned < 0.6 * toBuy) warn('shop: one term buys less than 60% of cosmetics');
 }
 
