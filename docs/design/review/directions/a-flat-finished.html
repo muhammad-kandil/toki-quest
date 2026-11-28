@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>A · Flat, Finished</title>
+<style>
+@font-face{font-family:"Baloo 2";font-weight:700;src:url(../../../../node_modules/@fontsource/baloo-2/files/baloo-2-latin-700-normal.woff2)}
+@font-face{font-family:"Baloo 2";font-weight:800;src:url(../../../../node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2)}
+@font-face{font-family:Inter;font-weight:400;src:url(../../../../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(../../../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2)}
+:root{--ink:#231b45;--indigo:#3b2a78;--soft:#ece8f7;--teal:#2ad7be;--teal-d:#0b7466;--orange:#f5a623;--sand:#f6f1e8;--muted:#5e5584}
+*{box-sizing:border-box;margin:0}
+body{width:390px;height:844px;overflow:hidden;background:var(--sand);font-family:Inter,sans-serif;color:var(--ink)}
+.top{height:58px;background:var(--ink);color:#fff;display:flex;align-items:center;padding:0 14px}
+.back{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font:800 20px "Baloo 2";margin-right:10px}
+.eb{font:600 11px Inter;letter-spacing:.08em;color:var(--teal);text-transform:uppercase}
+.tt{font:800 19px/1.05 "Baloo 2"}
+.clock{margin-left:auto;display:flex;align-items:center;background:rgba(255,255,255,.1);border-radius:20px;padding:5px 10px 5px 6px;font:700 13px "Baloo 2";color:#ffd27a}
+.clock svg{margin-right:6px}
+.stage{display:flex;height:4px;background:var(--ink)}
+.stage i{flex:1;margin:0 2px;background:rgba(255,255,255,.18);border-radius:2px}.stage i.on{background:var(--orange)}
+.scene{position:relative;height:372px;overflow:hidden}
+.pin{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--orange);color:var(--ink);font:800 15px/26px "Baloo 2";text-align:center;box-shadow:0 0 0 3px #fff,0 3px 8px rgba(35,27,69,.35)}
+.tag{position:absolute;transform:translateX(-50%);background:rgba(35,27,69,.86);color:#fff;font:600 12px Inter;padding:3px 9px;border-radius:10px;white-space:nowrap}
+.sheet{position:absolute;top:426px;left:0;right:0;bottom:0;background:var(--sand);border-radius:22px 22px 0 0;padding:16px 16px 0;box-shadow:0 -6px 20px rgba(35,27,69,.12)}
+h2{font:800 22px/1.1 "Baloo 2";color:var(--indigo)}
+.sub{font-size:14px;color:var(--muted);margin:4px 0 12px}
+.row{display:flex;align-items:center;background:#fff;border-radius:16px;padding:8px 12px 8px 8px;margin-bottom:8px;box-shadow:0 1px 0 #e2dcef,0 2px 6px rgba(35,27,69,.06)}
+.row .nm{font:700 16px/1 "Baloo 2";margin-left:10px}
+.row .cue{font-size:13px;color:var(--muted);margin-left:10px;margin-top:2px}
+.row .st{margin-left:auto;font:600 11px Inter;color:var(--teal-d);background:#d8f7f1;border-radius:10px;padding:3px 8px}
+.objs{display:flex;margin-top:4px}
+.obj{flex:1;margin-right:8px;border:1.5px dashed #cfc6e3;border-radius:14px;padding:8px 6px;text-align:center;font:600 12px Inter;color:var(--indigo)}
+.obj:last-child{margin-right:0}
+.obj svg{display:block;margin:0 auto 3px}
+.lab{position:absolute;bottom:8px;left:16px;font:600 10px Inter;color:#9a92b8;letter-spacing:.04em}
+</style></head><body>
+<div class="top"><div class="back">‹</div><div><div class="eb">Session 1 · Launch</div><div class="tt">The First Five Minutes</div></div>
+<div class="clock"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="none" stroke="#ffd27a" stroke-width="2"/><path d="M9 4v5l3 2" stroke="#ffd27a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>7:40</div></div>
+<div class="stage"><i class="on"></i><i></i><i></i></div>
+<div class="scene"><svg id="sc" width="390" height="372" viewBox="0 0 390 372"></svg>
+  <div class="pin" style="left:96px;top:196px">?</div>
+  <div class="pin" style="left:214px;top:198px">?</div>
+  <div class="pin" style="left:336px;top:196px">?</div>
+  <div class="pin" style="left:190px;top:34px;width:22px;height:22px;font-size:13px;line-height:22px">?</div>
+  <div class="pin" style="left:30px;top:168px;width:22px;height:22px;font-size:13px;line-height:22px">?</div>
+  <div class="pin" style="left:368px;top:126px;width:22px;height:22px;font-size:13px;line-height:22px">?</div>
+  <div class="tag" style="left:70px;top:344px">Ahmed</div>
+  <div class="tag" style="left:195px;top:344px">Sara</div>
+  <div class="tag" style="left:318px;top:344px">Omar</div>
+</div>
+<div class="sheet">
+  <h2>Five minutes before we begin. Where should I start?</h2>
+  <div class="sub">Look before you decide. Tap a student or an object.</div>
+  <div class="row"><span id="av1"></span><div><div class="nm">Ahmed</div><div class="cue">Notebook already out</div></div><span class="st">New</span></div>
+  <div class="row"><span id="av2"></span><div><div class="nm">Sara</div><div class="cue">Rereading yesterday’s worksheet</div></div><span class="st">New</span></div>
+  <div class="row"><span id="av3"></span><div><div class="nm">Omar</div><div class="cue">Still looking at the corridor</div></div><span class="st">New</span></div>
+  <div class="objs">
+    <div class="obj"><svg width="22" height="18"><rect x="1" y="1" width="20" height="13" rx="2" fill="#3b2a78"/><rect x="9" y="14" width="4" height="3" fill="#3b2a78"/></svg>Board</div>
+    <div class="obj"><svg width="22" height="18"><rect x="3" y="2" width="16" height="11" rx="2" fill="#0b7466"/><rect x="1" y="13" width="20" height="3" rx="1" fill="#3b2a78"/></svg>Alef laptop</div>
+    <div class="obj"><svg width="22" height="18"><rect x="2" y="3" width="4" height="14" fill="#f5a623"/><rect x="7" y="1" width="4" height="16" fill="#2ad7be"/><rect x="12" y="4" width="4" height="13" fill="#3b2a78"/><rect x="17" y="2" width="3" height="15" fill="#e2775f"/></svg>Bookshelf</div>
+  </div>
+</div>
+<script src="people.js"></script>
+<script>
+const C = Cast;
+let s = '';
+// back wall + light
+s += `<defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7efe2"/><stop offset="1" stop-color="#efe4d2"/></linearGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6d5b8"/><stop offset="1" stop-color="#dcc6a2"/></linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfeee6"/><stop offset="1" stop-color="#fbe7c4"/></linearGradient>
+<linearGradient id="shaft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6dc" stop-opacity=".75"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></linearGradient></defs>`;
+s += `<rect width="390" height="230" fill="url(#wall)"/>`;
+s += `<rect y="196" width="390" height="34" fill="#cfe9e3"/><rect y="194" width="390" height="3" fill="#9fd4c9"/>`;
+s += `<polygon points="0,230 390,230 390,372 0,372" fill="url(#floor)"/>`;
+for (let i = 0; i < 7; i++) s += `<line x1="${-60 + i * 85}" y1="372" x2="${60 + i * 50}" y2="230" stroke="#d2bd98" stroke-width="1"/>`;
+s += `<line x1="0" y1="290" x2="390" y2="290" stroke="#d2bd98"/><line x1="0" y1="250" x2="390" y2="250" stroke="#d6c3a1"/>`;
+// window (right) with Abu Dhabi skyline + palm
+s += `<rect x="252" y="26" width="124" height="118" rx="6" fill="#fff" /><rect x="258" y="32" width="112" height="106" fill="url(#sky)"/>`;
+s += `<circle cx="345" cy="58" r="11" fill="#ffd27a"/>`;
+s += `<path d="M258 138 V104 h10 v-18 h8 v18 h6 V92 h7 l3 -10 l3 10 v46 Z M296 138 V98 h12 v40Z M312 138 V110 q8 -14 16 0 V138Z M332 138 V94 h9 v44Z M344 138 V106 h14 v32Z M358 138 V100 h12 v38Z" fill="#9cc9c1"/>`;
+s += `<path d="M300 138 q2 -30 -2 -46" stroke="#7a5a3a" stroke-width="3" fill="none"/><path d="M298 92 q-14 -6 -24 4 M298 92 q-6 -12 -18 -12 M298 92 q12 -8 22 -2 M298 92 q8 -12 18 -10 M298 92 q2 -12 -4 -18" stroke="#4f9a6e" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+s += `<rect x="313" y="32" width="2.5" height="106" fill="#fff"/><rect x="258" y="84" width="112" height="2.5" fill="#fff"/>`;
+s += `<polygon points="258,138 370,138 330,372 150,372" fill="url(#shaft)" opacity=".55"/>`;
+// board
+s += `<rect x="22" y="40" width="200" height="118" rx="8" fill="#2b2160"/><rect x="28" y="46" width="188" height="106" rx="4" fill="#3b2a78"/>`;
+s += `<rect x="42" y="60" width="64" height="7" rx="3.5" fill="#f5a623"/><rect x="42" y="74" width="44" height="4" rx="2" fill="#a99be0"/><rect x="42" y="83" width="54" height="4" rx="2" fill="#a99be0"/>`;
+s += `<rect x="128" y="124" width="66" height="8" rx="2" fill="#d9d2f2"/><rect x="152" y="132" width="18" height="4" fill="#2ad7be"/>`;
+s += `<path d="M138 82 v40 h46 v-40" stroke="#fff" stroke-width="3" fill="rgba(140,200,255,.25)"/><rect x="139.5" y="96" width="43" height="25" fill="#78b5e8" opacity=".75"/>`;
+[[150,104],[160,112],[170,102],[176,114],[146,116],[164,100]].forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`);
+s += `<path d="M172 74 l22 -12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><ellipse cx="170" cy="76" rx="6" ry="3" fill="#fff"/>`;
+s += `<rect x="102" y="158" width="40" height="6" rx="3" fill="#2b2160"/>`;
+// clock
+s += `<circle cx="236" cy="40" r="11" fill="#fff" stroke="#3b2a78" stroke-width="2"/><path d="M236 33 v7 l5 2" stroke="#3b2a78" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+// bookshelf (far right, cut)
+s += `<rect x="352" y="150" width="44" height="112" fill="#b7814e"/><rect x="356" y="156" width="40" height="100" fill="#8c5f37"/>`;
+[[158,'#3b2a78','#2ad7be','#f5a623','#e2775f'],[192,'#2ad7be','#f5a623','#3b2a78','#7fb2e5'],[226,'#e2775f','#3b2a78','#2ad7be','#f5a623']].forEach(([y,...c])=>{c.forEach((col,i)=>s+=`<rect x="${358+i*9}" y="${y+4}" width="7" height="26" fill="${col}"/>`);s+=`<rect x="356" y="${y+30}" width="40" height="3" fill="#b7814e"/>`;});
+// teacher desk + laptop (left front of board)
+s += `<ellipse cx="74" cy="268" rx="66" ry="7" fill="#c9b18b" opacity=".6"/>`;
+s += `<rect x="12" y="224" width="124" height="10" rx="3" fill="#c8925a"/><rect x="18" y="234" width="112" height="34" fill="#b7814e"/>`;
+s += `<path d="M10 222 l6 -24 h40 l-4 24Z" fill="#2b2160"/><path d="M16 218 l4 -17 h32 l-3 17Z" fill="#2ad7be" opacity=".85"/><rect x="4" y="221" width="58" height="4" rx="2" fill="#3b2a78"/>`;
+// back-row classmates (soft)
+[[240,246,'#e8d0b8'],[288,244,'#d9b593'],[334,246,'#e8d0b8']].forEach(([x,y,c])=>{s+=`<g opacity=".55"><rect x="${x-14}" y="${y}" width="28" height="22" rx="10" fill="#c9c2dc"/><circle cx="${x}" cy="${y-8}" r="10" fill="${c}"/><path d="M${x-10} ${y-10} q10 -12 20 0 q-10 -6 -20 0" fill="#3a2a22"/></g>`;});
+s += `<rect x="220" y="262" width="140" height="7" rx="3" fill="#c8925a" opacity=".6"/>`;
+// Ms. Mariam (standing between board and students)
+const mx = 150;
+s += `<ellipse cx="${mx}" cy="302" rx="26" ry="5" fill="#b89f78" opacity=".7"/>`;
+s += `<path d="M${mx-20} 168 Q${mx-28} 240 ${mx-26} 300 H${mx+26} Q${mx+28} 240 ${mx+20} 168 Q${mx} 158 ${mx-20} 168Z" fill="#221c33"/>`;
+s += `<path d="M${mx-2} 170 L${mx+2} 300" stroke="#3b2a78" stroke-width="2" opacity=".5"/>`;
+s += `<path d="M${mx+6} 176 L${mx+10} 214" stroke="#2ad7be" stroke-width="2"/><rect x="${mx+5}" y="212" width="10" height="13" rx="2" fill="#fff" stroke="#2ad7be"/>`;
+s += `<path d="M${mx-20} 190 Q${mx-10} 222 ${mx+2} 228" stroke="#221c33" stroke-width="11" fill="none" stroke-linecap="round"/><rect x="${mx-6}" y="216" width="26" height="18" rx="3" fill="#3b2a78" transform="rotate(-12 ${mx} 225)"/>`;
+s += C.face(mx, 146, 17, C.people.mariam);
+// students: desks angled toward the board
+function student(x, id, prop) {
+  const p = C.people[id];
+  let g = `<ellipse cx="${x}" cy="342" rx="62" ry="8" fill="#b89f78" opacity=".55"/>`;
+  g += `<path d="M${x-34} 264 Q${x} 252 ${x+34} 264 L${x+38} 316 H${x-38}Z" fill="${p.shirt}" stroke="${id==='sara'?'#1d2750':'#dfe3ee'}" stroke-width="1.5"/>`;
+  if (id === 'sara') g += `<path d="M${x-14} 262 L${x} 286 L${x+14} 262" fill="#f7f6f2"/>`;
+  else g += `<path d="M${x-10} 260 L${x} 274 L${x+10} 260" fill="#e6e9f2"/>`;
+  g += C.face(x, 238, 22, p);
+  // desk
+  g += `<path d="M${x-58} 306 L${x+58} 300 L${x+62} 314 L${x-54} 320Z" fill="#d9a46a"/><path d="M${x-54} 320 L${x+62} 314 L${x+62} 322 L${x-54} 328Z" fill="#b7814e"/>`;
+  g += `<rect x="${x-50}" y="328" width="5" height="22" fill="#8d8aa3"/><rect x="${x+54}" y="322" width="5" height="22" fill="#8d8aa3"/>`;
+  g += prop;
+  return g;
+}
+s += student(70, 'ahmed', `<path d="M78 300 l30 -3 l3 11 l-30 3Z" fill="#fff" stroke="#3d7be0" stroke-width="1.5"/><path d="M84 302 h18" stroke="#3d7be0"/><path d="M44 290 q10 -6 22 4" stroke="#f4f6fb" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M98 290 l10 -24" stroke="#f4f6fb" stroke-width="9" stroke-linecap="round"/><circle cx="109" cy="264" r="6" fill="${C.people.ahmed.skin}"/>`);
+s += student(195, 'sara', `<rect x="176" y="300" width="36" height="12" fill="#fff" transform="rotate(-4 194 306)" stroke="#18a993"/><path d="M182 304 h24 M182 308 h18" stroke="#c9c2dc"/><path d="M168 292 q12 10 22 10 M222 292 q-12 10 -22 10" stroke="#2d3a66" stroke-width="9" stroke-linecap="round" fill="none"/>`);
+s += student(318, 'omar', `<rect x="300" y="296" width="34" height="8" rx="2" fill="#f0a62a" transform="rotate(-4 316 300)"/><path d="M292 290 q14 8 30 8" stroke="#f4f6fb" stroke-width="9" stroke-linecap="round" fill="none"/>`);
+document.getElementById('sc').innerHTML = s;
+document.getElementById('av1').innerHTML = C.avatar('ahmed', 44);
+document.getElementById('av2').innerHTML = C.avatar('sara', 44);
+document.getElementById('av3').innerHTML = C.avatar('omar', 44);
+</script>
+</body></html>
