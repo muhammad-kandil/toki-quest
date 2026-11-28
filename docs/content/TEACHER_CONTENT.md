@@ -19,9 +19,11 @@ Ms. Mariam; Ahmed, Sara, Omar. No mentor character, no ability labels
 every scenario: **evidence first → instructional decision → Alef tool →
 classroom consequence.**
 
-Session: opening film (first session) → **L01** hub → after-launch draw →
-mid-lesson draws → late-lesson draws, **always closing on E05 Tomorrow's Plan**
-→ one ending. 5–8 minutes; simulated sessions play 4–11 scenarios (median 7). No countdown (`timed: false`), no streaks, no
+Session: opening film (first session) or a **Next morning** line (every later
+session) → **L01** hub → 1 after-launch draw → 2 mid-lesson draws → 1
+late-lesson draw, **always closing on E05 Tomorrow's Plan** → one ending. At
+most one random event per session. Target 6–8 minutes; simulated sessions
+play 4–7 scenarios (median 6). No countdown (`timed: false`), no streaks, no
 energy, no penalties.
 
 | Code | Scenario | Phase | Interaction (non-MCQ) | Tools discovered | Needs |
@@ -67,10 +69,11 @@ L05 15 · F01 10 · R01 5 · R02 5 · R04 5 — mid-lesson F01 15 · F02 15 · F
 F04 15 · F05 10 · F06 10 · R01 5 · R02 5 · R04 5 — late-lesson E01 25 · E02 15 ·
 E03 10 · E04 20 · E05 15 · R01 5 · R03 5 · R06 5.
 
-**Arc:** after-launch 1 scenario draw, mid-lesson 3 (ends on F03), late-lesson 2
-(ends on E05, `final: 'E05'`: if E05 wasn't drawn, it plays last). Random events
-are bonus draws, at most one per phase. I chose 1 / 3 / 2 instead of 2 / 3 / 2
-because it reproduces both of the package's example seeds exactly.
+**Arc** (studio decision, `docs/design/review/DECISIONS.md`, 2026-11-29):
+after-launch 1 draw, mid-lesson 2 (ends on F03), late-lesson 1 (ends on E05,
+`final: 'E05'`: if E05 wasn't drawn, it plays last). Random events are bonus
+draws, at most one per phase and **at most one per session**
+(`UNIVERSE.maxRandomPerSession = 1`; a triggered R05 counts).
 
 **Opening** (storyboard `docs/design/storyboards/opening.*`, verbatim EN/AR,
 40 s): OPEN-01 8 s "Seven forty…" · OPEN-02 9 s arrivals by behaviour · OPEN-03
@@ -93,15 +96,26 @@ Narration is verbatim from the storyboard (EN/AR). The end-card lines are
 verbatim in English; I wrote the Arabic (the storyboard has none). Shot notes
 are stored with each ending.
 
-**Simulation (validator):** 3,000 chains × 5 sessions, random choices: every
-scenario, outcome and ending reached; every session ends on E05.
-Random choices: END-B 53 %, END-D 45 %, END-C 1 %, END-A 1 %.
-Sound-choice player, first session: END-D 97 %, END-A 2 %, END-B 1 %, END-C 0 %.
+**Simulation (validator, arc 1 / 2 / 1):** 3,000 chains × 5 sessions, random
+choices: every scenario, outcome and ending reached; every session ends on
+E05; session length 4–7 scenarios, median 6.
+Random choices: END-B 59 %, END-D 39 %, END-C 1 %, END-A 1 %.
+Sound-choice player, first session: END-D 93 %, END-B 3 %, END-A 2 %, END-C 2 %.
 END-C rarely plays first because END-D is checked before it; when a
 peer-help moment happened, END-C is still offered after END-D.
-Both example seeds play as forced paths:
-`L01 → L03 → R01 → F01 → F03 → E01 → E05 → END-D` (exact) and
-`L01 → L04 → F04 → F05 → R02 → F03 → E01 … → E05 → END-B`.
+Example paths (forced, exact):
+`L01 → L03 → R01 → F01 → F03 → E01 → E05 → END-D` (the package seed, unchanged) and
+`L01 → L04 → F04 → F05 → E01 → E05 → END-B`. The package's second seed
+(`… F04 → F05 → R02 → F03 …`) needs four mid-lesson slots and no longer fits
+2 mid-lesson draws with one random per session; it is re-shaped to keep its
+point (Sara's thread, plan leaves a need open → END-B).
+
+**Next morning** (`nextMorning.ts`, `NEXT_MORNING`; DECISIONS.md): every session
+after the first opens on yesterday's plan pinned on the board, with one
+narrator line (one sentence, EN/AR). Pick order: the first need still open
+(`sara-gap`, `omar-voice`, `ahmed-evidence`, `class-mis`; each names the student
+to highlight, none for the class-wide one) → else the previous ending's line →
+else the fallback. The validator checks every need and ending has a line.
 
 ## Universe engine contract (what the content assumes)
 
@@ -126,7 +140,9 @@ Both example seeds play as forced paths:
    `studentDelta`.
 6. `budgetDelta` (R04) adds to the current phase's remaining draws.
 7. Arc `final`: when the phase ends and its `final` scenario hasn't been played,
-   play it then (E05 closes every session). **Not yet in
+   play it then (E05 closes every session). `maxRandomPerSession`: once that
+   many random events have played (including a triggered one), drop randoms
+   from every later draw and skip random triggers. **Check both in
    `src/teacher/engine/universe.ts`.**
 8. Ending: after E05, check endings by ascending `priority` (B, D, C, A). The
    first that applies plays; the end card shows its `followUp`.
@@ -153,6 +169,32 @@ Both example seeds play as forced paths:
 | `final?: string` on arc steps | Universe.arc | E05 is always the session's last scenario (storyboard: endings play after Tomorrow's Plan) |
 | `seconds? / shot? / action? / motion? / audio?`, and `speaker?: Text` | Universe.opening entries | storyboard timings and production notes; `speaker` for OPEN-04 (Ms. Mariam is not a student) |
 | `seconds? / shot? / action? / motion? / audio?` | UniverseEnding | ending storyboard notes (6–8 s each) |
+| `maxRandomPerSession: number` | Universe | DECISIONS: at most one random event per session |
+| `NEXT_MORNING` (`needs[]` with `highlight`, `endings`, `fallback`) | new data export | Next morning beat; not in `types.ts` (data-local type) |
+| `body?: Text` on professional rewards; `PASS_FIRSTS` | TermPassStage | Term Pass text and stage triggers (see below) |
+
+## Shop and Term Pass (DECISIONS.md, 2026-11-29)
+
+**Shop** (`shop.ts`): 6 Ms. Mariam outfits (abayas in teal, navy and sand, a
+National Day shayla, a lab coat worn over the abaya, a modest sports-day
+tracksuit), 3 accessories of hers, 13 items for the Grade 7 science room
+(particle-model poster, periodic table, lab-safety rules, digital scale,
+science corner…). No Toki items. Power-ups are information only: **Rewind**,
+**Second look**, **Parent call** (Extra 5 minutes and Teaching assistant are
+cut; the validator rejects any other power-up or any Toki item).
+Balance: 22 cosmetics cost 48 notes after Term Pass gifts; a term earns 47
+(12 stages + 8 end-of-term) = 98 % of cosmetics, or about 80 % plus the 3
+power-ups. Never everything (validator).
+
+**Term Pass** (`termPass.ts`): 12 stages, both lanes free. No Alef tools as
+rewards (tools come only from play; the validator rejects a `resource`
+reward). Professional lane: story chapters, planner pages and community
+spotlights, all with full EN/AR `body`. Spotlights are framed as "an example
+of what teachers share"; sharing is optional. Stages move on **meaningful
+firsts** (`PASS_FIRSTS`, one stage each): first good use of a tool (good or
+insight outcome that discovers it, once per tool), a new ending (once per
+END id), a new evidence path (once per scenario + profile), Try it Monday
+done. Repeats move nothing. End of term: 8 notes and the certificate.
 
 ## NCLE tools and product boundary (`resources.ts`, all `placeholder: true`)
 
@@ -755,18 +797,8 @@ route.
 
 ### Shop and Term Pass (customisation)
 
-`shop.ts`: 10 outfits, 14 accessories, 5 power-ups; prices in thank-you
-notes, earned only from the Term Pass (`termPass.ts`, 12 steps, one per
-finished mission or replay) and the end-of-term bundle. One term earns 54
-notes plus 5 gifted items; the 24 cosmetics cost 56 after gifts, so a full
-term buys most cosmetics and about three power-ups, never everything.
-Professional rewards (NCLE tool cards, story chapters, planner pages,
-spotlights) are never priced.
-
-Open issue: the shop includes Toki outfits and accessories (per the earlier
-shop brief), but the proposal says the teacher game needs no Toki. Product
-to decide: keep Toki as a cosmetic-only companion, or retarget those items
-to Ms. Mariam / the classroom.
+Superseded: see "Shop and Term Pass (DECISIONS.md, 2026-11-29)" above. The
+Toki question is closed (no Toki items).
 
 ### Internal sample
 
