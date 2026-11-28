@@ -9,7 +9,8 @@ import { useLocale } from '../../i18n/LocaleContext';
 import { S, fmt } from '../strings';
 import { sfx } from '../../audio/sfx';
 import { resources } from '../content';
-import { ClassScene } from '../components/ClassScene';
+import { PaintedScene } from '../components/PaintedScene';
+import { classLine } from '../content';
 import type { GameSave } from '../engine/save';
 import type { UState } from '../engine/universe';
 import type { AlefResource, Universe } from '../types';
@@ -81,43 +82,44 @@ export function TitleScreen({ save, ustate, universe: U, seed, onContinue, onNew
   const k = resources().filter((r) => found.includes(r.id)).length;
   const last = ustate.history[ustate.history.length - 1];
   const lastEnding = last ? U.endings.find((e) => e.id === last.ending) : undefined;
+  // the title's last word is the amber italic one (mock 01): "Every Classroom Has a *Story*"
+  const title = tx(S.universeName);
+  const cut = title.lastIndexOf(' ');
+  const cls = classLine();
   return (
-    <main className="ts-start">
+    <main className="ts-start ps-start">
+      <div className="ps-start__art" aria-hidden="true"><PaintedScene label={title} /></div>
       <header className="ts-start__bar">
-        <div className="ts-start__brand">
-          <h1 className="ts-start__name">{tx(S.universeName)}</h1>
-          <p className="ts-start__sub">{tx(S.startSubtitle)}</p>
-        </div>
+        <span className="ps-start__brand">{tx(S.brandLine)}</span>
         <div className="ts-start__nav">
-          <button type="button" className="ts-start__pill ts-start__menu" onClick={() => { sfx.play('tap'); onMenu(); }}>{tx(S.menu)}</button>
-          <button type="button" className="ts-start__pill ts-start__lang" lang={lang === 'en' ? 'ar' : 'en'}
+          <button type="button" className="ts-start__pill ts-start__menu glass" onClick={() => { sfx.play('tap'); onMenu(); }}>{tx(S.menu)}</button>
+          <button type="button" className="ts-start__pill ts-start__lang glass" lang={lang === 'en' ? 'ar' : 'en'}
             onClick={() => { sfx.play('tap'); setLang(lang === 'en' ? 'ar' : 'en'); }}>{tx(S.otherLang)}</button>
         </div>
       </header>
-      <div className="ts-start__body">
-        <div className="ts-start__scene"><ClassScene label={tx(S.universeName)} /></div>
-        <section className="t-card ts-start__card">
-          <h2 className="ts-start__title">{tx(S.universeName)}</h2>
-          <p className="ts-start__lead">{tx(S.startBody)}</p>
-          <p className="ts-start__rule">{tx(S.startRule)}</p>
-          <p className="ts-start__lesson">{tx(S.startSample)}</p>
-          <div className="ts-start__actions">
-            <button type="button" className="t-btn ts-title__start ts-start__continue" onClick={() => { sfx.play('tap'); onContinue(); }}>{tx(S.continueWhere)}</button>
-            <button type="button" className="t-btn t-btn--ghost ts-start__new" onClick={() => { sfx.play('tap'); onNew(); }}>{tx(S.startNewLesson)}</button>
+      <div className="ts-start__body ps-start__body">
+        <p className="ps-start__eyebrow">{cls ? tx(cls) + ' · ' : ''}{tx(S.teachingStory)}</p>
+        <h1 className="ts-start__name ps-start__title">{cut > 0 ? <>{title.slice(0, cut)} <em>{title.slice(cut + 1)}</em></> : title}</h1>
+        <p className="ps-start__tag">{tx(S.startBody)}</p>
+        <p className="ts-start__rule ps-start__rule">{tx(S.startRule)}</p>
+        <div className="ts-start__actions ps-start__actions">
+          <button type="button" className="ts-title__start ts-start__continue ps-btn-paper" onClick={() => { sfx.play('tap'); onContinue(); }}>
+            <span className="ps-btn-paper__label">{tx(S.continueWhere)}</span>
+            <span className="ps-btn-paper__meta">{fmt(tx(S.sessionN), { n: ustate.session })}{cls ? ' · ' + tx(cls) : ''}</span>
+          </button>
+          <button type="button" className="ts-start__new ps-btn-glass glass" onClick={() => { sfx.play('tap'); onNew(); }}>{tx(S.startNewLesson)}</button>
+        </div>
+        {QA && <details className="ts-start__seed">
+          <summary>{tx(S.seedQa)}</summary>
+          <div className="ts-row ts-start__seedrow">
+            <input className="ts-start__seedin" type="number" inputMode="numeric" min="0" value={seedText} onChange={(e) => setSeedText(e.target.value)} aria-label={tx(S.seedQa)} />
+            <button type="button" className="t-btn t-btn--ghost ts-start__seedgo" disabled={!/^\d+$/.test(seedText)} onClick={() => onSeed(Number(seedText) >>> 0)}>{tx(S.seedApply)}</button>
           </div>
-          {QA && <details className="ts-start__seed">
-            <summary>{tx(S.seedQa)}</summary>
-            <div className="ts-row ts-start__seedrow">
-              <input className="ts-start__seedin" type="number" inputMode="numeric" min="0" value={seedText} onChange={(e) => setSeedText(e.target.value)} aria-label={tx(S.seedQa)} />
-              <button type="button" className="t-btn t-btn--ghost ts-start__seedgo" disabled={!/^\d+$/.test(seedText)} onClick={() => onSeed(Number(seedText) >>> 0)}>{tx(S.seedApply)}</button>
-            </div>
-            {seed !== undefined && <p className="ts-hint">{fmt(tx(S.seedNow), { n: seed })}</p>}
-          </details>}
-          <p className="ts-start__across" data-xp={ustate.xp}>{fmt(tx(S.acrossSessions), { xp: ustate.xp, k, n: total, e: lastEnding ? tx(lastEnding.title) : '—' })}</p>
-          <p className="ts-start__note">{tx(S.prototypeNote)}</p>
-          <button type="button" className="ts-link ts-title__coach" onClick={onCoach}>{tx(S.coachMode)}<small>{tx(S.coachModeHint)}</small></button>
-        </section>
-        <ToolkitPanel found={found} />
+          {seed !== undefined && <p className="ts-hint">{fmt(tx(S.seedNow), { n: seed })}</p>}
+        </details>}
+        <p className="ts-start__across" data-xp={ustate.xp}>{fmt(tx(S.acrossSessions), { xp: ustate.xp, k, n: total, e: lastEnding ? tx(lastEnding.title) : '—' })}</p>
+        <p className="ts-start__note">{tx(S.prototypeNote)}</p>
+        <button type="button" className="ts-link ts-title__coach" onClick={onCoach}>{tx(S.coachMode)}<small>{tx(S.coachModeHint)}</small></button>
       </div>
     </main>
   );

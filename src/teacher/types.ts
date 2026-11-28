@@ -460,6 +460,8 @@ export interface UniverseSave {
   tools: string[];                        // NCLE tools discovered
   unresolved: string[];
   students: Record<string, StudentVars>;
+  /** Students the teacher looked into this session (end card "students read"). */
+  read?: string[];
   cooldowns: Record<string, number>;      // code → draws remaining
   xp: number;
   rewarded: string[];                     // anti-farming keys

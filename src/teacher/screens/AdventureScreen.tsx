@@ -27,6 +27,8 @@ import { S, fmt } from '../strings';
 import { ResourceCard, ToolStatus, gradeOf, missionLine, mondayText, reducedMotion, useToast } from '../ui';
 import { ClassScene, SCENE_LABELS, type Mood } from '../components/ClassScene';
 import { haptic } from '../haptics';
+import { PaintedScene, Portrait, cameraOn, plate, toPx } from '../components/PaintedScene';
+import { Icon } from '../icons';
 import { CommunityPanel, useShareText } from '../components/CommunityPanel';
 import { PathChips } from '../components/PathChips';
 import { InteractionView } from '../components/Interactions';
@@ -49,6 +51,12 @@ const PU_CLASS: Record<PowerupId, string> = { rewind: 't-powerup--rewind', 'seco
 const clueKind = (id: string): 'notebook' | 'tablet' | 'bubble' | 'evidence' =>
   /notebook|page/.test(id) ? 'notebook' : /tablet|screen/.test(id) ? 'tablet' : /bubble|say|neighbour/.test(id) ? 'bubble' : 'evidence';
 const CLUE_GLYPH = { notebook: '✎', tablet: '▣', bubble: '❝', evidence: '∴' } as const;
+const CLUE_ICON = { notebook: 'page', tablet: 'tablet', bubble: 'speech', evidence: 'beaker' } as const;
+/** Detective evidence in order: what they wrote, what they said, a new situation (mock 04). */
+const EVIDENCE_ICONS = ['page', 'speech', 'beaker'];
+
+/** Object hotspots in the premium set (icons.tsx). */
+const OBJ_ICON: Record<string, string> = { board: 'board', laptop: 'laptop', bookshelf: 'books', window: 'window', beaker: 'beaker' };
 
 /** Investigation XP and first-tool XP (proposal: 30 / 50; puzzle XP comes from the puzzle data). */
 const XP_TOOL = 50;
@@ -87,6 +95,8 @@ export interface ScenarioMode {
   restore?: unknown;
   /** Every change of the scene's state, so the session can save it (QA M2). */
   onSnapshot?: (snap: unknown) => void;
+  /** A student (or object) was tapped to look closer. */
+  onLook?: (id: string) => void;
   onDone: (sim: SimState) => void;
 }
 
@@ -317,6 +327,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
     if (phase !== 'explore' || active) return;
     track('hotspot_tap', { target: id });
     haptic.tap();
+    scenario?.onLook?.(id);
     if (untimed && hasSchedule) {
       const firstOpen = liveTargets(sim, adv)[0];
       const ev = scenario && !scenario.hub && id !== firstOpen ? undefined : liveOn(sim, adv, id)[0];
@@ -516,7 +527,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
           return (
             <>
               <div className="ts-clues" role="group" aria-label={tx(S.clues)}>
-                {ev.investigate.clues.map((c) => {
+                {ev.investigate.clues.map((c, ci) => {
                   const open = revealed.includes(c.id);
                   const text = prof?.clues[c.id] ?? c.text;
                   const kind = clueKind(c.id);
@@ -524,13 +535,17 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
                     <button key={c.id} type="button" className={`t-clue t-clue--${kind}` + (open ? ' is-open' : c.id === firstClosed ? ' is-next' : '')} data-clue={c.id}
                       aria-expanded={open} aria-label={tx(c.label) + (open ? ': ' + tx(text) : ', ' + tx(S.tapToLook))} onClick={() => !open && clue(ev, c.id)}>
                       <span className="t-clue__inner">
+                        {/* premium: a paper evidence card, sealed (dashed amber, "Look") until opened */}
+                        <span className="ps-clue__ic" aria-hidden="true"><Icon name={kind === 'evidence' ? EVIDENCE_ICONS[ci % 3] : CLUE_ICON[kind]} size={20} /></span>
                         <span className="t-clue__back" aria-hidden="true">
                           <span className="t-clue__glyph">{CLUE_GLYPH[kind]}</span>
                           <span className="t-clue__label">{tx(c.label)}</span>
                           <span className="t-clue__hint">{c.text && tx(c.text) ? tx(c.text) : tx(S.tapToLook)}</span>
+                          <span className="ps-clue__look">{tx(S.lookShort)}<Icon name="next" size={14}/></span>
                         </span>
                         <span className="t-clue__face" aria-hidden="true">
                           <span className="t-clue__label">{tx(c.label)}</span>
+                          {open && c.text && text !== c.text && <span className="ps-clue__q">{tx(c.text)}</span>}
                           <span className="t-clue__text">{open ? tx(text) : ''}</span>
                         </span>
                       </span>
@@ -566,7 +581,47 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
       </div>
     );
   } else if (phase === 'explore') {
-    if (untimed) {
+    if (untimed && scenario) {
+      const lookedAt = (id: string) => adv.events.some((e) => e.on === id && sim.done.includes(e.id)) || (adv.puzzle?.id === id && solved);
+      panelBody = (
+        <div className="t-stack--3 ps-panel">
+          <div className="ps-mariam">
+            <Portrait id="teacher" size={48} className="ps-mariam__av" />
+            <div>
+              <p className="ps-thought">{tx(S.exploreTitle)}</p>
+              <p className="ps-hint">{pulsing.length ? tx(S.exploreHint) : tx(S.exploreDone)}</p>
+            </div>
+          </div>
+          <div className="ps-rows ts-chips">
+            {adv.students.map((st) => {
+              const looked = lookedAt(st.id);
+              const needs = pulsing.includes(st.id);
+              return (
+                <button key={st.id} type="button" className={'ps-row' + (looked ? ' is-looked' : '') + (needs ? ' is-new' : '')} data-row={st.id} onClick={() => tapTarget(st.id)}>
+                  <Portrait id={st.id} size={52} className="ps-row__av" />
+                  <span className="ps-row__txt"><b className="ps-row__nm">{tx(st.name)}</b>{st.idle && <span className="ps-row__cue">{tx(st.idle)}</span>}</span>
+                  <span className={'ps-pill' + (looked && !needs ? ' is-done' : '')}>{looked && !needs ? tx(S.lookedInto) : tx(S.lookShort)}</span>
+                </button>
+              );
+            })}
+          </div>
+          {adv.objects.length > 0 && (
+            <div className="ps-objs">
+              {adv.objects.map((o) => (
+                <button key={o.id} type="button" className={'ps-obj' + (pulsing.includes(o.id) ? ' is-new' : '')} data-obj={o.id} onClick={() => tapTarget(o.id)} aria-label={tx(o.label)}>
+                  <Icon name={OBJ_ICON[o.id] ?? 'look'} size={18} />
+                  <span>{S.shortLabel[o.id] ? tx(S.shortLabel[o.id]) : tx(o.label)}</span>
+                  {pulsing.includes(o.id) && <i className="ps-dot" aria-hidden="true" />}
+                </button>
+              ))}
+            </div>
+          )}
+          {scenarioComplete && (
+            <button type="button" className="t-btn t-btn--block ts-scn__continue" onClick={() => { sfx.play('step'); scenario.onDone(sim); }}>{tx(S.continueLesson)}</button>
+          )}
+        </div>
+      );
+    } else if (untimed) {
       panelBody = (
         <div className="t-stack--3">
           <h2 className="ts-h-lg">{tx(S.exploreTitle)}</h2>
@@ -774,6 +829,116 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
         </div>
       </div>
 
+      {scenario ? (() => {
+        // the painted classroom: hub (58vh), focus push-in on a student (46vh), task settle (38vh)
+        const P = plate();
+        const actEv = phase === 'explore' && active ? findEvent(adv, active) : undefined;
+        const it = actEv ? interactionOf(actEv) : undefined;
+        const mode: 'hub' | 'focus' | 'task' = actEv ? (it && it !== 'investigate' && actEv.task ? 'task' : 'focus') : 'hub';
+        const cam = mode === 'hub' ? undefined : cameraOn(P, actEv!.on, mode);
+        const lookedAt = (id: string) => adv.events.some((e) => e.on === id && sim.done.includes(e.id));
+        const unread = adv.students.filter((st) => pulsing.includes(st.id) && !lookedAt(st.id)).map((st) => st.id);
+        const reactOn = phase === 'result' && last ? findEvent(adv, last.event)?.on : undefined;
+        return (
+          <div className={'ts-scene ps-scene is-' + mode + (dim ? ' is-dim' : '')} data-mode={mode}>
+            <PaintedScene camera={cam} breathe={mode === 'hub' && showPins ? unread : []} label={tx(adv.title)}>
+              {(l) => {
+                const clampX = (x: number) => Math.min(l.bw - 56, Math.max(56, x));
+                // the HUD (rail, back, title) floats over the top of the art: tags never go under it
+                const HUD_SAFE = 118;
+                // name tags: over the head (below the chin when the HUD is above it); two tags on one line
+                // slide apart (the stem keeps pointing at the student, and stays under its pill)
+                type Tag = { id: string; x: number; y: number; fx: number; hy: number; below: boolean; half: number };
+                const tags: Tag[] = mode === 'hub' && showPins ? adv.students.flatMap((st) => {
+                  const sp = P.spots[st.id];
+                  if (!sp?.head || !sp.figure) return [];
+                  const head = toPx(P, l, sp.head);
+                  const fx = toPx(P, l, sp.figure).x;
+                  const below = head.y - 0.045 * P.h * l.s - 44 < HUD_SAFE;
+                  const y = below ? head.y + 0.05 * P.h * l.s : head.y - 0.045 * P.h * l.s;
+                  const half = (44 + 9 * tx(st.name).length) / 2; // pill width estimate (dot, padding, ~9 px a glyph)
+                  return [{ id: st.id, x: clampX(fx), y, fx, hy: head.y, below, half }];
+                }) : [];
+                tags.sort((a, b) => a.x - b.x);
+                for (let i = 1; i < tags.length; i++) {
+                  const a = tags[i - 1], b = tags[i];
+                  const gap = b.x - b.half - (a.x + a.half) - 6;
+                  if (gap >= 0 || Math.abs(a.y - b.y) >= 46) continue;
+                  const room = (t: Tag, dir: number) => Math.max(0, Math.min(t.half - 16 - dir * (t.x - t.fx), dir > 0 ? l.bw - 8 - t.half - t.x : t.x - t.half - 8));
+                  const need = -gap;
+                  const left = Math.min(need / 2 + Math.max(0, need / 2 - room(b, 1)), room(a, -1));
+                  a.x -= left;
+                  b.x += Math.min(need - left, room(b, 1));
+                }
+                const tagAt = Object.fromEntries(tags.map((t) => [t.id, t]));
+                // the tags' boxes (pill ~50 px tall above, or below, the anchor): object rings step aside from them
+                const tagBoxes = tags.map((t) => ({ l: t.x - t.half - 4, r: t.x + t.half + 4, t: t.below ? t.y : t.y - 52, b: t.below ? t.y + 52 : t.y }));
+                // each placed ring joins the boxes, so two rings never stack either
+                const placeRing = (x0: number, y0: number) => {
+                  const hit = (cx: number, cy: number) => tagBoxes.find((b) => cx + 24 > b.l && cx - 24 < b.r && cy + 24 > b.t && cy - 24 < b.b);
+                  const fit = (cx: number) => Math.min(l.bw - 26, Math.max(26, cx));
+                  let at = { x: x0, y: y0 };
+                  for (let k = 0; k < 4; k++) {
+                    const b = hit(at.x, at.y);
+                    if (!b) break;
+                    const side = at.x < (b.l + b.r) / 2 ? fit(b.l - 28) : fit(b.r + 28);
+                    const other = at.x < (b.l + b.r) / 2 ? fit(b.r + 28) : fit(b.l - 28);
+                    at = !hit(side, at.y) ? { x: side, y: at.y } : !hit(other, at.y) ? { x: other, y: at.y } : { x: at.x, y: b.b + 28 };
+                  }
+                  tagBoxes.push({ l: at.x - 26, r: at.x + 26, t: at.y - 26, b: at.y + 26 });
+                  return at;
+                };
+                return (
+                  <>
+                    {mode === 'hub' && showPins && adv.students.map((st) => {
+                      const t = tagAt[st.id];
+                      if (!t) return null;
+                      const needs = pulsing.includes(st.id);
+                      const looked = lookedAt(st.id);
+                      return (
+                        <button key={st.id} type="button" className={'t-hot ps-tag' + (t.below ? ' is-below' : '') + (needs ? ' t-hot--needs' : '') + (looked ? ' is-looked' : '') + (reactOn === st.id ? ' is-react' : '')}
+                          data-target={st.id} data-fx={Math.round(t.fx)} data-hy={Math.round(t.hy)}
+                          style={{ left: t.x, top: t.y }} onClick={() => tapTarget(st.id)} aria-label={tx(st.name) + (needs ? ', ' + tx(S.lookCloser) : '')}>
+                          <span className="ps-tag__pill glass"><b className="ps-tag__dot" aria-hidden="true" />{tx(st.name)}</span>
+                          <i className="ps-tag__stem" aria-hidden="true" style={{ left: `calc(50% + ${Math.round(t.fx - t.x)}px)` }} />
+                        </button>
+                      );
+                    })}
+                    {mode === 'hub' && showPins && adv.objects.map((o) => {
+                      const sp = P.spots[o.id];
+                      if (!sp?.at) return null;
+                      const at0 = toPx(P, l, sp.at);
+                      const at = placeRing(Math.min(l.bw - 26, Math.max(26, at0.x)), Math.max(HUD_SAFE + 24, at0.y));
+                      const needs = pulsing.includes(o.id);
+                      return (
+                        <button key={o.id} type="button" className={'t-hot t-hot--object ps-ring' + (needs ? ' t-hot--needs' : '')} data-target={o.id}
+                          style={{ left: at.x, top: at.y }} onClick={() => tapTarget(o.id)} aria-label={tx(o.label) + (needs ? ', ' + tx(S.lookCloser) : '')}>
+                          <span className="ps-ring__in glass"><Icon name={OBJ_ICON[o.id] ?? 'look'} size={18} /></span>
+                          {needs && <i className="ps-dot" aria-hidden="true" />}
+                        </button>
+                      );
+                    })}
+                    {/* the open event's line: a glass caption low on the art (mock 04), clear of the title HUD and the faces */}
+                    {actEv && <div className="ps-say glass">{tx(actEv.line)}</div>}
+                    {phase === 'result' && last && reactOn && (() => {
+                      const sp = P.spots[reactOn];
+                      const pt = sp?.head ?? sp?.at;
+                      if (!pt) return null;
+                      const h = toPx(P, l, pt);
+                      const body = tx(last.outcome.body);
+                      const m = body.search(/[.!?؟…](\s|$)/);
+                      const line = m > 0 && m < body.length - 1 ? body.slice(0, m + 1) : body;
+                      return <div className={'ts-moment ps-moment ts-moment--' + last.outcome.tone} data-moment={reactOn} key={last.at}
+                        style={{ left: clampX(h.x), top: Math.max(HUD_SAFE + 64, h.y - 12) }}>{line}</div>;
+                    })()}
+                  </>
+                );
+              }}
+            </PaintedScene>
+            <span className="ps-scene__sr" aria-live="polite">{reactOn ? tx(adv.title) : ''}</span>
+          </div>
+        );
+      })() : (
       <div className={'ts-scene' + (dim ? ' is-dim' : '')}>
         <ClassScene label={tx(adv.title)} lit={activeOn ? [activeOn] : []}
           moods={Object.fromEntries(adv.students.map((st) => [st.id, band(sim.students[st.id]) as Mood]))}
@@ -852,6 +1017,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
         })}
         {!scenario && tray}
       </div>
+      )}
 
       <div className="ts-dock" ref={panel}>{scenario && tray && <div className="ts-uni-tray">{tray}</div>}{panelBody}</div>
       {replaying && phase === 'mission' && <p className="ts-note">{tx(S.replayNote)}</p>}

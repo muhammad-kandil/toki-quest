@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocale } from '../../i18n/LocaleContext';
 import { S, fmt } from '../strings';
-import { ClassScene, PlannerShot } from './ClassScene';
+import { PaintedScene, cameraOn, plate, toPx, type Camera } from './PaintedScene';
 import type { OpeningShot, Universe, UniverseEnding } from '../types';
 import type { Text } from '../../i18n/types';
 
@@ -55,6 +55,8 @@ function useSteps(lengths: number[], key: string): number {
 
 interface FrameProps {
   kind: 'opening' | 'ending' | 'morning';
+  /** Into an ending: an amber (or, for END-B, a cooler) light wipe. */
+  wipe?: 'amber' | 'cool';
   segments: { id: string; seconds: number }[];
   index: number;
   still: boolean;
@@ -66,7 +68,7 @@ interface FrameProps {
   data?: Record<string, string>;
 }
 
-function FilmFrame({ kind, segments, index, still, speed, stage, tray, onSkip, onNext, data }: FrameProps) {
+function FilmFrame({ kind, wipe, segments, index, still, speed, stage, tray, onSkip, onNext, data }: FrameProps) {
   const { tx } = useLocale();
   const total = segments.reduce((n, s) => n + s.seconds, 0);
   return (
@@ -86,6 +88,7 @@ function FilmFrame({ kind, segments, index, still, speed, stage, tray, onSkip, o
       {/* tap the scene to move on (the tray's › does the same) */}
       <div className="ts-cine__stage" onClick={onNext ?? undefined}>
         <div className="ts-cine__shot" key={segments[index]?.id + ':' + index}>{stage}</div>
+        {wipe && <i className={'ps-wipe ps-wipe--' + wipe} aria-hidden="true" />}
       </div>
       <div className="ts-cine__tray" aria-live="polite">
         {tray}
@@ -98,6 +101,42 @@ function FilmFrame({ kind, segments, index, still, speed, stage, tray, onSkip, o
 const Line = ({ who, text, note, now = true }: { who: string; text: string; note?: string; now?: boolean }) => (
   <p className={'ts-cine__line' + (now ? ' is-now' : '')}><b className="ts-cine__who">{who}</b>{note && <i className="ts-cine__note"> ({note})</i>} {text}</p>
 );
+
+/* ---------------- painted film stage (premium: full bleed, the plate is the hero) ---------------- */
+
+interface FilmTagSpec { id: string; name?: string; dots?: boolean }
+function FilmPlate({ camera, kb, seconds, breathe = [], tags = [], think = false, plan = false, label }: {
+  camera?: Camera; kb?: 'push5' | 'push135' | 'pull' | 'drift2'; seconds?: number; breathe?: string[]; tags?: FilmTagSpec[]; think?: boolean; plan?: boolean; label: string;
+}) {
+  return (
+    <PaintedScene camera={camera} breathe={breathe} drift={false} kb={kb} kbSeconds={seconds} label={label} className="ps--film">
+      {(l, p) => (
+        <>
+          {tags.map((t) => {
+            const sp = p.spots[t.id];
+            if (!sp?.head) return null;
+            const h = toPx(p, l, sp.head);
+            return (
+              <span key={t.id} className="ps-tag ps-tag--film" data-film-tag={t.id} style={{ left: Math.min(l.bw - 56, Math.max(56, h.x)), top: h.y - 10 }}>
+                <span className="ps-tag__pill glass">{t.dots ? <span className="ps-dots" aria-hidden="true"><b /><b /><b /></span> : <><b className="ps-tag__dot" />{t.name}</>}</span>
+                <i className="ps-tag__stem" />
+              </span>
+            );
+          })}
+          {think && p.spots.teacher?.head && (() => {
+            const h = toPx(p, l, p.spots.teacher.head!);
+            return <span className="ps-motes" aria-hidden="true" style={{ left: h.x + 28, top: h.y - 34 }}><b /><b /><b /></span>;
+          })()}
+          {plan && p.spots.board?.at && (() => {
+            const b = toPx(p, l, p.spots.board.at!);
+            return <span className="ps-plan" data-plan="1" aria-hidden="true" style={{ left: b.x, top: b.y }}><i /><i /><i /></span>;
+          })()}
+        </>
+      )}
+    </PaintedScene>
+  );
+}
+const P = () => plate();
 
 /* ---------------- opening ---------------- */
 
@@ -131,27 +170,27 @@ export function OpeningFilm({ universe: U, still, onDone }: { universe: Universe
   let tray: ReactNode;
   switch (beat.id) {
     case 'OPEN-01':
-      stage = <ClassScene people={false} boardOn camera="push5" seconds={beat.seconds / speed} label={label(first)} />;
+      stage = <FilmPlate kb="push5" seconds={beat.seconds / speed} label={label(first)} />;
       break;
     case 'OPEN-02':
-      stage = <ClassScene lit={[order[sub]]} label={label(first)} />;
+      stage = <FilmPlate breathe={[order[sub]]} tags={[{ id: order[sub], name: name(order[sub]) }]} label={label(first)} />;
       break;
     case 'OPEN-03':
-      stage = <ClassScene speaker={lines[sub]?.who ?? null} label={label(first)} />;
+      stage = <FilmPlate tags={lines[sub]?.who ? [{ id: lines[sub].who!, dots: true }] : []} breathe={lines[sub]?.who ? [lines[sub].who!] : []} label={label(first)} />;
       tray = lines.slice(0, sub + 1).map((l, k) => <Line key={k} who={name(l.who)} text={tx(l.line!)} now={k === sub} />);
       break;
     case 'OPEN-04':
-      stage = <ClassScene thinking camera="push135" seconds={beat.seconds / speed} label={label(first)} />;
+      stage = <FilmPlate think camera={cameraOn(P(), 'teacher', 'focus') && { ...cameraOn(P(), 'teacher', 'focus')!, zoom: 1.35 }} label={label(first)} />;
       tray = first.narration && (first.speaker
         ? <Line who={tx(first.speaker)} text={tx(first.narration)} />
         : <Line who={tx(S.teacherName)} note={tx(S.thinking)} text={tx(first.narration)} />);
       break;
     case 'OPEN-05':
-      stage = <ClassScene pulse={order} camera="settle" seconds={Math.min(2, beat.seconds / speed)} label={label(first)} />;
+      stage = <FilmPlate breathe={order} tags={order.map((id) => ({ id, name: name(id) }))} label={label(first)} />;
       tray = first.narration && <Line who={tx(S.prompt)} text={tx(first.narration)} />;
       break;
     default:
-      stage = <ClassScene label={label(first)} />;
+      stage = <FilmPlate label={label(first)} />;
   }
   if (!tray) {
     tray = beat.shots.map((sh, k) => (sh.line
@@ -167,7 +206,7 @@ export function OpeningFilm({ universe: U, still, onDone }: { universe: Universe
 /* ---------------- next morning (sessions after the first) ---------------- */
 
 /** One short beat: yesterday's plan pinned on the board, the student who still needs help highlighted. */
-export function NextMorningFilm({ line, highlight, still, onDone }: { line: Text; highlight?: string; still: boolean; onDone: () => void }) {
+export function NextMorningFilm({ line, highlight, highlightName, still, onDone }: { line: Text; highlight?: string; highlightName?: Text; still: boolean; onDone: () => void }) {
   const { tx } = useLocale();
   const speed = useRef(filmSpeed()).current;
   const seconds = 6;
@@ -179,7 +218,7 @@ export function NextMorningFilm({ line, highlight, still, onDone }: { line: Text
   }, [speed]);
   return (
     <FilmFrame kind="morning" segments={[{ id: 'MORNING', seconds }]} index={0} still={still} speed={speed}
-      stage={<ClassScene board="plan" lit={highlight ? [highlight] : []} camera="settle" seconds={2} label={tx(S.universeName)} />}
+      stage={<FilmPlate plan breathe={highlight ? [highlight] : []} tags={highlight ? [{ id: highlight, name: highlightName ? tx(highlightName) : highlight }] : []} label={tx(S.universeName)} />}
       tray={<><span className="t-eyebrow ts-cine__eyebrow">{tx(S.nextMorning)}</span><Line who={tx(S.narrator)} text={tx(line)} /></>}
       onSkip={onDone} onNext={onDone} data={{ 'data-highlight': highlight ?? '' }} />
   );
@@ -199,12 +238,13 @@ export function EndingFilm({ ending, order, eligible, still, onDone }: { ending:
   }, [seconds, speed]);
   const label = tx(ending.title);
   const s = seconds / speed;
-  const stage = ending.id === 'END-B' ? <PlannerShot label={label} />
-    : ending.id === 'END-D' ? <ClassScene board="evidence" group lit={['ahmed', 'sara']} label={label} />
-      : ending.id === 'END-C' ? <ClassScene camera="drift" seconds={s} lit={['ahmed', 'sara']} label={label} />
-        : <ClassScene camera="pull" teacherWalk seconds={s} label={label} />;
+  // END-B close on Ms. Mariam (a quieter, cooler resolve); END-D wide, the room at work; END-C drift to the pair; END-A pull back
+  const stage = ending.id === 'END-B' ? <FilmPlate camera={cameraOn(P(), 'teacher', 'focus')} plan label={label} />
+    : ending.id === 'END-D' ? <FilmPlate kb="push5" seconds={s} breathe={['ahmed', 'sara', 'omar']} label={label} />
+      : ending.id === 'END-C' ? <FilmPlate kb="drift2" seconds={s} camera={{ zoom: 1.3, focal: { x: 32, y: 58 } }} breathe={['ahmed', 'sara']} label={label} />
+        : <FilmPlate kb="pull" seconds={s} label={label} />;
   return (
-    <FilmFrame kind="ending" segments={[{ id: ending.id, seconds }]} index={0} still={still} speed={speed} stage={stage}
+    <FilmFrame kind={'ending' as const} wipe={ending.id === 'END-B' ? 'cool' : 'amber'} segments={[{ id: ending.id, seconds }]} index={0} still={still} speed={speed} stage={stage}
       tray={<><span className="t-eyebrow ts-cine__eyebrow">{tx(S.endingFilm)} · {tx(ending.title)}</span><Line who={tx(S.narrator)} text={tx(ending.narration)} /></>}
       onSkip={onDone} onNext={onDone} data={{ 'data-ending': ending.id, 'data-order': order.join(','), 'data-eligible': eligible.join(',') }} />
   );

@@ -12,6 +12,24 @@ import { NoteIcon, asset, useToast } from '../ui';
 import type { Adventure, Location, LocationKind } from '../types';
 import type { Screen } from '../TeacherApp';
 import { LangToggle } from './TitleScreen';
+import { Portrait } from '../components/PaintedScene';
+import { Icon } from '../icons';
+
+/** Premium pins carry an icon (icons.tsx) in a light glass pill. */
+/**
+ * Premium pin slots in the band between the HUD and the sheet: one pin per row,
+ * alternating sides, so the pills never overlap at 320 px (left/right are
+ * mirrored in Arabic). y is a fraction of the band.
+ */
+const SLOT: Partial<Record<LocationKind, { x: number; y: number; side: 'start' | 'end' | 'mid' }>> = {
+  library: { x: 3, y: 0, side: 'start' },
+  staffroom: { x: 97, y: 0.12, side: 'end' },
+  classroom: { x: 50, y: 0.4, side: 'mid' },
+  community: { x: 3, y: 0.69, side: 'start' },
+  shop: { x: 97, y: 1, side: 'end' },
+};
+
+const KIND_ICON: Record<LocationKind, string> = { classroom: 'classroom', staffroom: 'staffroom', library: 'library', community: 'community', office: 'office', yard: 'map', shop: 'store' };
 
 declare const __TEACHER_CAMPUS_ART__: boolean;
 const HAS_CAMPUS_ART = typeof __TEACHER_CAMPUS_ART__ !== 'undefined' && __TEACHER_CAMPUS_ART__;
@@ -31,8 +49,6 @@ function pinState(loc: Location, save: GameSave, next?: Adventure): PinState {
   return 'locked';
 }
 
-const KIND_GLYPH: Record<LocationKind, string> = { classroom: '✎', staffroom: '◆', library: '❒', community: '✉', office: '★', yard: '❀', shop: '⌂' };
-
 /** Ms. Mariam's outfit colour (shop) for her portrait ring. */
 export function mariamRing(save: GameSave): string | undefined {
   const it = save.placed.mariam ? shopItem(save.placed.mariam) : undefined;
@@ -45,7 +61,7 @@ const UNIVERSE_KINDS: LocationKind[] = ['staffroom', 'library', 'community', 'sh
 export function CampusScreen({ save, ustate, go, onSession, onCoach, onReset }: {
   save: GameSave; ustate: UState; go: (s: Screen) => void; onSession: () => void; onCoach: () => void; onReset: () => void;
 }) {
-  const { tx } = useLocale();
+  const { tx, dir } = useLocale();
   const toast = useToast();
   const [settings, setSettings] = useState(false);
   const next = undefined as Adventure | undefined;
@@ -81,37 +97,48 @@ export function CampusScreen({ save, ustate, go, onSession, onCoach, onReset }: 
     }
   };
 
-  const initial = (save.playerName || 'M').trim().charAt(0).toUpperCase();
   const ring = mariamRing(save);
 
+  const classTxt = tx(classLine() ?? S.gradeSeven);
+  const library = locs.find((l) => l.kind === 'library');
+  const shop = locs.find((l) => l.kind === 'shop');
   return (
-    <main className="ts-campus">
+    <main className="ts-campus ps-campus">
       <div className="ts-map">
         <div className="ts-map__frame">
-          {HAS_CAMPUS_ART
-            ? <img className="ts-map__art" src={asset('art/campus.jpg')} alt="" />
-            : <FallbackCampus locs={locs} />}
-          {locs.map((l) => {
-            const st: PinState = l.kind === 'classroom' ? 'next' : pinState(l, save, next);
-            const cls = 't-pin' + (st === 'next' ? ' t-pin--next' : st === 'done' ? ' t-pin--done' : st === 'locked' ? ' t-pin--locked' : '')
-              + (st === 'next' && !pulse ? ' ts-pin--still' : '') + (l.x < 16 ? ' ts-pin--start' : l.x > 84 ? ' ts-pin--end' : '');
-            return (
-              <button key={l.id} type="button" className={cls} data-loc={l.id} data-state={st}
-                style={{ left: l.x + '%', top: l.y + '%' }} onClick={() => open(l)} aria-disabled={st === 'locked' || undefined}
-                aria-label={tx(l.name) + (st === 'locked' ? `, ${tx(S.locked)}` : st === 'next' ? `, ${tx(S.nextLesson)}` : st === 'done' ? `, ${tx(S.done)}` : '')}>
-                <span className="t-pin__head" aria-hidden="true">{KIND_GLYPH[l.kind]}</span>
-                {st === 'locked' && <span className="t-pin__badge t-pin__badge--lock" aria-hidden="true" />}
-                {st === 'done' && <span className="t-pin__badge" aria-hidden="true">✓</span>}
-                <span className="t-pin__label">{l.kind === 'classroom' ? tx(S.classroomPin) : tx(l.name)}</span>
-                {st === 'next' && <span className="t-pin__flag">{ustate.inSession ? tx(S.resumeFlag) : fmt(tx(S.sessionN), { n: ustate.session })}</span>}
-              </button>
-            );
-          })}
-          {firstClass && decor.length > 0 && (
-            <div className="ts-map__decor" style={{ left: firstClass.x + '%', top: firstClass.y + '%' }} aria-hidden="true">
-              {decor.map((d) => <span key={d!.id}>{d!.icon}</span>)}
-            </div>
-          )}
+          {/* painted campus: the commissioned plate when it lands, the painted stand-in until then (no Toki) */}
+          <img className="ts-map__art" src={asset(HAS_CAMPUS_ART ? 'art/campus.jpg' : 'art/map/background.jpg')} alt="" />
+          <div className="ps-campus__dusk" aria-hidden="true" />
+          {!HAS_CAMPUS_ART && <span className="ps__standin ps-campus__standin" aria-hidden="true">stand-in art</span>}
+          <div className="ps-pins">
+            {locs.map((l) => {
+              const st: PinState = l.kind === 'classroom' ? 'next' : pinState(l, save, next);
+              const slot = SLOT[l.kind];
+              const rtl = dir === 'rtl';
+              const x = slot ? (rtl ? 100 - slot.x : slot.x) : l.x;
+              const edge = slot ? (slot.side === 'mid' ? '' : (slot.side === 'start') !== rtl ? ' ps-pin--left' : ' ps-pin--right') : '';
+              const cls = 't-pin ps-pin' + (st === 'next' ? ' t-pin--next' : st === 'done' ? ' t-pin--done' : st === 'locked' ? ' t-pin--locked' : '')
+                + (st === 'next' && !pulse ? ' ts-pin--still' : '') + edge;
+              return (
+                <button key={l.id} type="button" className={cls} data-loc={l.id} data-state={st}
+                  style={{ left: x + '%', top: (slot ? slot.y * 100 : l.y) + '%' }} onClick={() => open(l)} aria-disabled={st === 'locked' || undefined}
+                  aria-label={tx(l.name) + (st === 'locked' ? `, ${tx(S.locked)}` : st === 'next' ? `, ${tx(S.nextLesson)}` : st === 'done' ? `, ${tx(S.done)}` : '')}>
+                  <span className="ps-pin__pill">
+                    <span className="t-pin__head ps-pin__ic" aria-hidden="true"><Icon name={KIND_ICON[l.kind]} size={18} /></span>
+                    <span className="t-pin__label">{tx(l.name)}</span>
+                    {l.kind === 'staffroom' && <span className="ps-pin__n t-num">{save.toolkit.length}/{resources().length}</span>}
+                    {st === 'next' && <span className="t-pin__flag">{ustate.inSession ? tx(S.resumeFlag) : tx(S.nextShort)}</span>}
+                  </span>
+                  <i className="ps-pin__stem" aria-hidden="true" />
+                </button>
+              );
+            })}
+            {firstClass && decor.length > 0 && (
+              <div className="ts-map__decor" style={{ left: firstClass.x + '%', top: firstClass.y + '%' }} aria-hidden="true">
+                {decor.map((d) => <span key={d!.id}>{d!.icon}</span>)}
+              </div>
+            )}
+          </div>
           {TOKI_IN_TEACHER_GAME && (
             <div className="ts-map__toki">
               <img src={skin.image} alt={tx(skin.label)} />
@@ -120,55 +147,53 @@ export function CampusScreen({ save, ustate, go, onSession, onCoach, onReset }: 
           )}
         </div>
 
-        {/* HUD: top rows */}
-        <div className="ts-hud-top">
-          <div className="ts-hud-line">
-            <div className="t-hud-card t-hud-card--pill ts-classes">
-              <span className="ts-classes__label">{tx(S.universeName)}</span>
-              <span className="t-chip t-chip--dot t-chip--insight">{fmt(tx(S.sessionN), { n: ustate.session })}</span>
-            </div>
-            <button type="button" className="t-btn t-btn--icon ts-settings-btn" aria-label={tx(S.settings)} onClick={() => { sfx.play('tap'); setSettings(true); }}>⚙</button>
-          </div>
-          <div className="ts-hud-line">
-            <button type="button" className="t-hud-card t-hud-card--pill ts-toolkit-btn" onClick={() => { sfx.play('tap'); go('staffroom'); }}>
-              <span className="ts-disc" aria-hidden="true">◆</span>
-              <span className="ts-toolkit__long">{tx(S.toolkit)} · <span className="t-num">{fmt(tx(S.toolkitFound), { n: save.toolkit.length })}</span></span>
-              <span className="ts-toolkit__short t-num" aria-label={tx(S.toolkit)}>{save.toolkit.length}/{resources().length}</span>
-            </button>
-            <span className="ts-hud-end">
-              {ENABLE_CUSTOMISATION && (
-                <button type="button" className="t-pass-btn ts-pass-btn" onClick={() => { sfx.play('tap'); go('pass'); }}>
-                  ▲ {tx(S.termPass)} <span className="t-num">{save.pass.stage}/{tp.stages.length}</span>
-                </button>
-              )}
-              {ENABLE_CUSTOMISATION && (
-                <span className={'t-notes-chip ts-notes' + (gain ? ' t-notes-chip--gain' : '')} aria-label={fmt(tx(S.notesAria), { n: save.notes })}>
-                  <NoteIcon /><span className="t-num">{save.notes}</span>
-                </span>
-              )}
-            </span>
-          </div>
-        </div>
-
-        {/* HUD: bottom cards */}
-        <div className="ts-hud-bottom">
-          <div className="t-hud-card ts-teacher">
-            <span className="t-portrait ts-portrait" style={ring ? { borderColor: ring } : undefined} aria-hidden="true">
-              {initial}{acc && <i className="ts-portrait__acc">{acc.icon}</i>}
+        {/* HUD top: Ms. Mariam's glass card, the Term Pass ring, settings */}
+        <div className="ts-hud-top ps-campus__top">
+          <div className="ts-teacher ps-campus__me glass">
+            <span className="ps-campus__face" style={ring ? { borderColor: ring } : undefined}>
+              <Portrait id="teacher" size={44} />{acc && <i className="ts-portrait__acc">{acc.icon}</i>}
             </span>
             <span className="ts-teacher__txt">
-              <strong className="ts-teacher__name">{save.playerName || tx(S.teacher)}</strong>
-              <span className="ts-teacher__meta">{tx(classLine() ?? S.gradeSeven)}</span>
-              <span className="ts-teacher__meta">{fmt(tx(S.toolkitFound), { n: save.toolkit.length })}</span>
+              <strong className="ts-teacher__name">{save.playerName || tx(S.teacherName)}</strong>
+              <span className="ts-teacher__meta">{classTxt}</span>
             </span>
           </div>
-          <div className="t-hud-card ts-clock">
-            <span className="t-eyebrow">{tx(classLine() ?? S.gradeSeven)}</span>
-            <span className="ts-clock__day t-num">{fmt(tx(S.sessionN), { n: ustate.session })}</span>
-            <span className="ts-clock__period">
-              {(['launch', 'facilitate', 'extend'] as const).map((p) => <i key={p} className={ustate.inSession && p === ustate.phase ? 'is-on' : ''} />)}
-              {ustate.inSession ? tx(S.stageShort[ustate.phase]) : (ustate.history.length === 1 ? tx(S.sessionsDoneOne) : fmt(tx(S.sessionsDone), { n: ustate.history.length }))}
+          {ENABLE_CUSTOMISATION && (
+            <button type="button" className="ts-pass-btn ps-round glass" aria-label={tx(S.termPass)} onClick={() => { sfx.play('tap'); go('pass'); }}
+              style={{ backgroundImage: `conic-gradient(var(--p-amber) ${Math.round((360 * save.pass.stage) / Math.max(1, tp.stages.length))}deg, rgba(255,255,255,0.16) 0)` }}>
+              <span className="ps-round__in"><Icon name="pass" size={20} /><small className="t-num">{save.pass.stage}/{tp.stages.length}</small></span>
+            </button>
+          )}
+          <button type="button" className="ts-settings-btn ps-round glass" aria-label={tx(S.settings)} onClick={() => { sfx.play('tap'); setSettings(true); }}>
+            <span className="ps-round__in"><Icon name="settings" size={20} /></span>
+          </button>
+        </div>
+
+        {/* bottom sheet: the next lesson, one primary, three quiet places */}
+        <div className="ts-hud-bottom ps-sheet">
+          <div className="ps-sheet__head">
+            <Portrait id="sara" size={60} className="ps-sheet__art" />
+            <span className="ps-sheet__txt">
+              <span className="ps-sheet__eyebrow">{ustate.inSession ? tx(S.resumeFlag) : tx(S.nextLesson)} · <span className="ts-clock__day">{fmt(tx(S.sessionN), { n: ustate.session })}</span></span>
+              <strong className="ps-sheet__title">{tx(S.universeName)}</strong>
+              <span className="ps-sheet__meta">{classTxt} · {ustate.inSession ? tx(S.stageShort[ustate.phase]) : (ustate.history.length === 1 ? tx(S.sessionsDoneOne) : fmt(tx(S.sessionsDone), { n: ustate.history.length }))}</span>
             </span>
+          </div>
+          <button type="button" className="t-btn t-btn--block ps-sheet__enter" onClick={() => { sfx.play('tap'); onSession(); }}>
+            {ustate.inSession ? tx(S.resume) : fmt(tx(S.enterClass), { c: room ? tx(room.name) : tx(S.classroomPin) })}<Icon name="next" size={18} />
+          </button>
+          <div className="ps-sheet__row">
+            <button type="button" className="ts-toolkit-btn ps-sheet__btn" onClick={() => { sfx.play('tap'); go('staffroom'); }}>
+              <Icon name="toolkit" size={18} /><span className="ts-toolkit__long">{tx(S.toolkit)} </span><span className="ts-toolkit__short t-num">{save.toolkit.length}/{resources().length}</span>
+            </button>
+            {library && <button type="button" className="ps-sheet__btn" data-go="library" onClick={() => open(library)}><Icon name="notebook" size={18} /><span>{tx(library.name)}</span></button>}
+            {shop && (
+              <button type="button" className={'ps-sheet__btn' + (ENABLE_CUSTOMISATION ? ' ts-notes' : '')} data-go="shop" onClick={() => open(shop)}
+                aria-label={tx(shop.name) + (ENABLE_CUSTOMISATION ? ', ' + fmt(tx(S.notesAria), { n: save.notes }) : '')}>
+                <Icon name="store" size={18} /><span>{tx(S.storeShort)}</span>
+                {ENABLE_CUSTOMISATION && <span className={'ps-sheet__notes t-num' + (gain ? ' t-notes-chip--gain' : '')} aria-hidden="true"><NoteIcon />{save.notes}</span>}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -209,54 +234,5 @@ function Settings({ onClose, onCoach, onReset, onA11y }: { onClose: () => void; 
         </div>
       </div>
     </div>
-  );
-}
-
-/** Clean SVG campus used until public/art/campus.jpg exists: a lawn, paths, and a building under each pin. */
-function FallbackCampus({ locs }: { locs: Location[] }) {
-  const W = 300, H = 400;
-  const bld = (l: Location) => {
-    const x = (l.x / 100) * W, y = (l.y / 100) * H + 6;
-    const roof = l.kind === 'library' ? 'var(--t-blue)' : l.kind === 'office' ? 'var(--t-rose)' : l.kind === 'staffroom' ? 'var(--t-orange)' : l.kind === 'community' ? 'var(--t-teal)' : l.kind === 'shop' ? 'var(--t-gold)' : 'var(--t-indigo)';
-    if (l.kind === 'yard') {
-      return (
-        <g key={l.id}>
-          <rect x={x - 50} y={y - 20} width="100" height="44" rx="6" fill="var(--t-teal)" opacity=".4" />
-          <circle cx={x} cy={y + 2} r="10" fill="none" stroke="var(--t-panel)" strokeWidth="2" />
-          <line x1={x} y1={y - 20} x2={x} y2={y + 24} stroke="var(--t-panel)" strokeWidth="2" />
-        </g>
-      );
-    }
-    if (l.kind === 'community') {
-      return (
-        <g key={l.id}>
-          <rect x={x - 3} y={y} width="6" height="22" fill="var(--t-muted)" />
-          <rect x={x - 22} y={y - 4} width="44" height="20" rx="3" fill="var(--t-panel)" stroke={roof} strokeWidth="3" />
-        </g>
-      );
-    }
-    return (
-      <g key={l.id}>
-        <ellipse cx={x} cy={y + 30} rx="40" ry="6" fill="var(--t-ground-shadow)" />
-        <path d={`M${x - 34} ${y + 30} L${x - 34} ${y + 4} L${x} ${y - 8} L${x + 34} ${y + 4} L${x + 34} ${y + 30} Z`} fill="var(--t-panel)" stroke="var(--t-line-2)" strokeWidth="2" />
-        <path d={`M${x - 40} ${y + 6} L${x} ${y - 12} L${x + 40} ${y + 6}`} fill="none" stroke={roof} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-        <rect x={x - 24} y={y + 10} width="12" height="9" rx="1.5" fill="var(--t-blue)" opacity=".55" />
-        <rect x={x + 12} y={y + 10} width="12" height="9" rx="1.5" fill="var(--t-blue)" opacity=".55" />
-        <rect x={x - 5} y={y + 16} width="10" height="14" rx="1.5" fill={roof} opacity=".85" />
-      </g>
-    );
-  };
-  return (
-    <svg className="ts-map__svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width={W} height={H} fill="var(--t-bg)" />
-      <rect y="30" width={W} height={H - 30} fill="var(--t-teal-soft)" />
-      <path d={`M150 30 L150 ${H}`} stroke="var(--t-bg-2)" strokeWidth="18" />
-      <path d="M10 200 L290 200" stroke="var(--t-bg-2)" strokeWidth="14" />
-      <path d="M30 300 L270 300" stroke="var(--t-bg-2)" strokeWidth="10" />
-      {[[18, 120], [282, 150], [24, 360], [284, 250], [120, 386]].map(([x, y], i) => (
-        <g key={i}><circle cx={x} cy={y} r="12" fill="var(--t-teal)" opacity=".6" /><rect x={x - 1.5} y={y + 8} width="3" height="8" fill="var(--t-muted)" /></g>
-      ))}
-      {locs.map(bld)}
-    </svg>
   );
 }

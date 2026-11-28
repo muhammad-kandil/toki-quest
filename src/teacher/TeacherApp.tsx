@@ -32,6 +32,7 @@ import { ShopScreen } from './screens/ShopScreen';
 import { AccessibilityScreen } from './screens/AccessibilityScreen';
 import './theme.css';
 import './teacher.css';
+import './premium.css';
 
 const SessionScreen = lazy(() => import('./screens/SessionScreen'));
 
@@ -237,7 +238,8 @@ export default function TeacherApp() {
   return (
     <LocaleProvider lang={lang} onChange={setLang}>
       {/* the toast lives inside the app root so the theme tokens (colours, z-index, safe area) apply */}
-      <div className={cls} data-screen={screen}>
+      {/* premium is the default skin (docs/design/premium/STYLE_GUIDE.md) */}
+      <div className={cls} data-screen={screen} data-skin="premium" data-lang={lang}>
         <ToastProvider>{body}</ToastProvider>
       </div>
     </LocaleProvider>

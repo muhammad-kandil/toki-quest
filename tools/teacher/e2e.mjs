@@ -201,9 +201,20 @@ async function closeSession(page, { skip = true, shotName } = {}) {
   if (skip) await page.click('.ts-cine--ending .ts-cine__skip');
   await page.waitForSelector('.ts-endcard', { timeout: 20000 });
   check(await count(page, '.ts-endcard .ts-end__new') === 1 && await count(page, '.ts-endcard .ts-end__replay') === 1, 'end card: Play a new session / Replay this session');
-  check(await count(page, '.ts-endcard .ts-endcard__carries') === 1 && await count(page, '.ts-endcard .t-xp') === 1 && await count(page, '.ts-endcard__tools') === 1, 'end card: what carries forward, XP, tools discovered');
+  check(await count(page, '.ts-endcard .ts-endcard__carries') === 1 && await count(page, '.ts-endcard .ps-stats .ts-endcard__xp') === 1 && await count(page, '.ts-endcard__tools') === 1, 'end card: what carries forward, XP, tools discovered');
+  // premium end card (mock 08): the ending plate as a header band, the seal on the seam, stats in one card
+  const stats = await page.evaluate(() => {
+    const c = document.querySelector('.ts-endcard');
+    const band = document.querySelector('.ps-endband .ps__img'), seal = c.querySelector('.ps-seal');
+    const read = c.querySelector('[data-read] b'), tools = c.querySelector('[data-tools]');
+    const bb = document.querySelector('.ps-endband').getBoundingClientRect(), sb = seal.getBoundingClientRect(), cb = c.getBoundingClientRect();
+    // the seal sits on the seam: it reaches up out of the paper card into the painted band
+    return { band: !!band && /scenes\//.test(getComputedStyle(band).backgroundImage), seam: sb.top < cb.top && sb.bottom > cb.top && sb.top < bb.bottom, read: read && read.textContent, tools: tools && tools.getAttribute('data-tools') };
+  });
+  check(stats.band && stats.seam, 'end card: painted header band with the seal on the seam');
+  check(/^[1-3]\/3$/.test(stats.read || '') && stats.tools !== null, `end card stats: XP, students read (${stats.read}), tools found (${stats.tools})`);
   await page.waitForSelector('.ts-closing__actions');
-  const xpText = await page.locator('.ts-endcard .t-xp').innerText();
+  const xpText = await page.locator('.ts-endcard .ts-endcard__xp').innerText();
   check(/\+[1-9]\d*/.test(xpText.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))), `end card XP for the session: ${xpText}`);
   if (played === 'END-D' && eligible.split(',').includes('END-C')) {
     check(await count(page, '.ts-endcard__also[data-also="END-C"]') === 1, 'END-C offered after END-D (peer help held)');
@@ -246,11 +257,12 @@ async function run(lang) {
   check(hl === lang && dir === (lang === 'ar' ? 'rtl' : 'ltr'), `html lang/dir = ${hl}/${dir}`);
   // start screen (prototype)
   check(await count(page, '.ts-start__continue') === 1 && await count(page, '.ts-start__new') === 1 && await count(page, '.ts-start__seed summary') === 1, 'start: Continue / Start a new lesson / QA seed');
-  check(await count(page, '.ts-kit__item') === 13 && await count(page, '.ts-kit__item[data-found="1"]') === 0, 'start: Alef toolkit 0/13, all locked');
+  check(await count(page, '.ts-kit__item') === 0 && await count(page, '.ps-start__title') === 1 && await count(page, '.ps-start__title em') === 1, 'start (mock 01): one serif title, amber italic last word, no toolkit grid');
   check(/(^|\s)0 /.test(await page.locator('.ts-start__across').innerText()), 'start: across all sessions starts at 0 XP');
-  check(await count(page, '.ts-start__scene svg.ts-cls__svg') === 1 && await count(page, 'img, [style*="classroom.jpg"]') === 0, 'start: vector classroom, no painted picture');
-  const bg = await page.locator('.ts-start__continue').evaluate((el) => getComputedStyle(el).backgroundColor);
-  check(bg === 'rgb(75, 42, 140)', `start: primary button is Alef purple (${bg})`);
+  check(await count(page, '.ps-start__art .ps .ps__img') === 1, 'start: full-bleed painted plate');
+  check(await noToki(page), 'start: no Toki anywhere');
+  const [cbg, nbox, cbox] = await Promise.all([page.locator('.ts-start__continue').evaluate((el) => getComputedStyle(el).backgroundImage), page.locator('.ts-start__new').boundingBox(), page.locator('.ts-start__continue').boundingBox()]);
+  check(/gradient/.test(cbg) && cbox.height >= 44 && nbox.height >= 44, 'start: paper primary + glass secondary, both ≥44 px');
   await shot('00-start');
   await page.click('.ts-start__menu');
   await page.waitForSelector('.ts-campus');
@@ -259,6 +271,8 @@ async function run(lang) {
   check(await count(page, '.ts-energy, .t-meter--pips') === 0, 'no energy system');
   const classLine = await page.locator('.ts-teacher__meta').first().innerText();
   check(/Science|العلوم/.test(classLine) && !/Math|رياضيات/.test(classLine), `campus class line from content: ${classLine}`);
+  check(await count(page, '.ps-campus .ts-map__art[src*="art/"]') === 1 && await count(page, '.ps-campus .ps-sheet .ps-sheet__enter') === 1, 'campus: painted map, bottom sheet with one primary');
+  check(await noToki(page), 'campus: no Toki anywhere');
   await shot('01-campus');
 
   // Accessibility settings
@@ -288,11 +302,13 @@ async function run(lang) {
   check(await count(page, '.ts-cine__timeline li') === 5, 'opening: timeline of 5 beats');
   const total = await page.locator('.ts-cine__timeline').getAttribute('data-total');
   check(total === '40', `opening runtime ${total} s`);
-  check(await count(page, '.ts-cine__stage') === 1 && await count(page, '.ts-cine__line') >= 1, 'opening: 2:1 scene + subtitle tray');
+  check(await count(page, '.ts-cine__stage .ps') === 1 && await count(page, '.ts-cine__line') >= 1, 'opening: painted plate + subtitles');
   const box = await page.locator('.ts-cine__stage').boundingBox();
-  check(Math.abs(box.width / box.height - 2) < 0.05, `opening scene is 2:1 (${Math.round(box.width)}×${Math.round(box.height)})`);
+  check(box.width >= 389 && box.height >= 0.95 * 844, `opening film is full bleed (${Math.round(box.width)}×${Math.round(box.height)})`);
   const skipBox = await page.locator('.ts-cine__skip').boundingBox();
-  check(skipBox.y + skipBox.height <= box.y + 0.5 && skipBox.height >= 44, 'Skip sits in the top bar, never over the art (≥44 px)');
+  check(skipBox.y < 120 && skipBox.height >= 44, 'Skip is a glass pill at the top (≥44 px)');
+  const subBox = await page.locator('.ts-cine__line').last().boundingBox();
+  check(subBox.y > 0.6 * 844, 'subtitles sit on the film scrim at the bottom');
   if (lang === 'en') {
     // plays through: Skip on every frame, then OPEN-05 becomes the playable L01 (no card, no cut)
     const beats = [];
@@ -314,7 +330,7 @@ async function run(lang) {
   } else {
     // reduced motion: every beat is a still (no camera animation, no bubble pop)
     check(await count(page, '.ts-cine--opening.is-still') === 1, 'reduced motion: opening plays as stills');
-    const anim = await page.locator('.ts-cine .ts-cls__cam').first().evaluate((el) => getComputedStyle(el).animationName);
+    const anim = await page.locator('.ts-cine .ps__img').first().evaluate((el) => getComputedStyle(el).animationName);
     check(anim === 'none', `reduced motion: no camera move (${anim})`);
     await shot('03-opening-still');
     await page.click('.ts-cine--opening .ts-cine__skip');
@@ -322,9 +338,11 @@ async function run(lang) {
   await page.waitForSelector('.ts-adv.is-universe[data-phase="explore"]');
   check(await count(page, '.ts-mission__start') === 0, 'opening hands over to L01 without a card');
   check(await count(page, '.ts-scene .t-hot--object') === 1, 'L01 hub: three students and one (rotating) object');
-  check(await count(page, '.ts-scene svg.ts-cls__svg') === 1 && await count(page, '.ts-scene__bg') === 0, 'L01 is the vector classroom (no painted / fallback picture)');
+  check(await count(page, '.ts-scene .ps .ps__img') === 1 && await count(page, '.ts-cls__svg') === 0, 'L01 is the painted plate (premium)');
+  check(await noToki(page), 'hub: no Toki anywhere');
   const sbox = await page.locator('.ts-scene').boundingBox();
-  check(Math.abs(sbox.width / sbox.height - 2) < 0.05, 'scenario scene is 2:1');
+  check(sbox.width >= 389 && sbox.height / 844 >= 0.5 && sbox.height / 844 <= 0.62, `hub scene is edge to edge, the top 55–60% (${Math.round(sbox.height)} px)`);
+  check(await count(page, '.ps-panel .ps-row[data-row]') === 3, 'cue rows with portraits under the scene (three students)');
   await shot('04-l01');
   // hotspot labels never overlap each other at 390 px
   const boxes = await sceneLabels(page);
@@ -335,12 +353,8 @@ async function run(lang) {
   }
   check(boxes.length === 4 && hits.length === 0, `L01 labels clear of each other (${boxes.map((b) => b.t).join(', ')})${hits.length ? ': ' + hits.join(', ') : ''}`);
   const sceneBox = await page.locator('.ts-scene').boundingBox();
-  const faces = await page.evaluate(() => ['ahmed', 'sara', 'omar'].map((id) => {
-    const f = document.querySelector(`.ts-scene [data-fig="${id}"] .ts-cls__skin`).getBoundingClientRect();
-    const m = document.querySelector(`.ts-scene [data-target="${id}"] .t-hot__ring`).getBoundingClientRect();
-    return { id, hit: f.left < m.right && m.left < f.right && f.top < m.bottom && m.top < f.bottom };
-  }));
-  check(faces.every((f) => !f.hit), 'tap markers sit beside the heads, not on the faces' + faces.filter((f) => f.hit).map((f) => ' ' + f.id).join(''));
+  const tags = await tagPlacement(page);
+  check(tags.every((k) => k.ok), 'name tags sit above the heads (or below the chin under the HUD), never on the faces' + tags.filter((k) => !k.ok).map((k) => ' ' + k.id).join(''));
   check(boxes.every((b) => b.l >= sceneBox.x - 1 && b.r <= sceneBox.x + sceneBox.width + 1 && b.t0 >= sceneBox.y - 1 && b.b <= sceneBox.y + sceneBox.height + 1), 'L01 labels inside the scene');
   const seen = new Set();
   const n1 = await playToEnding(page, seen, async (i) => {
@@ -419,7 +433,7 @@ async function run(lang) {
   const morning = await page.evaluate(() => {
     const m = document.querySelector('.ts-cine--morning');
     const hl = m.getAttribute('data-highlight');
-    return { hl, plan: !!m.querySelector('.ts-cls__plan'), lit: hl ? !!m.querySelector(`[data-fig="${hl}"].is-lit`) : true, line: (m.querySelector('.ts-cine__line') || {}).textContent || '', skip: !!m.querySelector('.ts-cine__skip') };
+    return { hl, plan: !!m.querySelector('.ps-plan[data-plan]'), lit: hl ? !!m.querySelector(`[data-film-tag="${hl}"]`) && !!m.querySelector('.ps__breath') : true, line: (m.querySelector('.ts-cine__line') || {}).textContent || '', skip: !!m.querySelector('.ts-cine__skip') };
   });
   check(morning.plan && morning.lit && morning.line.length > 10 && morning.skip, `next morning: yesterday's plan on the board, ${morning.hl || 'no student'} highlighted, a narrator line, Skip`);
   check(await count(page, '.ts-cine--opening') === 0, 'no opening film after the first session');
@@ -537,8 +551,28 @@ async function leaveLesson(page) {
   await page.waitForSelector('.ts-campus');
 }
 
-/** Visible name labels in the scene (students' under-desk labels and object tags). */
-const sceneLabels = (page) => page.locator('.ts-scene .t-hot__name, .ts-scene .ts-kid-label').evaluateAll((els) => els
+/** No Toki in the teacher game: no image or background that names him. */
+const noToki = (page) => page.evaluate(() => {
+  const urls = [...document.images].map((i) => i.getAttribute('src') || '');
+  for (const e of document.querySelectorAll('*')) { const b = getComputedStyle(e).backgroundImage; if (b && b !== 'none') urls.push(b); }
+  return urls.every((u) => !/toki(?!-quest)|mascot/i.test(u));
+});
+/**
+ * Premium tags point at their student: the stem within ±10 px of the figure's centre and under its pill
+ * (the pill is centred on the figure unless it is clamped to the edge or slid off a neighbour), and the
+ * pill above the head (below the chin when the HUD is above it).
+ */
+const tagPlacement = (page) => page.evaluate(() => [...document.querySelectorAll('.ts-scene .ps-tag[data-target]')].map((t) => {
+  const pill = t.querySelector('.ps-tag__pill').getBoundingClientRect();
+  const stem = t.querySelector('.ps-tag__stem').getBoundingClientRect();
+  const scene = document.querySelector('.ts-scene').getBoundingClientRect();
+  const fx = +t.getAttribute('data-fx') + scene.left, hy = +t.getAttribute('data-hy') + scene.top;
+  const sc = (stem.left + stem.right) / 2;
+  const below = t.classList.contains('is-below');
+  return { id: t.getAttribute('data-target'), ok: Math.abs(sc - fx) <= 10 && sc > pill.left + 8 && sc < pill.right - 8 && (below ? pill.top >= hy : pill.bottom <= hy + 1) };
+}));
+/** Visible name labels in the scene (students' tags and object rings). */
+const sceneLabels = (page) => page.locator('.ts-scene .ps-tag__pill, .ts-scene .ps-ring__in').evaluateAll((els) => els
   .filter((e) => e.offsetParent && getComputedStyle(e).display !== 'none')
   .map((e) => { const r = e.getBoundingClientRect(); return { t: e.textContent, id: e.getAttribute('data-label'), l: r.left, r: r.right, t0: r.top, b: r.bottom }; }));
 const overlaps = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t0 < b.b - 1 && b.t0 < a.b - 1;
@@ -576,7 +610,7 @@ async function layout(w, h, lang) {
   // L-06 start: one title; the primary CTA above the fold
   const cta = await page.locator('.ts-start__continue').boundingBox();
   check(cta.y + cta.height <= h, `${tag}: start CTA above the fold (bottom ${Math.round(cta.y + cta.height)} ≤ ${h}) (L-06)`);
-  check(await page.locator('.ts-start__title').evaluate((e) => getComputedStyle(e).display === 'none'), `${tag}: start title shown once (L-06)`);
+  check(await count(page, '.ts-start h1') === 1, `${tag}: start title shown once (L-06)`);
   await noHScroll('start');
   await shot('start');
 
@@ -586,12 +620,18 @@ async function layout(w, h, lang) {
   const hud = async (label) => {
     const r = await page.evaluate(() => {
       const box = (sel) => { const e = document.querySelector(sel); return e ? e.getBoundingClientRect() : null; };
-      const chip = box('.ts-classes .t-chip'), gear = box('.ts-settings-btn'), kit = box('.ts-toolkit-btn'), bottom = box('.ts-hud-bottom');
-      const pill = document.querySelector('.ts-classes');
-      return { chip, gear, kit, bottom, rtl: document.documentElement.dir === 'rtl', pillClip: pill.scrollWidth > pill.clientWidth + 1 && !document.querySelector('.ts-classes__label') };
+      const me = box('.ps-campus__me'), gear = box('.ts-settings-btn'), pass = box('.ts-pass-btn') || gear, kit = box('.ts-toolkit-btn'), bottom = box('.ts-hud-bottom');
+      const els = [...document.querySelectorAll('.ps-pin .ps-pin__pill')];
+      const pins = els.map((e) => e.getBoundingClientRect());
+      const hits = [];
+      for (let i = 0; i < pins.length; i++) for (let j = i + 1; j < pins.length; j++) { const a = pins[i], b = pins[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) hits.push(els[i].parentElement.getAttribute('data-loc') + '/' + els[j].parentElement.getAttribute('data-loc')); }
+      const sheetTop = bottom.top, topBar = Math.max(me.bottom, gear.bottom);
+      const pinsIn = pins.every((p) => p.top >= topBar - 1 && p.bottom <= sheetTop + 1 && p.left >= -1 && p.right <= window.innerWidth + 1);
+      return { me, gear, pass, kit, bottom, hits, pinsIn, rtl: document.documentElement.dir === 'rtl' };
     });
-    const chipClear = r.rtl ? r.chip.left >= r.gear.right - 0.5 : r.chip.right <= r.gear.left + 0.5;
-    check(chipClear, `${tag}${label}: session chip clear of the settings button (L-07)`);
+    const meClear = r.rtl ? r.me.left >= Math.max(r.gear.right, r.pass.right) - 0.5 : r.me.right <= Math.min(r.gear.left, r.pass.left) + 0.5;
+    check(meClear, `${tag}${label}: teacher card clear of the round buttons (L-07)`);
+    check(r.hits.length === 0 && r.pinsIn, `${tag}${label}: campus pins clear of each other, the HUD and the sheet` + (r.hits.length ? ` (${r.hits.join(', ')})` : '') + (r.pinsIn ? '' : ' (a pin outside the band)'));
     check(r.kit.height <= 50, `${tag}${label}: toolkit pill on one line (${Math.round(r.kit.height)} px) (L-07)`);
     check(r.bottom.bottom <= h + 1, `${tag}${label}: campus bottom cards on screen (${Math.round(r.bottom.bottom)} ≤ ${h}) (L-07)`);
   };
@@ -623,20 +663,19 @@ async function layout(w, h, lang) {
   await page.waitForSelector('.ts-adv.is-universe[data-phase="explore"]');
   await page.waitForTimeout(300);
   // L-01: discs above heads, labels centred under each figure, nothing overlaps
-  const kids = await page.evaluate(() => ['ahmed', 'sara', 'omar'].map((id) => {
-    const fig = document.querySelector(`.ts-scene [data-fig="${id}"] .ts-cls__shirt`).getBoundingClientRect();
-    const face = document.querySelector(`.ts-scene [data-fig="${id}"] .ts-cls__skin`).getBoundingClientRect();
-    const disc = document.querySelector(`.ts-scene [data-target="${id}"] .t-hot__ring`).getBoundingClientRect();
-    const label = document.querySelector(`.ts-scene .ts-kid-label[data-label="${id}"]`).getBoundingClientRect();
-    return { id, figC: (fig.left + fig.right) / 2, labC: (label.left + label.right) / 2, discC: (disc.left + disc.right) / 2, discBottom: disc.bottom, faceTop: face.top, onFace: face.left < disc.right && disc.left < face.right && face.top < disc.bottom && disc.top < face.bottom, discW: disc.width };
-  }));
-  check(kids.every((k) => Math.abs(k.labC - k.figC) <= 10), `${tag}: each name label centred under its student (±10 px) (L-01) ` + kids.map((k) => `${k.id} ${Math.round(k.labC - k.figC)}`).join(' '));
-  check(kids.every((k) => Math.abs(k.discC - k.figC) <= 10 && k.discBottom <= k.faceTop + 2 && !k.onFace), `${tag}: each disc above its student's head (L-01)`);
-  if (w < 400) check(kids.every((k) => Math.abs(k.discW - 36) <= 1), `${tag}: 36 px discs under 400 px (L-01)`);
+  const kids = await tagPlacement(page);
+  check(kids.length === 3 && kids.every((k) => k.ok), `${tag}: each name tag centred on its student (±10 px), above the head (L-01)` + kids.filter((k) => !k.ok).map((k) => ' ' + k.id).join(''));
+  const hot = await page.evaluate(() => [...document.querySelectorAll('.ts-scene .t-hot')].map((e) => e.getBoundingClientRect()).filter((r) => r.width < 44 || r.height < 44).length);
+  check(hot === 0, `${tag}: scene tap targets ≥44 px`);
+  const underHud = await page.evaluate(() => {
+    const top = Math.max(...[...document.querySelectorAll('.ts-adv__heading, .ts-adv__back')].map((e) => e.getBoundingClientRect().bottom));
+    return [...document.querySelectorAll('.ts-scene .ps-tag__pill, .ts-scene .ps-ring__in')].filter((e) => e.getBoundingClientRect().top < top - 1).length;
+  });
+  check(underHud === 0, `${tag}: scene tags never under the title / back HUD`);
   const labels = await sceneLabels(page);
   const hits = [];
   for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) if (overlaps(labels[i], labels[j])) hits.push(labels[i].t + '/' + labels[j].t);
-  check(labels.length === 4 && hits.length === 0, `${tag}: scene labels clear of each other (L-01)${hits.length ? ': ' + hits.join(', ') : ''}`);
+  check(labels.length === 4 && hits.length === 0, `${tag}: scene tags and the object ring clear of each other (L-01)${hits.length ? ': ' + hits.join(', ') : ''}`);
   const sc = await page.locator('.ts-scene').boundingBox();
   const outside = labels.filter((b) => !(b.l >= sc.x - 1 && b.r <= sc.x + sc.width + 1 && b.t0 >= sc.y - 1 && b.b <= sc.y + sc.height + 1));
   check(outside.length === 0, `${tag}: scene labels inside the scene (L-01)` + outside.map((b) => ` ${b.t} [${Math.round(b.l)},${Math.round(b.t0)}–${Math.round(b.r)},${Math.round(b.b)}] in [${Math.round(sc.x)},${Math.round(sc.y)}–${Math.round(sc.x + sc.width)},${Math.round(sc.y + sc.height)}]`).join(''));

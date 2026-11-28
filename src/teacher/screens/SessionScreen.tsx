@@ -21,7 +21,16 @@ import { markShared, passFirst, type GameSave, type PassFirstKind } from '../eng
 import { track } from '../analytics';
 import { S, fmt } from '../strings';
 import { ResourceCard, reducedMotion, useToast } from '../ui';
-import { ClassScene, onScene } from '../components/ClassScene';
+import { onScene } from '../components/ClassScene';
+import { PaintedScene, cameraOn, plate, type Camera } from '../components/PaintedScene';
+import { Icon } from '../icons';
+
+/** The end card band frames the plate as the ending's film did. */
+const ENDING_CAMERA: Record<string, () => Camera | undefined> = {
+  'END-B': () => cameraOn(plate(), 'teacher', 'focus'),
+  'END-C': () => ({ zoom: 1.3, focal: { x: 32, y: 58 } }),
+};
+const ENDING_ICON: Record<string, string> = { 'END-A': 'evidence', 'END-B': 'notebook', 'END-C': 'teams', 'END-D': 'see-why' };
 import { EndingFilm, NextMorningFilm, OpeningFilm } from '../components/Cinematic';
 import { haptic } from '../haptics';
 import { CommunityPanel } from '../components/CommunityPanel';
@@ -31,7 +40,7 @@ import type { Universe, UniverseEnding, Phase as UPhase } from '../types';
 const AdventureScreen = lazy(() => import('./AdventureScreen'));
 
 type Phase = 'opening' | 'morning' | 'card' | 'play' | 'ending' | 'closing';
-interface Closing { ending: UniverseEnding; order: string[]; eligible: string[]; path: string[]; xp: number; tools: string[]; gained: number; session: number; seed: number }
+interface Closing { ending: UniverseEnding; order: string[]; eligible: string[]; path: string[]; xp: number; tools: string[]; gained: number; session: number; seed: number; read: number }
 
 interface Props {
   universe: Universe;
@@ -79,7 +88,7 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
     } else {
       if (stRef.current.history.length) track('replay_started', { session: stRef.current.session, same_seed: opts.seed !== undefined });
       setU((s) => {
-        const n = startSession(s, U);
+        const n = { ...startSession(s, U), read: [] as string[] };
         if (opts.seed !== undefined) return { ...n, seed: opts.seed };
         return qaSeed !== undefined ? { ...n, seed: (qaSeed + n.session - 1) >>> 0 } : n;
       });
@@ -151,7 +160,7 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
     first('new-ending', ending.id);
     const gained = passGained.current;
     setU((s) => endSession(s, U, ending.id));
-    setClosing({ ending, order, eligible, path, xp, tools, gained, session: st.session, seed: st.seed });
+    setClosing({ ending, order, eligible, path, xp, tools, gained, session: st.session, seed: st.seed, read: (st.read ?? []).length });
     void ambience.shot('bell', 0.7);
     haptic.success();
     setPhase('ending');
@@ -177,6 +186,7 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
             restore: ustate.scene && ustate.scene.code === cur.code && ustate.scene.visit === ustate.visited.length ? ustate.scene.snap : undefined,
             onSnapshot: (snap) => setU((s) => (s.inSession ? { ...s, scene: { code: cur.code, visit: s.visited.length, snap } } : s)),
             eyebrow: `${fmt(tx(S.sessionN), { n: ustate.session })} · ${tx(S.stageShort[sc.phase])}`, phaseIndex: PHASE_ORDER.indexOf(sc.phase),
+            onLook: (id) => { if (U.students.some((x) => x.id === id)) setU((s) => ((s.read ?? []).includes(id) ? s : { ...s, read: [...(s.read ?? []), id] })); },
             onDone: (sim) => onScenarioDone(cur, sim),
           }}
           onExit={onExit} onReplay={() => {}} onPass={onPass} onOpen={() => {}} />
@@ -192,7 +202,7 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
     const need = M.needs.find((n) => ustate.unresolved.includes(n.need));
     const last = ustate.history[ustate.history.length - 1];
     const line = need ? need.line : (last && M.endings[last.ending]) || M.fallback;
-    return <NextMorningFilm line={line} highlight={need?.highlight} still={still} onDone={() => { setAutoStart(true); setPhase('play'); window.scrollTo(0, 0); }} />;
+    return <NextMorningFilm line={line} highlight={need?.highlight} highlightName={U.students.find((st) => st.id === need?.highlight)?.name} still={still} onDone={() => { setAutoStart(true); setPhase('play'); window.scrollTo(0, 0); }} />;
   }
   if (phase === 'ending' && closing) {
     return <EndingFilm key={extra?.id ?? closing.ending.id} ending={extra ?? closing.ending} order={closing.order} eligible={closing.eligible} still={still}
@@ -229,11 +239,16 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
     dock = (
       <div className="t-stack--3 ts-closing">
         <div className="t-card t-card--raised t-stack--3 ts-endcard" data-ending={e.id}>
-          <span className="t-eyebrow">{tx(S.ending)}</span>
-          {e.badge && <div className="t-medal" aria-hidden="true">{e.badge.icon}</div>}
+          {/* the ending plate as a header band, the seal on the seam (mock 08) */}
+          <div className="ps-seal" aria-hidden="true"><Icon name={ENDING_ICON[e.id] ?? 'certificate'} size={30} /></div>
+          <span className="t-eyebrow">{fmt(tx(S.sessionComplete), { n: closing.session })}</span>
           <h2 className="ts-h-lg ts-endcard__title">{tx(e.title)}</h2>
+          <div className="ps-stats" data-stats="1">
+            <div className="ps-stat ts-endcard__xp" data-xp={closing.xp}><b>+{closing.xp}</b><span>{tx(S.xpEarned)}</span></div>
+            <div className="ps-stat" data-read={closing.read}><b>{closing.read}/{U.students.length}</b><span>{tx(S.studentsRead)}</span></div>
+            <div className="ps-stat" data-tools={closing.tools.length}><b>{closing.tools.length}</b><span>{tx(S.toolsFoundStat)}</span></div>
+          </div>
           {carries && <p className="ts-endcard__carries"><b>{tx(S.carriesForward)}: </b>{tx(carries)}</p>}
-          <p className="ts-endcard__xp"><span className="t-xp">+{closing.xp} {tx(S.xp)}</span></p>
           <div className="ts-endcard__tools">
             <h3>{tx(S.toolsDiscovered)}</h3>
             {closing.tools.length
@@ -298,8 +313,9 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
           </div>
         </div>
       </div>
-      <div className="ts-scene">
-        <ClassScene label={tx(S.universeName)} board={phase === 'closing' ? 'evidence' : 'task'} />
+      {/* premium: the painted plate; on the end card it is the ending's frame, a header band with the seal on the seam (mock 08) */}
+      <div className={'ts-scene ps-scene' + (phase === 'closing' ? ' is-task ps-endband' : '')}>
+        <PaintedScene camera={phase === 'closing' && closing ? ENDING_CAMERA[closing.ending.id]?.() : undefined} drift={phase !== 'closing'} label={tx(S.universeName)} />
       </div>
       <div className="ts-dock">{dock}</div>
     </main>
