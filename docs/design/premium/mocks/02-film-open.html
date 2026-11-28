@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Opening film · premium</title>
+<link rel="stylesheet" href="premium.css"><script src="icons.js"></script>
+<style>
+body{background:var(--p-night)}
+.plate{height:844px}
+.plate .img{width:1125px;height:844px;left:-650px;top:0;background-image:url(../../../../public/art/scenes/L1.jpg);background-size:1125px 844px;filter:saturate(1.05) contrast(1.03)}
+.plate .warm{position:absolute;left:0;top:0;right:0;bottom:0;background:radial-gradient(70% 45% at 55% 32%,rgba(255,211,138,.30),rgba(255,211,138,0) 70%);mix-blend-mode:screen}
+.plate .film{position:absolute;left:0;right:0;bottom:0;height:430px;background:var(--p-scrim-film)}
+.plate .scrim-top{height:150px}
+.prog{position:absolute;left:16px;right:16px;top:52px;display:flex;z-index:40}
+.prog span{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.28);margin-right:4px;overflow:hidden}
+.prog span:last-child{margin-right:0}
+.prog span.on{background:#fff}
+.prog span.now{background:linear-gradient(90deg,#fff 62%,rgba(255,255,255,.28) 62%)}
+.ctl{position:absolute;left:16px;right:16px;top:66px;display:flex;justify-content:space-between;z-index:40}
+.skip{height:44px;border-radius:22px;padding:0 16px;display:flex;align-items:center;font:600 14px/1 var(--p-sans)}
+.skip .i{width:16px;height:16px;margin-left:6px}
+.think{position:absolute;z-index:30;left:236px;top:206px}
+.think i{position:absolute;border-radius:50%;background:rgba(255,253,248,.9);box-shadow:0 0 18px rgba(255,211,138,.8)}
+.sub{position:absolute;left:24px;right:24px;bottom:96px;z-index:40;color:#fff}
+.who{display:flex;align-items:center;font:600 11px/1 var(--p-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--p-amber-300)}
+.who:before{content:"";width:18px;height:1.5px;background:var(--p-amber-300);margin-right:8px}
+.line{font:italic 400 27px/1.28 var(--p-serif);letter-spacing:-.01em;margin-top:12px;text-shadow:0 2px 24px rgba(0,0,0,.5)}
+.bar{position:absolute;left:24px;right:16px;bottom:34px;display:flex;align-items:center;justify-content:space-between;z-index:40}
+.bar .meta{font:400 12.5px/1 var(--p-sans);color:rgba(255,255,255,.6)}
+.next{width:52px;height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center}
+</style></head><body class="dark">
+<div class="plate"><div class="img"></div><div class="warm"></div><div class="vignette"></div><div class="scrim-top"></div><div class="film"></div></div>
+<div class="sb"><span>9:41</span><i></i></div>
+<div class="prog"><span class="on"></span><span class="on"></span><span class="on"></span><span class="now"></span><span></span></div>
+<div class="ctl"><div class="gbtn glass"><svg class="i"><use href="#i-sound"/></svg></div><div class="skip glass">Skip intro<svg class="i"><use href="#i-skip"/></svg></div></div>
+<div class="think"><i style="left:0;top:26px;width:8px;height:8px;opacity:.7"></i><i style="left:12px;top:12px;width:12px;height:12px;opacity:.85"></i><i style="left:30px;top:-6px;width:18px;height:18px"></i></div>
+<div class="standin" style="left:16px;top:124px">stand-in art · L1.jpg, pushed in · OPEN-04</div>
+<div class="sub">
+  <div class="who">Ms. Mariam · thinking</div>
+  <div class="line">Five minutes before we begin. Where should I&nbsp;start?</div>
+</div>
+<div class="bar"><span class="meta">4 of 5 · tap anywhere to continue</span><div class="next glass"><svg class="i"><use href="#i-next"/></svg></div></div>
+<div class="grain"></div>
+</body></html>

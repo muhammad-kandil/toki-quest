@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>School store · premium</title>
+<link rel="stylesheet" href="premium.css"><script src="icons.js"></script>
+<style>
+.subhead .img{width:560px;height:420px;left:-40px;top:-110px;background-image:url(../../../../public/art/scenes/L3.jpg);background-size:560px 420px}
+.top{position:absolute;left:16px;right:16px;top:56px;z-index:40;display:flex;align-items:center;justify-content:space-between}
+.bal{height:44px;border-radius:22px;padding:0 14px 0 10px;display:flex;align-items:center;font:600 15px/1 var(--p-sans)}
+.bal .i{margin-right:7px;color:#fff;--i-accent:var(--p-amber-300)}
+.ttl{position:absolute;left:16px;right:16px;top:132px;z-index:40}
+.ttl .eyebrow{color:var(--p-teal-ink)}
+.ttl .h1{margin-top:4px}
+.ttl p{font:italic 400 15px/1.35 var(--p-serif);color:var(--p-muted);margin-top:4px}
+.tabs{position:absolute;left:16px;right:16px;top:226px;z-index:40;display:flex;height:44px;border-radius:14px;background:var(--p-sand);padding:3px;box-shadow:inset 0 1px 2px rgba(35,27,69,.08)}
+.tabs span{flex:1;display:flex;align-items:center;justify-content:center;border-radius:11px;font:500 13.5px/1 var(--p-sans);color:var(--p-muted)}
+.tabs span.on{background:var(--p-paper-hi);color:var(--p-ink);font-weight:600;box-shadow:0 1px 2px rgba(35,27,69,.12),0 4px 10px -4px rgba(35,27,69,.2)}
+.grid{position:absolute;left:16px;right:16px;top:284px;z-index:40;display:grid;grid-template-columns:1fr 1fr;grid-gap:12px}
+.item{overflow:hidden;display:flex;flex-direction:column}
+.item .pic{height:118px;background-repeat:no-repeat;position:relative}
+.item .pic:after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(180deg,rgba(255,253,248,0),rgba(255,253,248,.9))}
+.item .tx{padding:4px 12px 12px;display:flex;flex-direction:column;flex:1}
+.item b{font:600 16px/1.2 var(--p-serif);color:var(--p-ink)}
+.item span{font:400 12px/1.35 var(--p-sans);color:var(--p-muted);margin-top:3px}
+.item .price{margin-top:auto;padding-top:10px}
+.pr{height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:600 13.5px/1 var(--p-sans);color:var(--p-indigo);box-shadow:inset 0 0 0 1.5px var(--p-line-2)}
+.pr .i{width:16px;height:16px;margin-right:6px;color:var(--p-indigo-500)}
+.pr.buy{background:var(--p-btn);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 16px -8px rgba(35,27,69,.6)}
+.pr.buy .i{color:#fff;--i-accent:var(--p-amber-300)}
+.pr.own{box-shadow:none;background:var(--p-teal-100);color:var(--p-teal-ink)}
+.pr.own .i{color:var(--p-teal-ink)}
+.item.sel{box-shadow:0 0 0 1.5px var(--p-amber),0 0 0 5px rgba(245,166,35,.16),var(--p-card-shadow-2)}
+.item .pic .tagp{margin:0;position:absolute;left:10px;top:10px;z-index:2;height:24px;padding:0 9px;border-radius:12px;font:600 11px/24px var(--p-sans);background:rgba(18,13,38,.55);color:#fff}
+</style></head><body>
+<div class="subhead"><div class="img"></div><div class="scrim-top"></div></div>
+<div class="sb"><span>9:41</span><i></i></div>
+<div class="top"><div class="gbtn glass"><svg class="i flip"><use href="#i-back"/></svg></div><div class="bal glass"><svg class="i"><use href="#i-note"/></svg>18 notes</div></div>
+<div class="standin" style="left:72px;top:70px">stand-in art · scene crops</div>
+<div class="ttl"><div class="eyebrow">School store</div><div class="h1">Make the room yours</div><p>Thank-you notes only. Nothing here costs money.</p></div>
+<div class="tabs"><span class="on">Classroom</span><span>Ms. Mariam</span><span>Toki</span><span>Power-ups</span></div>
+<div class="grid">
+  <div class="card item"><div class="pic" style="background-image:url(../../../../public/art/scenes/L4.jpg);background-size:1086px 815px;background-position:0 -200px"><span class="tagp">Placed</span></div><div class="tx"><b>Window plant</b><span>The class waters it on Sundays.</span><div class="price"><div class="pr own"><svg class="i"><use href="#i-check"/></svg>In your room</div></div></div></div>
+  <div class="card item sel"><div class="pic" style="background-image:url(../../../../public/story/assessment/w2-open-2.jpg);background-size:662px 993px;background-position:0 -610px"></div><div class="tx"><b>Science corner</b><span>Magnifiers, beakers and dune sand.</span><div class="price"><div class="pr buy"><svg class="i"><use href="#i-note"/></svg>Buy · 6 notes</div></div></div></div>
+  <div class="card item"><div class="pic" style="background-image:url(../../../../public/art/scenes/L1.jpg);background-size:900px 675px;background-position:-200px -180px"></div><div class="tx"><b>Reading lamp</b><span>A warm corner for quiet readers.</span><div class="price"><div class="pr"><svg class="i"><use href="#i-note"/></svg>5 notes</div></div></div></div>
+  <div class="card item"><div class="pic" style="background-image:url(../../../../public/teacher-demo/img/classroom.jpg);background-size:600px 900px;background-position:-70px -290px"></div><div class="tx"><b>Class library shelf</b><span>Stories at three reading levels.</span><div class="price"><div class="pr"><svg class="i"><use href="#i-note"/></svg>8 notes</div></div></div></div>
+</div>
+<div class="grain"></div>
+</body></html>

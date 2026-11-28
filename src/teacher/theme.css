@@ -246,6 +246,191 @@
   --t-case-eyebrow: none;
 }
 
+/* ================================================================== */
+/* PREMIUM DIRECTION — "Painted Storybook" (docs/design/premium/)     */
+/* New --p-* tokens are always defined, so screens can adopt them one */
+/* at a time. Setting data-skin="premium" on .teacher-app also remaps */
+/* the legacy --t-* names (below), so existing screens pick up the    */
+/* premium paper, ink, type and depth with no code change.            */
+/* Fonts: add @fontsource/fraunces (400, 400-italic, 500, 600) and    */
+/* @fontsource/noto-naskh-arabic (500, 600) imports in src/main.tsx;  */
+/* until then the stacks fall back to Lora/Georgia and the system     */
+/* Naskh.                                                             */
+/* ================================================================== */
+.teacher-app {
+  /* --- ink & night (indigo family, deepest first) --- */
+  --p-night: #120d26;          /* film background, ending fade */
+  --p-ink-900: #1a1433;        /* start screen, primary button base */
+  --p-ink: #231b45;            /* body text (16:1 on paper) */
+  --p-indigo: #3b2a78;         /* Alef indigo: headings, thought text */
+  --p-indigo-500: #5b47a8;     /* icons on paper */
+  --p-indigo-300: #a99be0;     /* foil mid, disabled ink on dark */
+  --p-indigo-100: #ece8f7;     /* tinted wells */
+
+  /* --- brand light --- */
+  --p-teal: #2ad7be;           /* found / good / discovery (fill only) */
+  --p-teal-600: #14b8a0;
+  --p-teal-ink: #0b7466;       /* teal as text (5.7:1 on white) */
+  --p-teal-100: #d6f7f1;
+  --p-amber: #f5a623;          /* "look here": hotspots, next, now */
+  --p-amber-300: #ffd38a;      /* lamplight, accents on dark */
+  --p-amber-700: #b8730a;
+  --p-amber-ink: #8a5200;      /* amber as text (6.4:1 on white) */
+  --p-amber-100: #fdecc9;
+  --p-rose: #d9546a;           /* needs care (never "wrong") */
+  --p-rose-ink: #a8334a;
+  --p-rose-100: #f8dde2;
+  --p-sky: #5b8fd9;            /* insight */
+  --p-sky-ink: #2a64b0;
+  --p-sky-100: #dceafb;
+
+  /* --- paper & stone neutrals --- */
+  --p-paper: #fbf6ec;          /* page */
+  --p-paper-hi: #fffdf8;       /* cards */
+  --p-sand: #f3ead9;           /* wells, tracks, segmented controls */
+  --p-sand-2: #eadfcb;         /* inactive progress */
+  --p-stone: #d6c8b0;          /* rules, empty nodes */
+  --p-stone-600: #9a8a70;      /* section labels (decorative size only) */
+  --p-stone-800: #5e5243;      /* small text on sand (7:1) */
+  --p-muted: #5e5584;          /* secondary text (6.8:1 white) */
+  --p-line: rgba(59, 42, 120, 0.1);
+  --p-line-2: rgba(59, 42, 120, 0.18);
+
+  /* --- type --- */
+  --p-serif: "Fraunces", "Lora", Georgia, "Times New Roman", serif;     /* titles, names, Mariam's voice */
+  --p-sans: Inter, -apple-system, "SF Pro Text", system-ui, sans-serif;  /* UI */
+  --p-serif-ar: "Noto Naskh Arabic", "Geeza Pro", "Times New Roman", serif;
+  --p-sans-ar: "IBM Plex Sans Arabic", "Geeza Pro", system-ui, sans-serif;
+  --p-fs-display: 44px;        /* start title */
+  --p-fs-film: 27px;           /* film subtitle (italic) */
+  --p-fs-h1: 30px;
+  --p-fs-h2: 22px;
+  --p-fs-thought: 20px;        /* Mariam's inner voice (italic) */
+  --p-fs-name: 18px;           /* student names in rows */
+  --p-track-display: -0.02em;
+  --p-track-eyebrow: 0.14em;
+
+  /* --- gradients, light, scrims over paintings --- */
+  --p-scrim-top: linear-gradient(180deg, rgba(18, 13, 38, 0.66) 0%, rgba(18, 13, 38, 0.3) 55%, rgba(18, 13, 38, 0) 100%);
+  --p-scrim-top-h: 170px;
+  --p-handoff: linear-gradient(180deg, rgba(251, 246, 236, 0) 0%, rgba(251, 246, 236, 0.55) 45%, rgba(251, 246, 236, 0.92) 78%, #fbf6ec 100%);
+  --p-handoff-h: 150px;        /* scene → paper panel, never a hard edge */
+  --p-scrim-film: linear-gradient(180deg, rgba(18, 13, 38, 0) 0%, rgba(18, 13, 38, 0.55) 38%, rgba(18, 13, 38, 0.9) 100%);
+  --p-scrim-film-h: 430px;
+  --p-vignette: inset 0 0 120px rgba(18, 13, 38, 0.35);
+  --p-lamp: radial-gradient(120% 70% at 22% 0%, rgba(255, 211, 138, 0.38) 0%, rgba(255, 211, 138, 0) 60%);
+  --p-bloom: radial-gradient(closest-side, rgba(255, 211, 138, 0.55), rgba(245, 166, 35, 0.18) 45%, rgba(245, 166, 35, 0) 75%);
+  --p-breath: radial-gradient(closest-side, rgba(255, 224, 160, 0.42), rgba(255, 224, 160, 0.14) 60%, rgba(255, 224, 160, 0));
+  --p-dusk: linear-gradient(180deg, #2a1f5c 0%, #1a1433 58%, #120d26 100%);
+  --p-foil: linear-gradient(135deg, #2ad7be 0%, #a99be0 48%, #f5a623 100%);
+  --p-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .14 0 0 0 0 .1 0 0 0 0 .27 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --p-grain-opacity: 0.1;      /* multiply on paper; 0.06 screen on dark */
+
+  /* --- materials --- */
+  --p-card: var(--p-paper-hi);
+  --p-card-border: 1px solid var(--p-line);
+  --p-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 1px rgba(35, 27, 69, 0.05), 0 12px 28px -14px rgba(35, 27, 69, 0.3);
+  --p-card-shadow-2: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 3px rgba(35, 27, 69, 0.06), 0 22px 44px -18px rgba(35, 27, 69, 0.42);
+  --p-well: inset 0 1px 2px rgba(35, 27, 69, 0.08);
+  --p-glass: rgba(26, 20, 51, 0.42);            /* dark glass on paintings */
+  --p-glass-solid: rgba(26, 20, 51, 0.78);      /* fallback without backdrop-filter */
+  --p-glass-light: rgba(255, 253, 248, 0.86);   /* light glass on bright art (campus) */
+  --p-glass-line: rgba(255, 255, 255, 0.2);
+  --p-glass-blur: blur(14px) saturate(140%);    /* use with -webkit-backdrop-filter */
+  --p-glass-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.45);
+
+  /* --- buttons --- */
+  --p-btn: linear-gradient(180deg, #3a2c78 0%, #261c55 100%);   /* primary: lit indigo */
+  --p-btn-edge: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 0 #120d26, 0 12px 24px -10px rgba(35, 27, 69, 0.55);
+  --p-btn-teal: linear-gradient(180deg, #5bebd6 0%, #2ad7be 52%, #1fc2aa 100%); /* only "found / claim" */
+  --p-btn-teal-edge: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 0 #17ad96, 0 12px 24px -10px rgba(23, 173, 150, 0.55);
+  --p-btn-paper: linear-gradient(180deg, #fffdf8, #f3ead9);       /* primary on dark (start) */
+  --p-btn-h: 54px;
+  --p-r-btn: 16px;
+
+  /* --- radii --- */
+  --p-r-card: 18px;
+  --p-r-sheet: 26px;
+  --p-r-tile: 14px;
+
+  /* --- layout over painted art --- */
+  --p-scene-h: 58vh;           /* playable scene: 55–60% of the phone */
+  --p-scene-h-min: 300px;      /* 320×568: CTA stays above the fold */
+  --p-scene-h-focus: 46vh;     /* investigation push-in */
+  --p-scene-h-task: 38vh;      /* sort / match / order: scene settles, never a 2:1 strip */
+  --p-panel-overlap: 60px;     /* panel starts this far up inside the handoff */
+  --p-hot-tag-h: 32px;         /* visual; hit area padded to 44 */
+  --p-hot-dot: 16px;
+  --p-hot-obj: 34px;           /* visual ring; hit area 44 */
+
+  /* --- motion --- */
+  --p-ease-out: cubic-bezier(0.16, 1, 0.3, 1);        /* cards, sheets, reveals */
+  --p-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);     /* camera, crossfades */
+  --p-ease-breath: cubic-bezier(0.37, 0, 0.63, 1);     /* sine: breathing, drift */
+  --p-ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);  /* medal pop, tool card land */
+  --p-dur-tap: 120ms;
+  --p-dur-ui: 240ms;
+  --p-dur-card: 420ms;
+  --p-dur-reveal: 640ms;
+  --p-dur-crossfade: 900ms;
+  --p-dur-aha: 1600ms;         /* full tool-discovery sequence */
+  --p-dur-breath: 3600ms;      /* hotspot breathing period */
+  --p-dur-drift: 14000ms;      /* idle Ken Burns on a scene */
+  --p-stagger: 60ms;
+}
+
+/* Arabic: Naskh for the voice, Plex for UI; no tracking, taller lines. */
+:root[data-lang='ar'] .teacher-app,
+.teacher-app[data-lang='ar'],
+.teacher-app:lang(ar) {
+  --p-serif: "Noto Naskh Arabic", "Geeza Pro", "Times New Roman", serif;
+  --p-sans: "IBM Plex Sans Arabic", "Geeza Pro", system-ui, sans-serif;
+  --p-fs-film: 25px;
+  --p-fs-thought: 21px;
+  --p-track-display: 0;
+  --p-track-eyebrow: 0;
+}
+
+/* Opt-in remap of the legacy names. Keeps every --t-* name working. */
+.teacher-app[data-skin='premium'] {
+  --t-bg: var(--p-paper);
+  --t-bg-2: var(--p-sand);
+  --t-panel: var(--p-paper-hi);
+  --t-panel-2: #fbf5ea;
+  --t-line: rgba(59, 42, 120, 0.1);
+  --t-line-2: rgba(59, 42, 120, 0.18);
+  --t-display: var(--p-serif);
+  --t-body: var(--p-sans);
+  --t-num: var(--p-sans);
+  --t-fw-display: 600;
+  --t-fw-heavy: 600;
+  --t-track-eyebrow: var(--p-track-eyebrow);
+  --t-radius: var(--p-r-card);
+  --t-r-md: var(--p-r-card);
+  --t-r-lg: 22px;
+  --t-r-xl: var(--p-r-sheet);
+  --t-elev-1: var(--p-card-shadow);
+  --t-elev-2: var(--p-card-shadow-2);
+  --t-shadow: var(--p-card-shadow-2);
+  --t-glass: var(--p-glass-light);
+  --t-scene-label: var(--p-glass-solid);
+  --t-caption-fade: var(--p-scrim-film);
+  --t-top-fade: var(--p-scrim-top);
+  --t-scrim: rgba(18, 13, 38, 0.62);
+  --t-hot-obj: 44px;           /* L-09a */
+  --t-ease: var(--p-ease-out);
+  --t-ease-enter: var(--p-ease-out);
+  --t-dur-xl: var(--p-dur-reveal);
+}
+:root[data-lang='ar'] .teacher-app[data-skin='premium'],
+.teacher-app[data-skin='premium'][data-lang='ar'],
+.teacher-app[data-skin='premium']:lang(ar) {
+  --t-display: var(--p-serif);
+  --t-body: var(--p-sans);
+  --t-num: var(--p-sans);
+  --t-lh-tight: 1.4;           /* Naskh needs room above and below */
+}
+
 /* ------------------------------------------------------------------ */
 /* Base                                                               */
 /* ------------------------------------------------------------------ */
