@@ -30,6 +30,12 @@ export interface UState extends UniverseSave {
   trigger?: string;
   /** XP and tools when this session started: the end card's "+XP" and "tools discovered" survive a reload / resume. */
   sessionStart?: { xp: number; tools: string[] };
+  /**
+   * The scenario in progress, step by step (QA M2): which scenario and visit,
+   * and the scene's own snapshot (clues revealed, choices made, open event).
+   * Restored exactly on resume / reload; cleared when the scenario completes.
+   */
+  scene?: { code: string; visit: number; snap: unknown };
 }
 export interface ArcPos { step: number; left: number | null; randomUsed: boolean }
 /** How the scenario being played was reached. */
@@ -119,6 +125,8 @@ export function normalizeUniverse(raw: unknown, u: Universe, key: string): UStat
     s.trigger = typeof r.trigger === 'string' ? r.trigger : undefined;
     const ss = obj<{ xp?: unknown; tools?: unknown }>(r.sessionStart);
     s.sessionStart = typeof ss.xp === 'number' ? { xp: ss.xp, tools: arr<string>(ss.tools) } : undefined;
+    const sc = obj<{ code?: unknown; visit?: unknown; snap?: unknown }>(r.scene);
+    s.scene = typeof sc.code === 'string' && typeof sc.visit === 'number' && sc.snap ? { code: sc.code, visit: sc.visit, snap: sc.snap } : undefined;
     s.phase = (['launch', 'facilitate', 'extend'] as Phase[]).includes(r.phase as Phase) ? (r.phase as Phase) : 'launch';
     s.resume = r.resume;
   }
@@ -204,7 +212,7 @@ export function drawNext(s: UState, u: Universe): Draw | null {
 
 /** Start a session (the entry hub is always first). Cooldowns, needs, students persist. */
 export function startSession(s: UState, u: Universe): UState {
-  return { ...s, inSession: true, visited: [], flags: {}, arc: { ...ARC0 }, trigger: undefined, phase: 'launch', resume: { code: u.entry, step: 'start' }, sessionStart: { xp: s.xp, tools: [...s.tools] } };
+  return { ...s, inSession: true, visited: [], flags: {}, arc: { ...ARC0 }, trigger: undefined, phase: 'launch', resume: { code: u.entry, step: 'start' }, sessionStart: { xp: s.xp, tools: [...s.tools] }, scene: undefined };
 }
 
 /** The scenario to play now: the entry hub, then a triggered scenario (if its requires hold), then draws. */
@@ -324,6 +332,7 @@ export function completeScenario(s: UState, u: Universe, code: string, r: Scenar
     arc,
     trigger,
     resume: { code: '', step: 'next' },
+    scene: undefined,
   };
   return { state, xpGained: xp, newTools };
 }
@@ -350,7 +359,7 @@ export function endSession(s: UState, u: Universe, endingId: string): UState {
     history: [...s.history, { session: s.session, path: s.visited, ending: endingId, seed: s.seed }],
     session,
     seed: sessionSeed(s.key ?? 'anon', u.version, session),
-    visited: [], flags: {}, arc: { ...ARC0 }, trigger: undefined, inSession: false, phase: 'launch', resume: undefined, sessionStart: undefined,
+    visited: [], flags: {}, arc: { ...ARC0 }, trigger: undefined, inSession: false, phase: 'launch', resume: undefined, sessionStart: undefined, scene: undefined,
   };
 }
 

@@ -12,7 +12,7 @@ import { mountBackButton, showBackButton, hideBackButton, onBackButtonClick, off
 import { LocaleProvider, detectInitialLang } from '../i18n/LocaleContext';
 import type { Lang } from '../i18n/types';
 import { bootstrapTelegram } from '../telegram/bootstrap';
-import { loadJSON, saveJSON, deleteValue } from '../telegram/storage';
+import { loadJSON, saveJSON, deleteValue, storageKey } from '../telegram/storage';
 import { sfx } from '../audio/sfx';
 import { ambience } from '../audio/ambience';
 import { adventures, getTermPass, getUniverse } from './content';
@@ -107,7 +107,7 @@ export default function TeacherApp() {
     saveRef.current = next;
     setSave(next);
     saveJSON(SAVE_KEY, next).catch(() => {
-      try { window.localStorage.setItem('toki:' + SAVE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+      try { window.localStorage.setItem(storageKey(SAVE_KEY), JSON.stringify(next)); } catch { /* ignore */ }
     });
   }, []);
   const update = useCallback((fn: (s: GameSave) => GameSave) => persist(fn(saveRef.current)), [persist]);
@@ -117,7 +117,7 @@ export default function TeacherApp() {
     setUstate(next);
     setTrackContext({ session: next.session });
     saveJSON(UNIVERSE_KEY, next).catch(() => {
-      try { window.localStorage.setItem('toki:' + UNIVERSE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+      try { window.localStorage.setItem(storageKey(UNIVERSE_KEY), JSON.stringify(next)); } catch { /* ignore */ }
     });
   }, []);
 
@@ -236,9 +236,10 @@ export default function TeacherApp() {
   const cls = 'teacher-app' + (a11y.reducedMotion ? ' ts-reduce-motion' : '') + (a11y.largeText ? ' ts-large-text' : '');
   return (
     <LocaleProvider lang={lang} onChange={setLang}>
-      <ToastProvider>
-        <div className={cls} data-screen={screen}>{body}</div>
-      </ToastProvider>
+      {/* the toast lives inside the app root so the theme tokens (colours, z-index, safe area) apply */}
+      <div className={cls} data-screen={screen}>
+        <ToastProvider>{body}</ToastProvider>
+      </div>
     </LocaleProvider>
   );
 }

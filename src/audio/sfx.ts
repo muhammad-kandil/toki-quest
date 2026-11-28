@@ -114,6 +114,12 @@ function ensureCtx(): AudioContext | null {
 
 /** Called on the first user gesture; resumes a suspended context (iOS). */
 const runningListeners = new Set<() => void>();
+/**
+ * No recorded audio is fetched before the first tap (QA m8: ~0.8 MB of music
+ * and room tone competed with the first load). Some browsers start the
+ * context as "running" without a gesture; this keeps them waiting too.
+ */
+let gestured = false;
 function unlock() {
   const c = ensureCtx();
   const fire = () => runningListeners.forEach((fn) => { try { fn(); } catch { /* ignore */ } });
@@ -124,6 +130,7 @@ function unlock() {
 
 if (typeof window !== 'undefined') {
   const once = () => {
+    gestured = true;
     unlock();
     window.removeEventListener('pointerdown', once);
     window.removeEventListener('keydown', once);
@@ -534,7 +541,7 @@ function stopScore(fadeSec = 1.2) {
 async function playTrack(track: Track) {
   const my = ++trackToken;
   const c = ensureCtx();
-  if (!c || !scoreBus || c.state !== 'running') { pendingTrack = track; return; }
+  if (!c || !scoreBus || c.state !== 'running' || !gestured) { pendingTrack = track; return; }
   pendingTrack = null;
   if (score && score.track === track) return;
   const [buf, loops] = await Promise.all([loadMusic(track), loadLoops()]);
@@ -612,7 +619,7 @@ export const sfx = {
     return { ctx: c, voice: voiceBus, amb: ambBus };
   },
   /** True once the context can actually make sound (after the first gesture on iOS). */
-  isRunning: () => !!ctx && ctx.state === 'running',
+  isRunning: () => gestured && !!ctx && ctx.state === 'running',
   duckRoom(on: boolean) { duckRoom(on); },
   /** Called when audio becomes able to play (first gesture). */
   onRunning(fn: () => void) { runningListeners.add(fn); return () => runningListeners.delete(fn); },
@@ -625,6 +632,7 @@ export const sfx = {
       /* ignore */
     }
     if (on) {
+      gestured = true;
       unlock();
       sfx.play('tap');
       if (requestedTrack) void playTrack(requestedTrack);

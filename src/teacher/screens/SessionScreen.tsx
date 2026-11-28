@@ -159,6 +159,8 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
           scenario={{
             rand: scenarioRand(ustate.seed, cur.code, ustate.visited.length), label, flags: scenarioFlags(ustate), hub: cur.code === U.entry,
             autoStart: autoStart && cur.code === U.entry,
+            restore: ustate.scene && ustate.scene.code === cur.code && ustate.scene.visit === ustate.visited.length ? ustate.scene.snap : undefined,
+            onSnapshot: (snap) => setU((s) => (s.inSession ? { ...s, scene: { code: cur.code, visit: s.visited.length, snap } } : s)),
             eyebrow: `${fmt(tx(S.sessionN), { n: ustate.session })} · ${tx(S.stageShort[sc.phase])}`, phaseIndex: PHASE_ORDER.indexOf(sc.phase),
             onDone: (sim) => onScenarioDone(cur, sim),
           }}

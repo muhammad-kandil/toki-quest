@@ -52,7 +52,7 @@ const CLUE_GLYPH = { notebook: '✎', tablet: '▣', bubble: '❝', evidence: '�
 const XP_TOOL = 50;
 
 /** Pause/resume: an unfinished run lives on this device (no penalty, no expiry). */
-interface SavedRun { v: 1; sim: SimState; used: PowerupId[]; solved: boolean; minutes: number }
+interface SavedRun { v: 1; sim: SimState; used: PowerupId[]; solved: boolean; minutes: number; active?: string | null }
 const runKey = (id: string) => 'toki:teacher:run:' + id;
 function loadRun(id: string): SavedRun | null {
   try { const r = JSON.parse(window.localStorage.getItem(runKey(id)) || 'null'); return r && r.v === 1 && r.sim ? r : null; } catch { return null; }
@@ -81,6 +81,10 @@ export interface ScenarioMode {
   phaseIndex: number;
   /** Start in play (the opening's last frame becomes this scene, no card). */
   autoStart?: boolean;
+  /** Exact place to restore (clues, choices, open event), from the universe save. */
+  restore?: unknown;
+  /** Every change of the scene's state, so the session can save it (QA M2). */
+  onSnapshot?: (snap: unknown) => void;
   onDone: (sim: SimState) => void;
 }
 
@@ -102,14 +106,16 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
   const stages = getTermPass().stages.length;
   const untimed = baseAdv.timed === false;
   const rand = useRef<Rand>(scenario?.rand ?? makeRand());
-  const saved = useRef<SavedRun | null>(scenario ? null : loadRun(baseAdv.id));
+  const restoreRun = (r: unknown): SavedRun | null => (r && typeof r === 'object' && (r as SavedRun).v === 1 && (r as SavedRun).sim ? (r as SavedRun) : null);
+  const saved = useRef<SavedRun | null>(scenario ? restoreRun(scenario.restore) : loadRun(baseAdv.id));
+  const restoring = !!(scenario && saved.current);
   const [adv, setAdv] = useState<Adventure>(baseAdv);
   const hasFilm = !!baseAdv.film?.length;
-  const [phase, setPhase] = useState<Phase>(scenario?.autoStart ? 'explore' : hasFilm ? 'film' : 'mission');
+  const [phase, setPhase] = useState<Phase>(restoring || scenario?.autoStart ? 'explore' : hasFilm ? 'film' : 'mission');
   const [shot, setShot] = useState(0);
-  const [sim, setSim] = useState<SimState>(() => createSim(baseAdv, scenario ? scenario.flags : save.flags));
+  const [sim, setSim] = useState<SimState>(() => (restoring ? saved.current!.sim : createSim(baseAdv, scenario ? scenario.flags : save.flags)));
   const [history, setHistory] = useState<SimState[]>([]);
-  const [active, setActive] = useState<string | null>(null);
+  const [active, setActive] = useState<string | null>(restoring ? saved.current!.active ?? null : null);
   const [last, setLast] = useState<(ChoiceResult & { event: string; choice: number; isNew: boolean; at: number }) | null>(null);
   const [step, setStep] = useState(0);
   const [seen, setSeen] = useState<number[]>([0]);
@@ -142,15 +148,28 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
   /* ---------- pause / resume (no penalty) ---------- */
   const inPlay = phase === 'explore' || phase === 'result' || phase === 'puzzle';
   const snapshot = useRef<SavedRun | null>(null);
-  snapshot.current = !scenario && (inPlay || phase === 'ending') ? { v: 1, sim, used, solved, minutes: adv.lessonMinutes - baseAdv.lessonMinutes } : null;
-  useEffect(() => { if (snapshot.current) storeRun(adv.id, snapshot.current); }, [sim, used, solved, phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  snapshot.current = (inPlay || phase === 'ending') ? { v: 1, sim, used, solved, minutes: adv.lessonMinutes - baseAdv.lessonMinutes, active } : null;
+  useEffect(() => {
+    if (!snapshot.current) return;
+    if (scenario) scenario.onSnapshot?.(snapshot.current); else storeRun(adv.id, snapshot.current);
+  }, [sim, used, solved, phase, active]); // eslint-disable-line react-hooks/exhaustive-deps
   const pauseAndExit = () => {
-    if (snapshot.current) { storeRun(adv.id, snapshot.current); toast(tx(S.pausedToast)); }
-    else if (scenario && inPlay) toast(tx(S.pausedToast));
+    if (snapshot.current) { if (scenario) scenario.onSnapshot?.(snapshot.current); else storeRun(adv.id, snapshot.current); toast(tx(S.pausedToast)); }
     onExit();
   };
+  // Back inside a lesson: close an open event first; then "Leave lesson? Your place is saved" (press again to leave).
+  const leaveArmed = useRef(0);
+  const askLeave = () => {
+    if (!inPlay || Date.now() - leaveArmed.current < 3000) { leaveArmed.current = 0; pauseAndExit(); return; }
+    leaveArmed.current = Date.now();
+    toast(tx(S.leaveConfirm));
+  };
   useEffect(() => {
-    registerBack(() => { pauseAndExit(); return true; });
+    registerBack(() => {
+      if (active && phase === 'explore') { setActive(null); return true; }
+      askLeave();
+      return true;
+    });
     return () => registerBack(null);
   });
   const resume = () => {
@@ -176,6 +195,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
 
   const autoStarted = useRef(false);
   useEffect(() => {
+    if (restoring) { autoStarted.current = true; goStep(1); return; }
     if (scenario?.autoStart && !autoStarted.current) { autoStarted.current = true; startPlay(); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -725,7 +745,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
             ))}
         </ol>
         <div className="ts-adv__top">
-          <button type="button" className="t-btn t-btn--icon ts-leave" onClick={pauseAndExit} aria-label={inPlay ? tx(S.pauseExit) : tx(S.back)}>
+          <button type="button" className="t-btn t-btn--icon ts-leave" onClick={askLeave} aria-label={inPlay ? tx(S.pauseExit) : tx(S.back)}>
             <span className="ts-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M10.5 2.5 5 8l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
           </button>
           <div className="ts-adv__heading">

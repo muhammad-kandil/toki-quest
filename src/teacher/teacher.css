@@ -693,3 +693,6 @@ textarea.ts-input { min-height: 84px; resize: vertical; }
 }
 .ts-endcard h3, .ts-closing > h3 { margin-top: 16px; }
 .ts-passline { margin-bottom: 8px; }
+
+/* QA M1: toast inside the app root; wraps on narrow phones */
+.t-toast { white-space: normal; max-width: calc(100vw - 32px); text-align: center; }

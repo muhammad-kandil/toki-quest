@@ -395,13 +395,43 @@ async function run(lang) {
   const saved = await page.evaluate(() => {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && k.endsWith('teacher:universe:v1')) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
+      if (k && /teacher[:_]universe[:_]v1$/.test(k)) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
     }
     return null;
   });
   const savedVars = saved && Object.fromEntries(Object.entries(saved.students).map(([id, v]) => [id, [v.understanding, v.confidence, v.participation, v.readiness].join(',')]));
   check(!!saved && saved.session === 2 && saved.history.length === 1, 'saved universe: session 2, one session in history');
   check(JSON.stringify(savedVars) === JSON.stringify(one.vars), 'session 2 starts from the students session 1 left');
+  // QA M2: leave mid-event and come back to the exact place (Back, then a reload)
+  await page.click('.ts-mission__start').catch(() => {});
+  await page.waitForSelector('.ts-adv.is-universe[data-phase="explore"]');
+  await page.locator('[data-target="ahmed"]').click();
+  await page.waitForSelector('.ts-clues .t-clue');
+  await page.locator('.ts-clues .t-clue:not(.is-open)').first().click();
+  await page.waitForTimeout(300);
+  await page.click('.ts-leave');
+  await page.waitForTimeout(150);
+  check(await count(page, '.ts-adv') === 1 && /Back|رجوع/.test(await page.locator('.t-toast').innerText().catch(() => '')), 'Back mid-lesson asks first ("Your place is saved")');
+  await page.click('.ts-leave');
+  await page.waitForSelector('.ts-campus');
+  const backAt = async (how) => {
+    await page.click('.t-pin--next');
+    await page.waitForSelector('.ts-session__resume');
+    await page.click('.ts-session__resume');
+    await page.waitForSelector('.ts-adv.is-universe[data-phase="explore"]');
+    await page.waitForTimeout(200);
+    check(await count(page, '.ts-clues .t-clue.is-open') === 1 && await count(page, '.ts-clues .t-clue') >= 2, `resumed at the exact step after ${how} (Ahmed's event open, 1 clue revealed)`);
+  };
+  await backAt('Back');
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('.ts-start');
+  await page.click('.ts-start__menu');
+  await page.waitForSelector('.ts-campus');
+  await backAt('a reload');
+  await solve(page, seen);
+  await page.locator('.ts-opt:not([disabled])').first().click();
+  await page.waitForSelector('.ts-result');
+  await page.click('.ts-adv__back');
   await playScenario(page, seen);
   await page.waitForSelector('.ts-mission__start');
   await page.click('.ts-leave');
@@ -426,12 +456,12 @@ async function run(lang) {
   const rs = await page.evaluate(() => {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && k.endsWith('teacher:universe:v1')) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
+      if (k && /teacher[:_]universe[:_]v1$/.test(k)) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
     }
     return null;
   });
   check(!!rs && rs.inSession && rs.history.length === 2 && rs.seed === rs.history[1].seed, 'Replay this session: same seed as session 2');
-  await page.click('.ts-leave');
+  await leaveLesson(page);
   await page.waitForSelector('.ts-campus');
   await page.click('[data-loc="library"]');
   await page.waitForSelector('.ts-page[data-session="2"]');
@@ -474,6 +504,14 @@ async function coverage(seed) {
   await browser.close();
 }
 
+/** Leave a lesson in play: Back asks once ("your place is saved"), the second press leaves. */
+async function leaveLesson(page) {
+  await page.click('.ts-leave');
+  await page.waitForTimeout(150);
+  if (!(await count(page, '.ts-campus'))) await page.click('.ts-leave');
+  await page.waitForSelector('.ts-campus');
+}
+
 /** Visible name labels in the scene (students' under-desk labels and object tags). */
 const sceneLabels = (page) => page.locator('.ts-scene .t-hot__name, .ts-scene .ts-kid-label').evaluateAll((els) => els
   .filter((e) => e.offsetParent && getComputedStyle(e).display !== 'none')
@@ -484,7 +522,7 @@ async function saveEdit(page, fn) {
     const f = new Function('s', src);
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && /teacher:v1$/.test(k)) { const v = JSON.parse(localStorage.getItem(k)); f(v); localStorage.setItem(k, JSON.stringify(v)); }
+      if (k && /teacher[:_]v1$/.test(k)) { const v = JSON.parse(localStorage.getItem(k)); f(v); localStorage.setItem(k, JSON.stringify(v)); }
     }
   }, fn);
 }
@@ -617,6 +655,12 @@ async function layout(w, h, lang) {
   const seen = new Set();
   await playScenario(page, seen); // the rest of the hub
   await page.waitForSelector('.ts-mission__start');
+  // QA M1: the XP toast is on screen and styled
+  const toast = await page.waitForSelector('.t-toast', { timeout: 3000 }).then(() => page.evaluate(() => {
+    const e = document.querySelector('.t-toast'); const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
+    return { inView: r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth, bg: cs.backgroundColor };
+  })).catch(() => null);
+  check(!!toast && toast.inView && toast.bg !== 'rgba(0, 0, 0, 0)' && toast.bg !== 'transparent', `${tag}: toast visible and styled (QA M1)` + (toast ? ` ${toast.bg}` : ' (none)'));
   await page.click('.ts-mission__start');
   await page.waitForSelector('.ts-chips');
   await page.locator('.t-hot--needs').first().click();
@@ -640,7 +684,7 @@ async function layout(w, h, lang) {
   await fitCard.click();
   await page.click(`[data-place="${fit}"]`);
   await sortCheck('placed');
-  await page.click('.ts-leave');
+  await leaveLesson(page);
   await page.waitForSelector('.ts-campus');
 
   // L-05: Term Pass with claimable rewards

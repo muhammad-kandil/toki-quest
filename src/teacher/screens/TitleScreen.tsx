@@ -14,6 +14,9 @@ import type { GameSave } from '../engine/save';
 import type { UState } from '../engine/universe';
 import type { AlefResource, Universe } from '../types';
 
+/** QA tooling (the seed field) only with ?qa=1 or a ?seed in the URL (QA m7). */
+const QA = (() => { try { return /[?&](qa=1|seed=)/.test(window.location.search); } catch { return false; } })();
+
 export function LangToggle() {
   const { lang, setLang } = useLocale();
   return (
@@ -102,14 +105,14 @@ export function TitleScreen({ save, ustate, universe: U, seed, onContinue, onNew
             <button type="button" className="t-btn ts-title__start ts-start__continue" onClick={() => { sfx.play('tap'); onContinue(); }}>{tx(S.continueWhere)}</button>
             <button type="button" className="t-btn t-btn--ghost ts-start__new" onClick={() => { sfx.play('tap'); onNew(); }}>{tx(S.startNewLesson)}</button>
           </div>
-          <details className="ts-start__seed">
+          {QA && <details className="ts-start__seed">
             <summary>{tx(S.seedQa)}</summary>
             <div className="ts-row ts-start__seedrow">
               <input className="ts-start__seedin" type="number" inputMode="numeric" min="0" value={seedText} onChange={(e) => setSeedText(e.target.value)} aria-label={tx(S.seedQa)} />
               <button type="button" className="t-btn t-btn--ghost ts-start__seedgo" disabled={!/^\d+$/.test(seedText)} onClick={() => onSeed(Number(seedText) >>> 0)}>{tx(S.seedApply)}</button>
             </div>
             {seed !== undefined && <p className="ts-hint">{fmt(tx(S.seedNow), { n: seed })}</p>}
-          </details>
+          </details>}
           <p className="ts-start__across" data-xp={ustate.xp}>{fmt(tx(S.acrossSessions), { xp: ustate.xp, k, n: total, e: lastEnding ? tx(lastEnding.title) : '—' })}</p>
           <p className="ts-start__note">{tx(S.prototypeNote)}</p>
           <button type="button" className="ts-link ts-title__coach" onClick={onCoach}>{tx(S.coachMode)}<small>{tx(S.coachModeHint)}</small></button>

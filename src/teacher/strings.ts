@@ -232,6 +232,7 @@ export const S = {
   playNewSession: t('Play a new session', 'العبي جلسة جديدة'),
   replaySession: t('Replay this session', 'أعيدي هذه الجلسة'),
   alsoToday: t('Also today', 'وأيضًا اليوم'),
+  leaveConfirm: t('Leave the lesson? Your place is saved. Press Back again to leave.', 'مغادرة الدرس؟ مكانكِ محفوظ. اضغطي «رجوع» مرة أخرى للمغادرة.'),
   /** Short hotspot labels for the phone-width classroom (the full name stays in the aria-label). */
   shortLabel: {
     board: t('Board', 'السبورة'),
