@@ -1,10 +1,14 @@
 /**
  * Teacher game e2e (classroom universe): build, `vite preview` on a free
  * port, then at 390×844 in EN and AR:
- *   title → name → campus (5 places, no energy) → accessibility settings →
- *   classroom → opening film → session card → a seeded session (every
- *   scenario: hotspots, investigation / interaction, choice) → ending →
- *   closing → notebook, toolkit, Term Pass → resume after a reload.
+ *   start screen (prototype copy, toolkit 0/13) → campus (5 places, no
+ *   energy) → accessibility settings → opening cinematic (EN plays through
+ *   at ?filmspeed and hands over to L01 without a card; AR uses reduced
+ *   motion: stills, then Skip) → a seeded session (every scenario: hotspots,
+ *   investigation / interaction, choice) → ending cinematic (first that
+ *   applies in END-B, END-D, END-C, END-A order) → end card → notebook,
+ *   toolkit, Term Pass → session 2 from the persisted students (pause,
+ *   reload, resume) → its end card → Replay this session (same seed).
  * Same seed in both languages ⇒ the same path (determinism).
  * Fails on any console error / page error. Also checks ?mode=coach.
  * Screenshots → tools/teacher/shots/ (git-ignored).
@@ -119,7 +123,7 @@ async function solve(page, seen) {
  * are done), first offered choice each time, then "Continue the lesson".
  */
 async function playScenario(page, seen) {
-  await page.click('.ts-mission__start');
+  if (await count(page, '.ts-mission__start')) await page.click('.ts-mission__start');
   await page.waitForSelector('.ts-chips');
   for (let guard = 0; guard < 12; guard++) {
     if (await count(page, '.ts-scn__continue')) break;
@@ -150,23 +154,38 @@ async function playScenario(page, seen) {
 /** Students' notes as data: id -> "understanding,confidence,participation,readiness". */
 const studentVars = (page) => page.locator('[data-student]').evaluateAll((els) => Object.fromEntries(els.map((e) => [e.getAttribute('data-student'), e.getAttribute('data-vars')])));
 
-/** Play scenarios until the ending choice; returns how many were played. */
+const READY = '.ts-mission__start, .ts-cine--ending, .ts-adv.is-universe[data-phase="explore"] .t-hot--needs';
+
+/** Play scenarios until the ending cinematic; returns how many were played. */
 async function playToEnding(page, seen, each) {
   let n = 0;
   for (let i = 0; i < 12; i++) {
-    await page.waitForSelector('.ts-mission__start, .ts-ending--primary');
-    if (await count(page, '.ts-ending--primary')) break;
+    await page.waitForSelector(READY);
+    if (await count(page, '.ts-cine--ending')) break;
     if (each) await each(i);
     await playScenario(page, seen);
     n++;
   }
-  await page.waitForSelector('.ts-ending--primary');
+  await page.waitForSelector('.ts-cine--ending');
   return n;
 }
 
-/** Choose the primary ending; read the closing path, ending and students. */
-async function closeSession(page) {
-  await page.click('.ts-ending--primary');
+/**
+ * The ending cinematic: the first ending that applies, checked in the order
+ * END-B, END-D, END-C, END-A; Skip (or let it play) → the end card.
+ * Returns the path, ending and students from the end card.
+ */
+async function closeSession(page, { skip = true, shotName } = {}) {
+  const film = page.locator('.ts-cine--ending');
+  const [order, eligible, played] = await Promise.all(['data-order', 'data-eligible', 'data-ending'].map((a) => film.getAttribute(a)));
+  check(order === 'END-B,END-D,END-C,END-A', `ending checks in order ${order}`);
+  check(played === eligible.split(',')[0], `plays the first that applies: ${played} (eligible ${eligible})`);
+  check(await count(page, '.ts-cine--ending .ts-cine__skip') === 1 && await count(page, '.ts-cine--ending .ts-cine__line') >= 1, 'ending: Skip + subtitle');
+  if (shotName) await shotName();
+  if (skip) await page.click('.ts-cine--ending .ts-cine__skip');
+  await page.waitForSelector('.ts-endcard', { timeout: 20000 });
+  check(await count(page, '.ts-endcard .ts-end__new') === 1 && await count(page, '.ts-endcard .ts-end__replay') === 1, 'end card: Play a new session / Replay this session');
+  check(await count(page, '.ts-endcard .ts-endcard__carries') === 1 && await count(page, '.ts-endcard .t-xp') === 1 && await count(page, '.ts-endcard__tools') === 1, 'end card: what carries forward, XP, tools discovered');
   await page.waitForSelector('.ts-closing__actions');
   const path = await page.locator('.ts-closing .ts-path__chip').evaluateAll((els) => els.map((e) => e.getAttribute('data-code')));
   const ending = await page.locator('.ts-closing [data-ending]').first().getAttribute('data-ending');
@@ -187,19 +206,23 @@ async function run(lang) {
   page.on('pageerror', (e) => errors.push(String(e)));
   const shot = (n) => page.screenshot({ path: join(SHOTS, `${lang}-${n}.png`) });
 
-  await page.goto(BASE + `?mode=teacher&seed=${SEED}`, { waitUntil: 'networkidle' });
+  const url = BASE + `?mode=teacher&seed=${SEED}&filmspeed=8`;
+  await page.goto(url, { waitUntil: 'networkidle' });
   await page.evaluate(() => { try { localStorage.clear(); localStorage.setItem('toki:mode', 'teacher'); } catch { /* ignore */ } });
-  await page.goto(BASE + `?mode=teacher&seed=${SEED}`, { waitUntil: 'networkidle' });
-  await page.waitForSelector('.ts-title');
-  if (lang === 'ar') await page.click('.ts-lang__btn[lang="ar"]');
-  else await page.click('.ts-lang__btn >> text=EN');
+  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.ts-start');
+  const cur = await page.evaluate(() => document.documentElement.lang);
+  if (cur !== lang) await page.click('.ts-start__lang');
   await page.waitForTimeout(200);
   const [hl, dir] = await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir]);
   check(hl === lang && dir === (lang === 'ar' ? 'rtl' : 'ltr'), `html lang/dir = ${hl}/${dir}`);
-  await page.click('.ts-title__start');
-  await page.waitForSelector('.ts-name__input');
-  await page.fill('.ts-name__input', lang === 'ar' ? 'مريم' : 'Mariam');
-  await page.click('.ts-name__go');
+  // start screen (prototype)
+  check(await count(page, '.ts-start__continue') === 1 && await count(page, '.ts-start__new') === 1 && await count(page, '.ts-start__seed summary') === 1, 'start: Continue / Start a new lesson / QA seed');
+  check(await count(page, '.ts-kit__item') === 13 && await count(page, '.ts-kit__item[data-found="1"]') === 0, 'start: Alef toolkit 0/13, all locked');
+  check(/(^|\s)0 /.test(await page.locator('.ts-start__across').innerText()), 'start: across all sessions starts at 0 XP');
+  check(await count(page, '.ts-start__scene svg.ts-cls__svg') === 1 && await count(page, 'img, [style*="classroom.jpg"]') === 0, 'start: vector classroom, no painted picture');
+  await shot('00-start');
+  await page.click('.ts-start__menu');
   await page.waitForSelector('.ts-campus');
   await page.waitForTimeout(300);
   check(await count(page, '.t-pin') === 5, 'campus: classroom, staff room, library, community, shop');
@@ -215,7 +238,7 @@ async function run(lang) {
   await page.click('[data-setting="largeText"]');
   await page.click('[data-setting="reducedMotion"]');
   check(await count(page, '.teacher-app.ts-reduce-motion') === 1, 'reduced motion applies');
-  await page.click('[data-setting="reducedMotion"]');
+  if (lang === 'en') await page.click('[data-setting="reducedMotion"]'); // AR keeps it: the cinematics become stills
   await shot('02-a11y');
   await page.click('.ts-back');
   await page.waitForSelector('.ts-campus');
@@ -227,23 +250,48 @@ async function run(lang) {
   await page.click('.ts-back');
   await page.waitForSelector('.ts-campus');
 
-  // Session 1: opening film -> card -> seeded session -> ending -> closing
+  // Session 1: the opening cinematic hands over to L01 (no card) -> seeded session -> ending cinematic -> end card
   await page.click('.t-pin--next');
-  await page.waitForSelector('.ts-film__next');
-  check(await count(page, '.ts-caption') === 1, 'opening narration captioned');
-  await shot('03-opening');
-  await page.click('.ts-film__next');
-  await page.click('.ts-film__skip');
-  await page.waitForSelector('.ts-session__start');
-  await shot('04-session-card');
-  await page.click('.ts-session__start');
+  await page.waitForSelector('.ts-cine--opening');
+  check(await count(page, '.ts-cine__timeline li') === 5, 'opening: timeline of 5 beats');
+  const total = await page.locator('.ts-cine__timeline').getAttribute('data-total');
+  check(total === '40', `opening runtime ${total} s`);
+  check(await count(page, '.ts-cine__stage') === 1 && await count(page, '.ts-cine__line') >= 1, 'opening: 2:1 scene + subtitle tray');
+  const box = await page.locator('.ts-cine__stage').boundingBox();
+  check(Math.abs(box.width / box.height - 2) < 0.05, `opening scene is 2:1 (${Math.round(box.width)}×${Math.round(box.height)})`);
+  if (lang === 'en') {
+    // plays through: Skip on every frame, then OPEN-05 becomes the playable L01 (no card, no cut)
+    const beats = [];
+    for (let k = 0; k < 60 && await count(page, '.ts-cine--opening'); k++) {
+      const b = await page.locator('.ts-cine--opening').getAttribute('data-beat').catch(() => null);
+      if (b && beats[beats.length - 1] !== b) {
+        beats.push(b);
+        check(await count(page, '.ts-cine--opening .ts-cine__skip') === 1, `Skip on ${b}`);
+        if (b === 'OPEN-03' || b === 'OPEN-04') await shot('03-' + b.toLowerCase());
+      }
+      await page.waitForTimeout(150);
+    }
+    check(beats.join(',') === 'OPEN-01,OPEN-02,OPEN-03,OPEN-04,OPEN-05', 'opening beats in order: ' + beats.join(','));
+  } else {
+    // reduced motion: every beat is a still (no camera animation, no bubble pop)
+    check(await count(page, '.ts-cine--opening.is-still') === 1, 'reduced motion: opening plays as stills');
+    const anim = await page.locator('.ts-cine .ts-cls__cam').first().evaluate((el) => getComputedStyle(el).animationName);
+    check(anim === 'none', `reduced motion: no camera move (${anim})`);
+    await shot('03-opening-still');
+    await page.click('.ts-cine--opening .ts-cine__skip');
+  }
+  await page.waitForSelector('.ts-adv.is-universe[data-phase="explore"]');
+  check(await count(page, '.ts-mission__start') === 0, 'opening hands over to L01 without a card');
+  check(await count(page, '.ts-scene svg.ts-cls__svg') === 1 && await count(page, '.ts-scene__bg') === 0, 'L01 is the vector classroom (no painted / fallback picture)');
+  const sbox = await page.locator('.ts-scene').boundingBox();
+  check(Math.abs(sbox.width / sbox.height - 2) < 0.05, 'scenario scene is 2:1');
+  await shot('04-l01');
   const seen = new Set();
   const n1 = await playToEnding(page, seen, async (i) => {
-    if (i === 0) await shot('05-scenario-card');
+    if (i === 1) await shot('05-scenario-card');
   });
   check(n1 >= 4 && n1 <= 10, `session 1: played ${n1} scenarios (4-10)`);
-  await shot('07-ending-choice');
-  const one = await closeSession(page);
+  const one = await closeSession(page, { skip: lang === 'ar', shotName: () => shot('07-ending') });
   check(one.path[0] === 'L01', 'session starts at the L01 hub');
   check(one.path.length === n1, 'closing path lists every scenario played');
   check(Object.keys(one.vars).length === 3, 'students shown as story notes');
@@ -268,8 +316,8 @@ async function run(lang) {
 
   // Reload: students persist (not reset to the start)
   await page.reload({ waitUntil: 'networkidle' });
-  await page.waitForSelector('.ts-title');
-  await page.click('.ts-title__start');
+  await page.waitForSelector('.ts-start');
+  await page.click('.ts-start__menu');
   await page.waitForSelector('.ts-campus');
   await page.click('[data-loc="library"]');
   await page.waitForSelector('[data-student]');
@@ -279,8 +327,8 @@ async function run(lang) {
 
   // Session 2 starts from the persisted students; pause after the hub, reload, resume, play to its ending
   await page.click('.t-pin--next');
-  await page.waitForSelector('.ts-film__skip, .ts-session__start');
-  if (await count(page, '.ts-film__skip')) await page.click('.ts-film__skip');
+  await page.waitForSelector('.ts-session__start');
+  check(await count(page, '.ts-cine--opening') === 0, 'the opening plays only before the first session');
   await page.click('.ts-session__start');
   await page.waitForSelector('.ts-mission__start');
   await page.waitForTimeout(300);
@@ -299,8 +347,8 @@ async function run(lang) {
   await page.click('.ts-leave');
   await page.waitForSelector('.ts-campus');
   await page.reload({ waitUntil: 'networkidle' });
-  await page.waitForSelector('.ts-title');
-  await page.click('.ts-title__start');
+  await page.waitForSelector('.ts-start');
+  await page.click('.ts-start__menu');
   await page.waitForSelector('.ts-campus');
   await page.click('.t-pin--next');
   await page.waitForSelector('.ts-session__resume');
@@ -312,6 +360,19 @@ async function run(lang) {
   const two = await closeSession(page);
   check(two.path.length === n2 && two.path[0] === 'L01', 'session 2 path recorded from the hub');
   await shot('10-closing-2');
+  // Replay this session: a new play on the same seed, straight into the hub
+  await page.click('.ts-end__replay');
+  await page.waitForSelector('.ts-adv.is-universe[data-phase="explore"]');
+  const rs = await page.evaluate(() => {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.endsWith('teacher:universe:v1')) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
+    }
+    return null;
+  });
+  check(!!rs && rs.inSession && rs.history.length === 2 && rs.seed === rs.history[1].seed, 'Replay this session: same seed as session 2');
+  await page.click('.ts-leave');
+  await page.waitForSelector('.ts-campus');
   await page.click('.ts-session__campus');
   await page.waitForSelector('.ts-campus');
   await page.click('[data-loc="library"]');
@@ -342,12 +403,9 @@ async function coverage(seed) {
   await page.goto(BASE + `?mode=teacher&seed=${seed}`, { waitUntil: 'networkidle' });
   await page.evaluate(() => { try { localStorage.clear(); localStorage.setItem('toki:mode', 'teacher'); } catch { /* ignore */ } });
   await page.goto(BASE + `?mode=teacher&seed=${seed}`, { waitUntil: 'networkidle' });
-  await page.click('.ts-title__start');
-  await page.fill('.ts-name__input', 'QA');
-  await page.click('.ts-name__go');
-  await page.click('.t-pin--next');
-  await page.click('.ts-film__skip');
-  await page.click('.ts-session__start');
+  await page.click('.ts-start__new');
+  await page.waitForSelector('.ts-cine--opening');
+  await page.click('.ts-cine__skip');
   const seen = new Set();
   await playToEnding(page, seen);
   await page.screenshot({ path: join(SHOTS, `qa-ending-${seed}.png`) });
@@ -369,7 +427,7 @@ async function coach() {
   check(await count(page, '.title-screen__cta') === 1, 'coach title screen opens');
   check(await count(page, '.teacher-app') === 0, 'teacher app not mounted in coach mode');
   await page.goto(BASE + '?mode=teacher', { waitUntil: 'networkidle' });
-  await page.waitForSelector('.ts-title');
+  await page.waitForSelector('.ts-start');
   check(true, '?mode=teacher returns to the teacher game');
   check(errors.length === 0, 'no page errors in coach mode');
   await browser.close();

@@ -397,18 +397,47 @@ export interface UniverseEnding {
   badge?: { id: string; title: Text; icon: string };
   /** Follow-up the ending generates (e.g. END-B reopens a need for next session). */
   followUp?: Text;
+  /** Cinematic runtime in seconds (docs/design/storyboards/endings). `followUp` is the end-card line. */
+  seconds?: number;
+  /** Storyboard production notes: not player-facing, English only. */
+  shot?: string;
+  action?: string;
+  motion?: string;
+  audio?: string;
+}
+
+/**
+ * One opening-cinematic line (docs/design/storyboards/opening). Entries that
+ * share an `id` form one beat (OPEN-03: three voices, one at a time).
+ */
+export interface OpeningShot {
+  id: string;
+  picture: string;
+  narration?: Text;
+  who?: string;
+  /** A non-student voice for the subtitle, e.g. "Ms. Mariam (thinking)". */
+  speaker?: Text;
+  line?: Text;
+  /** Runtime of this entry in seconds; a beat runs for the sum of its entries (OPEN-03: 4 + 3 + 3). */
+  seconds?: number;
+  /** Storyboard production notes: not player-facing, English only. */
+  shot?: string;
+  action?: string;
+  motion?: string;
+  audio?: string;
 }
 
 export interface Universe {
   version: string;
-  opening: { id: string; picture: string; narration?: Text; who?: string; line?: Text }[];
+  opening: OpeningShot[];
   /** Entry hub scenario code (L01). */
   entry: string;
   scenarios: Scenario[];
   pools: Pool[];
   /** Session structure: how many draws from each pool before moving on. */
   /** `draws` counts scenarios (random events are bonus draws, max one per phase); a phase ends early on an `endsOn` node. */
-  arc: { pool: PoolId; draws: number; endsOn?: string[] }[];
+  /** `final`: always the phase's last scenario (E05 Tomorrow's Plan closes every session). */
+  arc: { pool: PoolId; draws: number; endsOn?: string[]; final?: string }[];
   endings: UniverseEnding[];
   students: { id: string; name: Text; start: StudentVars }[];
 }
@@ -422,7 +451,7 @@ export interface UniverseSave {
   session: number;
   phase: Phase;
   visited: string[];                      // this session, in order
-  history: { session: number; path: string[]; ending: string }[];
+  history: { session: number; path: string[]; ending: string; /** The session's seed (Replay this session plays it again). */ seed?: number }[];
   outcomes: Record<string, string[]>;     // scenario code → outcome ids reached (ever)
   tools: string[];                        // NCLE tools discovered
   unresolved: string[];

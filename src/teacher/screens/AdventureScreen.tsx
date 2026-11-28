@@ -24,7 +24,8 @@ import {
   POWERUPS, REWIND_DWELL_MS, applicable, assist, canUse, consume, owned, parentCallTargets, rewind, secondLook, withExtraTime, type PowerupPhase,
 } from '../engine/powerups';
 import { S, fmt } from '../strings';
-import { ResourceCard, art, gradeOf, missionLine, reducedMotion, useToast } from '../ui';
+import { ResourceCard, gradeOf, missionLine, reducedMotion, useToast } from '../ui';
+import { ClassScene } from '../components/ClassScene';
 import { CommunityPanel, useShareText } from '../components/CommunityPanel';
 import { PathChips } from '../components/PathChips';
 import { InteractionView } from '../components/Interactions';
@@ -78,6 +79,8 @@ export interface ScenarioMode {
   hub: boolean;
   /** 0 launch · 1 facilitate · 2 extend (the rail). */
   phaseIndex: number;
+  /** Start in play (the opening's last frame becomes this scene, no card). */
+  autoStart?: boolean;
   onDone: (sim: SimState) => void;
 }
 
@@ -102,7 +105,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
   const saved = useRef<SavedRun | null>(scenario ? null : loadRun(baseAdv.id));
   const [adv, setAdv] = useState<Adventure>(baseAdv);
   const hasFilm = !!baseAdv.film?.length;
-  const [phase, setPhase] = useState<Phase>(hasFilm ? 'film' : 'mission');
+  const [phase, setPhase] = useState<Phase>(scenario?.autoStart ? 'explore' : hasFilm ? 'film' : 'mission');
   const [shot, setShot] = useState(0);
   const [sim, setSim] = useState<SimState>(() => createSim(baseAdv, scenario ? scenario.flags : save.flags));
   const [history, setHistory] = useState<SimState[]>([]);
@@ -170,6 +173,12 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
     setPhase('explore');
     goStep(1);
   };
+
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (scenario?.autoStart && !autoStarted.current) { autoStarted.current = true; startPlay(); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const finish = (s: SimState, ending?: Ending) => {
     const final = untimed ? s : { ...s, t: adv.lessonMinutes };
@@ -409,6 +418,11 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
         : [...activeTargets(sim, adv), ...(adv.puzzle && !solved ? [adv.puzzle.id] : [])])
       : liveEvents(sim).map((e) => findEvent(adv, e)!.on))
     : [];
+  /** "Sara: Sara is stuck…" → "Sara is stuck…" (the line already names her). */
+  const withSpeaker = (name: string, line: string) => {
+    const bare = line.replace(/^[\s"'«“]+/, '');
+    return !name || bare.toLowerCase().startsWith(name.toLowerCase()) ? line : `${name}: ${line}`;
+  };
   const whoName = (on: string) => {
     const s = findStudent(adv, on);
     if (s) return tx(s.name);
@@ -430,7 +444,6 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
     ? liveTargets(sim, adv).length === 0
     : (studentHot.length ? studentHot : adv.schedule).every((q) => sim.done.includes(q.event)) && adv.students.every((st) => liveOn(sim, adv, st.id).length === 0);
   const film = adv.film ?? [];
-  const sceneUrl = phase === 'film' && film[shot] ? film[shot].picture : adv.scene;
 
   let panelBody: React.ReactNode = null;
   if (phase === 'film') {
@@ -447,6 +460,13 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
   } else if (phase === 'mission') {
     panelBody = (
       <div className="t-stack--3 ts-mission-dock">
+        {scenario && (
+          <div className="ts-uni-card">
+            <span className="t-mission__tag">{scenario.label}</span>
+            <h2 className="t-mission__title">{tx(adv.title)}</h2>
+            <p className="t-mission__meta">{tx(adv.intro[0] ?? adv.meta)}</p>
+          </div>
+        )}
         {homeLine && <p className="t-card t-card--inset ts-colleague">{homeLine}</p>}
         {saved.current ? (
           <>
@@ -474,7 +494,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
           <span className={`t-chip t-chip--dot ${KIND_CHIP[ev.kind]}`}>{tx(S.kind[ev.kind])}</span>
           {!untimed && <span className="t-chip t-chip--time"><bdi>{fmt(tx(S.minLeft), { n: minsLeft })}</bdi></span>}
         </div>
-        <h2 className="ts-h-lg">{whoName(ev.on)}: {tx(ev.line)}</h2>
+        <h2 className="ts-h-lg">{withSpeaker(whoName(ev.on), tx(ev.line))}</h2>
         <p className="ts-hint">{tx(ev.ask)}</p>
         {ev.investigate && (() => {
           const firstClosed = ev.investigate.clues.find((c) => !revealed.includes(c.id))?.id;
@@ -695,7 +715,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
 
   const showClock = !untimed && (phase === 'explore' || phase === 'result');
   return (
-    <main className={'ts-adv' + (untimed ? ' is-untimed' : '')} data-phase={phase}>
+    <main className={'ts-adv' + (untimed ? ' is-untimed' : '') + (scenario ? ' is-universe' : '')} data-phase={phase}>
       <div className="ts-adv__bar">
         <ol className="t-rail" aria-label={tx(S.steps)}>
           {scenario
@@ -732,16 +752,16 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
       </div>
 
       <div className={'ts-scene' + (dim ? ' is-dim' : '')}>
-        <div className="ts-scene__bg" style={{ backgroundImage: `url("${art(sceneUrl)}")` }} role="img" aria-label={tx(adv.title)} />
+        <ClassScene label={tx(adv.title)} lit={activeOn ? [activeOn] : []} />
         {decor.map(({ slot, item, pos }) => (
           <span key={slot} className="ts-decor" style={{ left: pos!.x + '%', top: pos!.y + '%' }} title={tx(item!.name)} aria-hidden="true">{item!.icon}</span>
         ))}
-        {phase === 'mission' && (
+        {phase === 'mission' && !scenario && (
           <div className="t-mission ts-mission">
-            <span className="t-mission__tag">{scenario ? scenario.label : fmt(tx(S.missionN), { n: String(adv.number).padStart(2, '0') })}</span>
+            <span className="t-mission__tag">{fmt(tx(S.missionN), { n: String(adv.number).padStart(2, "0") })}</span>
             <h2 className="t-mission__title">{tx(adv.title)}</h2>
             <ul className="t-mission__lines">{S.missionLines.map((l, i) => <li key={i}>{tx(l)}</li>)}</ul>
-            <p className="t-mission__meta">{scenario ? tx(adv.intro[0] ?? adv.meta) : `${gradeOf(tx(adv.meta))} · ${tx(S.missionMeta)}`}</p>
+            <p className="t-mission__meta">{`${gradeOf(tx(adv.meta))} · ${tx(S.missionMeta)}`}</p>
           </div>
         )}
         {phase === 'closing' && done?.ending && (
@@ -790,10 +810,10 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
             </button>
           );
         })}
-        {tray}
+        {!scenario && tray}
       </div>
 
-      <div className="ts-dock" ref={panel}>{panelBody}</div>
+      <div className="ts-dock" ref={panel}>{scenario && tray && <div className="ts-uni-tray">{tray}</div>}{panelBody}</div>
       {replaying && phase === 'mission' && <p className="ts-note">{tx(S.replayNote)}</p>}
     </main>
   );

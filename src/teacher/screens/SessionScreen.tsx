@@ -1,7 +1,9 @@
 /**
- * A classroom-universe session (GAME_PACKAGE.md): opening film → session
- * card → L01 hub → scenarios drawn from the pools (each played with the
- * scene / investigation / interaction machinery) → ending → closing.
+ * A classroom-universe session (GAME_PACKAGE.md): opening cinematic (first
+ * session; its last frame becomes L01, no cut) or the session card → L01 hub →
+ * scenarios drawn from the pools (each played with the scene / investigation /
+ * interaction machinery) → the ending cinematic (first that applies, checked
+ * END-B, END-D, END-C, END-A) → the end card.
  * Safe points are between scenarios: Back saves and leaves; the session
  * resumes at the next draw. Lazy-loaded chunk.
  */
@@ -11,14 +13,16 @@ import { sfx } from '../../audio/sfx';
 import { ambience } from '../../audio/ambience';
 import { getTermPass, resource } from '../content';
 import {
-  completeScenario, currentCode, endSession, pickUniverseEnding, scenarioAdventure, scenarioByCode, scenarioRand, startSession,
+  completeScenario, currentCode, eligibleUniverseEndings, endSession, pickUniverseEnding, scenarioAdventure, scenarioByCode, scenarioRand, startSession,
   scenarioFlags, type Draw, type ScenarioResult, type UState,
 } from '../engine/universe';
 import type { SimState } from '../engine/sim';
 import { markShared, type GameSave } from '../engine/save';
 import { track } from '../analytics';
 import { S, fmt } from '../strings';
-import { ResourceCard, art, useToast } from '../ui';
+import { ResourceCard, reducedMotion, useToast } from '../ui';
+import { ClassScene, onScene } from '../components/ClassScene';
+import { EndingFilm, OpeningFilm } from '../components/Cinematic';
 import { CommunityPanel } from '../components/CommunityPanel';
 import { StudentNotes } from '../components/StudentNotes';
 import type { Universe, UniverseEnding, Phase as UPhase } from '../types';
@@ -26,12 +30,15 @@ import type { Universe, UniverseEnding, Phase as UPhase } from '../types';
 const AdventureScreen = lazy(() => import('./AdventureScreen'));
 
 type Phase = 'opening' | 'card' | 'play' | 'ending' | 'closing';
+interface Closing { ending: UniverseEnding; order: string[]; eligible: string[]; path: string[]; xp: number; tools: string[]; gained: boolean; session: number; seed: number }
 
 interface Props {
   universe: Universe;
   ustate: UState;
   setU: (fn: (s: UState) => UState) => void;
   qaSeed?: number;
+  /** 'new' starts a new lesson right away (the opening the first time). */
+  entry?: 'continue' | 'new';
   save: GameSave;
   update: (fn: (s: GameSave) => GameSave) => void;
   registerBack: (fn: (() => boolean) | null) => void;
@@ -41,18 +48,19 @@ interface Props {
 
 const PHASE_ORDER: UPhase[] = ['launch', 'facilitate', 'extend'];
 
-export default function SessionScreen({ universe: U, ustate, setU, qaSeed, save, update, registerBack, onExit, onPass }: Props) {
+export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry = 'continue', save, update, registerBack, onExit, onPass }: Props) {
   const { tx } = useLocale();
   const toast = useToast();
-  const [phase, setPhase] = useState<Phase>(ustate.inSession ? 'card' : 'opening');
-  const [shot, setShot] = useState(0);
-  const [closing, setClosing] = useState<{ ending: UniverseEnding; others: UniverseEnding[]; path: string[]; xp: number; tools: string[]; gained: boolean } | null>(null);
+  const firstEver = !ustate.inSession && ustate.history.length === 0 && ustate.visited.length === 0;
+  const [phase, setPhase] = useState<Phase>(firstEver ? 'opening' : 'card');
+  const [autoStart, setAutoStart] = useState(false);
+  const [closing, setClosing] = useState<Closing | null>(null);
   const [share, setShare] = useState(false);
   const startXp = useRef(ustate.xp);
   const startTools = useRef(ustate.tools);
   const stRef = useRef(ustate);
   stRef.current = ustate;
-  const captions = ustate.a11y?.captions !== false;
+  const still = !!ustate.a11y?.reducedMotion || reducedMotion();
 
   useEffect(() => { ambience.set('class-working'); }, []);
   useEffect(() => {
@@ -61,21 +69,37 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, save,
     return () => registerBack(null);
   });
 
-  const begin = (resume: boolean) => {
+  /** Start (or resume) a session. `seed` replays a finished session's seed; `auto` drops straight into the hub. */
+  const begin = (resume: boolean, opts: { seed?: number; auto?: boolean } = {}) => {
     sfx.play('step');
     if (resume && stRef.current.inSession) {
       track('resume_success', { session: stRef.current.session, at: stRef.current.visited.length });
     } else {
-      if (stRef.current.history.length) track('replay_started', { session: stRef.current.session });
-      setU((s) => { const n = startSession(s, U); return qaSeed !== undefined ? { ...n, seed: (qaSeed + n.session - 1) >>> 0 } : n; });
+      if (stRef.current.history.length) track('replay_started', { session: stRef.current.session, same_seed: opts.seed !== undefined });
+      setU((s) => {
+        const n = startSession(s, U);
+        if (opts.seed !== undefined) return { ...n, seed: opts.seed };
+        return qaSeed !== undefined ? { ...n, seed: (qaSeed + n.session - 1) >>> 0 } : n;
+      });
     }
     startXp.current = stRef.current.xp;
     startTools.current = stRef.current.tools;
+    setAutoStart(!!opts.auto);
+    setClosing(null);
+    setShare(false);
     setPhase('play');
+    window.scrollTo(0, 0);
   };
 
   const cur = phase === 'play' ? currentCode(ustate, U) : null;
-  useEffect(() => { if (phase === 'play' && !cur) setPhase('ending'); }, [phase, cur]);
+  // "Start a new lesson": straight into the hub (the opening plays instead the very first time)
+  const entered = useRef(false);
+  useEffect(() => {
+    if (entered.current) return;
+    entered.current = true;
+    if (entry === 'new' && !firstEver) begin(false, { auto: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const onScenarioDone = (draw: Draw, sim: SimState) => {
     const code = draw.code;
@@ -87,14 +111,19 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, save,
     };
     const r = completeScenario(stRef.current, U, code, result, draw);
     setU(() => r.state);
+    setAutoStart(false);
     track('scenario_complete', { scenario: code, xp: r.xpGained, tools: r.newTools.length });
     if (r.newTools.length) update((s) => ({ ...s, toolkit: Array.from(new Set([...s.toolkit, ...r.newTools])) }));
     if (r.xpGained > 0) toast(fmt(tx(S.xpToast), { n: r.xpGained }));
     window.scrollTo(0, 0);
   };
 
-  const chooseEnding = (ending: UniverseEnding, others: UniverseEnding[]) => {
+  /** The arc is done: play the first ending that applies (END-B, END-D, END-C, END-A), then the end card. */
+  const finishSession = () => {
     const st = stRef.current;
+    const order = [...U.endings].sort((a, b) => a.priority - b.priority).map((e) => e.id);
+    const eligible = eligibleUniverseEndings(st, U).map((e) => e.id);
+    const ending = pickUniverseEnding(st, U).primary;
     const path = st.visited;
     const tools = st.tools.filter((t) => !startTools.current.includes(t));
     const xp = st.xp - startXp.current;
@@ -108,23 +137,25 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, save,
       return { ...s, pass: { ...s.pass, stage: s.pass.stage + 1 } };
     });
     setU((s) => endSession(s, U, ending.id));
-    setClosing({ ending, others, path, xp, tools, gained });
-    sfx.play('badge');
+    setClosing({ ending, order, eligible, path, xp, tools, gained, session: st.session, seed: st.seed });
     void ambience.shot('bell', 0.7);
-    setPhase('closing');
+    setPhase('ending');
     window.scrollTo(0, 0);
   };
+  useEffect(() => { if (phase === 'play' && !cur) finishSession(); });
 
   /* ---------------- render ---------------- */
   if (phase === 'play' && cur) {
     const sc = scenarioByCode(U, cur.code)!;
-    const adv = scenarioAdventure(sc, ustate);
+    const base = scenarioAdventure(sc, ustate);
+    const adv = { ...base, students: onScene(base.students), objects: onScene(base.objects) };
     const label = `${tx(S.stageShort[sc.phase])} · ${fmt(tx(S.stepOf), { n: ustate.visited.length + 1 })}`;
     return (
       <Suspense fallback={<div className="ts-loading" />}>
         <AdventureScreen key={`${cur.code}-${ustate.visited.length}-${ustate.session}`} adv={adv} save={save} update={update} registerBack={registerBack}
           scenario={{
             rand: scenarioRand(ustate.seed, cur.code, ustate.visited.length), label, flags: scenarioFlags(ustate), hub: cur.code === U.entry,
+            autoStart: autoStart && cur.code === U.entry,
             eyebrow: `${fmt(tx(S.sessionN), { n: ustate.session })} · ${tx(S.stageShort[sc.phase])}`, phaseIndex: PHASE_ORDER.indexOf(sc.phase),
             onDone: (sim) => onScenarioDone(cur, sim),
           }}
@@ -133,28 +164,23 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, save,
     );
   }
 
-  const film = U.opening;
-  const sh = film[shot];
-  const who = sh?.who ? U.students.find((s) => s.id === sh.who) : undefined;
-  const bg = phase === 'opening' && sh ? sh.picture : (U.scenarios.find((s) => s.code === U.entry)?.scene ?? '');
+  if (phase === 'opening') {
+    return <OpeningFilm universe={U} still={still} onDone={(skipped) => { track('scenario_enter', { scenario: 'opening', skipped }); begin(false, { auto: true }); }} />;
+  }
+  if (phase === 'ending' && closing) {
+    return <EndingFilm ending={closing.ending} order={closing.order} eligible={closing.eligible} still={still}
+      onDone={() => { sfx.play('badge'); setPhase('closing'); window.scrollTo(0, 0); }} />;
+  }
 
   let dock: React.ReactNode = null;
-  if (phase === 'opening') {
+  if (phase === 'card') {
     dock = (
       <div className="t-stack--3">
-        {!captions && sh && (sh.narration || sh.line) && <p className="ts-film__text">{who && <b>{tx(who.name)}: </b>}{tx(sh.line ?? sh.narration!)}</p>}
-        <div className="ts-row">
-          <button type="button" className="t-btn ts-film__next" onClick={() => { sfx.play('tap'); if (shot < film.length - 1) setShot(shot + 1); else setPhase('card'); }}>
-            {shot < film.length - 1 ? tx(S.next) : tx(S.continue)}
-          </button>
-          <button type="button" className="t-btn t-btn--ghost ts-film__skip" onClick={() => setPhase('card')}>{tx(S.skipFilm)}</button>
-          <span className="ts-hint ts-film__count"><bdi>{fmt(tx(S.ofN), { i: shot + 1, n: film.length })}</bdi></span>
+        <div className="ts-uni-card">
+          <span className="t-mission__tag">{fmt(tx(S.sessionN), { n: ustate.session })}</span>
+          <h2 className="t-mission__title">{tx(S.universeName)}</h2>
+          <p className="t-mission__meta">{tx(S.sessionMeta)}</p>
         </div>
-      </div>
-    );
-  } else if (phase === 'card') {
-    dock = (
-      <div className="t-stack--3">
         {ustate.inSession ? (
           <>
             <p className="ts-hint">{fmt(tx(S.resumeAt), { n: ustate.visited.length + 1 })}</p>
@@ -164,41 +190,34 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, save,
         ) : (
           <button type="button" className="t-btn t-btn--block ts-session__start" onClick={() => begin(false)}>{tx(S.startPlaying)}</button>
         )}
-        <button type="button" className="ts-link" onClick={() => { setShot(0); setPhase('opening'); }}>{tx(S.watchFilm)}</button>
-      </div>
-    );
-  } else if (phase === 'ending' || (phase === 'play' && !cur)) {
-    const { primary, others } = pickUniverseEnding(ustate, U);
-    dock = (
-      <div className="t-stack--3">
-        <span className="t-chip">{tx(S.milestone)}</span>
-        <h2 className="ts-h-lg">{tx(S.sessionEnds)}</h2>
-        <button type="button" className="t-card t-card--raised ts-ending ts-ending--primary" data-ending={primary.id} onClick={() => chooseEnding(primary, others)}>
-          <span className="t-eyebrow">{tx(S.mostRelevant)}</span>
-          <strong className="ts-ending__title">{tx(primary.title)}</strong>
-          <span className="ts-hint">{tx(S.endLessonHere)}</span>
-        </button>
-        {others.length > 0 && <p className="ts-hint">{tx(S.otherEndings)}</p>}
-        {others.map((e) => (
-          <button key={e.id} type="button" className="t-card ts-ending" data-ending={e.id} onClick={() => chooseEnding(e, [primary, ...others.filter((o) => o.id !== e.id)])}>
-            <strong className="ts-ending__title">{tx(e.title)}</strong>
-          </button>
-        ))}
+        <button type="button" className="ts-link ts-session__film" onClick={() => setPhase('opening')}>{tx(S.watchFilm)}</button>
       </div>
     );
   } else if (phase === 'closing' && closing) {
     const e = closing.ending;
     const l01 = U.scenarios.find((s) => s.code === U.entry);
+    const carries = e.carries ?? S.carries[e.id] ?? e.followUp;
     dock = (
       <div className="t-stack--3 ts-closing">
-        <h2 className="ts-h-lg" data-ending={e.id}>{tx(e.title)}</h2>
-        {e.badge && (
-          <div className="ts-badge">
-            <div className="t-medal" aria-hidden="true">{e.badge.icon}</div>
-            <h3 className="ts-h-lg">{tx(e.badge.title)}</h3>
+        <div className="t-card t-card--raised t-stack--3 ts-endcard" data-ending={e.id}>
+          <span className="t-eyebrow">{tx(S.ending)}</span>
+          {e.badge && <div className="t-medal" aria-hidden="true">{e.badge.icon}</div>}
+          <h2 className="ts-h-lg ts-endcard__title">{tx(e.title)}</h2>
+          {carries && <p className="ts-endcard__carries"><b>{tx(S.carriesForward)}: </b>{tx(carries)}</p>}
+          <p className="ts-endcard__xp"><span className="t-xp">+{closing.xp} {tx(S.xp)}</span></p>
+          <div className="ts-endcard__tools">
+            <h3>{tx(S.toolsDiscovered)}</h3>
+            {closing.tools.length
+              ? <div className="t-stack">{closing.tools.map((id) => { const r = resource(id); return r ? <ResourceCard key={id} r={r} compact /> : null; })}</div>
+              : <p className="ts-hint">{tx(S.noNewTools)}</p>}
           </div>
-        )}
-        {e.followUp && <p className="t-card t-card--inset ts-followup">{tx(e.followUp)}</p>}
+          <div className="ts-end__actions">
+            <button type="button" className="t-btn t-btn--block ts-end__new" onClick={() => begin(false, { auto: true })}>{tx(S.playNewSession)}</button>
+            <button type="button" className="t-btn t-btn--ghost t-btn--block ts-end__replay" onClick={() => begin(false, { seed: closing.seed, auto: true })}>{tx(S.replaySession)}</button>
+            <p className="ts-hint">{tx(S.replaySame)}</p>
+          </div>
+        </div>
+        {closing.gained && <button type="button" className="t-pass-btn ts-passline" onClick={onPass}>▲ {fmt(tx(S.passGained), { n: 1 })}</button>}
         <h3>{tx(S.yourPath)}</h3>
         <div className="ts-path">
           {closing.path.map((c, i) => {
@@ -213,19 +232,13 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, save,
         </div>
         <h3>{tx(S.yourStudents)}</h3>
         <StudentNotes universe={U} students={ustate.students} />
-        <h3>{tx(S.toolsFound)}</h3>
-        {closing.tools.length
-          ? <div className="t-stack">{closing.tools.map((id) => { const r = resource(id); return r ? <ResourceCard key={id} r={r} compact /> : null; })}</div>
-          : <p className="ts-hint">{tx(S.noNewTools)}</p>}
-        {closing.xp > 0 && <p className="ts-hint"><span className="t-xp">+{closing.xp} {tx(S.xp)}</span> {tx(S.xpNote)}</p>}
-        {closing.gained && <button type="button" className="t-pass-btn ts-passline" onClick={onPass}>▲ {fmt(tx(S.passGained), { n: 1 })}</button>}
+        <p className="ts-hint">{tx(S.xpNote)}</p>
         {!share
           ? <button type="button" className="t-btn t-btn--ghost t-btn--block ts-adv__share" onClick={() => setShare(true)}>{tx(S.shareOptional)}</button>
           : l01 && <CommunityPanel adv={scenarioAdventure(l01, ustate)} shareText={fmt(tx(S.sessionShare), { e: tx(e.title) })}
-              onShared={() => update((s) => markShared(s, 'session-' + (ustate.session - 1), getTermPass().stages.length).save)} />}
+              onShared={() => update((s) => markShared(s, 'session-' + closing.session, getTermPass().stages.length).save)} />}
         <div className="ts-row ts-closing__actions">
           <button type="button" className="t-btn ts-session__campus" onClick={onExit}>{tx(S.toCampus)}</button>
-          <button type="button" className="t-btn t-btn--ghost ts-session__again" onClick={() => { setClosing(null); setShare(false); setPhase('card'); }}>{tx(S.playAgain)}</button>
         </div>
       </div>
     );
@@ -233,7 +246,7 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, save,
 
   const phaseIdx = PHASE_ORDER.indexOf(ustate.phase);
   return (
-    <main className="ts-adv is-untimed ts-session" data-phase={phase}>
+    <main className="ts-adv is-untimed is-universe ts-session" data-phase={phase}>
       <div className="ts-adv__bar">
         <ol className="t-rail" aria-label={tx(S.steps)}>
           {PHASE_ORDER.map((p, i) => (
@@ -243,33 +256,13 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, save,
         <div className="ts-adv__top">
           <button type="button" className="t-btn t-btn--icon ts-leave" onClick={onExit} aria-label={tx(S.back)}><span className="ts-chev" aria-hidden="true">‹</span></button>
           <div className="ts-adv__heading">
-            <div className="t-eyebrow ts-on-dark-eyebrow">{fmt(tx(S.sessionN), { n: phase === 'closing' ? ustate.session - 1 : ustate.session })}</div>
+            <div className="t-eyebrow ts-on-dark-eyebrow">{fmt(tx(S.sessionN), { n: closing && phase === 'closing' ? closing.session : ustate.session })}</div>
             <h1 className="ts-adv__title">{tx(S.universeName)}</h1>
           </div>
         </div>
       </div>
-      <div className={'ts-scene' + (phase === 'ending' ? ' is-dim' : '')}>
-        <div className="ts-scene__bg" style={{ backgroundImage: `url("${art(bg)}")` }} role="img" aria-label={tx(S.universeName)} />
-        {phase === 'opening' && sh && captions && (
-          <>
-            {who && sh.line && <div className="ts-bubble" key={'b' + shot} style={{ left: '30%', top: '30%' }}><b>{tx(who.name)}</b>{tx(sh.line)}</div>}
-            {sh.narration && <div className="ts-caption" key={'c' + shot}>{tx(sh.narration)}</div>}
-          </>
-        )}
-        {phase === 'card' && (
-          <div className="t-mission ts-mission">
-            <span className="t-mission__tag">{fmt(tx(S.sessionN), { n: ustate.session })}</span>
-            <h2 className="t-mission__title">{tx(S.universeName)}</h2>
-            <ul className="t-mission__lines">{S.missionLines.map((l, i) => <li key={i}>{tx(l)}</li>)}</ul>
-            <p className="t-mission__meta">{tx(S.sessionMeta)}</p>
-          </div>
-        )}
-        {phase === 'closing' && closing && (
-          <div className="ts-caption ts-closing-cap">
-            <span className="t-eyebrow ts-on-dark-eyebrow">{tx(S.ending)} · {tx(closing.ending.title)}</span>
-            <p className="t-narration">{tx(closing.ending.narration)}</p>
-          </div>
-        )}
+      <div className="ts-scene">
+        <ClassScene label={tx(S.universeName)} board={phase === 'closing' ? 'evidence' : 'task'} />
       </div>
       <div className="ts-dock">{dock}</div>
     </main>

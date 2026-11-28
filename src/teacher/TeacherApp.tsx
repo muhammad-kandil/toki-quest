@@ -73,6 +73,8 @@ export default function TeacherApp() {
   const U = getUniverse();
   const key = useRef(playerKey());
   const seed = useRef(qaSeed());
+  const [, setSeedTick] = useState(0);
+  const [entry, setEntry] = useState<'continue' | 'new'>('continue');
   const [screen, setScreen] = useState<Screen>('loading');
   const [save, setSave] = useState<GameSave>(() => newSave(firstId()));
   const [ustate, setUstate] = useState<UState>(() => newUniverseState(U, key.current, seed.current));
@@ -204,12 +206,21 @@ export default function TeacherApp() {
   let body: React.ReactNode = null;
   switch (screen) {
     case 'loading': body = <div className="ts-loading" />; break;
-    case 'title': body = <TitleScreen save={save} onStart={() => setScreen(save.playerName ? 'campus' : 'name')} onCoach={switchToCoach} />; break;
+    case 'title': body = (
+      <TitleScreen save={save} ustate={ustate} universe={U} seed={seed.current} onCoach={switchToCoach}
+        onMenu={() => setScreen('campus')}
+        onContinue={() => {
+          // in a session → resume it; played before → the campus; first time → the opening
+          if (ustate.inSession || !ustate.history.length) { setEntry('continue'); sfx.play('door'); setScreen('session'); } else setScreen('campus');
+        }}
+        onNew={() => { setEntry('new'); sfx.play('door'); setScreen('session'); }}
+        onSeed={(n) => { seed.current = n; setSeedTick((x) => x + 1); }} />
+    ); break;
     case 'name': body = <NameScreen initial={save.playerName} onDone={(name) => { update((s) => ({ ...s, playerName: name })); setScreen('campus'); }} />; break;
-    case 'campus': body = <CampusScreen save={save} ustate={ustate} go={setScreen} onSession={() => { sfx.play('door'); setScreen('session'); }} onCoach={switchToCoach} onReset={reset} />; break;
+    case 'campus': body = <CampusScreen save={save} ustate={ustate} go={setScreen} onSession={() => { setEntry('continue'); sfx.play('door'); setScreen('session'); }} onCoach={switchToCoach} onReset={reset} />; break;
     case 'session': body = (
       <Suspense fallback={<div className="ts-loading" />}>
-        <SessionScreen universe={U} ustate={ustate} setU={setU} qaSeed={seed.current} save={save} update={update}
+        <SessionScreen universe={U} ustate={ustate} setU={setU} qaSeed={seed.current} entry={entry} save={save} update={update}
           registerBack={(fn) => { backOverride.current = fn; }} onExit={() => setScreen('campus')} onPass={() => setScreen('pass')} />
       </Suspense>
     ); break;

@@ -175,16 +175,23 @@ export function eligibleInPool(s: UState, u: Universe, pool: PoolId, randomUsed 
  * The next scenario drawn from the arc, or null when the arc is complete.
  * A phase ends when its draws are used, when its `endsOn` node is played, or
  * when nothing is eligible. Random events are bonus draws (one per phase).
+ * A phase's `final` scenario is always its last: if the phase is ending
+ * without it, it plays then (its requires must hold; cooldown does not apply).
  */
 export function drawNext(s: UState, u: Universe): Draw | null {
   let { step, left, randomUsed } = s.arc;
+  const finalNow = (a: Universe['arc'][number]): Draw | null => {
+    if (!a.final || s.visited.includes(a.final)) return null;
+    const f = scenarioByCode(u, a.final);
+    return f && meetsU(f.requires, s) ? { code: f.code, via: 'draw', arc: { step, left: 0, randomUsed } } : null;
+  };
   while (step < u.arc.length) {
     const a = u.arc[step];
     if (left === null) left = a.draws;
-    if (left <= 0) { step++; left = null; randomUsed = false; continue; }
+    if (left <= 0) { const f = finalNow(a); if (f) return f; step++; left = null; randomUsed = false; continue; }
     const cand = eligibleInPool(s, u, a.pool, randomUsed);
     const pick = cand.length ? pickWeighted(cand, (c) => c.weight, drawRand(s.seed, s.visited.length)) : undefined;
-    if (!pick) { step++; left = null; randomUsed = false; continue; }
+    if (!pick) { const f = finalNow(a); if (f) return f; step++; left = null; randomUsed = false; continue; }
     const random = pick.sc.kind === 'random';
     return { code: pick.sc.code, via: 'draw', arc: { step, left: random ? left : left - 1, randomUsed: randomUsed || random } };
   }
@@ -336,7 +343,7 @@ export function endSession(s: UState, u: Universe, endingId: string): UState {
   const session = s.session + 1;
   return {
     ...s,
-    history: [...s.history, { session: s.session, path: s.visited, ending: endingId }],
+    history: [...s.history, { session: s.session, path: s.visited, ending: endingId, seed: s.seed }],
     session,
     seed: sessionSeed(s.key ?? 'anon', u.version, session),
     visited: [], flags: {}, arc: { ...ARC0 }, trigger: undefined, inSession: false, phase: 'launch', resume: undefined,

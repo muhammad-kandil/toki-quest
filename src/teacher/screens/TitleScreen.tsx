@@ -1,7 +1,18 @@
+/**
+ * Start screen, matching Alef's prototype (docs/design/storyboards/prototype-start):
+ * header with Menu and the language toggle, the classroom scene (2:1), the
+ * pitch, Continue / Start a new lesson, a collapsible QA seed, the
+ * across-sessions line, the prototype note, and the Alef toolkit grid.
+ */
+import { useState } from 'react';
 import { useLocale } from '../../i18n/LocaleContext';
-import { S } from '../strings';
+import { S, fmt } from '../strings';
 import { sfx } from '../../audio/sfx';
+import { resources } from '../content';
+import { ClassScene } from '../components/ClassScene';
 import type { GameSave } from '../engine/save';
+import type { UState } from '../engine/universe';
+import type { AlefResource, Universe } from '../types';
 
 export function LangToggle() {
   const { lang, setLang } = useLocale();
@@ -13,32 +24,98 @@ export function LangToggle() {
   );
 }
 
-export function TitleScreen({ save, onStart, onCoach }: { save: GameSave; onStart: () => void; onCoach: () => void }) {
-  const { tx } = useLocale();
-  const returning = !!save.playerName;
+/** A rosette: the tool's glyph when found, "?" while locked. */
+function Rosette({ found, glyph }: { found: boolean; glyph: string }) {
   return (
-    <main className="ts-title">
-      <div className="ts-title__top"><LangToggle /></div>
-      <div className="ts-title__art" aria-hidden="true">
-        <svg viewBox="0 0 200 120" className="ts-title__svg">
-          <rect x="0" y="86" width="200" height="34" fill="var(--t-teal)" opacity=".35" />
-          <path d="M30 86V46l70-26 70 26v40z" fill="var(--t-panel)" stroke="var(--t-indigo)" strokeWidth="3" strokeLinejoin="round" />
-          <path d="M22 50l78-30 78 30" fill="none" stroke="var(--t-indigo)" strokeWidth="4" strokeLinecap="round" />
-          <rect x="88" y="58" width="24" height="28" rx="3" fill="var(--t-orange)" />
-          <rect x="46" y="56" width="22" height="16" rx="2" fill="var(--t-blue)" opacity=".8" />
-          <rect x="132" y="56" width="22" height="16" rx="2" fill="var(--t-blue)" opacity=".8" />
-          <circle cx="100" cy="38" r="7" fill="var(--t-rose)" />
-        </svg>
+    <svg className={'ts-rosette' + (found ? ' is-found' : '')} viewBox="0 0 48 56" aria-hidden="true" focusable="false">
+      <path className="ts-rosette__ribbon" d="M14 30 L8 54 L17 48 L22 55 L24 32 Z M34 30 L40 54 L31 48 L26 55 L24 32 Z" />
+      <circle className="ts-rosette__outer" cx="24" cy="22" r="19" />
+      <circle className="ts-rosette__inner" cx="24" cy="22" r="13" />
+      <text className="ts-rosette__glyph" x="24" y="27" textAnchor="middle">{found ? glyph : '?'}</text>
+    </svg>
+  );
+}
+
+export function ToolkitPanel({ found }: { found: string[] }) {
+  const { tx } = useLocale();
+  const all: AlefResource[] = resources();
+  const k = all.filter((r) => found.includes(r.id)).length;
+  return (
+    <section className="t-card ts-kit" aria-label={fmt(tx(S.alefToolkit), { k, n: all.length })}>
+      <h2 className="ts-kit__h">{fmt(tx(S.alefToolkit), { k, n: all.length })}</h2>
+      <ul className="ts-kit__grid">
+        {all.map((r) => {
+          const on = found.includes(r.id);
+          return (
+            <li key={r.id} className={'ts-kit__item' + (on ? ' is-found' : '')} data-tool={r.id} data-found={on ? '1' : '0'}>
+              <Rosette found={on} glyph={r.icon} />
+              <span className="ts-kit__label">{on ? tx(r.title) : tx(S.locked)}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+interface Props {
+  save: GameSave;
+  ustate: UState;
+  universe: Universe;
+  seed?: number;
+  onContinue: () => void;
+  onNew: () => void;
+  onMenu: () => void;
+  onSeed: (n: number) => void;
+  onCoach: () => void;
+}
+
+export function TitleScreen({ save, ustate, universe: U, seed, onContinue, onNew, onMenu, onSeed, onCoach }: Props) {
+  const { tx, lang, setLang } = useLocale();
+  const [seedText, setSeedText] = useState(seed !== undefined ? String(seed) : '');
+  const found = Array.from(new Set([...ustate.tools, ...save.toolkit]));
+  const total = resources().length;
+  const k = resources().filter((r) => found.includes(r.id)).length;
+  const last = ustate.history[ustate.history.length - 1];
+  const lastEnding = last ? U.endings.find((e) => e.id === last.ending) : undefined;
+  return (
+    <main className="ts-start">
+      <header className="ts-start__bar">
+        <div className="ts-start__brand">
+          <h1 className="ts-start__name">{tx(S.universeName)}</h1>
+          <p className="ts-start__sub">{tx(S.startSubtitle)}</p>
+        </div>
+        <div className="ts-start__nav">
+          <button type="button" className="ts-start__pill ts-start__menu" onClick={() => { sfx.play('tap'); onMenu(); }}>{tx(S.menu)}</button>
+          <button type="button" className="ts-start__pill ts-start__lang" lang={lang === 'en' ? 'ar' : 'en'}
+            onClick={() => { sfx.play('tap'); setLang(lang === 'en' ? 'ar' : 'en'); }}>{tx(S.otherLang)}</button>
+        </div>
+      </header>
+      <div className="ts-start__body">
+        <div className="ts-start__scene"><ClassScene label={tx(S.universeName)} /></div>
+        <section className="t-card ts-start__card">
+          <h2 className="ts-start__title">{tx(S.universeName)}</h2>
+          <p className="ts-start__lead">{tx(S.startBody)}</p>
+          <p className="ts-start__rule">{tx(S.startRule)}</p>
+          <p className="ts-start__lesson">{tx(S.startSample)}</p>
+          <div className="ts-start__actions">
+            <button type="button" className="t-btn ts-title__start ts-start__continue" onClick={() => { sfx.play('tap'); onContinue(); }}>{tx(S.continueWhere)}</button>
+            <button type="button" className="t-btn t-btn--ghost ts-start__new" onClick={() => { sfx.play('tap'); onNew(); }}>{tx(S.startNewLesson)}</button>
+          </div>
+          <details className="ts-start__seed">
+            <summary>{tx(S.seedQa)}</summary>
+            <div className="ts-row ts-start__seedrow">
+              <input className="ts-start__seedin" type="number" inputMode="numeric" min="0" value={seedText} onChange={(e) => setSeedText(e.target.value)} aria-label={tx(S.seedQa)} />
+              <button type="button" className="t-btn t-btn--ghost ts-start__seedgo" disabled={!/^\d+$/.test(seedText)} onClick={() => onSeed(Number(seedText) >>> 0)}>{tx(S.seedApply)}</button>
+            </div>
+            {seed !== undefined && <p className="ts-hint">{fmt(tx(S.seedNow), { n: seed })}</p>}
+          </details>
+          <p className="ts-start__across" data-xp={ustate.xp}>{fmt(tx(S.acrossSessions), { xp: ustate.xp, k, n: total, e: lastEnding ? tx(lastEnding.title) : '—' })}</p>
+          <p className="ts-start__note">{tx(S.prototypeNote)}</p>
+          <button type="button" className="ts-link ts-title__coach" onClick={onCoach}>{tx(S.coachMode)}<small>{tx(S.coachModeHint)}</small></button>
+        </section>
+        <ToolkitPanel found={found} />
       </div>
-      <h1 className="ts-title__name">{tx(S.appName)}</h1>
-      <p className="ts-title__tag">{tx(S.tagline)}</p>
-      <p className="ts-title__blurb">{tx(S.titleBlurb)}</p>
-      <button type="button" className="t-btn t-btn--block ts-title__start" onClick={() => { sfx.play('tap'); onStart(); }}>
-        {returning ? tx(S.continue) : tx(S.start)}
-      </button>
-      <button type="button" className="ts-link ts-title__coach" onClick={onCoach}>
-        {tx(S.coachMode)}<small>{tx(S.coachModeHint)}</small>
-      </button>
     </main>
   );
 }
