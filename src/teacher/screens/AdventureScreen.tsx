@@ -25,7 +25,7 @@ import {
 } from '../engine/powerups';
 import { S, fmt } from '../strings';
 import { ResourceCard, gradeOf, missionLine, reducedMotion, useToast } from '../ui';
-import { ClassScene } from '../components/ClassScene';
+import { ClassScene, SCENE_LABELS } from '../components/ClassScene';
 import { CommunityPanel, useShareText } from '../components/CommunityPanel';
 import { PathChips } from '../components/PathChips';
 import { InteractionView } from '../components/Interactions';
@@ -562,7 +562,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
             })}
           </div>
           {scenario && scenarioComplete && (
-            <button type="button" className={'t-btn t-btn--block ts-scn__continue' + (pulsing.length ? ' t-btn--ghost' : '')} onClick={() => { sfx.play('step'); scenario.onDone(sim); }}>{tx(S.continueLesson)}</button>
+            <button type="button" className="t-btn t-btn--block ts-scn__continue" onClick={() => { sfx.play('step'); scenario.onDone(sim); }}>{tx(S.continueLesson)}</button>
           )}
           {!scenario && endingNow && (
             <button type="button" className={'t-btn t-btn--block ts-adv__begin' + (pulsing.length ? ' t-btn--ghost' : '')} onClick={() => toEnding(sim)}>{tx(S.beginLesson)}</button>
@@ -796,6 +796,10 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
             </button>
           );
         })}
+        {showPins && scenario && adv.students.map((s) => SCENE_LABELS[s.id] && (
+          <span key={'l' + s.id} className="ts-kid-label" data-label={s.id} aria-hidden="true"
+            style={{ left: SCENE_LABELS[s.id].x + '%', top: SCENE_LABELS[s.id].y + '%' }}>{tx(s.name)}</span>
+        ))}
         {showPins && adv.objects.map((o) => {
           const needs = pulsing.includes(o.id);
           const cls = 't-hot t-hot--object' + (needs ? ' t-hot--needs' : '') + (activeOn === o.id ? ' t-hot--active' : activeOn ? ' t-hot--quiet' : '');

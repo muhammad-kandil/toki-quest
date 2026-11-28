@@ -574,3 +574,122 @@ textarea.ts-input { min-height: 84px; resize: vertical; }
 .ts-clues .t-clue.is-open .t-clue__face { -webkit-animation: ts-cls-pop 0.3s ease-out both; animation: ts-cls-pop 0.3s ease-out both; }
 .ts-clues .t-clue__text, .ts-clues .t-clue__hint { overflow-wrap: break-word; word-wrap: break-word; }
 .ts-adv.is-universe .t-hot:not(.t-hot--object) .t-hot__ring { background: rgba(255, 255, 255, 0.85); color: var(--t-indigo); }
+
+/* ================================================================== */
+/* Layout review fixes (docs/design/review/layout/LAYOUT_REVIEW.md)    */
+/* ================================================================== */
+
+/* L-01: disc above the head, label centred under each student (rendered as .ts-kid-label) */
+.ts-adv.is-universe .t-hot:not(.t-hot--object) .t-hot__name { display: none; }
+.ts-kid-label {
+  position: absolute; z-index: var(--t-z-pins); -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%);
+  padding: 1px 8px; border-radius: var(--t-r-xs); background: var(--t-scene-label); color: var(--t-on-dark);
+  font-size: var(--t-fs-2xs); font-weight: var(--t-fw-strong); line-height: 1.5; white-space: nowrap; pointer-events: none;
+}
+@media (max-width: 399px) {
+  .ts-adv.is-universe .t-hot { --t-hot-size: 36px; --t-hot-obj: 36px; }
+  .ts-adv.is-universe .t-hot__ring { font-size: var(--t-fs-2xs); }
+  .ts-adv.is-universe .t-hot__flag { width: 18px; height: 18px; line-height: 14px; font-size: 11px; right: -7px; top: -7px; }
+  [dir='rtl'] .ts-adv.is-universe .t-hot__flag { right: auto; left: -7px; }
+}
+/* 36 px discs keep a 44 px tap area */
+.ts-adv.is-universe .t-hot:before { content: ""; position: absolute; left: -4px; right: -4px; top: -4px; bottom: -4px; border-radius: 50%; }
+/* L-10 (minor): object flags at the side, clear of their name tag (top) and of the students' discs (below) */
+.ts-adv.is-universe .t-hot--object .t-hot__flag { top: 50%; bottom: auto; margin-top: -9px; right: -12px; }
+[dir='rtl'] .ts-adv.is-universe .t-hot--object .t-hot__flag { right: auto; left: -12px; }
+
+/* L-02: two-line title, one-line session eyebrow, slimmer bell pill */
+.ts-adv__title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.2; }
+.ts-adv__heading .t-eyebrow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 359px) {
+  .ts-adv__title { font-size: var(--t-fs-base); line-height: 1.25; }
+  .ts-adv__clock { min-width: 0; padding: 6px 8px; }
+  .ts-bell__label { display: none; }
+}
+
+/* L-03: evidence cards: tops aligned (stretch), labels never overflow; stacked under 360 px */
+.ts-clues { -webkit-box-align: stretch; -webkit-align-items: stretch; align-items: stretch; }
+.ts-clues > .t-clue { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; }
+.ts-clues .t-clue__inner { -webkit-box-flex: 1; -webkit-flex: 1 1 auto; flex: 1 1 auto; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; }
+.ts-clues .t-clue__back, .ts-clues .t-clue__face { -webkit-box-flex: 1; -webkit-flex: 1 1 auto; flex: 1 1 auto; }
+.ts-clues .t-clue__face .t-clue__label { letter-spacing: 0.02em; overflow-wrap: break-word; word-wrap: break-word; word-break: break-word; }
+@media (max-width: 359px) {
+  .ts-clues { -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; }
+  .ts-clues > .t-clue { width: 100%; min-height: 0; -webkit-box-flex: 0; -webkit-flex: 0 0 auto; flex: 0 0 auto; }
+  .ts-clues > .t-clue + .t-clue, [dir='rtl'] .ts-clues > .t-clue + .t-clue { margin: 8px 0 0; }
+  .ts-clues .t-clue__inner, .ts-clues .t-clue__back, .ts-clues .t-clue__face { min-height: 64px; }
+  .ts-clues .t-clue__glyph { display: none; }
+}
+.ts-clues .t-clue__label { line-height: 1.35; }
+/* L-22 (minor): compare pages aligned too */
+.ts-compare { -webkit-box-align: stretch; -webkit-align-items: stretch; align-items: stretch; }
+
+/* L-04: sort / plan buckets as a 2x2 grid under 480 px (grid is on the iOS 12 floor) */
+.ts-bucket .t-practice, .ts-tray-cards .t-practice { overflow-wrap: break-word; word-wrap: break-word; word-break: break-word; }
+@media (max-width: 479px) {
+  .ts-buckets { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 8px; border-spacing: 0; }
+  .ts-bucket { display: block; }
+}
+@media (max-width: 359px) {
+  .ts-int--plan .ts-buckets { grid-template-columns: 1fr; }
+}
+
+/* L-05: Term Pass cards grow; Claim sits under the text, never over it */
+.t-pass-card { height: auto; min-height: var(--t-pass-card-h); display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; padding-bottom: 7px; }
+.t-pass-card__title { max-height: none; overflow: visible; overflow-wrap: break-word; word-wrap: break-word; }
+.t-pass-card .t-pass-claim, .t-pass-card .t-pass-card__note { position: relative; left: auto; right: auto; bottom: auto; margin-top: auto; }
+.t-pass-card .t-pass-claim { -webkit-flex-shrink: 0; flex-shrink: 0; width: 100%; min-height: 36px; height: auto; line-height: 1.2; padding: 8px 6px; }
+.t-pass-card .t-pass-card__note { padding-top: 6px; }
+.ts-pass-kind { display: block; margin-top: 2px; font-size: var(--t-fs-2xs); }
+@media (max-width: 359px) { .ts-pass-kind { display: none; } }
+
+/* L-06: start screen: one title (in the bar); on short phones the CTA lands above the fold */
+.ts-start__title { display: none; }
+.ts-start__actions .t-btn { white-space: normal; }
+@media (max-width: 399px) {
+  .ts-start__actions .t-btn { display: block; width: 100%; margin: 0 0 10px; }
+  [dir='rtl'] .ts-start__actions .t-btn { margin: 0 0 10px; }
+}
+@media (max-height: 640px) {
+  .ts-start__bar { padding-bottom: 10px; }
+  .ts-start__nav { margin-top: 8px; }
+  .ts-start__scene { height: 96px; padding-top: 0; }
+  .ts-start__rule, .ts-start__lesson { display: none; }
+  .ts-start__card { padding: 14px; }
+}
+
+/* L-07: campus HUD at 320 (and with Larger text) */
+.ts-classes { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
+.ts-classes__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ts-classes .t-chip { -webkit-flex-shrink: 0; flex-shrink: 0; }
+.ts-hud-line > .ts-settings-btn { -webkit-flex-shrink: 0; flex-shrink: 0; margin-left: 6px; }
+[dir='rtl'] .ts-hud-line > .ts-settings-btn { margin-left: 0; margin-right: 6px; }
+.ts-toolkit-btn { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; -webkit-flex-shrink: 1; flex-shrink: 1; }
+.ts-toolkit__short { display: none; }
+.ts-hud-end { -webkit-flex-shrink: 0; flex-shrink: 0; margin-left: 6px; }
+[dir='rtl'] .ts-hud-end { margin-left: 0; margin-right: 6px; }
+@media (max-width: 359px) {
+  .ts-toolkit__long { display: none; }
+  .ts-toolkit__short { display: inline; }
+}
+@media (max-height: 640px) {
+  .ts-map__frame { height: calc(100vh - 240px); padding-top: 0; }
+}
+.ts-teacher__name { unicode-bidi: plaintext; }
+.ts-clock__period { white-space: nowrap; }
+
+/* L-08: Community empty state */
+.ts-comm-empty { text-align: center; }
+.ts-comm-empty__scene { position: relative; height: 0; padding-top: 50%; overflow: hidden; border-radius: var(--t-r-md); margin-bottom: 12px; }
+
+/* minors from the layout review */
+.t-toast { border: 1.5px solid rgba(255, 255, 255, 0.35); }
+.ts-pat { min-height: var(--t-tap); padding: 8px 12px; }
+.ts-cine__seg { padding: 0 3px; text-overflow: clip; }
+.ts-cine__timeline li { min-width: 24px; }
+@media (max-width: 359px) {
+  .ts-sub__title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: var(--t-fs-lg); line-height: 1.2; }
+  .t-laptop__bar { white-space: normal; }
+}
+.ts-endcard h3, .ts-closing > h3 { margin-top: 16px; }
+.ts-passline { margin-bottom: 8px; }

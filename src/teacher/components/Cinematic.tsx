@@ -76,7 +76,7 @@ function FilmFrame({ kind, segments, index, still, speed, stage, tray, onSkip, o
         {segments.map((s, i) => (
           <li key={s.id + i} className={i < index ? 'is-done' : i === index ? 'is-now' : ''} style={{ WebkitBoxFlex: s.seconds, WebkitFlex: `${s.seconds} 1 0`, flex: `${s.seconds} 1 0` } as React.CSSProperties}>
             <i className="ts-cine__fill" key={i === index ? 'now' + index : 'x'} style={i === index && !still ? { animationDuration: s.seconds / speed + 's', WebkitAnimationDuration: s.seconds / speed + 's' } as React.CSSProperties : undefined} />
-            <span className="ts-cine__seg">{s.id.replace(/^(OPEN|END)-/, '')}</span>
+            {kind === 'opening' && <span className="ts-cine__seg">{s.id.replace(/^OPEN-/, '')}</span>}
           </li>
         ))}
       </ol>

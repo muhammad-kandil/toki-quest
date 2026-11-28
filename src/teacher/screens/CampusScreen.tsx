@@ -3,7 +3,7 @@ import { useLocale } from '../../i18n/LocaleContext';
 import { useSound } from '../../audio/useSound';
 import { sfx } from '../../audio/sfx';
 import { SKINS } from '../../data/skins';
-import { adventures, adventuresAt, classLine, locations, getTermPass, universeClassroom, ENABLE_CUSTOMISATION, TOKI_IN_TEACHER_GAME, USING_FIXTURE, shopItem } from '../content';
+import { adventures, adventuresAt, classLine, locations, resources, getTermPass, universeClassroom, ENABLE_CUSTOMISATION, TOKI_IN_TEACHER_GAME, USING_FIXTURE, shopItem } from '../content';
 import { DECOR_SLOTS } from '../dev/shopFixture';
 import type { GameSave } from '../engine/save';
 import type { UState } from '../engine/universe';
@@ -132,7 +132,8 @@ export function CampusScreen({ save, ustate, go, onSession, onCoach, onReset }: 
           <div className="ts-hud-line">
             <button type="button" className="t-hud-card t-hud-card--pill ts-toolkit-btn" onClick={() => { sfx.play('tap'); go('staffroom'); }}>
               <span className="ts-disc" aria-hidden="true">◆</span>
-              {tx(S.toolkit)} · <span className="t-num">{fmt(tx(S.toolkitFound), { n: save.toolkit.length })}</span>
+              <span className="ts-toolkit__long">{tx(S.toolkit)} · <span className="t-num">{fmt(tx(S.toolkitFound), { n: save.toolkit.length })}</span></span>
+              <span className="ts-toolkit__short t-num" aria-label={tx(S.toolkit)}>{save.toolkit.length}/{resources().length}</span>
             </button>
             <span className="ts-hud-end">
               {ENABLE_CUSTOMISATION && (
@@ -166,7 +167,7 @@ export function CampusScreen({ save, ustate, go, onSession, onCoach, onReset }: 
             <span className="ts-clock__day t-num">{fmt(tx(S.sessionN), { n: ustate.session })}</span>
             <span className="ts-clock__period">
               {(['launch', 'facilitate', 'extend'] as const).map((p) => <i key={p} className={ustate.inSession && p === ustate.phase ? 'is-on' : ''} />)}
-              {ustate.inSession ? tx(S.stageShort[ustate.phase]) : fmt(tx(S.sessionsDone), { n: ustate.history.length })}
+              {ustate.inSession ? tx(S.stageShort[ustate.phase]) : (ustate.history.length === 1 ? tx(S.sessionsDoneOne) : fmt(tx(S.sessionsDone), { n: ustate.history.length }))}
             </span>
           </div>
         </div>

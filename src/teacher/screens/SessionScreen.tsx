@@ -251,7 +251,7 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
           : l01 && <CommunityPanel adv={scenarioAdventure(l01, ustate)} shareText={fmt(tx(S.sessionShare), { e: tx(e.title) })}
               onShared={() => update((s) => markShared(s, 'session-' + closing.session, getTermPass().stages.length).save)} />}
         <div className="ts-row ts-closing__actions">
-          <button type="button" className="t-btn ts-session__campus" onClick={onExit}>{tx(S.toCampus)}</button>
+          <button type="button" className="t-btn t-btn--ghost ts-session__campus" onClick={onExit}>{tx(S.toCampus)}</button>
         </div>
       </div>
     );

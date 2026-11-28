@@ -17,15 +17,22 @@ import type { SceneObject, Student } from '../types';
 
 /** Where things are, in % of the 2:1 frame. Hotspots use these so the rings sit on the art. */
 export const SCENE_SPOTS: Record<string, { x: number; y: number }> = {
-  // tap markers sit beside each student's head (shoulder side), never on the face
-  ahmed: { x: 26.5, y: 58 },
-  sara: { x: 45.5, y: 58 },
-  omar: { x: 64.5, y: 58 },
+  // tap discs sit above each student's head, centred on the figure (never on the face, never between two students)
+  ahmed: { x: 17.5, y: 47 },
+  sara: { x: 36.5, y: 47 },
+  omar: { x: 55.5, y: 47 },
   teacher: { x: 77.5, y: 60 },
-  board: { x: 51, y: 26 },
+  board: { x: 66, y: 25.5 },
   laptop: { x: 89, y: 72 },
   bookshelf: { x: 91, y: 30 },
   window: { x: 15.5, y: 22 },
+};
+
+/** Student name labels: centred under each figure, under the desk edge (layout review L-01). */
+export const SCENE_LABELS: Record<string, { x: number; y: number }> = {
+  ahmed: { x: 17.5, y: 91 },
+  sara: { x: 36.5, y: 91 },
+  omar: { x: 55.5, y: 91 },
 };
 
 /** Put a scenario's students and objects on the scene's spots (positions in content were for painted art). */

@@ -226,9 +226,9 @@ export default function TeacherApp() {
     ); break;
     case 'staffroom': body = <StaffRoomScreen save={save} update={update} onBack={goBack} />; break;
     case 'library': body = <LibraryScreen universe={U} ustate={ustate} onBack={goBack} />; break;
-    case 'community': body = <CommunityScreen save={save} update={update} onBack={goBack} />; break;
+    case 'community': body = <CommunityScreen save={save} ustate={ustate} update={update} onBack={goBack} />; break;
     case 'pass': body = <TermPassScreen save={save} update={update} onBack={goBack} onCert={() => setScreen('cert')} tp={tp} />; break;
-    case 'cert': body = <CertificateScreen save={save} onBack={goBack} tp={tp} />; break;
+    case 'cert': body = <CertificateScreen save={save} ustate={ustate} universe={U} onBack={goBack} tp={tp} />; break;
     case 'shop': body = <ShopScreen save={save} update={update} onBack={goBack} />; break;
     case 'a11y': body = <AccessibilityScreen a11y={a11y} onChange={setA11y} onBack={goBack} />; break;
   }

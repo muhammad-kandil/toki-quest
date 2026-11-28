@@ -105,6 +105,9 @@ export const S = {
   communitySoon: t('Community link coming from Alef', 'رابط المجتمع قادم من «ألف»'),
   shareStart: t('In “{title}” I started with {kind}: {choice}.', 'في «{title}» بدأتُ بـ{kind}: {choice}.'),
   shareRes: t(' Resource I’ll try on Monday: {r}.', ' المورد الذي سأجرّبه يوم الاثنين: {r}.'),
+  communityEmptyTitle: t('Your lessons, shared', 'دروسكِ، تشاركينها'),
+  certSessions: t('Sessions taught', 'الجلسات التي درّستِها'),
+  certTextU: t('{name} completed {term} of “Every Classroom Has a Story”: {a} sessions taught, {r} Alef resources tried in real lessons.', 'أكملت {name} {term} في «لكل صفّ حكاية»: {a} جلسات درّستها، و{r} من موارد «ألف» جُرّبت في دروس حقيقية.'),
   communityEmpty: t('Finish a lesson to open its topic here.', 'أنهي درسًا ليظهر موضوعه هنا.'),
   // reward
   addedToolkit: t('Added to your teaching toolkit', 'أُضيف إلى أدواتك التعليمية'),
@@ -384,6 +387,7 @@ export const S = {
   playAgain: t('Play another session', 'العبي جلسة أخرى'),
   gradeSeven: t('Grade 7', 'الصف السابع'),
   sessionsDone: t('{n} sessions taught', 'جلسات مكتملة: {n}'),
+  sessionsDoneOne: t('1 session taught', 'جلسة مكتملة: 1'),
   endLessonHere: t('End the lesson here', 'اختمي الدرس هنا'),
   classroomPin: t('Classroom', 'الصف'),
   resumeFlag: t('Resume', 'تابعي'),
