@@ -33,7 +33,7 @@ function Topic({ adv, save, update }: { adv: Adventure; save: GameSave; update: 
  * the topic, the share text names the path, the ending and the tools found.
  * Examples come from the path's scenarios when content provides them.
  */
-function SessionTopic({ h, ustate, save, update }: { h: UState['history'][number]; ustate: UState; save: GameSave; update: (fn: (s: GameSave) => GameSave) => void }) {
+function SessionTopic({ h, ustate, update }: { h: UState["history"][number]; ustate: UState; update: (fn: (s: GameSave) => GameSave) => void }) {
   const { tx } = useLocale();
   const toast = useToast();
   const U = getUniverse();
@@ -80,7 +80,7 @@ export function CommunityScreen({ save, ustate, update, onBack }: { save: GameSa
             <button type="button" className="t-btn t-btn--block ts-comm-empty__back" onClick={() => { sfx.play('tap'); onBack(); }}>{tx(S.toCampus)}</button>
           </section>
         )}
-        {sessions.map((h) => <SessionTopic key={'s' + h.session} h={h} ustate={ustate} save={save} update={update} />)}
+        {sessions.map((h) => <SessionTopic key={'s' + h.session} h={h} ustate={ustate} update={update} />)}
         {[...topics].reverse().map((a) => <Topic key={a.id} adv={a} save={save} update={update} />)}
       </div>
     </main>

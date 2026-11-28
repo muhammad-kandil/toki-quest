@@ -111,7 +111,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
   const restoreRun = (r: unknown): SavedRun | null => (r && typeof r === 'object' && (r as SavedRun).v === 1 && (r as SavedRun).sim ? (r as SavedRun) : null);
   const saved = useRef<SavedRun | null>(scenario ? restoreRun(scenario.restore) : loadRun(baseAdv.id));
   const restoring = !!(scenario && saved.current);
-  const [adv, setAdv] = useState<Adventure>(baseAdv);
+  const [adv] = useState<Adventure>(baseAdv);
   const hasFilm = !!baseAdv.film?.length;
   const [phase, setPhase] = useState<Phase>(restoring || scenario?.autoStart ? 'explore' : hasFilm ? 'film' : 'mission');
   const [shot, setShot] = useState(0);

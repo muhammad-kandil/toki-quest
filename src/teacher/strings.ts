@@ -64,7 +64,6 @@ export const S = {
   skipIntro: t('Skip intro', 'تخطّي المقدمة'),
   ofN: t('{i} of {n}', '{i} من {n}'),
   leave: t('Leave', 'مغادرة'),
-  leaveConfirm: t('Leave the lesson? Tap again — your progress in this lesson is lost.', 'مغادرة الدرس؟ اضغطي مرة أخرى — سيضيع تقدّمك في هذا الدرس.'),
   classWorking: t('The class is working. Keep watching, or let the lesson run to what happens next.', 'الصف يعمل. تابعي المراقبة، أو دعي الدرس يمضي إلى ما سيحدث.'),
   letRun: t('Let the lesson run', 'دعي الدرس يمضي'),
   oneNeedsYou: t('Something needs you', 'هناك ما يحتاجكِ'),
