@@ -8,15 +8,20 @@ Content: `src/teacher/data/universe.ts` (assembly) and `src/teacher/data/univers
 
 ## The universe
 
-One persistent Grade 7 classroom (Math: yesterday equivalent ratios, today unit
-rates). Ms. Mariam; Ahmed, Sara, Omar. No mentor character, no ability labels
+One persistent Grade 7 classroom. Sample lesson (Alef storyboards): **Science,
+dissolving and the particle model**. Yesterday: the particle model of solids and
+liquids. Today: a beaker of water on a scale and a spoonful of sugar; mass is
+conserved (200 g + 10 g → 210 g, weighed before and after). Misconceptions in
+play: the sugar "disappears", the mass decreases, the sugar "melts"; transfer
+cases where mass is *not* kept (steam from an open beaker, a fizzy tablet's gas).
+Ms. Mariam; Ahmed, Sara, Omar. No mentor character, no ability labels
 (the validator rejects "weak/strong/low/high group/student" wording). Rule in
 every scenario: **evidence first → instructional decision → Alef tool →
 classroom consequence.**
 
 Session: opening film (first session) → **L01** hub → after-launch draw →
-mid-lesson draws → late-lesson draws → ending. 5–8 minutes; simulated sessions
-play 4–10 scenarios (median 7). No countdown (`timed: false`), no streaks, no
+mid-lesson draws → late-lesson draws, **always closing on E05 Tomorrow's Plan**
+→ one ending. 5–8 minutes; simulated sessions play 4–11 scenarios (median 7). No countdown (`timed: false`), no streaks, no
 energy, no penalties.
 
 | Code | Scenario | Phase | Interaction (non-MCQ) | Tools discovered | Needs |
@@ -63,23 +68,40 @@ F04 15 · F05 10 · F06 10 · R01 5 · R02 5 · R04 5 — late-lesson E01 25 · 
 E03 10 · E04 20 · E05 15 · R01 5 · R03 5 · R06 5.
 
 **Arc:** after-launch 1 scenario draw, mid-lesson 3 (ends on F03), late-lesson 2
-(ends on E05). Random events are bonus draws, at most one per phase. I chose
-1 / 3 / 2 instead of 2 / 3 / 2 because it reproduces both of the package's
-example seeds exactly. With L01 as the hub, sessions stay at 5–8 minutes.
+(ends on E05, `final: 'E05'`: if E05 wasn't drawn, it plays last). Random events
+are bonus draws, at most one per phase. I chose 1 / 3 / 2 instead of 2 / 3 / 2
+because it reproduces both of the package's example seeds exactly.
 
-**Endings:** END-B The Unfinished Puzzle (any need open, priority 1, follow-up
-for next session) · END-D Evidence to Action (`u.evidence` + `u.usedEvidence`,
-priority 2, strongest) · END-C An Unexpected Opportunity (`u.peerVoice` or
-`u.quietConfidence`, priority 3) · END-A Purposeful Launch (always, priority 4,
-fallback, so there is no dead end). Other eligible endings are offered as choices.
+**Opening** (storyboard `docs/design/storyboards/opening.*`, verbatim EN/AR,
+40 s): OPEN-01 8 s "Seven forty…" · OPEN-02 9 s arrivals by behaviour · OPEN-03
+10 s three lines (4 + 3 + 3 s) · OPEN-04 8 s Ms. Mariam (thinking) "Five minutes
+before we begin. Where should I start?" · OPEN-05 5 s prompt "Tap each student
+to look closer." Each shot carries `seconds`, `shot`, `action`, `motion`,
+`audio` (production notes, English, not player-facing); OPEN-04 has `speaker`.
+
+**Endings** (storyboard `endings.*`): one plays after Tomorrow's Plan. The
+checks run in order, and the first that applies plays. None is a loss.
+
+| Order | Ending | Plays when | Set by | End card (`followUp`) |
+|---|---|---|---|---|
+| 1 | END-B The Unfinished Puzzle | an open need was left out of tomorrow's plan: `u.planLeftOut` and any need open | E05: whole-class plan, scheme of work, or a plan with no evidence gathered today | next session opens on the open need; all progress and XP kept |
+| 2 | END-D Evidence to Action | tomorrow's plan used today's evidence: `u.planFromEvidence` | E05: plan from the cards / assign from evidence, when `u.evidence` was gathered today | tomorrow's plan is applied when the next session opens |
+| 3 | END-C An Unexpected Opportunity | a student helped another learn: `u.peerVoice` or `u.quietConfidence` | L01, F02, R01, R05 | the helper keeps the confidence gained |
+| 4 | END-A Purposeful Launch | none of the others | — | student states carry over; next session opens with one new variant |
+
+Narration is verbatim from the storyboard (EN/AR). The end-card lines are
+verbatim in English; I wrote the Arabic (the storyboard has none). Shot notes
+are stored with each ending.
 
 **Simulation (validator):** 3,000 chains × 5 sessions, random choices: every
-scenario, outcome and ending reached; every session ends. Random play ends
-mostly on END-B, because needs persist and random choices defer often.
-A sound-choice player in a first session: END-D 55 %, END-B 40 % (usually Sara's
-diagnosed gap, to be closed next session), END-C 4 %, END-A 1 %. Both example
-seeds play as forced paths: `L01 → L03 → R01 → F01 → F03 → E01 → E05 → END-D`
-(exact) and `L01 → L04 → F04 → F05 → R02 → F03 → E01 … → END-B`.
+scenario, outcome and ending reached; every session ends on E05.
+Random choices: END-B 53 %, END-D 45 %, END-C 1 %, END-A 1 %.
+Sound-choice player, first session: END-D 97 %, END-A 2 %, END-B 1 %, END-C 0 %.
+END-C rarely plays first because END-D is checked before it; when a
+peer-help moment happened, END-C is still offered after END-D.
+Both example seeds play as forced paths:
+`L01 → L03 → R01 → F01 → F03 → E01 → E05 → END-D` (exact) and
+`L01 → L04 → F04 → F05 → R02 → F03 → E01 … → E05 → END-B`.
 
 ## Universe engine contract (what the content assumes)
 
@@ -103,9 +125,12 @@ seeds play as forced paths: `L01 → L03 → R01 → F01 → F03 → E01 → E05
    is not a draw). Then apply the scenario-level `opensNeeds`/`closesNeeds`/
    `studentDelta`.
 6. `budgetDelta` (R04) adds to the current phase's remaining draws.
-7. Ending: the eligible ending with the lowest `priority`; the others are
-   offered as choices.
-8. XP: 30 per resolved investigation or decision outcome, 50 per first tool
+7. Arc `final`: when the phase ends and its `final` scenario hasn't been played,
+   play it then (E05 closes every session). **Not yet in
+   `src/teacher/engine/universe.ts`.**
+8. Ending: after E05, check endings by ascending `priority` (B, D, C, A). The
+   first that applies plays; the end card shows its `followUp`.
+9. XP: 30 per resolved investigation or decision outcome, 50 per first tool
    discovery (engine, from `discover`), 100 for the L01 planning puzzle. Once
    per outcome; repeats get nothing; a different evidence path earns
    exploration credit.
@@ -125,6 +150,9 @@ seeds play as forced paths: `L01 → L03 → R01 → F01 → F03 → E01 → E05
 | `endsOn?: string[]` on arc steps; random events as bonus draws | Universe.arc | reproduces the package's example paths |
 | `TOOL_STATUS` (verified-public / needs-internal-validation) | AlefResource (`status?`) | the package's product boundary |
 | session-scoped `flags` | UniverseSave | conditions read flags; the save has no flags field (fine if flags are session-only, as assumed) |
+| `final?: string` on arc steps | Universe.arc | E05 is always the session's last scenario (storyboard: endings play after Tomorrow's Plan) |
+| `seconds? / shot? / action? / motion? / audio?`, and `speaker?: Text` | Universe.opening entries | storyboard timings and production notes; `speaker` for OPEN-04 (Ms. Mariam is not a student) |
+| `seconds? / shot? / action? / motion? / audio?` | UniverseEnding | ending storyboard notes (6–8 s each) |
 
 ## NCLE tools and product boundary (`resources.ts`, all `placeholder: true`)
 
@@ -141,19 +169,23 @@ Journey" planner and every class view are labelled abstract simulations.
 **Classroom** (`public/teacher/scenes/classroom.jpg`, portrait 2:3, used by
 every scenario): a Grade 7 classroom in a UAE public school, morning light from
 a window on the left, students in uniform consistent with the existing art.
-Omar by the window (18/44); Sara front-left (34/58) with notebook and tablet;
-Ahmed centre-right (64/50) with tablet open; interactive board top-centre
-(50/16), clean; laptop open on the teacher's desk lower-right (82/64);
-bookshelf on the left wall (10/30) with an atlas and a globe. Keep the bottom
-30 % calm (sheet area). No text on the board, so it works in both languages.
+Omar by the window, glancing toward the corridor door (18/44); Sara
+front-left (34/58) with notebook and yesterday's worksheet; Ahmed centre-right
+(64/50) with his notebook out; interactive board top-centre (50/16) showing a
+beaker of water on a scale and a spoonful of sugar (no words); laptop open on
+the teacher's desk lower-right (82/64); bookshelf on the left wall (10/30) with
+an atlas and a globe. Keep the bottom 30 % calm (sheet area). The storyboard
+frames the scene 2:1 at the top of the phone, with the subtitle tray below:
+keep the three students and the board inside that band.
 
-**Opening** (`public/teacher/film/open-01…05.jpg`): OPEN-01 Ms. Mariam (Emirati,
-abaya and shayla, lanyard, tote) at the door, morning corridor · OPEN-02 the
-three students through behaviour, not labels: Ahmed opening his tablet before
-sitting, Sara flicking back pages, Omar at the window · OPEN-03 close group
-shot for the three lines · OPEN-04 Ms. Mariam at her desk, a beat of thought
-("Five minutes before we begin. Where should I start?") · OPEN-05 wide
-pull-back into the classroom as above.
+**Opening** (`public/teacher/film/open-01…05.jpg`): follow
+`docs/design/storyboards/opening.png` (shot, action, motion and audio for each
+beat are also stored as data on `UNIVERSE.opening`). **Endings**
+(`teacher/film/end-a…d.jpg`, to be named with the engine team) follow
+`endings.png`: END-B planner close-up with a red-edged card · END-D next
+morning, board showing the weighing test, students on different activities ·
+END-C Ahmed pointing at the beaker, Sara following · END-A pull-back, Ms.
+Mariam walking between the desks.
 
 ## To verify (universe)
 
@@ -165,8 +197,10 @@ can make every team answer and reward reasons (F06) · U6 Pathways routes
 learners to readiness / reinforcement / enrichment (E04) · U7 Need Help, See
 Why and AI Helper as described in L04/F04 (hint without the answer) · U8 Practice
 can give an ordered set (F05) · U9 Exit Ticket, Show My Learning, Exam Prep
-Assessment as in E01–E03 · U10 Teams roles (F02) · U11 Grade 7 Math unit rates
-as the showcase lesson.
+Assessment as in E01–E03 · U10 Teams roles (F02) · U11 Grade 7 Science
+dissolving / particle model as the showcase lesson (set by the storyboards) ·
+U12 the science itself with a science SME: the 200 g + 10 g → 210 g framing,
+the steam and fizzy-tablet transfer cases, and the marbles-and-rice model.
 
 ---
 

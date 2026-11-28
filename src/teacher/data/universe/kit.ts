@@ -130,7 +130,7 @@ export interface UArcStep {
 export const SCENE = 'teacher/scenes/classroom.jpg';
 export const NEEDS = ['ahmed-evidence', 'sara-gap', 'omar-voice', 'class-mis'] as const;
 
-const homeAhmed = T(['His older brother is in Grade 9 and often shows him next year\'s maths at home.', 'أخوه الأكبر في الصف التاسع، وكثيرًا ما يريه رياضيات السنوات القادمة في البيت.']);
+const homeAhmed = T(['His older brother is in Grade 9 and often shows him his science experiments at home.', 'أخوه الأكبر في الصف التاسع، وكثيرًا ما يريه تجاربه العلمية في البيت.']);
 const homeSara = T(['She looks after her younger brothers after school most days, so homework is done late.', 'تعتني بإخوتها الصغار بعد المدرسة معظم الأيام، فتحلّ واجباتها في وقت متأخر.']);
 const homeOmar = T(['His dad works night shifts, so mornings at home are rushed.', 'والده يعمل في نوبات ليلية، فالصباح في البيت مستعجل.']);
 

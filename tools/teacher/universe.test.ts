@@ -206,10 +206,12 @@ test('XP anti-farming: full once, zero on identical repeat, exploration credit f
   assert.equal(completeScenario(r3.state, U, 'F01', { ...res, profiles: { live: 'other' } }, d).xpGained, 0);
 });
 
-test('endings: END-B while a need is open; END-D; END-C; END-A fallback', () => {
+test('endings (storyboard order B, D, C, A): B = open need left out of the plan; D = plan used evidence; C = peer help; A fallback', () => {
   const base = startSession(newUniverseState(U, 'e', 3), U);
-  assert.equal(pickUniverseEnding({ ...base, unresolved: ['sara-gap'], flags: { 'u.evidence': true, 'u.usedEvidence': true } }, U).primary.id, 'END-B');
-  const d = pickUniverseEnding({ ...base, flags: { 'u.evidence': true, 'u.usedEvidence': true, 'u.peerVoice': true } }, U);
+  assert.equal(pickUniverseEnding({ ...base, unresolved: ['sara-gap'], flags: { 'u.planLeftOut': true } }, U).primary.id, 'END-B');
+  assert.notEqual(pickUniverseEnding({ ...base, unresolved: [], flags: { 'u.planLeftOut': true } }, U).primary.id, 'END-B', 'no open need → not B');
+  assert.equal(pickUniverseEnding({ ...base, unresolved: ['sara-gap'], flags: { 'u.planFromEvidence': true } }, U).primary.id, 'END-D', 'need planned for → D');
+  const d = pickUniverseEnding({ ...base, flags: { 'u.planFromEvidence': true, 'u.peerVoice': true } }, U);
   assert.equal(d.primary.id, 'END-D');
   assert.deepEqual(d.others.map((e) => e.id), ['END-C', 'END-A']);
   assert.equal(pickUniverseEnding(base, U).primary.id, 'END-A');
@@ -267,7 +269,7 @@ test('interactions: all 8 types used; every real task is solvable from its evide
   assert.deepEqual(moveItem(['a', 'b'], 'a', -1), ['a', 'b'], 'edge: no move');
   // nothing is "wrong", only pending
   const f1 = scenarioByCode(U, 'F01')!.events[0].task!;
-  assert.deepEqual(checkPattern(f1, { c1: 'unit' }).pending, ['c2', 'c3', 'c4']);
+  assert.deepEqual(checkPattern(f1, { c1: 'conserved' }).pending, ['c2', 'c3', 'c4']);
 });
 
 console.log(`\nteacher universe: ${n} tests passed`);
