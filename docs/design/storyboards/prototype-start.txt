@@ -1,0 +1,42 @@
+Every Classroom Has a Story
+Every Classroom Has a Story
+A teacher simulation for purposeful use of Alef
+Menu
+العربية
+Every Classroom Has a Story
+You are Ms. Mariam. Read your students, gather evidence, and choose the response that fits. Alef tools unlock when you have a reason to use them.
+Evidence first. Decision second. Alef tool third.
+Sample lesson: Grade 7 science, dissolving and the particle model. Yesterday the class watched sugar dissolve in water. Today they explain where it went.
+Continue where you stopped
+Start a new lesson
+Session seed (for QA)
+Session seed (for QA)
+Across all sessions: 0 XP · 0/13 · —
+Prototype. All students, responses and data are fictional. Alef features are shown as abstract simulations, not real screens. Feature behavior marked “to be confirmed” still needs SME validation.
+Alef toolkit · 0/13
+?
+Locked
+?
+Locked
+?
+Locked
+?
+Locked
+?
+Locked
+?
+Locked
+?
+Locked
+?
+Locked
+?
+Locked
+?
+Locked
+?
+Locked
+?
+Locked
+?
+Locked
