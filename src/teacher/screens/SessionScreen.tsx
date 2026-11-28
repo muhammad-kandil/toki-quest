@@ -55,6 +55,7 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
   const [phase, setPhase] = useState<Phase>(firstEver ? 'opening' : 'card');
   const [autoStart, setAutoStart] = useState(false);
   const [closing, setClosing] = useState<Closing | null>(null);
+  const [extra, setExtra] = useState<UniverseEnding | null>(null);
   const [share, setShare] = useState(false);
   const startXp = useRef(ustate.xp);
   const startTools = useRef(ustate.tools);
@@ -168,8 +169,8 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
     return <OpeningFilm universe={U} still={still} onDone={(skipped) => { track('scenario_enter', { scenario: 'opening', skipped }); begin(false, { auto: true }); }} />;
   }
   if (phase === 'ending' && closing) {
-    return <EndingFilm ending={closing.ending} order={closing.order} eligible={closing.eligible} still={still}
-      onDone={() => { sfx.play('badge'); setPhase('closing'); window.scrollTo(0, 0); }} />;
+    return <EndingFilm key={extra?.id ?? closing.ending.id} ending={extra ?? closing.ending} order={closing.order} eligible={closing.eligible} still={still}
+      onDone={() => { if (!extra) sfx.play('badge'); setExtra(null); setPhase('closing'); window.scrollTo(0, 0); }} />;
   }
 
   let dock: React.ReactNode = null;
@@ -196,7 +197,9 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
   } else if (phase === 'closing' && closing) {
     const e = closing.ending;
     const l01 = U.scenarios.find((s) => s.code === U.entry);
-    const carries = e.carries ?? S.carries[e.id] ?? e.followUp;
+    const carries = e.followUp ?? S.carries[e.id];
+    // END-D plays first, but a peer-help day (END-C) is offered too (otherwise it would almost never be seen)
+    const also = e.id === 'END-D' && closing.eligible.includes('END-C') ? U.endings.find((x) => x.id === 'END-C') : undefined;
     dock = (
       <div className="t-stack--3 ts-closing">
         <div className="t-card t-card--raised t-stack--3 ts-endcard" data-ending={e.id}>
@@ -217,6 +220,14 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
             <p className="ts-hint">{tx(S.replaySame)}</p>
           </div>
         </div>
+        {also && (
+          <div className="t-card t-card--inset ts-endcard__also" data-also={also.id}>
+            <span className="t-eyebrow">{tx(S.alsoToday)}</span>
+            <strong>{tx(also.title)}</strong>
+            {also.followUp && <p className="ts-hint">{tx(also.followUp)}</p>}
+            <button type="button" className="t-btn t-btn--ghost ts-end__also" onClick={() => { setExtra(also); setPhase('ending'); }}>{tx(S.watchAlso)}</button>
+          </div>
+        )}
         {closing.gained && <button type="button" className="t-pass-btn ts-passline" onClick={onPass}>▲ {fmt(tx(S.passGained), { n: 1 })}</button>}
         <h3>{tx(S.yourPath)}</h3>
         <div className="ts-path">

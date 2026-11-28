@@ -187,7 +187,16 @@ async function closeSession(page, { skip = true, shotName } = {}) {
   check(await count(page, '.ts-endcard .ts-end__new') === 1 && await count(page, '.ts-endcard .ts-end__replay') === 1, 'end card: Play a new session / Replay this session');
   check(await count(page, '.ts-endcard .ts-endcard__carries') === 1 && await count(page, '.ts-endcard .t-xp') === 1 && await count(page, '.ts-endcard__tools') === 1, 'end card: what carries forward, XP, tools discovered');
   await page.waitForSelector('.ts-closing__actions');
+  if (played === 'END-D' && eligible.split(',').includes('END-C')) {
+    check(await count(page, '.ts-endcard__also[data-also="END-C"]') === 1, 'END-C offered after END-D (peer help held)');
+    await page.click('.ts-end__also');
+    await page.waitForSelector('.ts-cine--ending[data-ending="END-C"]');
+    await page.click('.ts-cine__skip');
+    await page.waitForSelector('.ts-endcard');
+    check(true, 'END-C cinematic plays on request, back to the end card');
+  }
   const path = await page.locator('.ts-closing .ts-path__chip').evaluateAll((els) => els.map((e) => e.getAttribute('data-code')));
+  check(path[path.length - 1] === 'E05', `E05 Tomorrow's Plan is the last scenario (${path[path.length - 1]})`);
   const ending = await page.locator('.ts-closing [data-ending]').first().getAttribute('data-ending');
   const vars = await studentVars(page);
   console.log(`       path ${path.join(' -> ')} -> ${ending}`);
@@ -212,7 +221,8 @@ async function run(lang) {
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForSelector('.ts-start');
   const cur = await page.evaluate(() => document.documentElement.lang);
-  if (cur !== lang) await page.click('.ts-start__lang');
+  if (cur === lang) { await page.click('.ts-start__lang'); await page.waitForTimeout(150); } // toggle away and back
+  await page.click('.ts-start__lang');
   await page.waitForTimeout(200);
   const [hl, dir] = await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir]);
   check(hl === lang && dir === (lang === 'ar' ? 'rtl' : 'ltr'), `html lang/dir = ${hl}/${dir}`);
@@ -267,6 +277,11 @@ async function run(lang) {
       if (b && beats[beats.length - 1] !== b) {
         beats.push(b);
         check(await count(page, '.ts-cine--opening .ts-cine__skip') === 1, `Skip on ${b}`);
+        if (b === 'OPEN-03') {
+          check(await page.locator('.ts-cine--opening').getAttribute('data-seconds') === '10', 'OPEN-03 runs 4 + 3 + 3 s');
+          await page.waitForTimeout(700); // second line (4 s / filmspeed)
+          check(await count(page, '.ts-cine__line') >= 2, 'OPEN-03: lines appear one at a time');
+        }
         if (b === 'OPEN-03' || b === 'OPEN-04') await shot('03-' + b.toLowerCase());
       }
       await page.waitForTimeout(150);
@@ -372,8 +387,6 @@ async function run(lang) {
   });
   check(!!rs && rs.inSession && rs.history.length === 2 && rs.seed === rs.history[1].seed, 'Replay this session: same seed as session 2');
   await page.click('.ts-leave');
-  await page.waitForSelector('.ts-campus');
-  await page.click('.ts-session__campus');
   await page.waitForSelector('.ts-campus');
   await page.click('[data-loc="library"]');
   await page.waitForSelector('.ts-page[data-session="2"]');

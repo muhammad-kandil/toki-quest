@@ -22,8 +22,8 @@ export const SCENE_SPOTS: Record<string, { x: number; y: number }> = {
   omar: { x: 55.5, y: 67 },
   teacher: { x: 77.5, y: 60 },
   board: { x: 51, y: 26 },
-  laptop: { x: 89, y: 66 },
-  bookshelf: { x: 93.5, y: 34 },
+  laptop: { x: 89, y: 72 },
+  bookshelf: { x: 91, y: 30 },
   window: { x: 15.5, y: 22 },
 };
 

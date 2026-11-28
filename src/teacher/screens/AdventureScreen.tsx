@@ -418,11 +418,9 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
         : [...activeTargets(sim, adv), ...(adv.puzzle && !solved ? [adv.puzzle.id] : [])])
       : liveEvents(sim).map((e) => findEvent(adv, e)!.on))
     : [];
-  /** "Sara: Sara is stuck…" → "Sara is stuck…" (the line already names her). */
-  const withSpeaker = (name: string, line: string) => {
-    const bare = line.replace(/^[\s"'«“]+/, '');
-    return !name || bare.toLowerCase().startsWith(name.toLowerCase()) ? line : `${name}: ${line}`;
-  };
+  /** "Sara: Sara is stuck…" → "Sara is stuck…": no prefix when the line already names them (EN or AR word order). */
+  const withSpeaker = (name: string, line: string) =>
+    !name || line.toLowerCase().includes(name.toLowerCase()) ? line : `${name}: ${line}`;
   const whoName = (on: string) => {
     const s = findStudent(adv, on);
     if (s) return tx(s.name);

@@ -228,6 +228,8 @@ export const S = {
   toolsDiscovered: t('Tools discovered', 'أدوات اكتشفتِها'),
   playNewSession: t('Play a new session', 'العبي جلسة جديدة'),
   replaySession: t('Replay this session', 'أعيدي هذه الجلسة'),
+  alsoToday: t('Also today', 'وأيضًا اليوم'),
+  watchAlso: t('Watch it', 'شاهديها'),
   replaySame: t('Same classroom start, same draws: try other decisions.', 'البداية نفسها والسحوبات نفسها: جرّبي قرارات أخرى.'),
   carries: {
     'END-B': t('Follow-up mission: the next session opens on the open need. All progress and XP kept.', 'مهمة متابعة: تبدأ الجلسة القادمة من الحاجة المفتوحة. يبقى كل تقدّمكِ ونقاط خبرتكِ.'),

@@ -28,20 +28,28 @@ export function openingBeats(u: Universe): Beat[] {
   for (const sh of u.opening) {
     const last = out[out.length - 1];
     if (last && last.id === sh.id) last.shots.push(sh);
-    else out.push({ id: sh.id, seconds: sh.seconds ?? OPEN_SECONDS[sh.id] ?? 6, shots: [sh] });
+    else out.push({ id: sh.id, seconds: 0, shots: [sh] });
+  }
+  // a beat runs for the sum of its entries' seconds (OPEN-03: 4 + 3 + 3), else the storyboard's
+  for (const b of out) {
+    const sum = b.shots.reduce((n, x) => n + (x.seconds ?? 0), 0);
+    b.seconds = sum > 0 ? sum : OPEN_SECONDS[b.id] ?? 6;
   }
   return out;
 }
 
-/** Steps a beat through `n` sub-steps over its runtime (OPEN-02 highlights, OPEN-03 lines). */
-function useSub(n: number, ms: number, key: string): number {
+/** Steps through sub-steps of the given lengths (ms): OPEN-02 highlights, OPEN-03 lines. */
+function useSteps(lengths: number[], key: string): number {
   const [i, setI] = useState(0);
+  const sig = lengths.join(',');
   useEffect(() => {
     setI(0);
-    if (n <= 1) return;
-    const id = window.setInterval(() => setI((x) => Math.min(n - 1, x + 1)), ms / n);
-    return () => window.clearInterval(id);
-  }, [n, ms, key]);
+    const ids: number[] = [];
+    let at = 0;
+    for (let k = 1; k < lengths.length; k++) { at += lengths[k - 1]; ids.push(window.setTimeout(() => setI(k), at)); }
+    return () => ids.forEach((x) => window.clearTimeout(x));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sig, key]);
   return i;
 }
 
@@ -62,7 +70,7 @@ function FilmFrame({ kind, segments, index, still, speed, stage, tray, onSkip, o
   const { tx } = useLocale();
   const total = segments.reduce((n, s) => n + s.seconds, 0);
   return (
-    <main className={'ts-cine ts-cine--' + kind + (still ? ' is-still' : '')} data-beat={segments[index]?.id} {...data}>
+    <main className={'ts-cine ts-cine--' + kind + (still ? ' is-still' : '')} data-beat={segments[index]?.id} data-seconds={segments[index]?.seconds} {...data}>
       <ol className="ts-cine__timeline" aria-label={fmt(tx(S.filmTimeline), { i: index + 1, n: segments.length })} data-total={total}>
         {segments.map((s, i) => (
           <li key={s.id + i} className={i < index ? 'is-done' : i === index ? 'is-now' : ''} style={{ WebkitBoxFlex: s.seconds, WebkitFlex: `${s.seconds} 1 0`, flex: `${s.seconds} 1 0` } as React.CSSProperties}>
@@ -105,10 +113,14 @@ export function OpeningFilm({ universe: U, still, onDone }: { universe: Universe
   }, [i, ms]);
   const order = U.students.map((s) => s.id);
   const lines = beat?.shots.filter((x) => x.line) ?? [];
-  const sub = useSub(beat?.id === 'OPEN-02' ? order.length : lines.length > 1 ? lines.length : 1, ms, beat?.id ?? '');
+  const lengths = beat?.id === 'OPEN-02'
+    ? order.map(() => ms / order.length)
+    : lines.length > 1 ? lines.map((l) => (l.seconds ? l.seconds * 1000 / speed : ms / lines.length)) : [ms];
+  const sub = useSteps(lengths, beat?.id ?? '');
   if (!beat) return null;
   const name = (id?: string) => (id ? tx(U.students.find((s) => s.id === id)?.name ?? ({ en: id, ar: id } as Text)) : '');
-  const label = (sh: OpeningShot) => [sh.shot, sh.action].filter(Boolean).map((x) => tx(x!)).join(' ') || tx(S.universeName);
+  // production notes (English) stay out of the player's language: the scene is labelled with the game's name
+  const label = (_sh: OpeningShot) => tx(S.universeName);
   const first = beat.shots[0];
 
   let stage: ReactNode;
@@ -126,7 +138,9 @@ export function OpeningFilm({ universe: U, still, onDone }: { universe: Universe
       break;
     case 'OPEN-04':
       stage = <ClassScene thinking camera="push135" seconds={beat.seconds / speed} label={label(first)} />;
-      tray = first.narration && <Line who={tx(S.teacherName)} note={tx(S.thinking)} text={tx(first.narration)} />;
+      tray = first.narration && (first.speaker
+        ? <Line who={tx(first.speaker)} text={tx(first.narration)} />
+        : <Line who={tx(S.teacherName)} note={tx(S.thinking)} text={tx(first.narration)} />);
       break;
     case 'OPEN-05':
       stage = <ClassScene pulse={order} camera="settle" seconds={Math.min(2, beat.seconds / speed)} label={label(first)} />;
@@ -137,7 +151,7 @@ export function OpeningFilm({ universe: U, still, onDone }: { universe: Universe
   }
   if (!tray) {
     tray = beat.shots.map((sh, k) => (sh.line
-      ? <Line key={k} who={name(sh.who)} text={tx(sh.line)} />
+      ? <Line key={k} who={sh.speaker ? tx(sh.speaker) : name(sh.who)} text={tx(sh.line)} />
       : sh.narration ? <Line key={k} who={tx(S.narrator)} text={tx(sh.narration)} /> : null));
   }
   return (
@@ -158,7 +172,7 @@ export function EndingFilm({ ending, order, eligible, still, onDone }: { ending:
     const id = window.setTimeout(() => doneRef.current(), seconds * 1000 / speed);
     return () => window.clearTimeout(id);
   }, [seconds, speed]);
-  const label = [ending.shot, ending.action].filter(Boolean).map((x) => tx(x!)).join(' ') || tx(ending.title);
+  const label = tx(ending.title);
   const s = seconds / speed;
   const stage = ending.id === 'END-B' ? <PlannerShot label={label} />
     : ending.id === 'END-D' ? <ClassScene board="evidence" group lit={['ahmed', 'sara']} label={label} />

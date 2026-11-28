@@ -509,7 +509,7 @@ textarea.ts-input { min-height: 84px; resize: vertical; }
 /* ------------------------------------------------------------------ */
 .ts-start { min-height: 100vh; background: var(--t-bg); }
 .ts-start__bar { padding: calc(14px + var(--t-safe-top)) var(--t-gutter) 16px; background: #3b2070; color: #ffffff; }
-.ts-start__name { margin: 0; font-family: var(--t-body); font-size: var(--t-fs-xl); font-weight: var(--t-fw-heavy); line-height: 1.15; color: #ffffff; }
+.ts-start .ts-start__bar .ts-start__name { margin: 0; font-family: var(--t-body); font-size: var(--t-fs-xl); font-weight: var(--t-fw-heavy); line-height: 1.15; color: #ffffff; }
 .ts-start__sub { margin: 4px 0 0; font-size: var(--t-fs-sm); color: rgba(255, 255, 255, 0.85); }
 .ts-start__nav { margin-top: 12px; }
 .ts-start__pill { min-height: 44px; margin-right: 8px; padding: 0 20px; border: 1.5px solid rgba(255, 255, 255, 0.7); border-radius: var(--t-r-pill); background: transparent; color: #ffffff; font-family: var(--t-body); font-size: var(--t-fs-base); font-weight: var(--t-fw-strong); cursor: pointer; }
@@ -545,3 +545,8 @@ textarea.ts-input { min-height: 84px; resize: vertical; }
 .ts-rosette.is-found .ts-rosette__glyph { fill: #3b2070; }
 .ts-kit__label { display: block; margin-top: 2px; font-size: var(--t-fs-xs); color: var(--t-muted); line-height: 1.25; overflow-wrap: break-word; word-wrap: break-word; }
 .ts-kit__item.is-found .ts-kit__label { color: var(--t-ink); font-weight: var(--t-fw-strong); }
+/* universe scenes: the vector figures show through the rings (the ring marks, the art is the person) */
+.ts-adv.is-universe .t-hot { --t-hot-size: 48px; }
+.ts-adv.is-universe .t-hot__ring { background: transparent; color: transparent; box-shadow: none; }
+.ts-adv.is-universe .t-hot--object .t-hot__ring { background: rgba(255, 255, 255, 0.35); color: var(--t-indigo); }
+.ts-adv.is-universe .t-hot__name { top: auto; bottom: 100%; margin: 0 0 2px; }

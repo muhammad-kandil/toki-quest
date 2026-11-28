@@ -92,7 +92,8 @@ test('arc over 400 seeds: 4–10 scenarios (median 7), ≤ draws per phase, ≤ 
     for (let g = 0; g < 30; g++) {
       const d = currentCode(s, U);
       if (!d) break;
-      if (d.via === 'draw') {
+      const isFinal = d.via === 'draw' && d.arc.left === 0 && U.arc[d.arc.step].final === d.code;
+      if (d.via === 'draw' && !isFinal) {
         const k = kindOf(d.code);
         if (k === 'random') perStep[d.arc.step].randoms++; else perStep[d.arc.step].draws++;
       }
@@ -102,14 +103,30 @@ test('arc over 400 seeds: 4–10 scenarios (median 7), ≤ draws per phase, ≤ 
       assert.ok(p.draws <= U.arc[i].draws, `seed ${seed} step ${i}: ${p.draws} draws`);
       assert.ok(p.randoms <= 1, `seed ${seed} step ${i}: ${p.randoms} randoms`);
     });
+    assert.equal(s.visited[s.visited.length - 1], 'E05', `seed ${seed}: session ends on E05 Tomorrow's Plan (${s.visited.join(' ')})`);
     lens.push(s.visited.length);
     paths.add(s.visited.join('>'));
   }
   lens.sort((x, y) => x - y);
-  assert.ok(lens[0] >= 4 && lens[lens.length - 1] <= 10, `range ${lens[0]}–${lens[lens.length - 1]}`);
+  // 4–10 by the package; the E05 `final` rule can add one past a full late phase (max 11, rare)
+  assert.ok(lens[0] >= 4 && lens[lens.length - 1] <= 11, `range ${lens[0]}–${lens[lens.length - 1]}`);
+  const over = lens.filter((x) => x > 10).length;
+  assert.ok(over / lens.length < 0.05, `sessions over 10: ${over}/${lens.length}`);
+  console.log(`       session length ${lens[0]}–${lens[lens.length - 1]}, median ${lens[lens.length >> 1]}, over 10: ${over}/${lens.length}`);
   const median = lens[lens.length >> 1];
   assert.ok(median >= 6 && median <= 8, `median ${median}`);
   assert.ok(paths.size >= 50, `variety: ${paths.size} distinct paths`);
+});
+
+test('arc final: E05 always closes the late phase, even when its draws went elsewhere', () => {
+  assert.equal(U.arc[U.arc.length - 1].final, 'E05');
+  const s = { ...startSession(newUniverseState(U, 'fin', 9), U), visited: ['L01', 'L02', 'F01', 'F03', 'E01', 'E02'], arc: { step: 2, left: 0, randomUsed: false } };
+  const d = drawNext(s, U)!;
+  assert.deepEqual([d.code, d.via, d.arc.step, d.arc.left], ['E05', 'draw', 2, 0]);
+  const after = completeScenario(s, U, 'E05', autoPlay()(scenarioByCode(U, 'E05')!, s), d).state;
+  assert.equal(currentCode(after, U), null, 'then the endings');
+  // already played: nothing more
+  assert.equal(drawNext({ ...s, visited: [...s.visited, 'E05'] }, U), null);
 });
 
 test('random events are bonus draws: drawing one keeps the step\'s budget', () => {
@@ -172,7 +189,7 @@ test('needs, students, tools, xp, cooldowns persist across sessions; flags are s
   assert.ok(Object.keys(run.state.flags).length > 0);
   const next = endSession(run.state, U, run.ending);
   assert.equal(next.session, 2);
-  assert.deepEqual(next.history, [{ session: 1, path: run.path, ending: run.ending }]);
+  assert.deepEqual(next.history, [{ session: 1, path: run.path, ending: run.ending, seed: run.state.seed }], 'history keeps the seed (Replay this session)');
   assert.deepEqual(next.students, run.state.students);
   assert.deepEqual(next.unresolved, run.state.unresolved);
   assert.deepEqual([next.tools, next.xp, next.cooldowns], [run.state.tools, run.state.xp, run.state.cooldowns]);
