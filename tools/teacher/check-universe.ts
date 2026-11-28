@@ -314,6 +314,8 @@ function simulate(U: Universe, S: UScenario[], byCode: Map<string, UScenario>, e
     const visited: string[] = [];
     play(byCode.get(U.entry)!, flags, st, visited, true);
     const forced = force ? [...force] : undefined;
+    const maxRandom = (U as { maxRandomPerSession?: number }).maxRandomPerSession ?? Infinity;
+    let sessionRandoms = 0;
     for (const step of U.arc as UArcStep[]) {
       const pool = U.pools.find((p) => p.id === step.pool)!;
       let left = step.draws;
@@ -322,7 +324,8 @@ function simulate(U: Universe, S: UScenario[], byCode: Map<string, UScenario>, e
         const last = visited[visited.length - 1];
         const eligible = pool.entries.filter((en) => {
           const s = byCode.get(en.code)!;
-          return (st.cooldowns.get(en.code) ?? 0) === 0 && en.code !== last && !(s.kind === 'random' && randomUsed) && holds(s.requires, flags, visited, st);
+          const randomBlocked = s.kind === 'random' && (randomUsed || sessionRandoms >= maxRandom);
+          return (st.cooldowns.get(en.code) ?? 0) === 0 && en.code !== last && !randomBlocked && holds(s.requires, flags, visited, st);
         });
         if (!eligible.length) break;
         let chosen;
@@ -342,19 +345,25 @@ function simulate(U: Universe, S: UScenario[], byCode: Map<string, UScenario>, e
         for (const [k, v] of st.cooldowns) st.cooldowns.set(k, Math.max(0, v - 1));
         const r = play(s, flags, st, visited, false);
         if (s.cooldown) st.cooldowns.set(s.code, s.cooldown);
-        if (s.kind === 'random') randomUsed = true;
+        if (s.kind === 'random') (randomUsed = true), sessionRandoms++;
         else left--;
         left = Math.max(0, left + r.budget);
         if (r.trigger) {
           const t = byCode.get(r.trigger)!;
-          if (holds(t.requires, flags, visited, st)) play(t, flags, st, visited, false);
+          const capped = t.kind === 'random' && sessionRandoms >= maxRandom;
+          if (!capped && holds(t.requires, flags, visited, st)) {
+            play(t, flags, st, visited, false);
+            if (t.kind === 'random') sessionRandoms++;
+          }
         }
         if (step.endsOn?.includes(s.code)) break;
       }
       if (step.final && !visited.includes(step.final)) {
         const f = byCode.get(step.final)!;
-        if (holds(f.requires, flags, visited, st)) play(f, flags, st, visited, false);
-        else err(`universe: final scenario ${step.final} not eligible (${visited.join(' ')})`);
+        if (holds(f.requires, flags, visited, st)) {
+          play(f, flags, st, visited, false);
+          if (forced && forced[0] === step.final) forced.shift();
+        } else err(`universe: final scenario ${step.final} not eligible (${visited.join(' ')})`);
       }
     }
     const finalCode = (U.arc as UArcStep[]).at(-1)?.final;
@@ -404,7 +413,8 @@ function simulate(U: Universe, S: UScenario[], byCode: Map<string, UScenario>, e
   // the package's example seeds, as forced paths (eligibility respected)
   const examples: { force: string[]; ending: string; exact: boolean }[] = [
     { force: ['L03', 'R01', 'F01', 'F03', 'E01', 'E05'], ending: 'END-D', exact: true },
-    { force: ['L04', 'F04', 'F05', 'R02', 'F03', 'E01'], ending: 'END-B', exact: false },
+    // GAME_PACKAGE's 98114 path has four mid-lesson scenarios; under the studio's 1 / 2 / 1 arc its shape is:
+    { force: ['L04', 'F04', 'F05', 'E01', 'E05'], ending: 'END-B', exact: true },
   ];
   for (const ex of examples) {
     let ok = false;
