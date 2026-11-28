@@ -229,6 +229,12 @@ export const S = {
   playNewSession: t('Play a new session', 'العبي جلسة جديدة'),
   replaySession: t('Replay this session', 'أعيدي هذه الجلسة'),
   alsoToday: t('Also today', 'وأيضًا اليوم'),
+  /** Short hotspot labels for the phone-width classroom (the full name stays in the aria-label). */
+  shortLabel: {
+    board: t('Board', 'السبورة'),
+    laptop: t('Laptop', 'الحاسوب'),
+    bookshelf: t('Books', 'الكتب'),
+  } as Record<string, ReturnType<typeof t>>,
   watchAlso: t('Watch it', 'شاهديها'),
   replaySame: t('Same classroom start, same draws: try other decisions.', 'البداية نفسها والسحوبات نفسها: جرّبي قرارات أخرى.'),
   carries: {
@@ -345,8 +351,8 @@ export const S = {
   intSelected: t('{n} selected', 'اخترتِ {n}'),
   intBackToTray: t('Take it back out', 'أعيديها إلى الخارج'),
   intTagged: t('{n} of {t} responses grouped', 'جُمعت {n} من {t} إجابات'),
-  statusVerified: t('Publicly verified', 'موثّقة علنًا'),
-  statusNeeds: t('To be validated by Alef', 'بانتظار تحقّق ألف'),
+  statusVerified: t('Verified · public', 'موثّقة · علنية'),
+  statusNeeds: t('To be confirmed by Alef', 'بانتظار تأكيد «ألف»'),
   classView: t('Class view', 'عرض الصف'),
   continueLesson: t('Continue the lesson', 'تابعي الدرس'),
   // Universe session

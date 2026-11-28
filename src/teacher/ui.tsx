@@ -88,9 +88,8 @@ export function ResourceCard({ r, eyebrow, compact, children }: { r: AlefResourc
         <b className="ts-res__eyebrow">{eyebrow ?? tx(S.stage[r.stage])}</b>
         <h3>{tx(r.title)}</h3>
         {!compact && <p>{tx(r.what)}</p>}
-        <div className="ts-res__monday"><strong>{tx(S.tryMonday)}</strong> {tx(r.monday)}</div>
-        {r.status && <ToolStatus status={r.status} />}
-        {r.placeholder && <span className="t-chip t-chip--placeholder">{tx(S.placeholder)}</span>}
+        <div className="ts-res__monday"><strong>{tx(S.tryMonday)}</strong> {mondayText(tx(r.monday))}</div>
+        <ToolStatus r={r} />
         {children}
       </div>
     </div>
@@ -102,12 +101,23 @@ export function NoteIcon({ lg }: { lg?: boolean }) {
   return <i className={'t-notes-icon' + (lg ? ' t-notes-icon--lg' : '')} aria-hidden="true" />;
 }
 
-/** Product boundary: publicly verified Alef capability vs needs Alef's internal validation. */
-export function ToolStatus({ status }: { status: NonNullable<AlefResource['status']> }) {
+/**
+ * One status chip per tool (product boundary): "Verified · public" for a
+ * publicly verified Alef capability, otherwise "To be confirmed by Alef"
+ * (needs internal validation, or a placeholder card).
+ */
+export function ToolStatus({ r }: { r: AlefResource }) {
   const { tx } = useLocale();
-  return <span className={'t-chip ts-status ' + (status === 'verified-public' ? 't-chip--good' : 't-chip--placeholder')} data-status={status}>
-    {tx(status === 'verified-public' ? S.statusVerified : S.statusNeeds)}
+  const ok = r.status === 'verified-public';
+  return <span className={'t-chip ts-status ' + (ok ? 't-chip--good' : 't-chip--placeholder')} data-status={ok ? 'verified-public' : 'to-be-confirmed'}>
+    {tx(ok ? S.statusVerified : S.statusNeeds)}
   </span>;
+}
+
+/** Content's Monday line without a leading "Try it Monday:" (the card already labels it). */
+export function mondayText(text: string): string {
+  const t = text.replace(/^\s*(try it monday|جرّ?ب(ي|ي?ه|ي?ها) يوم الاثنين)\s*[:：،-]?\s*/i, '');
+  return t === text ? text : t.charAt(0).toUpperCase() + t.slice(1);
 }
 
 export function LockIcon() {

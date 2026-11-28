@@ -231,6 +231,8 @@ async function run(lang) {
   check(await count(page, '.ts-kit__item') === 13 && await count(page, '.ts-kit__item[data-found="1"]') === 0, 'start: Alef toolkit 0/13, all locked');
   check(/(^|\s)0 /.test(await page.locator('.ts-start__across').innerText()), 'start: across all sessions starts at 0 XP');
   check(await count(page, '.ts-start__scene svg.ts-cls__svg') === 1 && await count(page, 'img, [style*="classroom.jpg"]') === 0, 'start: vector classroom, no painted picture');
+  const bg = await page.locator('.ts-start__continue').evaluate((el) => getComputedStyle(el).backgroundColor);
+  check(bg === 'rgb(75, 42, 140)', `start: primary button is Alef purple (${bg})`);
   await shot('00-start');
   await page.click('.ts-start__menu');
   await page.waitForSelector('.ts-campus');
@@ -301,6 +303,16 @@ async function run(lang) {
   const sbox = await page.locator('.ts-scene').boundingBox();
   check(Math.abs(sbox.width / sbox.height - 2) < 0.05, 'scenario scene is 2:1');
   await shot('04-l01');
+  // hotspot labels never overlap each other at 390 px
+  const boxes = await page.locator('.ts-scene .t-hot__name').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { t: e.textContent, l: r.left, r: r.right, t0: r.top, b: r.bottom }; }));
+  const hits = [];
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const a = boxes[i], b = boxes[j];
+    if (a.l < b.r - 1 && b.l < a.r - 1 && a.t0 < b.b - 1 && b.t0 < a.b - 1) hits.push(a.t + '/' + b.t);
+  }
+  check(boxes.length === 6 && hits.length === 0, `L01 labels clear of each other (${boxes.map((b) => b.t).join(', ')})${hits.length ? ': ' + hits.join(', ') : ''}`);
+  const sceneBox = await page.locator('.ts-scene').boundingBox();
+  check(boxes.every((b) => b.l >= sceneBox.x - 1 && b.r <= sceneBox.x + sceneBox.width + 1 && b.t0 >= sceneBox.y - 1 && b.b <= sceneBox.y + sceneBox.height + 1), 'L01 labels inside the scene');
   const seen = new Set();
   const n1 = await playToEnding(page, seen, async (i) => {
     if (i === 1) await shot('05-scenario-card');
@@ -325,6 +337,9 @@ async function run(lang) {
   await page.waitForSelector('.t-tool');
   check(await count(page, '.t-tool:not(.t-tool--unfound)') >= 1, 'NCLE tools discovered in the session');
   check(await count(page, '.ts-status[data-status]') >= 1, 'tool status chip shown');
+  const toolCards = await page.locator('.t-tool:not(.t-tool--unfound)').evaluateAll((els) => els.map((e) => ({ chips: e.querySelectorAll('.ts-status').length, ph: e.querySelectorAll('.t-chip--placeholder:not(.ts-status)').length, monday: (e.querySelector('.t-tool__monday') || {}).textContent || '' })));
+  check(toolCards.length >= 1 && toolCards.every((c) => c.chips === 1 && c.ph === 0), 'one status chip per tool card');
+  check(toolCards.every((c) => !/monday[^]*monday/i.test(c.monday) && (c.monday.match(/الاثنين/g) || []).length <= 1), '"Try it Monday" shown once per card');
   await page.click('.ts-back');
   await page.waitForSelector('.ts-campus');
   check(/1\/\d+/.test(await page.locator('.ts-pass-btn').innerText()), 'Term Pass +1 for the session');

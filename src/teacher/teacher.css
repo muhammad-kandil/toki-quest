@@ -549,4 +549,11 @@ textarea.ts-input { min-height: 84px; resize: vertical; }
 .ts-adv.is-universe .t-hot { --t-hot-size: 48px; }
 .ts-adv.is-universe .t-hot__ring { background: transparent; color: transparent; box-shadow: none; }
 .ts-adv.is-universe .t-hot--object .t-hot__ring { background: rgba(255, 255, 255, 0.35); color: var(--t-indigo); }
-.ts-adv.is-universe .t-hot__name { top: auto; bottom: 100%; margin: 0 0 2px; }
+/* labels: students below their figure; objects above (laptop below), clear of the students */
+.ts-adv.is-universe .t-hot__name { top: 100%; bottom: auto; margin: 2px 0 0; }
+.ts-adv.is-universe .t-hot--object .t-hot__name { top: auto; bottom: 100%; margin: 0 0 2px; }
+.ts-adv.is-universe .t-hot--object[data-target="laptop"] .t-hot__name { top: 100%; bottom: auto; margin: 2px 0 0; }
+/* Primary action in Alef's prototype purple. --t-primary is defined here until the theme (theme.css, Layla) adopts it. */
+.teacher-app { --t-primary: #4b2a8c; --t-primary-deep: #3b2070; --t-primary-ink: #ffffff; }
+.ts-start .t-btn.ts-start__continue { background: var(--t-primary); background-image: none; box-shadow: 0 3px 0 var(--t-primary-deep); color: var(--t-primary-ink); font-family: var(--t-body); font-weight: var(--t-fw-heavy); }
+.ts-start .t-btn.ts-start__new { border: 1.5px solid var(--t-primary); color: var(--t-primary); background: transparent; background-image: none; box-shadow: none; font-family: var(--t-body); font-weight: var(--t-fw-heavy); }

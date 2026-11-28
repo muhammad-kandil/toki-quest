@@ -5,7 +5,7 @@ import { sfx } from '../../audio/sfx';
 import { adventures, getTermPass, resource, resources } from '../content';
 import { markTried, toggleSaved, type GameSave } from '../engine/save';
 import { S, fmt } from '../strings';
-import { SubHeader, ToolStatus, copyText, useToast } from '../ui';
+import { SubHeader, ToolStatus, copyText, mondayText, useToast } from '../ui';
 import type { Stage } from '../types';
 
 const STAGES: Stage[] = ['launch', 'facilitate', 'extend'];
@@ -26,7 +26,7 @@ export function StaffRoomScreen({ save, update, onBack }: { save: GameSave; upda
   };
   const mondayList = save.saved.map(resource).filter(Boolean);
   const copyList = async () => {
-    const txt = mondayList.map((r) => `• ${tx(r!.title)}: ${tx(r!.monday)}`).join('\n');
+    const txt = mondayList.map((r) => `• ${tx(r!.title)}: ${mondayText(tx(r!.monday))}`).join('\n');
     const ok = await copyText(txt);
     toast(tx(ok ? S.copied : S.selected));
   };
@@ -82,9 +82,9 @@ export function StaffRoomScreen({ save, update, onBack }: { save: GameSave; upda
               <span className="t-tool__tile" aria-hidden="true">{r.icon}</span>
               <span className="t-tool__name">{tx(r.title)}</span>
               <span className="t-chip">{tx(S.stage[r.stage])}</span>{' '}
-              {r.status && <ToolStatus status={r.status} />}
+              <ToolStatus r={r} />
               <span className="t-tool__what">{tx(r.what)}</span>
-              <span className="t-tool__monday"><b>{tx(S.tryMonday)}</b> {tx(r.monday)}</span>
+              <span className="t-tool__monday"><b>{tx(S.tryMonday)}</b> {mondayText(tx(r.monday))}</span>
               {w && <span className="t-tool__found">{fmt(tx(S.foundInMission), { n: String(w.a.number).padStart(2, '0') })} · {w.who}</span>}
               <span className="ts-row ts-tool__actions">
                 <button type="button" className={'t-btn ts-btn-sm' + (isSaved ? '' : ' t-btn--ghost')} aria-pressed={isSaved}
@@ -105,7 +105,7 @@ export function StaffRoomScreen({ save, update, onBack }: { save: GameSave; upda
             {mondayList.length > 0 && <button type="button" className="t-btn t-btn--ghost ts-btn-sm" onClick={copyList}>{tx(S.copyList)}</button>}
           </div>
           {mondayList.length === 0 ? <p className="ts-hint">{tx(S.mondayEmpty)}</p> : (
-            <ul className="ts-list">{mondayList.map((r) => <li key={r!.id}><strong>{tx(r!.title)}</strong> — {tx(r!.monday)}</li>)}</ul>
+            <ul className="ts-list">{mondayList.map((r) => <li key={r!.id}><strong>{tx(r!.title)}</strong> — {mondayText(tx(r!.monday))}</li>)}</ul>
           )}
         </section>
 

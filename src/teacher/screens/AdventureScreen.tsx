@@ -804,7 +804,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
               onClick={() => tapTarget(o.id)} aria-label={tx(o.label) + (needs ? ', ' + tx(S.lookCloser) : '')}>
               <span className="t-hot__ring">{o.icon}</span>
               {needs && <span className="t-hot__flag" aria-hidden="true">?</span>}
-              <span className="t-hot__name">{tx(o.label)}</span>
+              <span className="t-hot__name">{scenario && S.shortLabel[o.id] ? tx(S.shortLabel[o.id]) : tx(o.label)}</span>
             </button>
           );
         })}
