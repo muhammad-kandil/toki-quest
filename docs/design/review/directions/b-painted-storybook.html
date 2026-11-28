@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>B · Painted Storybook</title>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(../../../../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(../../../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2)}
+/* Lora (OFL) is installed locally on the render machine; production would self-host it. */
+:root{--ink:#241a3f;--indigo:#3b2a78;--teal:#2ad7be;--teal-d:#0b7466;--orange:#f5a623;--paper:#fbf6ec;--rule:#eadfca;--muted:#6a5f82}
+*{box-sizing:border-box;margin:0}
+body{width:390px;height:844px;overflow:hidden;background:var(--paper);font-family:Inter,sans-serif;color:var(--ink)}
+.plate{position:absolute;top:0;left:0;width:390px;height:450px;background:url(../../../../public/art/scenes/L1.jpg) no-repeat;background-size:557px 418px;background-position:-70px -10px;background-color:#d8c7a8}
+.plate:after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(rgba(251,246,236,0),var(--paper))}
+.plate:before{content:"";position:absolute;left:0;right:0;top:0;height:110px;background:linear-gradient(rgba(36,26,63,.72),rgba(36,26,63,0))}
+.top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;padding:12px 14px;color:#fff;z-index:2}
+.back{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font:600 20px Inter;margin-right:10px}
+.eb{font:600 11px Inter;letter-spacing:.1em;text-transform:uppercase;color:#bff5ec}
+.tt{font:600 20px/1.1 Lora,serif}
+.clock{margin-left:auto;background:rgba(255,255,255,.16);border-radius:20px;padding:6px 11px;font:600 13px Inter;color:#ffd99a}
+.steps{position:absolute;top:62px;left:14px;right:14px;display:flex;z-index:2}
+.steps i{flex:1;height:3px;margin:0 2px;border-radius:2px;background:rgba(255,255,255,.35)}.steps i.on{background:var(--orange)}
+.pin{position:absolute;z-index:2;display:flex;align-items:center;transform:translate(-50%,-50%)}
+.pin b{width:22px;height:22px;border-radius:50%;background:rgba(251,246,236,.95);border:2px solid var(--orange);font:600 12px/18px Inter;text-align:center;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.pin span{margin-left:5px;background:rgba(36,26,63,.78);color:#fff;font:600 11.5px Inter;padding:2px 8px;border-radius:9px}
+.sheet{position:absolute;top:412px;left:0;right:0;bottom:0;padding:0 18px;background:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px) 0 6px}
+.thought{font:italic 500 22px/1.25 Lora,serif;color:var(--indigo)}
+.thought:before{content:"";display:inline-block;width:26px;height:26px;border-radius:50%;margin-right:8px;vertical-align:-5px;background:url(../../../../public/art/scenes/L1.jpg) no-repeat;background-size:360px 270px;background-position:-258px -77px;box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--indigo)}
+.sub{font-size:13.5px;color:var(--muted);margin:6px 0 12px}
+.row{display:flex;align-items:center;background:#fff;border-radius:14px;padding:8px 12px 8px 8px;margin-bottom:8px;border:1px solid #efe5d3;box-shadow:0 2px 8px rgba(60,40,10,.06)}
+.av{width:46px;height:46px;border-radius:12px;background:url(../../../../public/art/scenes/L1.jpg) no-repeat;background-size:600px 450px;flex-shrink:0}
+.nm{font:600 17px/1 Lora,serif;margin-left:12px}
+.cue{font-size:13px;color:var(--muted);margin:3px 0 0 12px}
+.st{margin-left:auto;font:600 11px Inter;color:var(--teal-d)}
+.objs{display:flex;margin-top:2px}
+.obj{flex:1;margin-right:8px;border-bottom:2px solid var(--orange);padding:6px 0;text-align:center;font:600 12.5px Inter;color:var(--indigo);background:rgba(255,255,255,.7);border-radius:10px 10px 4px 4px}
+.obj:last-child{margin-right:0}
+.note{position:absolute;bottom:8px;left:18px;right:18px;font:600 9.5px/1.3 Inter;color:#a1957d}
+</style></head><body>
+<div class="plate"></div>
+<div class="top"><div class="back">‹</div><div><div class="eb">Session 1 · Launch</div><div class="tt">The First Five Minutes</div></div><div class="clock">7:40</div></div>
+<div class="steps"><i class="on"></i><i></i><i></i></div>
+<div class="pin" style="left:232px;top:78px"><b>?</b><span>Board</span></div>
+<div class="pin" style="left:356px;top:104px"><b style="border-color:#bff5ec;background:#3b2a78;color:#fff">M</b></div>
+<div class="pin" style="left:150px;top:204px"><b>?</b><span>Sara</span></div>
+<div class="pin" style="left:40px;top:180px"><b>?</b><span>Ahmed</span></div>
+<div class="pin" style="left:280px;top:164px"><b>?</b><span>Omar</span></div>
+<div class="sheet">
+  <div class="thought">Five minutes before we begin. Where should I start?</div>
+  <div class="sub">Look before you decide. Tap a student or an object.</div>
+  <div class="row"><div class="av" style="background-position:-104px -214px"></div><div><div class="nm">Ahmed</div><div class="cue">Notebook already out</div></div><span class="st">● New</span></div>
+  <div class="row"><div class="av" style="background-position:-218px -249px"></div><div><div class="nm">Sara</div><div class="cue">Rereading yesterday’s worksheet</div></div><span class="st">● New</span></div>
+  <div class="row"><div class="av" style="background-position:-363px -197px"></div><div><div class="nm">Omar</div><div class="cue">Still looking at the corridor</div></div><span class="st">● New</span></div>
+  <div class="objs"><div class="obj">Board</div><div class="obj">Alef laptop</div><div class="obj">Bookshelf</div></div>
+</div>
+<div class="note">Stand-in plate: an existing Gemini still from Toki’s Coaching Quest (public/art/scenes/L1.jpg). Production plate = Ms. Mariam’s room, cast locked from a reference sheet.</div>
+</body></html>
