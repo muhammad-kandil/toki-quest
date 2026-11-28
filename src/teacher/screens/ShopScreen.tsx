@@ -37,7 +37,7 @@ export function ShopScreen({ save, update, onBack }: { save: GameSave; update: (
     if (item.kind === 'powerup') toast(fmt(tx(S.bought), { x: tx(item.name) }));
     else window.setTimeout(() => setSheet(item), reducedMotion() ? 0 : 720);
   };
-  const doPlace = (item: ShopItem) => { sfx.play('tap'); update((s) => place(s, item)); toast(fmt(tx(S.placedToast), { x: tx(item.name), where: tx(S.slot[item.slot ?? 'wall']) })); };
+  const doPlace = (item: ShopItem) => { sfx.play('tap'); update((s) => place(s, item)); toast(fmt(tx(S.placedToast), { x: tx(item.name), where: tx(S.slot[item.slot ?? 'wall'] ?? S.slot.wall) })); };
 
   const card = (item: ShopItem) => {
     const ownedIt = save.owned.includes(item.id);

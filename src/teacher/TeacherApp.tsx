@@ -19,6 +19,7 @@ import { adventures, getTermPass, getUniverse } from './content';
 import { normalizeSave, newSave, SAVE_KEY, type GameSave } from './engine/save';
 import { newUniverseState, normalizeUniverse, type UState } from './engine/universe';
 import { setTrackContext, track } from './analytics';
+import { S } from './strings';
 import { ToastProvider } from './ui';
 import { TitleScreen } from './screens/TitleScreen';
 import { NameScreen } from './screens/NameScreen';
@@ -80,6 +81,8 @@ export default function TeacherApp() {
   const [save, setSave] = useState<GameSave>(() => newSave(firstId()));
   const [ustate, setUstate] = useState<UState>(() => newUniverseState(U, key.current, seed.current));
   const [lang, setLangState] = useState<Lang>(detectInitialLang());
+  // the tab title never names Toki in the teacher game (Omar M-A)
+  useEffect(() => { try { document.title = lang === 'ar' ? S.universeName.ar : S.universeName.en; } catch { /* ignore */ } }, [lang]);
   const saveRef = useRef(save);
   saveRef.current = save;
   const uRef = useRef(ustate);

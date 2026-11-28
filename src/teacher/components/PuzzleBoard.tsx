@@ -132,7 +132,7 @@ export default function PuzzleBoard({ puzzle, solved, onSolved, onClose, badge }
         <div className="t-card t-card--good t-stack ts-puzzle__done">
           {badge && <p className="ts-row"><span className="t-medal t-medal--sm" aria-hidden="true">{badge.icon}</span><strong>{tx(badge.title)}</strong></p>}
           <p className="ts-hint">{tx(puzzle.note)}</p>
-          <span className="t-xp">+{puzzle.xp} {tx(S.xp)}</span>
+          <span className="t-xp"><bdi dir="ltr">+{puzzle.xp}</bdi> {tx(S.xp)}</span>
         </div>
       )}
       {!check?.complete && <p className="ts-hint">{tx(puzzle.note)}</p>}

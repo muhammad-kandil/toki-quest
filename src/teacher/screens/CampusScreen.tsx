@@ -162,6 +162,7 @@ export function CampusScreen({ save, ustate, go, onSession, onCoach, onReset }: 
             <button type="button" className="ts-pass-btn ps-round glass" aria-label={tx(S.termPass)} onClick={() => { sfx.play('tap'); go('pass'); }}
               style={{ backgroundImage: `conic-gradient(var(--p-amber) ${Math.round((360 * save.pass.stage) / Math.max(1, tp.stages.length))}deg, rgba(255,255,255,0.16) 0)` }}>
               <span className="ps-round__in"><Icon name="pass" size={20} /><small className="t-num">{save.pass.stage}/{tp.stages.length}</small></span>
+              <span className="ps-round__cap" aria-hidden="true">{tx(S.passShort)}</span>
             </button>
           )}
           <button type="button" className="ts-settings-btn ps-round glass" aria-label={tx(S.settings)} onClick={() => { sfx.play('tap'); setSettings(true); }}>
@@ -183,7 +184,7 @@ export function CampusScreen({ save, ustate, go, onSession, onCoach, onReset }: 
             {ustate.inSession ? tx(S.resume) : fmt(tx(S.enterClass), { c: room ? tx(room.name) : tx(S.classroomPin) })}<Icon name="next" size={18} />
           </button>
           <div className="ps-sheet__row">
-            <button type="button" className="ts-toolkit-btn ps-sheet__btn" onClick={() => { sfx.play('tap'); go('staffroom'); }}>
+            <button type="button" className="ts-toolkit-btn ps-sheet__btn" aria-label={fmt(tx(S.toolkitOf), { n: save.toolkit.length, total: resources().length })} onClick={() => { sfx.play('tap'); go('staffroom'); }}>
               <Icon name="toolkit" size={18} /><span className="ts-toolkit__long">{tx(S.toolkit)} </span><span className="ts-toolkit__short t-num">{save.toolkit.length}/{resources().length}</span>
             </button>
             {library && <button type="button" className="ps-sheet__btn" data-go="library" onClick={() => open(library)}><Icon name="notebook" size={18} /><span>{tx(library.name)}</span></button>}

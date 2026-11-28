@@ -17,7 +17,7 @@ import {
   scenarioFlags, type Draw, type ScenarioResult, type UState,
 } from '../engine/universe';
 import type { SimState } from '../engine/sim';
-import { markShared, passFirst, type GameSave, type PassFirstKind } from '../engine/save';
+import { creditSession, markShared, type GameSave, type PassFirstKind } from '../engine/save';
 import { track } from '../analytics';
 import { S, fmt } from '../strings';
 import { ResourceCard, reducedMotion, useToast } from '../ui';
@@ -94,7 +94,6 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
       });
     }
     startXp.current = stRef.current.xp;
-    passGained.current = 0;
     startTools.current = stRef.current.tools;
     setAutoStart(!!opts.auto);
     setClosing(null);
@@ -114,12 +113,6 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** Term Pass moves only on meaningful firsts (PASS_FIRSTS); count them for the end card. */
-  const passGained = useRef(0);
-  const first = (kind: PassFirstKind, id: string) => {
-    const stages = getTermPass().stages.length;
-    update((g) => { const r = passFirst(g, kind, id, stages); if (r.credited) passGained.current++; return r.save; });
-  };
 
   const onScenarioDone = (draw: Draw, sim: SimState) => {
     const code = draw.code;
@@ -131,12 +124,6 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
     };
     const r = completeScenario(stRef.current, U, code, result, draw);
     setU(() => r.state);
-    // meaningful firsts: a tool used well (good / insight outcome that discovers it), a new evidence path
-    for (const oid of result.outcomes) {
-      const o = sc.outcomes.find((x) => x.id === oid);
-      if (o?.discover && (o.tone === 'good' || o.tone === 'insight')) first('tool-used-well', o.discover);
-    }
-    for (const prof of Object.values(result.profiles ?? {})) first('new-evidence-path', `${code}:${prof}`);
     setAutoStart(false);
     track('scenario_complete', { scenario: code, xp: r.xpGained, tools: r.newTools.length });
     if (r.newTools.length) update((s) => ({ ...s, toolkit: Array.from(new Set([...s.toolkit, ...r.newTools])) }));
@@ -156,9 +143,16 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
     const tools = st.tools.filter((t) => !start.tools.includes(t));
     const xp = Math.max(0, st.xp - start.xp);
     track('ending_reached', { ending: ending.id, session: st.session, steps: path.length });
-    // Term Pass: a new ending is a meaningful first (sessions themselves don't move it)
-    first('new-ending', ending.id);
-    const gained = passGained.current;
+    // Term Pass: first-time discoveries only (ending, plan, tools, students), at most 3 a session
+    const stages = getTermPass().stages.length;
+    const candidates: { kind: PassFirstKind; id: string }[] = [
+      { kind: 'new-ending', id: ending.id },
+      ...(path.includes('E05') ? [{ kind: 'plan-done' as const, id: 'E05' }] : []),
+      ...tools.map((id) => ({ kind: 'tool-found' as const, id })),
+      ...(st.read ?? []).map((id) => ({ kind: 'student-read' as const, id })),
+    ];
+    const gained = creditSession(save, candidates, stages).gained;
+    update((g) => creditSession(g, candidates, stages).save);
     setU((s) => endSession(s, U, ending.id));
     setClosing({ ending, order, eligible, path, xp, tools, gained, session: st.session, seed: st.seed, read: (st.read ?? []).length });
     void ambience.shot('bell', 0.7);
@@ -185,7 +179,7 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
             autoStart: cur.code === U.entry || autoStart,
             restore: ustate.scene && ustate.scene.code === cur.code && ustate.scene.visit === ustate.visited.length ? ustate.scene.snap : undefined,
             onSnapshot: (snap) => setU((s) => (s.inSession ? { ...s, scene: { code: cur.code, visit: s.visited.length, snap } } : s)),
-            eyebrow: `${fmt(tx(S.sessionN), { n: ustate.session })} · ${tx(S.stageShort[sc.phase])}`, phaseIndex: PHASE_ORDER.indexOf(sc.phase),
+            eyebrow: fmt(tx(S.sessionN), { n: ustate.session }), stage: tx(S.stageShort[sc.phase]), phaseIndex: PHASE_ORDER.indexOf(sc.phase),
             onLook: (id) => { if (U.students.some((x) => x.id === id)) setU((s) => ((s.read ?? []).includes(id) ? s : { ...s, read: [...(s.read ?? []), id] })); },
             onDone: (sim) => onScenarioDone(cur, sim),
           }}
@@ -244,7 +238,7 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
           <span className="t-eyebrow">{fmt(tx(S.sessionComplete), { n: closing.session })}</span>
           <h2 className="ts-h-lg ts-endcard__title">{tx(e.title)}</h2>
           <div className="ps-stats" data-stats="1">
-            <div className="ps-stat ts-endcard__xp" data-xp={closing.xp}><b>+{closing.xp}</b><span>{tx(S.xpEarned)}</span></div>
+            <div className="ps-stat ts-endcard__xp" data-xp={closing.xp}><b><bdi dir="ltr">+{closing.xp}</bdi></b><span>{tx(S.xpEarned)}</span></div>
             <div className="ps-stat" data-read={closing.read}><b>{closing.read}/{U.students.length}</b><span>{tx(S.studentsRead)}</span></div>
             <div className="ps-stat" data-tools={closing.tools.length}><b>{closing.tools.length}</b><span>{tx(S.toolsFoundStat)}</span></div>
           </div>

@@ -136,7 +136,7 @@ async function playScenario(page, seen) {
   for (let guard = 0; guard < 12; guard++) {
     if (await count(page, '.ts-scn__continue')) break;
     const student = '.t-hot--needs:not(.t-hot--object)';
-    const target = (await count(page, student)) ? student : '.t-hot--needs';
+    const target = (await count(page, student)) ? student : (await page.locator('.t-hot--needs:visible').count()) ? '.t-hot--needs:visible' : '.ps-obj.is-new';
     if (!(await count(page, target))) break;
     await page.locator(target).first().click();
     await page.waitForTimeout(200);
@@ -170,7 +170,7 @@ async function playScenario(page, seen) {
 /** Students' notes as data: id -> "understanding,confidence,participation,readiness". */
 const studentVars = (page) => page.locator('[data-student]').evaluateAll((els) => Object.fromEntries(els.map((e) => [e.getAttribute('data-student'), e.getAttribute('data-vars')])));
 
-const READY = '.ts-mission__start, .ts-cine--ending, .ts-adv.is-universe[data-phase="explore"] .t-hot--needs';
+const READY = '.ts-mission__start, .ts-cine--ending, .ts-adv.is-universe[data-phase="explore"] .t-hot--needs, .ts-adv.is-universe[data-phase="explore"] .ps-obj.is-new';
 
 /** Play scenarios until the ending cinematic; returns how many were played. */
 async function playToEnding(page, seen, each) {
@@ -272,7 +272,7 @@ async function run(lang) {
   const classLine = await page.locator('.ts-teacher__meta').first().innerText();
   check(/Science|العلوم/.test(classLine) && !/Math|رياضيات/.test(classLine), `campus class line from content: ${classLine}`);
   check(await count(page, '.ps-campus .ts-map__art[src*="art/"]') === 1 && await count(page, '.ps-campus .ps-sheet .ps-sheet__enter') === 1, 'campus: painted map, bottom sheet with one primary');
-  check(await noToki(page), 'campus: no Toki anywhere');
+  check(await noToki(page) && await noTokiText(page), 'campus: no Toki anywhere (art or text)');
   await shot('01-campus');
 
   // Accessibility settings
@@ -551,6 +551,8 @@ async function leaveLesson(page) {
   await page.waitForSelector('.ts-campus');
 }
 
+/** R2-05: no "Toki" in the teacher game's visible text or tab title. */
+const noTokiText = (page) => page.evaluate(() => !/toki|توكي/i.test(document.body.innerText + ' ' + document.title));
 /** No Toki in the teacher game: no image or background that names him. */
 const noToki = (page) => page.evaluate(() => {
   const urls = [...document.images].map((i) => i.getAttribute('src') || '');
@@ -569,7 +571,7 @@ const tagPlacement = (page) => page.evaluate(() => [...document.querySelectorAll
   const fx = +t.getAttribute('data-fx') + scene.left, hy = +t.getAttribute('data-hy') + scene.top;
   const sc = (stem.left + stem.right) / 2;
   const below = t.classList.contains('is-below');
-  return { id: t.getAttribute('data-target'), ok: Math.abs(sc - fx) <= 10 && sc > pill.left + 8 && sc < pill.right - 8 && (below ? pill.top >= hy : pill.bottom <= hy + 1) };
+  return { id: t.getAttribute('data-target'), fx: Math.round(fx - scene.left), inFrame: fx >= scene.left + 24 && fx <= scene.right - 24, ok: Math.abs(sc - fx) <= 10 && sc > pill.left + 8 && sc < pill.right - 8 && (below ? pill.top >= hy : pill.bottom <= hy + 1) };
 }));
 /** Visible name labels in the scene (students' tags and object rings). */
 const sceneLabels = (page) => page.locator('.ts-scene .ps-tag__pill, .ts-scene .ps-ring__in').evaluateAll((els) => els
@@ -605,11 +607,28 @@ async function layout(w, h, lang) {
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForSelector('.ts-start');
   if (await page.evaluate(() => document.documentElement.lang) !== lang) { await page.click('.ts-start__lang'); await page.waitForTimeout(150); }
+  const headerFits = async (where) => {
+    const r = await page.evaluate(() => {
+      const t = document.querySelector('.ts-adv__title'), e = document.querySelector('.ts-adv__heading .t-eyebrow');
+      const lh = parseFloat(getComputedStyle(t).lineHeight);
+      const cut = (el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).textOverflow === 'ellipsis';
+      const bell = document.querySelector('.ts-bell__label');
+      const tb = t.getBoundingClientRect(), say = document.querySelector('.ps-say');
+      const sb = say && say.getBoundingClientRect();
+      return { lines: Math.round(tb.height / lh), cut: cut(t) || cut(e) || t.scrollHeight > t.clientHeight + lh * 0.5,
+        bell: !bell || getComputedStyle(bell).display !== 'none', sayClear: !sb || sb.top >= tb.bottom - 1 || sb.bottom <= tb.top + 1 };
+    });
+    check(r.lines <= 2 && !r.cut, `${tag}: ${where} header: title in ≤2 lines, nothing cut with an ellipsis (R2-04)`);
+    check(r.bell, `${tag}: ${where} header: the bell pill keeps its label (m-B)`);
+    check(r.sayClear, `${tag}: ${where} header: the quote bubble clears the title (m-B)`);
+  };
   const noHScroll = async (where) => check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${tag}: no horizontal scroll (${where})`);
 
   // L-06 start: one title; the primary CTA above the fold
   const cta = await page.locator('.ts-start__continue').boundingBox();
-  check(cta.y + cta.height <= h, `${tag}: start CTA above the fold (bottom ${Math.round(cta.y + cta.height)} ≤ ${h}) (L-06)`);
+  const cta2 = await page.locator('.ts-start__new').boundingBox();
+  check(cta.y + cta.height <= h - 16 && cta2.y + cta2.height <= h - 16, `${tag}: both start buttons above the fold (bottoms ${Math.round(cta.y + cta.height)}, ${Math.round(cta2.y + cta2.height)} ≤ ${h - 16}) (R2-01)`);
+  check(await noTokiText(page), `${tag}: no "Toki" text on the start screen (R2-05)`);
   check(await count(page, '.ts-start h1') === 1, `${tag}: start title shown once (L-06)`);
   await noHScroll('start');
   await shot('start');
@@ -664,18 +683,22 @@ async function layout(w, h, lang) {
   await page.waitForTimeout(300);
   // L-01: discs above heads, labels centred under each figure, nothing overlaps
   const kids = await tagPlacement(page);
+  check(kids.every((k) => k.inFrame), `${tag}: every tagged student is inside the frame, figure x in [24, W-24] (R2-02)` + kids.filter((k) => !k.inFrame).map((k) => ` ${k.id} ${k.fx}`).join(''));
+  check(h > 640 || await count(page, '.ts-scene .ps-ring:visible') === 0, `${tag}: short phone: the object ring lives in the panel only (R2-02)`);
+  check(await noTokiText(page), `${tag}: no "Toki" text on the hub (R2-05)`);
+  const hubThought = await page.locator('.ps-thought').textContent();
   check(kids.length === 3 && kids.every((k) => k.ok), `${tag}: each name tag centred on its student (±10 px), above the head (L-01)` + kids.filter((k) => !k.ok).map((k) => ' ' + k.id).join(''));
-  const hot = await page.evaluate(() => [...document.querySelectorAll('.ts-scene .t-hot')].map((e) => e.getBoundingClientRect()).filter((r) => r.width < 44 || r.height < 44).length);
+  const hot = await page.evaluate(() => [...document.querySelectorAll('.ts-scene .t-hot')].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect()).filter((r) => r.width < 44 || r.height < 44).length);
   check(hot === 0, `${tag}: scene tap targets ≥44 px`);
   const underHud = await page.evaluate(() => {
     const top = Math.max(...[...document.querySelectorAll('.ts-adv__heading, .ts-adv__back')].map((e) => e.getBoundingClientRect().bottom));
-    return [...document.querySelectorAll('.ts-scene .ps-tag__pill, .ts-scene .ps-ring__in')].filter((e) => e.getBoundingClientRect().top < top - 1).length;
+    return [...document.querySelectorAll('.ts-scene .ps-tag__pill, .ts-scene .ps-ring__in')].filter((e) => e.offsetParent && e.getBoundingClientRect().top < top - 1).length;
   });
   check(underHud === 0, `${tag}: scene tags never under the title / back HUD`);
   const labels = await sceneLabels(page);
   const hits = [];
   for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) if (overlaps(labels[i], labels[j])) hits.push(labels[i].t + '/' + labels[j].t);
-  check(labels.length === 4 && hits.length === 0, `${tag}: scene tags and the object ring clear of each other (L-01)${hits.length ? ': ' + hits.join(', ') : ''}`);
+  check(labels.length === (h > 640 ? 4 : 3) && hits.length === 0, `${tag}: scene tags and the object ring clear of each other (L-01)${hits.length ? ': ' + hits.join(', ') : ''}`);
   const sc = await page.locator('.ts-scene').boundingBox();
   const outside = labels.filter((b) => !(b.l >= sc.x - 1 && b.r <= sc.x + sc.width + 1 && b.t0 >= sc.y - 1 && b.b <= sc.y + sc.height + 1));
   check(outside.length === 0, `${tag}: scene labels inside the scene (L-01)` + outside.map((b) => ` ${b.t} [${Math.round(b.l)},${Math.round(b.t0)}–${Math.round(b.r)},${Math.round(b.b)}] in [${Math.round(sc.x)},${Math.round(sc.y)}–${Math.round(sc.x + sc.width)},${Math.round(sc.y + sc.height)}]`).join(''));
@@ -688,10 +711,13 @@ async function layout(w, h, lang) {
   });
   check(!head.clipped && head.lines <= 2, `${tag}: scenario title fits (${head.lines} line(s)) (L-02)`);
   check(head.eyebrowLines === 1, `${tag}: session eyebrow on one line (L-02)`);
+  await headerFits('L01');
   await shot('l01');
   // L-03: open a student with clue cards
   await page.locator('[data-target="ahmed"]').click();
   await page.waitForSelector('.ts-clues');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await headerFits('L01 Ahmed');
   const clueCheck = async (state) => {
     const r = await page.evaluate(() => {
       const cards = [...document.querySelectorAll('.ts-clues > .t-clue')];
@@ -732,7 +758,17 @@ async function layout(w, h, lang) {
   check(!!toast && toast.inView && toast.bg !== 'rgba(0, 0, 0, 0)' && toast.bg !== 'transparent', `${tag}: toast visible and styled (QA M1)` + (toast ? ` ${toast.bg}` : ' (none)'));
   await page.click('.ts-mission__start');
   await page.waitForSelector('.ts-chips');
-  await page.locator('.t-hot--needs').first().click();
+  // R2-03: this scenario's own thought, and amber "Look" only where a look is needed
+  const panel = await page.evaluate(() => ({
+    thought: (document.querySelector('.ps-thought') || {}).textContent || '',
+    amber: document.querySelectorAll('.ps-row .ps-pill:not(.is-done)').length,
+    needs: document.querySelectorAll('.ps-row.is-new').length,
+    quiet: [...document.querySelectorAll('.ps-row.is-quiet')].every((r) => !r.querySelector('.ps-pill') && Math.abs(parseFloat(getComputedStyle(r).opacity) - 0.72) < 0.01),
+  }));
+  check(panel.thought && panel.thought !== hubThought, `${tag}: Mariam's thought comes from this scenario (R2-03)`);
+  check(panel.amber === panel.needs && panel.quiet, `${tag}: amber Look only on the student who needs it, quiet rows have no pill (R2-03)`);
+  await headerFits('L05');
+  await page.locator('.t-hot--needs:visible, .ps-obj.is-new').first().click();
   await page.waitForSelector('.ts-int--buckets');
   const sortCheck = async (state) => {
     const r = await page.evaluate(() => {
@@ -773,6 +809,8 @@ async function layout(w, h, lang) {
   check(pass.some((p) => p.claim), `${tag}: Term Pass has claimable cards in this state`);
   check(pass.every((p) => !p.clipped), `${tag}: Term Pass cards grow with their text (L-05)`);
   check(pass.every((p) => !p.overlap), `${tag}: Claim never covers a card's text (L-05)`);
+  check(await noTokiText(page), `${tag}: no "Toki" text on the Term Pass (R2-05)`);
+  check(await page.evaluate(() => [...document.querySelectorAll('.t-pass-claim')].every((e) => e.getBoundingClientRect().height >= 44)), `${tag}: Claim ≥44 px (m-D)`);
   await noHScroll('term pass');
   await shot('termpass');
   check(errors.length === 0, `${tag}: no page errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
@@ -808,7 +846,7 @@ try {
     await coverage(6, { types: ['sort', 'hint', 'order', 'match'] }); // L01 → L05 → F04 → F05 → E01 → E05
     await coverage(37, { types: ['sort', 'pattern', 'hint'], trigger: true }); // L01 → L05 → F01 → R05 → F04 → E03 → E05
   }
-  for (const [w, h] of [[320, 568], [390, 844], [412, 915]]) for (const lang of ['en', 'ar']) await layout(w, h, lang);
+  for (const [w, h] of [[320, 568], [360, 740], [390, 844], [412, 915]]) for (const lang of ['en', 'ar']) await layout(w, h, lang);
   await coach();
 } catch (e) {
   failures++;

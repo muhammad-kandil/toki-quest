@@ -157,6 +157,8 @@ export interface ClassEvent {
   kind: EventKind;
   /** Who it pulses on: a student id or an object id. */
   on: string;
+  /** What the teacher can see on that student before opening it (cue row); falls back to the line. */
+  cue?: Text;
   /** What is said or seen, shown as the event heading. */
   line: Text;
   /** The situation, one sentence. */
@@ -185,6 +187,8 @@ export interface Adventure {
   scene: string;
   /** Short intro shown as captions over the scene before play. */
   intro: Text[];
+  /** Ms. Mariam's thought in the explore panel (one line, per scenario). */
+  thought?: Text;
   /** Speech bubbles during the intro: student id + line. */
   introBubbles?: { student: string; line: Text }[];
   lessonMinutes: number;

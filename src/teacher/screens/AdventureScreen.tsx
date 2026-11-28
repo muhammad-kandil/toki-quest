@@ -50,6 +50,8 @@ const PU_CLASS: Record<PowerupId, string> = { rewind: 't-powerup--rewind', 'seco
 
 const clueKind = (id: string): 'notebook' | 'tablet' | 'bubble' | 'evidence' =>
   /notebook|page/.test(id) ? 'notebook' : /tablet|screen/.test(id) ? 'tablet' : /bubble|say|neighbour/.test(id) ? 'bubble' : 'evidence';
+/** "Sara: Sara is stuck…" → "Sara is stuck…" (cue rows already name the student). */
+const withoutSpeaker = (s: string) => s.replace(/^[^:：\n]{1,24}[:：]\s*/, '');
 const CLUE_GLYPH = { notebook: '✎', tablet: '▣', bubble: '❝', evidence: '∴' } as const;
 const CLUE_ICON = { notebook: 'page', tablet: 'tablet', bubble: 'speech', evidence: 'beaker' } as const;
 /** Detective evidence in order: what they wrote, what they said, a new situation (mock 04). */
@@ -85,6 +87,8 @@ export interface ScenarioMode {
   flags: Record<string, boolean>;
   /** Header line, e.g. "Session 2 · Launch". */
   eyebrow: string;
+  /** The stage name after the eyebrow (dropped under 360 px, the rail already says it). */
+  stage?: string;
   /** Entry hub: hotspots in any order, objects optional. Other scenarios: events in order. */
   hub: boolean;
   /** 0 launch · 1 facilitate · 2 extend (the rail). */
@@ -583,12 +587,23 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
   } else if (phase === 'explore') {
     if (untimed && scenario) {
       const lookedAt = (id: string) => adv.events.some((e) => e.on === id && sim.done.includes(e.id)) || (adv.puzzle?.id === id && solved);
+      // R2-03: the thought and the cues come from this scenario, not from L01
+      const thought = adv.thought ?? (scenario.hub ? S.exploreTitle : S.thoughtStage[Math.max(0, scenario.phaseIndex)] ?? S.exploreTitle);
+      const live = liveTargets(sim, adv);
+      const cueOf = (id: string) => {
+        const ev = adv.events.find((e) => e.on === id && live.includes(id) && !sim.done.includes(e.id)) ?? adv.events.find((e) => e.on === id && sim.done.includes(e.id));
+        if (ev?.cue) return tx(ev.cue);
+        // the hub keeps the designed "what you can see" cue (idle); other scenarios show what this one's event says
+        const st = adv.students.find((x) => x.id === id);
+        if (scenario.hub) return st?.idle ? tx(st.idle) : '';
+        return ev ? withoutSpeaker(tx(ev.line)) : '';
+      };
       panelBody = (
         <div className="t-stack--3 ps-panel">
           <div className="ps-mariam">
             <Portrait id="teacher" size={48} className="ps-mariam__av" />
             <div>
-              <p className="ps-thought">{tx(S.exploreTitle)}</p>
+              <p className="ps-thought">{tx(thought)}</p>
               <p className="ps-hint">{pulsing.length ? tx(S.exploreHint) : tx(S.exploreDone)}</p>
             </div>
           </div>
@@ -596,11 +611,15 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
             {adv.students.map((st) => {
               const looked = lookedAt(st.id);
               const needs = pulsing.includes(st.id);
+              const cue = cueOf(st.id);
+              // pill: amber Look only where a look is needed, teal Looked into once done, else none (a quiet row)
+              const state = needs ? 'needs' : looked ? 'looked' : 'quiet';
               return (
-                <button key={st.id} type="button" className={'ps-row' + (looked ? ' is-looked' : '') + (needs ? ' is-new' : '')} data-row={st.id} onClick={() => tapTarget(st.id)}>
+                <button key={st.id} type="button" className={'ps-row' + (looked ? ' is-looked' : '') + (needs ? ' is-new' : '') + (state === 'quiet' ? ' is-quiet' : '')} data-row={st.id} data-state={state} onClick={() => tapTarget(st.id)}>
                   <Portrait id={st.id} size={52} className="ps-row__av" />
-                  <span className="ps-row__txt"><b className="ps-row__nm">{tx(st.name)}</b>{st.idle && <span className="ps-row__cue">{tx(st.idle)}</span>}</span>
-                  <span className={'ps-pill' + (looked && !needs ? ' is-done' : '')}>{looked && !needs ? tx(S.lookedInto) : tx(S.lookShort)}</span>
+                  <span className="ps-row__txt"><b className="ps-row__nm">{tx(st.name)}</b>{cue && <span className="ps-row__cue">{cue}</span>}</span>
+                  {state === 'needs' && <span className="ps-pill">{tx(S.lookShort)}</span>}
+                  {state === 'looked' && <span className="ps-pill is-done">{tx(S.lookedInto)}</span>}
                 </button>
               );
             })}
@@ -676,7 +695,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
               })}
             </p>
           )}
-          {xpNow > 0 && <span className="t-xp">+{xpNow} {tx(S.xp)}</span>}
+          {xpNow > 0 && <span className="t-xp"><bdi dir="ltr">+{xpNow}</bdi> {tx(S.xp)}</span>}
         </div>
         {res && last.isNew && (
           <section className="ts-aha" data-tool={res.id} role="status">
@@ -759,7 +778,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
         {sim.found.length
           ? <div className="t-stack">{sim.found.map((id) => { const r = resource(id); return r ? <ResourceCard key={id} r={r} compact /> : null; })}</div>
           : <p className="ts-hint">{tx(S.noResources)}</p>}
-        {done.xp > 0 && <p className="ts-hint"><span className="t-xp">+{done.xp} {tx(S.xp)}</span> {tx(S.xpNote)}</p>}
+        {done.xp > 0 && <p className="ts-hint"><span className="t-xp"><bdi dir="ltr">+{done.xp}</bdi> {tx(S.xp)}</span> {tx(S.xpNote)}</p>}
         {ENABLE_CUSTOMISATION && done.gained > 0 && (
           <button type="button" className="t-pass-btn ts-passline" onClick={onPass}>▲ {fmt(tx(S.passGained), { n: done.gained })}</button>
         )}
@@ -809,7 +828,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
             <span className="ts-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M10.5 2.5 5 8l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
           </button>
           <div className="ts-adv__heading">
-            <div className="t-eyebrow ts-on-dark-eyebrow">{scenario ? scenario.eyebrow : missionLine(fmt(tx(S.missionN), { n: String(adv.number).padStart(2, '0') }), tx(adv.meta))}</div>
+            <div className="t-eyebrow ts-on-dark-eyebrow">{scenario ? <>{scenario.eyebrow}{scenario.stage && <span className="ts-stage-name"> · {scenario.stage}</span>}</> : missionLine(fmt(tx(S.missionN), { n: String(adv.number).padStart(2, '0') }), tx(adv.meta))}</div>
             <h1 className="ts-adv__title">{tx(adv.title)}</h1>
           </div>
           {showClock && (
@@ -840,7 +859,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
         const unread = adv.students.filter((st) => pulsing.includes(st.id) && !lookedAt(st.id)).map((st) => st.id);
         const reactOn = phase === 'result' && last ? findEvent(adv, last.event)?.on : undefined;
         return (
-          <div className={'ts-scene ps-scene is-' + mode + (dim ? ' is-dim' : '')} data-mode={mode}>
+          <div className={'ts-scene ps-scene is-' + mode + (dim ? ' is-dim' : '') + (phase === 'result' && reactOn ? ' has-bubble' : '')} data-mode={mode}>
             <PaintedScene camera={cam} breathe={mode === 'hub' && showPins ? unread : []} label={tx(adv.title)}>
               {(l) => {
                 const clampX = (x: number) => Math.min(l.bw - 56, Math.max(56, x));
@@ -908,7 +927,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
                       const sp = P.spots[o.id];
                       if (!sp?.at) return null;
                       const at0 = toPx(P, l, sp.at);
-                      const at = placeRing(Math.min(l.bw - 26, Math.max(26, at0.x)), Math.max(HUD_SAFE + 24, at0.y));
+                      const at = placeRing(Math.min(l.bw - 26, Math.max(26, at0.x)), Math.max(HUD_SAFE + 24, Math.min(l.bh - 167, at0.y))); // R2-m3: above the handoff
                       const needs = pulsing.includes(o.id);
                       return (
                         <button key={o.id} type="button" className={'t-hot t-hot--object ps-ring' + (needs ? ' t-hot--needs' : '')} data-target={o.id}

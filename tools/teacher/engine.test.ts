@@ -7,7 +7,7 @@ import {
   choose, peek, band, pickBadge, teaserEntry, railStepFor, encodePath, decodePath, findEvent,
 } from '../../src/teacher/engine/sim';
 import {
-  newSave, normalizeSave, advancePeriod, powerupFlag, rest, recordCompletion, markTried, markShared, passFirst, claimReward, toggleSaved,
+  newSave, normalizeSave, advancePeriod, powerupFlag, rest, recordCompletion, markTried, markShared, passFirst, creditSession, claimReward, toggleSaved,
 } from '../../src/teacher/engine/save';
 import { allSlots, applyClaim, slotState, termComplete } from '../../src/teacher/engine/termPass';
 import { buy, place, unplace, grant, isSellable } from '../../src/teacher/engine/shop';
@@ -166,17 +166,31 @@ test('Try it Monday: saved toggle; tried max one stage per day; share once per a
   let s = newSave('a1');
   s = toggleSaved(s, 'roles'); assert.deepEqual(s.saved, ['roles']);
   assert.deepEqual(toggleSaved(s, 'roles').saved, []);
-  const t1 = markTried(s, 'roles', STAGES); assert.ok(t1.credited);
+  // Try-it-Monday is recorded but no longer moves the pass (m-A balance)
+  const t1 = markTried(s, 'roles', STAGES); assert.equal(t1.credited, false); assert.ok(t1.save.tried.some((x) => x.id === 'roles'));
   const t2 = markTried(t1.save, 'game', STAGES); assert.equal(t2.credited, false, 'same day');
-  assert.equal(t2.save.pass.stage, 1);
-  const t3 = markTried({ ...t2.save, day: 2 }, 'offline', STAGES); assert.ok(t3.credited);
+  assert.equal(t2.save.pass.stage, 0);
+  const t3 = markTried({ ...t2.save, day: 2 }, 'offline', STAGES); assert.equal(t3.credited, false);
   assert.equal(markTried(t3.save, 'roles', STAGES).credited, false, 'already tried');
   const sh = markShared(t3.save, 'a1', STAGES); assert.equal(sh.credited, false, 'sharing records, never moves the pass');
   assert.deepEqual(sh.save.pass.sharedFor, ['a1']);
   // meaningful firsts: once per key
   const f1 = passFirst(sh.save, 'new-ending', 'END-D', STAGES); assert.ok(f1.credited);
   assert.equal(passFirst(f1.save, 'new-ending', 'END-D', STAGES).credited, false, 'same ending again');
-  assert.ok(passFirst(f1.save, 'tool-used-well', 'present-mode', STAGES).credited);
+  assert.ok(passFirst(f1.save, 'tool-found', 'present-mode', STAGES).credited);
+  // at most 3 steps a session; uncredited keys stay available for a later session
+  const cands = [{ kind: 'new-ending' as const, id: 'END-A' }, { kind: 'plan-done' as const, id: 'E05' }, { kind: 'tool-found' as const, id: 'see-why' },
+    { kind: 'student-read' as const, id: 'ahmed' }, { kind: 'student-read' as const, id: 'sara' }];
+  const c1 = creditSession(newSave('x'), cands, STAGES);
+  assert.equal(c1.gained, 3);
+  assert.equal(c1.save.pass.stage, 3);
+  assert.ok(!c1.save.pass.firsts!.includes('student-read:ahmed'), 'uncredited key not recorded');
+  const c2 = creditSession(c1.save, cands, STAGES);
+  assert.equal(c2.gained, 2, 'next session: the two students');
+  // pacing: three sessions reading the same three students + one new tool each still need 4+ sessions for 12 stages
+  let ps = newSave('y'); let n = 0;
+  for (let k = 0; k < 10 && ps.pass.stage < 12; k++) { n++; ps = creditSession(ps, [{ kind: 'new-ending', id: 'END-D' }, { kind: 'tool-found', id: 't' + k }, ...['ahmed', 'sara', 'omar'].map((id) => ({ kind: 'student-read' as const, id }))], 12).save; }
+  assert.ok(n >= 4, `term pass completes in ${n} sessions (target 4-5)`);
   assert.ok(f1.save.pass.firsts!.includes('new-ending:END-D'));
   // Never past the last stage
   let full = { ...sh.save, pass: { ...sh.save.pass, stage: STAGES } };

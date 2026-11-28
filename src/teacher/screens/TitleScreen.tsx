@@ -88,6 +88,9 @@ export function TitleScreen({ save, ustate, universe: U, seed, onContinue, onNew
   const cls = classLine();
   return (
     <main className="ts-start ps-start">
+      {/* R2-01: one min-height:100vh column (art, bar, copy, both buttons bottom-anchored); the QA seed,
+          the across line, the note and the coach link sit in a footer below the fold */}
+      <div className="ps-start__fold">
       <div className="ps-start__art" aria-hidden="true"><PaintedScene label={title} /></div>
       <header className="ts-start__bar">
         <span className="ps-start__brand">{tx(S.brandLine)}</span>
@@ -109,6 +112,9 @@ export function TitleScreen({ save, ustate, universe: U, seed, onContinue, onNew
           </button>
           <button type="button" className="ts-start__new ps-btn-glass glass" onClick={() => { sfx.play('tap'); onNew(); }}>{tx(S.startNewLesson)}</button>
         </div>
+      </div>
+      </div>
+      <footer className="ps-start__foot">
         {QA && <details className="ts-start__seed">
           <summary>{tx(S.seedQa)}</summary>
           <div className="ts-row ts-start__seedrow">
@@ -120,7 +126,7 @@ export function TitleScreen({ save, ustate, universe: U, seed, onContinue, onNew
         <p className="ts-start__across" data-xp={ustate.xp}>{fmt(tx(S.acrossSessions), { xp: ustate.xp, k, n: total, e: lastEnding ? tx(lastEnding.title) : '—' })}</p>
         <p className="ts-start__note">{tx(S.prototypeNote)}</p>
         <button type="button" className="ts-link ts-title__coach" onClick={onCoach}>{tx(S.coachMode)}<small>{tx(S.coachModeHint)}</small></button>
-      </div>
+      </footer>
     </main>
   );
 }

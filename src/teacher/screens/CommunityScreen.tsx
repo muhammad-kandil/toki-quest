@@ -70,7 +70,7 @@ export function CommunityScreen({ save, ustate, update, onBack }: { save: GameSa
   const empty = topics.length === 0 && sessions.length === 0;
   return (
     <main className="ts-screen ts-community">
-      <SubHeader title={tx(S.communityName)} onBack={onBack} />
+      <SubHeader title={tx(S.communityShort)} onBack={onBack} />
       <div className="ts-body t-stack--3">
         {empty && (
           <section className="t-card t-stack--3 ts-comm-empty" data-empty="1">

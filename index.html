@@ -12,11 +12,26 @@
            instead of a blank page — which also tells us "JS didn't run". -->
       <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:system-ui,sans-serif;color:#452B74;">
         <div style="text-align:center;">
-          <div style="font-size:18px;font-weight:700;">Loading Toki's Quest…</div>
+          <div id="boot-title" style="font-size:18px;font-weight:700;">Loading Toki's Quest…</div>
           <div style="margin-top:8px;font-size:13px;color:#8a7fb0;">Just a moment</div>
         </div>
       </div>
     </div>
+    <script>
+      // Teacher mode never names Toki (client rule): title and loading line follow the mode
+      // picked the same way as src/main.tsx (?mode=, then the remembered mode).
+      (function () {
+        try {
+          var m = (/[?&]mode=(teacher|coach)/.exec(location.search) || [])[1] || localStorage.getItem('toki:mode');
+          if (m !== 'teacher') return;
+          var raw = localStorage.getItem('toki_teacher_v1') || '';
+          var ar = /"lang":"ar"/.test(raw) || (!/"lang":"en"/.test(raw) && /^ar/i.test(navigator.language || ''));
+          document.title = ar ? '\u0644\u0643\u0644 \u0635\u0641\u0651 \u062d\u0643\u0627\u064a\u0629' : 'Every Classroom Has a Story';
+          var t = document.getElementById('boot-title');
+          if (t) t.textContent = document.title;
+        } catch (e) { /* ignore */ }
+      })();
+    </script>
     <noscript>
       <div style="padding:24px;text-align:center;font-family:system-ui,sans-serif;">
         This game needs JavaScript enabled to play.

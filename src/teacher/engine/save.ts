@@ -149,14 +149,34 @@ export function toggleSaved(s: GameSave, id: string): GameSave {
 }
 
 /**
- * Meaningful firsts (PASS_FIRSTS in data/termPass.ts; DECISIONS.md 2026-11-29):
- * the only things that move the Term Pass. One stage per new key.
- *  - 'tool-used-well'     once per tool id (first good / insight outcome that discovers it)
- *  - 'new-ending'         once per ending id
- *  - 'new-evidence-path'  once per scenario code + evidence profile
- *  - 'try-it-monday-done' a Try-it-Monday marked done (at most one per day)
+ * Meaningful firsts (team decision after Omar's rc2 QA, m-A balance): only first-time
+ * discoveries move the Term Pass, one stage per new key, and at most
+ * PASS_STEPS_PER_SESSION per session, so the 12 stages take about 4–5 sessions.
+ *  - 'tool-found'    once per tool id
+ *  - 'student-read'  once per student id
+ *  - 'new-ending'    once per ending id
+ *  - 'plan-done'     once per plan (E05 Tomorrow's Plan completed)
+ * A new evidence path, a Try-it-Monday and sharing are recorded but no longer move it.
  */
-export type PassFirstKind = 'tool-used-well' | 'new-ending' | 'new-evidence-path' | 'try-it-monday-done';
+export type PassFirstKind = 'tool-found' | 'student-read' | 'new-ending' | 'plan-done';
+export const PASS_STEPS_PER_SESSION = 3;
+
+/**
+ * Credit a finished session: candidates in priority order (ending, plan, tools, students);
+ * the first PASS_STEPS_PER_SESSION not yet credited move the pass. Uncredited keys are not
+ * recorded, so a student read again next session can still count.
+ */
+export function creditSession(s: GameSave, candidates: { kind: PassFirstKind; id: string }[], termStages: number): { save: GameSave; gained: number } {
+  let save = s;
+  let gained = 0;
+  for (const c of candidates) {
+    if (gained >= PASS_STEPS_PER_SESSION) break;
+    const r = passFirst(save, c.kind, c.id, termStages);
+    save = r.save;
+    if (r.credited) gained++;
+  }
+  return { save, gained };
+}
 export function passFirst(s: GameSave, kind: PassFirstKind, id: string, termStages: number): { save: GameSave; credited: boolean } {
   const key = `${kind}:${id}`;
   const firsts = s.pass.firsts ?? [];
@@ -165,13 +185,10 @@ export function passFirst(s: GameSave, kind: PassFirstKind, id: string, termStag
   return { save: { ...s, pass }, credited: pass.stage > s.pass.stage };
 }
 
-/** "I tried it in a real lesson": recorded once per resource; a meaningful first, at most one Term Pass stage per school day. */
-export function markTried(s: GameSave, id: string, termStages: number): { save: GameSave; credited: boolean } {
+/** "I tried it in a real lesson": recorded once per resource; no longer moves the Term Pass (m-A balance). */
+export function markTried(s: GameSave, id: string, _termStages: number): { save: GameSave; credited: boolean } {
   if (s.tried.some((x) => x.id === id)) return { save: s, credited: false };
-  const creditToday = !s.tried.some((x) => x.day === s.day);
-  const next = { ...s, tried: [...s.tried, { id, day: s.day }] };
-  if (!creditToday) return { save: next, credited: false };
-  return passFirst(next, 'try-it-monday-done', id, termStages);
+  return { save: { ...s, tried: [...s.tried, { id, day: s.day }] }, credited: false };
 }
 
 /** Shared to the community: recorded (once per topic); sharing does not move the Term Pass. */
