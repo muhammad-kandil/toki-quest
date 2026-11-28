@@ -74,7 +74,7 @@ export const TERM_PASS: TermPassStage[] = [
   {
     stage: 12,
     classroom: { kind: 'notes', notes: 8 },
-    professional: { kind: 'spotlight', id: 'spot-my-move', label: t('Community: share your go-to move', 'المجتمع: شارك خطوتك المفضّلة') },
+    professional: { kind: 'spotlight', id: 'spot-my-move', label: t('Community: share your go-to move', 'المجتمع: شاركي خطوتكِ المفضّلة') },
   },
 ];
 
