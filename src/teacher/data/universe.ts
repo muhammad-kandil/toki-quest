@@ -2,15 +2,20 @@
  * "Every Classroom Has a Story | لكل صفّ حكاية" — the persistent classroom
  * universe (docs/product/GAME_PACKAGE.md, authoritative). Owned by the
  * content designer. Scenario content lives in ./universe/*.ts.
+ * Sample lesson: Grade 7 Science, dissolving and the particle model.
  *
  * Session = opening (first session) → L01 hub → after-launch draws →
- * mid-lesson draws → late-lesson draws → ending. Pools use the package's
- * exact base weights. Arc semantics (see TEACHER_CONTENT.md "Universe engine
- * contract"): `draws` counts scenarios; random events are bonus draws (at most
- * one per phase); a phase ends early on its `endsOn` reconvergence node.
+ * mid-lesson draws → late-lesson draws, always closing on E05 Tomorrow's
+ * Plan → ending. Pools use the package's exact base weights. Arc semantics:
+ * `draws` counts scenarios; random events are bonus draws (at most one per
+ * phase); a phase ends early on its `endsOn` node; `final` is always the
+ * phase's last scenario.
+ *
+ * Opening and endings follow Alef's storyboards (docs/design/storyboards)
+ * verbatim; shot notes are production data, not player-facing.
  */
 import type { Universe } from '../types';
-import { T, NEEDS, type UArcStep, type UEnding, type UScenario } from './universe/kit';
+import { T, NEEDS, type UArcStep, type UEnding, type UOpening, type UScenario } from './universe/kit';
 import { LAUNCH } from './universe/launch';
 import { FACILITATE } from './universe/facilitate';
 import { EXTEND } from './universe/extend';
@@ -21,55 +26,134 @@ export const SCENARIOS: UScenario[] = [...LAUNCH, ...FACILITATE, ...EXTEND, ...R
 export const ARC: UArcStep[] = [
   { pool: 'after-launch', draws: 1 },
   { pool: 'mid-lesson', draws: 3, endsOn: ['F03'] },
-  { pool: 'late-lesson', draws: 2, endsOn: ['E05'] },
+  { pool: 'late-lesson', draws: 2, endsOn: ['E05'], final: 'E05' },
 ];
 
+/** Storyboard: opening cinematic, 40 s (8 / 9 / 10 / 8 / 5). */
+export const OPENING: UOpening[] = [
+  {
+    id: 'OPEN-01', picture: 'teacher/film/open-01.jpg', seconds: 8,
+    narration: T([
+      'Seven forty. The corridor is still quiet. Ms. Mariam has taught this class for six weeks, and she still learns something new about them every day.',
+      'السابعة وأربعون دقيقة. الممرّ ما زال هادئًا. تُدرّس الأستاذة مريم هذا الصف منذ ستة أسابيع، وما زالت تكتشف في طلابها شيئًا جديدًا كل يوم.',
+    ]),
+    shot: 'Wide, establishing. Empty desks in morning light.',
+    action: 'Ms. Mariam switches on the board: a beaker of water on a scale, a spoonful of sugar.',
+    motion: 'Slow 5% push-in. Reduced motion: still frame, fade in.',
+    audio: 'Room tone, a distant corridor, soft music begins.',
+  },
+  {
+    id: 'OPEN-02', picture: 'teacher/film/open-02.jpg', seconds: 9,
+    narration: T([
+      'Students arrive. Ahmed walks in already pulling out his notebook. Sara stops at the door and checks yesterday\'s worksheet. Omar comes in last, looking back toward the corridor.',
+      'يدخل الطلاب. يدخل أحمد وهو يُخرج دفتره. تتوقّف سارة عند الباب وتتفقّد ورقة الأمس. ويدخل عمر أخيرًا، ونظره ما زال نحو الممرّ.',
+    ]),
+    shot: 'Wide. Three 3-second character beats, told through body language.',
+    action: 'Ahmed: notebook out. Sara: rereads her worksheet. Omar: looks back at the corridor.',
+    motion: 'Each student gets a soft highlight in turn. Reduced motion: three stills.',
+    audio: 'Footsteps, chairs, chatter rising.',
+  },
+  {
+    id: 'OPEN-03', picture: 'teacher/film/open-03.jpg', seconds: 4, who: 'ahmed',
+    line: T(['Miss, I already know this. Can I do something else?', 'أستاذة، أنا أعرف هذا الدرس. ممكن أعمل شيئًا آخر؟']),
+    shot: 'Medium. All three seated, speaking over each other.',
+    action: 'Lines appear one at a time; a ring marks who is speaking.',
+    motion: 'Bubbles pop in. Reduced motion: rings only, no pop.',
+    audio: 'Overlapping voices. Every line is subtitled, so sound is never needed.',
+  },
+  {
+    id: 'OPEN-03', picture: 'teacher/film/open-03.jpg', seconds: 3, who: 'sara',
+    line: T(['Miss… I still don\'t really get yesterday\'s lesson.', 'أستاذة… ما زلت لم أفهم درس أمس جيدًا.']),
+  },
+  {
+    id: 'OPEN-03', picture: 'teacher/film/open-03.jpg', seconds: 3, who: 'omar',
+    line: T(['What are we doing today?', 'ماذا سنفعل اليوم؟']),
+  },
+  {
+    id: 'OPEN-04', picture: 'teacher/film/open-04.jpg', seconds: 8,
+    speaker: T(['Ms. Mariam (thinking)', 'الأستاذة مريم (تُفكّر)']),
+    narration: T(['Five minutes before we begin. Where should I start?', 'خمس دقائق قبل أن نبدأ. من أين أبدأ؟']),
+    shot: 'Close-up on Ms. Mariam.',
+    action: 'She looks across the room. A thought bubble forms.',
+    motion: 'Slow push-in to 135%. Reduced motion: cut to the close-up.',
+    audio: 'Classroom noise softens to near silence.',
+  },
+  {
+    id: 'OPEN-05', picture: 'teacher/film/open-05.jpg', seconds: 5,
+    narration: T(['Tap each student to look closer.', 'اضغطي على كل طالب لتنظري عن قرب.']),
+    shot: 'Wide. The camera settles into the playable classroom.',
+    action: 'Ahmed, Sara and Omar each pulse once. No cut: the scene becomes L01.',
+    motion: 'One pulse per student. Reduced motion: static rings.',
+    audio: 'Music resolves; a soft chime as the rings appear.',
+  },
+];
+
+/**
+ * Storyboard: one ending plays after Tomorrow's Plan; checked in order
+ * END-B, END-D, END-C, END-A (priority 1–4); the first that applies plays.
+ * `followUp` is the end-card line (what carries forward).
+ */
 export const ENDINGS: UEnding[] = [
   {
-    id: 'END-B',
-    priority: 1,
-    when: { anyUnresolved: [...NEEDS] },
+    id: 'END-B', priority: 1, seconds: 7,
+    when: { flags: ['u.planLeftOut'], anyUnresolved: [...NEEDS] },
     title: T(['The Unfinished Puzzle', 'اللغز غير المكتمل']),
-    narration: T(['Something is still open, and you know what it is. Your progress is kept; the next lesson starts here.', 'ما زال هناك شيء مفتوح، وأنتِ تعرفين ما هو. تقدّمكِ محفوظ، والدرس القادم يبدأ من هنا.']),
-    followUp: T(['Next session opens with the unresolved need, and a Second Chance can come back for it.', 'تبدأ الجلسة القادمة بالحاجة غير المحلولة، وقد تعود «فرصة ثانية» إليها.']),
+    narration: T([
+      'Not every piece fell into place today. A student still needs something you haven\'t given them yet. Tomorrow starts there.',
+      'لم تكتمل كل القطع اليوم. ما زال أحد الطلاب يحتاج شيئًا لم تقدّميه له بعد، ومن هنا يبدأ الغد.',
+    ]),
+    followUp: T(['Follow-up mission: next session opens on the open need. All progress and XP kept.', 'مهمة متابعة: تبدأ الجلسة القادمة بالحاجة المفتوحة. ويبقى كل التقدّم ونقاط الخبرة محفوظًا.']),
+    shot: 'Close-up on the planner. Ms. Mariam pins a red-edged card.',
+    motion: 'The card slides in and settles. Reduced motion: still.',
+    audio: 'A gentle, unresolved chord.',
   },
   {
-    id: 'END-D',
-    priority: 2,
-    when: { flags: ['u.evidence', 'u.usedEvidence'] },
+    id: 'END-D', priority: 2, seconds: 8,
+    when: { flags: ['u.planFromEvidence'] },
     title: T(['Evidence to Action', 'من الدليل إلى الفعل']),
-    narration: T(['You gathered evidence and it changed what you did next. That is the whole cycle, and it is the strongest ending.', 'جمعتِ الأدلة فغيّرت ما فعلتِه بعد ذلك. هذه هي الدورة كاملة، وهذه أقوى نهاية.']),
+    narration: T([
+      'You didn\'t just collect evidence today. You used it. Tomorrow\'s lesson is already different because of what you saw.',
+      'لم تجمعي الدليل اليوم فحسب، بل استخدمتِه. درس الغد أصبح مختلفًا بالفعل بسبب ما رأيتِه.',
+    ]),
+    followUp: T(['Tomorrow\'s plan is applied when the next session opens.', 'تُطبَّق خطة الغد حين تبدأ الجلسة القادمة.']),
     badge: { id: 'evidence-to-action', title: T(['Evidence to Action', 'من الدليل إلى الفعل']), icon: '◆' },
+    shot: 'Wide, the next morning. The board shows the weighing test: before and after, same mass.',
+    action: 'Students start different activities: Ahmed on a Pathways extension, Sara working alone, a small group at the front.',
+    audio: 'Bright, warm resolve.',
   },
   {
-    id: 'END-C',
-    priority: 3,
+    id: 'END-C', priority: 3, seconds: 7,
     when: { anyFlags: ['u.peerVoice', 'u.quietConfidence'] },
     title: T(['An Unexpected Opportunity', 'فرصة غير متوقعة']),
-    narration: T(['A student\'s voice moved someone else\'s learning today. That is worth building on.', 'صوت أحد الطلاب حرّك تعلّم زميل له اليوم. وهذا يستحق أن نبني عليه.']),
+    narration: T([
+      'The best explanation today didn\'t come from you. You made room for it, and a student learned from another student.',
+      'أفضل شرح اليوم لم يأتِ منكِ. أنتِ فتحتِ له المجال، فتعلّم طالب من زميله.',
+    ]),
+    followUp: T(['The helper keeps the confidence they gained.', 'يحتفظ الطالب المساعد بالثقة التي اكتسبها.']),
     badge: { id: 'unexpected-opportunity', title: T(['An Unexpected Opportunity', 'فرصة غير متوقعة']), icon: '◎' },
+    shot: 'Medium two-shot. Ahmed points at the beaker; Sara follows.',
+    motion: 'Slow drift toward the pair. Reduced motion: still.',
+    audio: 'Light, curious music.',
   },
   {
-    id: 'END-A',
-    priority: 4,
+    id: 'END-A', priority: 4, seconds: 6,
     when: {},
     title: T(['Purposeful Launch', 'افتتاح هادف']),
-    narration: T(['You found where each student was starting and gave the lesson a purpose.', 'اكتشفتِ نقطة انطلاق كل طالب، ومنحتِ الدرس هدفًا.']),
+    narration: T([
+      'Every student started today knowing what the lesson was for, and you knew what each of them needed. That\'s a strong place to build from.',
+      'بدأ كل طالب يومه وهو يعرف هدف الدرس، وكنتِ تعرفين ما يحتاجه كل واحد منهم. هذه أرض صلبة للبناء عليها.',
+    ]),
+    followUp: T(['Student states carry over; next session opens with one new variant.', 'تنتقل حالات الطلاب إلى الجلسة القادمة، وتبدأ بتنويع جديد واحد.']),
     badge: { id: 'purposeful-launch', title: T(['Purposeful Launch', 'افتتاح هادف']), icon: '▲' },
+    shot: 'Wide pull-back. The class settled and working; Ms. Mariam walks between the desks.',
+    motion: 'Slow pull-back. Reduced motion: still.',
+    audio: 'Calm resolve.',
   },
 ];
 
 export const UNIVERSE: Universe = {
-  version: '2026.11.26-1',
-  opening: [
-    { id: 'OPEN-01', picture: 'teacher/film/open-01.jpg', narration: T(['Morning. Ms. Mariam arrives at her Grade 7 classroom.', 'الصباح. تصل الأستاذة مريم إلى فصل الصف السابع.']) },
-    { id: 'OPEN-02', picture: 'teacher/film/open-02.jpg', narration: T(['The students come in. One opens his tablet before he sits down. One flicks back through yesterday\'s pages. One looks out of the window.', 'يدخل الطلاب. أحدهم يفتح جهازه قبل أن يجلس. وأخرى تقلّب صفحات الأمس. وثالث ينظر من النافذة.']) },
-    { id: 'OPEN-03', picture: 'teacher/film/open-03.jpg', who: 'ahmed', line: T(['Miss, I already know today\'s topic!', 'أستاذة، أنا أعرف درس اليوم من قبل!']) },
-    { id: 'OPEN-03', picture: 'teacher/film/open-03.jpg', who: 'sara', line: T(['Miss, I still don\'t understand what we learned yesterday.', 'أستاذة، ما زلت لا أفهم ما تعلّمناه أمس.']) },
-    { id: 'OPEN-03', picture: 'teacher/film/open-03.jpg', who: 'omar', line: T(['Miss, what are we doing today?', 'أستاذة، ماذا سنفعل اليوم؟']) },
-    { id: 'OPEN-04', picture: 'teacher/film/open-04.jpg', narration: T(['Five minutes before we begin. Where should I start?', 'خمس دقائق قبل أن نبدأ. من أين أبدأ؟']) },
-    { id: 'OPEN-05', picture: 'teacher/film/open-05.jpg', narration: T(['Tap a student or an object in the classroom.', 'اضغطي على طالب أو على شيء في الفصل.']) },
-  ],
+  version: '2026.11.28-1',
+  opening: OPENING,
   entry: 'L01',
   scenarios: SCENARIOS,
   pools: [

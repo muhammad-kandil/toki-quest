@@ -81,6 +81,11 @@ export function checkUniverse(U: Universe, resources: AlefResource[], status: Re
   for (const id of ['OPEN-01', 'OPEN-02', 'OPEN-03', 'OPEN-04', 'OPEN-05']) if (!open.includes(id)) err(`opening: missing ${id}`);
   const o4 = U.opening.find((o) => o.id === 'OPEN-04');
   if (o4?.narration?.en !== 'Five minutes before we begin. Where should I start?' || o4?.narration?.ar !== 'خمس دقائق قبل أن نبدأ. من أين أبدأ؟') err('opening: OPEN-04 must be verbatim');
+  // storyboard timings: 8 / 9 / 10 / 8 / 5 s, 40 s in all
+  const secs = (id: string) => U.opening.filter((o) => o.id === id).reduce((n, o) => n + ((o as { seconds?: number }).seconds ?? 0), 0);
+  const want: Record<string, number> = { 'OPEN-01': 8, 'OPEN-02': 9, 'OPEN-03': 10, 'OPEN-04': 8, 'OPEN-05': 5 };
+  for (const [id, s] of Object.entries(want)) if (secs(id) !== s) err(`opening: ${id} runs ${secs(id)} s (storyboard: ${s} s)`);
+  if (!U.opening[0]?.narration?.en.startsWith('Seven forty. The corridor is still quiet.')) err('opening: OPEN-01 must be the storyboard narration');
   if (U.students.map((s) => s.id).join() !== 'ahmed,sara,omar') err(`${P}: students must be ahmed, sara, omar`);
   for (const st of U.students) for (const v of Object.values(st.start)) if (v < 0 || v > 3) err(`${st.id}: start var out of 0–3`);
   for (const r of resources) if (!status[r.id]) err(`TOOL_STATUS: missing ${r.id}`);
@@ -203,7 +208,8 @@ export function checkUniverse(U: Universe, resources: AlefResource[], status: Re
   for (const en of E) cond(en.when, `ending ${en.id}`);
   const pr = (id: string) => E.find((e) => e.id === id)?.priority ?? 99;
   for (const id of ['END-A', 'END-B', 'END-C', 'END-D']) if (!E.some((e) => e.id === id)) err(`endings: missing ${id}`);
-  if (!(pr('END-B') < pr('END-D') && pr('END-D') < pr('END-C') && pr('END-D') < pr('END-A'))) err('endings: priority must be B first, then D strongest of the rest');
+  if (!(pr('END-B') < pr('END-D') && pr('END-D') < pr('END-C') && pr('END-C') < pr('END-A'))) err('endings: checks must run in order END-B, END-D, END-C, END-A');
+  for (const en of E) if (!en.followUp) err(`ending ${en.id}: needs its end-card line (followUp)`);
   if (!E.find((e) => e.id === 'END-B')?.when.anyUnresolved?.length) err('END-B must hold when any need is unresolved');
   if (!E.some((e) => Object.keys(e.when).length === 0)) err('endings: need an always-eligible fallback (no dead end)');
 
@@ -345,7 +351,14 @@ function simulate(U: Universe, S: UScenario[], byCode: Map<string, UScenario>, e
         }
         if (step.endsOn?.includes(s.code)) break;
       }
+      if (step.final && !visited.includes(step.final)) {
+        const f = byCode.get(step.final)!;
+        if (holds(f.requires, flags, visited, st)) play(f, flags, st, visited, false);
+        else err(`universe: final scenario ${step.final} not eligible (${visited.join(' ')})`);
+      }
     }
+    const finalCode = (U.arc as UArcStep[]).at(-1)?.final;
+    if (finalCode && visited[visited.length - 1] !== finalCode) err(`universe: session did not end on ${finalCode} (${visited.join(' ')})`);
     if (forced && forced.length) return null;
     const el = (U.endings as UEnding[]).filter((e) => holds(e.when, flags, visited, st)).sort((a, b) => a.priority - b.priority);
     if (!el.length) {

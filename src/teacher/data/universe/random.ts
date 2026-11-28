@@ -1,9 +1,10 @@
 /**
- * Random events R01–R06. Drawn from the pools like scenarios (R05 is not in
- * a pool: F01's "thinking visible" outcome triggers it when Omar is still a
- * non-volunteer). Random events vary what happens; outcomes still follow the
- * teacher's choice. R04 changes the budget, never which decisions are sound.
- * R06 gives an unresolved need a second chance: no state is unrecoverable.
+ * Random events R01–R06 (dissolving lesson). Drawn from the pools like
+ * scenarios (R05 is not in a pool: F01's "thinking visible" outcome triggers
+ * it when Omar is still a non-volunteer). Random events vary what happens;
+ * outcomes still follow the teacher's choice. R04 changes the budget, never
+ * which decisions are sound. R06 gives an unresolved need a second chance:
+ * no state is unrecoverable.
  */
 import { T, fx, uch, uout, scenario, NEEDS, type UScenario } from './kit';
 
@@ -15,17 +16,17 @@ export const R01: UScenario = scenario({
   events: [
     {
       id: 'helper', kind: 'unexpected', on: 'ahmed',
-      line: T(['Ahmed leans over to Omar: "Want me to show you?"', 'يميل أحمد نحو عمر: «هل أريك؟»']),
-      ask: T(['An unplanned peer explanation is starting.', 'شرح غير مخطّط بين زميلين يبدأ.']),
+      line: T(['Ahmed leans over to Sara: "Want me to show you where the sugar went?"', 'يميل أحمد نحو سارة: «هل أريكِ أين ذهب السكر؟»']),
+      ask: T(['An unplanned peer explanation is starting at the beaker.', 'شرح غير مخطّط بين زميلين يبدأ عند الكأس.']),
       choices: [
-        uch(['"Help him by asking, not telling"', '«ساعده بالسؤال، لا بالإخبار»'], ['Coach the helper', 'وجّهي المساعد'], 'r1Ask'),
-        uch(['Let Ahmed show him', 'دعي أحمد يريه'], ['Peer help', 'مساعدة الزميل'], 'r1Tell', { minutes: 0 }),
+        uch(['"Help her by asking, not telling"', '«ساعدها بالسؤال، لا بالإخبار»'], ['Coach the helper', 'وجّهي المساعد'], 'r1Ask'),
+        uch(['Let Ahmed show her', 'دعي أحمد يريها'], ['Peer help', 'مساعدة الزميل'], 'r1Tell', { minutes: 0 }),
       ],
     },
   ],
   outcomes: [
-    uout('r1Ask', 'good', ['A helper who asks', 'مساعد يسأل'], ['"What did you do first?" Omar explains his own first step, then finds the next. Ahmed looks prouder than if he\'d solved it.', '«ماذا فعلت أولًا؟» يشرح عمر خطوته الأولى، ثم يجد التالية. ويبدو أحمد أكثر فخرًا مما لو حلّها بنفسه.'], [fx('omar', 1, 1), fx('ahmed', 0, 1)], { setFlag: 'u.peerVoice', studentDelta: [{ id: 'omar', key: 'confidence', delta: 1 }] }),
-    uout('r1Tell', 'mixed', ['Shown the answer', 'أُريَ الإجابة'], ['Omar copies Ahmed\'s working neatly. Ask him why, and he looks at Ahmed.', 'ينسخ عمر حلّ أحمد بترتيب. اسأليه لماذا، فينظر إلى أحمد.'], []),
+    uout('r1Ask', 'good', ['A helper who asks', 'مساعد يسأل'], ['Ahmed points at the beaker: "What did the scale say before? And now?" Sara follows, and works out for herself that the sugar never left. Ahmed looks prouder than if he had said it.', 'يشير أحمد إلى الكأس: «ماذا قال الميزان قبل؟ والآن؟» وتتابعه سارة، وتستنتج بنفسها أن السكر لم يخرج أبدًا. ويبدو أحمد أكثر فخرًا مما لو قالها بنفسه.'], [fx('sara', 1, 1), fx('ahmed', 0, 1)], { setFlag: 'u.peerVoice', studentDelta: [{ id: 'ahmed', key: 'confidence', delta: 1 }, { id: 'sara', key: 'confidence', delta: 1 }] }),
+    uout('r1Tell', 'mixed', ['Shown the answer', 'أُريَت الإجابة'], ['Sara copies Ahmed\'s particle drawing neatly. Ask her why the mass stays the same, and she looks at Ahmed.', 'تنسخ سارة رسم أحمد للجزيئات بترتيب. اسأليها لماذا تبقى الكتلة ثابتة، فتنظر إلى أحمد.'], []),
   ],
 });
 
@@ -34,12 +35,12 @@ export const R02: UScenario = scenario({
   requires: { anyFlags: ['u.sara:misconception', 'u.omarGuess', 'u.l4:misconception'], notVisited: ['R02'] },
   opensNeeds: ['class-mis'],
   title: T(['The Misconception Ripple', 'تموّج الفهم الخاطئ']),
-  takeaway: T(['When one student\'s mistake appears, check whether it is shared before you fix it for one.', 'حين يظهر خطأ طالب، تحقّق إن كان مشتركًا قبل أن تصحّحه لطالب واحد.']),
+  takeaway: T(['When one student\'s misconception appears, check whether it is shared before you fix it for one.', 'حين يظهر فهم خاطئ لدى طالب، تحقّق إن كان مشتركًا قبل أن تصحّحه لطالب واحد.']),
   events: [
     {
       id: 'ripple', kind: 'unexpected', on: 'board',
-      line: T(['At the next table: "2:3 = 4:5". And at the one after.', 'على الطاولة المجاورة: «٢:٣ = ٤:٥». وعلى التي بعدها.']),
-      ask: T(['The adding idea isn\'t only one student\'s.', 'فكرة الجمع ليست لدى طالب واحد فقط.']),
+      line: T(['At the next table: "the sugar is gone". And at the one after: "it gets lighter".', 'على الطاولة المجاورة: «السكر اختفى». وعلى التي بعدها: «يصبح أخفّ».']),
+      ask: T(['The idea isn\'t only one student\'s.', 'الفكرة ليست لدى طالب واحد فقط.']),
       choices: [
         uch(['Boards up: how many share it?', 'ارفعوا السبورات: كم منكم يفكّر هكذا؟'], ['Check the class', 'تحقّق من الصف'], 'r2Check'),
         uch(['Fix it for the student in front of you', 'صحّحيه للطالب الذي أمامكِ'], ['One at a time', 'واحدًا واحدًا'], 'r2One', { minutes: 0 }),
@@ -47,8 +48,8 @@ export const R02: UScenario = scenario({
     },
   ],
   outcomes: [
-    uout('r2Check', 'insight', ['Eleven boards', 'إحدى عشرة سبورة'], ['Eleven boards say "add". It is a class need now, and you know its size.', 'إحدى عشرة سبورة تقول «اجمع». صارت حاجة لدى الصف، وأنتِ تعرفين حجمها.'], [], { setFlag: 'u.ripple' }),
-    uout('r2One', 'mixed', ['One fixed, ten still adding', 'واحد صُحّح، وعشرة ما زالوا يجمعون'], ['The student in front of you gets it. The ripple keeps going behind you.', 'يفهم الطالب الذي أمامكِ. ويستمر التموّج خلفكِ.'], [], { setFlag: 'u.ripple' }),
+    uout('r2Check', 'insight', ['Eleven boards', 'إحدى عشرة سبورة'], ['Eleven boards say "gone" or "lighter". It is a class need now, and you know its size.', 'إحدى عشرة سبورة تقول «اختفى» أو «أخفّ». صارت حاجة لدى الصف، وأنتِ تعرفين حجمها.'], [], { setFlag: 'u.ripple' }),
+    uout('r2One', 'mixed', ['One fixed, ten still unsure', 'واحد صُحّح، وعشرة ما زالوا غير متأكدين'], ['The student in front of you gets it. The ripple keeps going behind you.', 'يفهم الطالب الذي أمامكِ. ويستمر التموّج خلفكِ.'], [], { setFlag: 'u.ripple' }),
   ],
 });
 
@@ -69,7 +70,7 @@ export const R03: UScenario = scenario({
     },
   ],
   outcomes: [
-    uout('r3Target', 'good', ['The answer that changes the plan', 'الإجابة التي تغيّر الخطة'], ['Three students, one question. Two of them can do it now; tomorrow\'s small group shrinks to one.', 'ثلاثة طلاب، وسؤال واحد. اثنان منهم يستطيعان الآن، فتتقلّص مجموعة الغد الصغيرة إلى واحد.'], [], { setFlag: 'u.evidence' }),
+    uout('r3Target', 'good', ['The answer that changes the plan', 'الإجابة التي تغيّر الخطة'], ['Three students, one question: "Where is the sugar now?" Two of them draw it in the gaps; tomorrow\'s small group shrinks to one.', 'ثلاثة طلاب، وسؤال واحد: «أين السكر الآن؟» اثنان منهم يرسمانه في الفراغات، فتتقلّص مجموعة الغد الصغيرة إلى واحد.'], [], { setFlag: 'u.evidence' }),
     uout('r3Close', 'good', ['A calm ending', 'ختام هادئ'], ['You had what you needed. The class leaves on a summary, not a scramble.', 'كان لديكِ ما تحتاجينه. ويغادر الصف على خلاصة، لا على عجلة.'], []),
     uout('r3Quiz', 'mixed', ['Evidence nobody will use', 'أدلّة لن يستخدمها أحد'], ['Twenty-four answers to a question you already knew the answer to.', 'أربع وعشرون إجابة عن سؤال كنتِ تعرفين جوابه.'], []),
   ],
@@ -85,14 +86,14 @@ export const R04: UScenario = scenario({
       line: T(['Assembly ran over. Ten minutes are gone.', 'طال الطابور الصباحي. ضاعت عشر دقائق.']),
       ask: T(['There is less lesson left than you planned. What do you keep?', 'بقي من الدرس أقل مما خطّطتِ. ماذا تُبقين؟']),
       choices: [
-        uch(['Keep the key check; drop the extra task', 'أبقي التحقّق الأساسي، واحذفي المهمة الإضافية'], ['Prioritise', 'الأولويات'], 'r4Keep'),
+        uch(['Keep the weighing test and the check; drop the extra task', 'أبقي تجربة الوزن والتحقّق، واحذفي المهمة الإضافية'], ['Prioritise', 'الأولويات'], 'r4Keep'),
         uch(['Rush everything as planned', 'أسرعي في كل شيء كما خُطّط'], ['Rush', 'الاستعجال'], 'r4Rush', { minutes: 0 }),
       ],
     },
   ],
   outcomes: [
-    uout('r4Keep', 'good', ['Less, but the right less', 'أقل، لكنه الأقل الصحيح'], ['The extra task goes to tomorrow. The check that tells you who learned stays.', 'تنتقل المهمة الإضافية إلى الغد. ويبقى التحقّق الذي يخبركِ من تعلّم.'], []),
-    uout('r4Rush', 'mixed', ['Everything, half done', 'كل شيء، نصفه منجز'], ['Every part of the plan happens, and none of it properly.', 'كل أجزاء الخطة تحدث، ولا شيء منها كما ينبغي.'], [fx('sara', 0, -1)]),
+    uout('r4Keep', 'good', ['Less, but the right less', 'أقل، لكنه الأقل الصحيح'], ['The extra task goes to tomorrow. The weighing test and the check that tells you who learned stay.', 'تنتقل المهمة الإضافية إلى الغد. وتبقى تجربة الوزن والتحقّق الذي يخبركِ من تعلّم.'], []),
+    uout('r4Rush', 'mixed', ['Everything, half done', 'كل شيء، نصفه منجز'], ['Every part of the plan happens, and none of it properly. The sugar is still dissolving when the bell goes.', 'كل أجزاء الخطة تحدث، ولا شيء منها كما ينبغي. والسكر ما زال يذوب حين يرنّ الجرس.'], [fx('sara', 0, -1)]),
   ],
 });
 
@@ -104,16 +105,16 @@ export const R05: UScenario = scenario({
   events: [
     {
       id: 'quiet', kind: 'unexpected', on: 'omar',
-      line: T(['Omar\'s board has the clearest method in the room.', 'سبورة عمر عليها أوضح طريقة في الصف.']),
+      line: T(['Omar\'s board has the clearest particle drawing in the room.', 'سبورة عمر عليها أوضح رسم للجزيئات في الصف.']),
       ask: T(['He hasn\'t put his hand up once this week.', 'لم يرفع يده مرة واحدة هذا الأسبوع.']),
       choices: [
-        uch(['"Can I share your method, with your name?"', '«هل أشارك طريقتك، باسمك؟»'], ['Make it visible', 'إظهارها'], 'r5Share'),
-        uch(['Call on him to explain it now', 'اطلبي منه أن يشرحها الآن'], ['Call on him', 'النداء بالاسم'], 'r5Call', { minutes: 0 }),
+        uch(['"Can I share your drawing, with your name?"', '«هل أشارك رسمك، باسمك؟»'], ['Make it visible', 'إظهاره'], 'r5Share'),
+        uch(['Call on him to explain it now', 'اطلبي منه أن يشرحه الآن'], ['Call on him', 'النداء بالاسم'], 'r5Call', { minutes: 0 }),
       ],
     },
   ],
   outcomes: [
-    uout('r5Share', 'good', ['His method, his name', 'طريقته، باسمه'], ['"Omar compared one each, like this." He looks down, and he\'s smiling. Two students copy his table.', '«عمر قارن سعر الواحدة، هكذا.» ينظر إلى الأسفل، وهو يبتسم. وينسخ طالبان جدوله.'], [fx('omar', 1, 2)], { setFlag: 'u.quietConfidence', closesNeeds: ['omar-voice'], studentDelta: [{ id: 'omar', key: 'confidence', delta: 1 }, { id: 'omar', key: 'participation', delta: 1 }] }),
+    uout('r5Share', 'good', ['His drawing, his name', 'رسمه، باسمه'], ['"Omar drew the sugar particles in the gaps between the water particles, like this." He looks down, and he\'s smiling. Two students copy his drawing.', '«عمر رسم جزيئات السكر في الفراغات بين جزيئات الماء، هكذا.» ينظر إلى الأسفل، وهو يبتسم. وينسخ طالبان رسمه.'], [fx('omar', 1, 2)], { setFlag: 'u.quietConfidence', closesNeeds: ['omar-voice'], studentDelta: [{ id: 'omar', key: 'confidence', delta: 1 }, { id: 'omar', key: 'participation', delta: 1 }] }),
     uout('r5Call', 'mixed', ['Too far, too fast', 'أبعد وأسرع مما ينبغي'], ['He goes red and says "I don\'t know". The board says he does.', 'يحمرّ وجهه ويقول «لا أعرف». والسبورة تقول إنه يعرف.'], [fx('omar', 0, -1)]),
   ],
 });
@@ -129,19 +130,19 @@ export const R06: UScenario = scenario({
       line: T(['A few minutes open up before the bell.', 'تتاح بضع دقائق قبل الجرس.']),
       ask: T(['Something from earlier is still unresolved. Come back to it?', 'ما زال شيء من وقت سابق دون حل. هل تعودين إليه؟']),
       choices: [
-        uch(['Sara gets one more attempt, with her table beside her', 'سارة تأخذ محاولة أخرى، وجدولها بجانبها'], ['Second chance', 'فرصة ثانية'], 'r6Sara', { ifUnresolved: 'sara-gap' }),
+        uch(['Sara gets one more attempt, with her particle drawing beside her', 'سارة تأخذ محاولة أخرى، ورسم الجزيئات بجانبها'], ['Second chance', 'فرصة ثانية'], 'r6Sara', { ifUnresolved: 'sara-gap' }),
         uch(['Omar rehearses with a partner, then answers', 'يتدرّب عمر مع زميل، ثم يجيب'], ['Second chance', 'فرصة ثانية'], 'r6Omar', { ifUnresolved: 'omar-voice' }),
-        uch(['Ask Ahmed to explain the bulk-pack question', 'اطلبي من أحمد أن يشرح سؤال العبوة الكبيرة'], ['Second chance', 'فرصة ثانية'], 'r6Ahmed', { ifUnresolved: 'ahmed-evidence' }),
-        uch(['Two-minute class check on the adding mistake', 'تحقّق صفّي في دقيقتين من خطأ الجمع'], ['Second chance', 'فرصة ثانية'], 'r6Class', { ifUnresolved: 'class-mis' }),
+        uch(['Ask Ahmed to explain the open-beaker question', 'اطلبي من أحمد أن يشرح سؤال الكأس المفتوحة'], ['Second chance', 'فرصة ثانية'], 'r6Ahmed', { ifUnresolved: 'ahmed-evidence' }),
+        uch(['Two-minute class check on "the sugar disappears"', 'تحقّق صفّي في دقيقتين من «السكر يختفي»'], ['Second chance', 'فرصة ثانية'], 'r6Class', { ifUnresolved: 'class-mis' }),
         uch(['Note it for tomorrow', 'دوّنيها للغد'], ['Tomorrow', 'الغد'], 'r6Later', { minutes: 0 }),
       ],
     },
   ],
   outcomes: [
-    uout('r6Sara', 'good', ['She gets there', 'تصل'], ['With her own table beside her, she solves a new one alone. "I did it without you!"', 'وجدولها بجانبها، تحلّ مسألة جديدة وحدها. «حللتها من دونكِ!»'], [fx('sara', 1, 2)], { closesNeeds: ['sara-gap'], studentDelta: [{ id: 'sara', key: 'understanding', delta: 1 }, { id: 'sara', key: 'confidence', delta: 1 }] }),
-    uout('r6Omar', 'good', ['His voice, rehearsed', 'صوته، بعد التدرّب'], ['One rehearsal with a partner, then one sentence to the class. Right, and heard.', 'تدرّب واحد مع زميل، ثم جملة واحدة للصف. صحيحة، ومسموعة.'], [fx('omar', 0, 2)], { closesNeeds: ['omar-voice'], studentDelta: [{ id: 'omar', key: 'participation', delta: 1 }] }),
-    uout('r6Ahmed', 'good', ['The reasoning, checked', 'التعليل، بعد التحقّق'], ['"Cost divided by boxes, always." His rule is fixed, and now you have evidence it is.', '«الثمن على عدد العلب، دائمًا.» صُحّحت قاعدته، وصار لديكِ دليل على ذلك.'], [fx('ahmed', 1, 0)], { closesNeeds: ['ahmed-evidence'], setFlag: 'u.evidence' }),
-    uout('r6Class', 'good', ['Boards up, again', 'السبورات مرفوعة، مرة أخرى'], ['Two boards still say "add", down from eleven.', 'سبورتان فقط ما زالتا تقولان «اجمع»، بعد أن كانت إحدى عشرة.'], [], { closesNeeds: ['class-mis'], setFlag: 'u.evidence' }),
+    uout('r6Sara', 'good', ['She gets there', 'تصل'], ['With her own drawing beside her, she predicts the salt test alone: "175 g. The salt is still in there." "I did it without you!"', 'ورسمها بجانبها، تتوقّع تجربة الملح وحدها: «١٧٥ غ. الملح ما زال فيها.» «حللتها من دونكِ!»'], [fx('sara', 1, 2)], { closesNeeds: ['sara-gap'], studentDelta: [{ id: 'sara', key: 'understanding', delta: 1 }, { id: 'sara', key: 'confidence', delta: 1 }] }),
+    uout('r6Omar', 'good', ['His voice, rehearsed', 'صوته، بعد التدرّب'], ['One rehearsal with a partner, then one sentence to the class: "210 grams, because nothing left the beaker." Right, and heard.', 'تدرّب واحد مع زميل، ثم جملة واحدة للصف: «٢١٠ غرامات، لأن لا شيء خرج من الكأس.» صحيحة، ومسموعة.'], [fx('omar', 0, 2)], { closesNeeds: ['omar-voice'], studentDelta: [{ id: 'omar', key: 'participation', delta: 1 }] }),
+    uout('r6Ahmed', 'good', ['The reasoning, checked', 'التعليل، بعد التحقّق'], ['"Mass stays the same only if nothing can leave." His rule has its limit now, and you have evidence of it.', '«الكتلة تبقى ثابتة فقط إذا لم يخرج شيء.» صار لقاعدته حدّ، وصار لديكِ دليل على ذلك.'], [fx('ahmed', 1, 0)], { closesNeeds: ['ahmed-evidence'], setFlag: 'u.evidence' }),
+    uout('r6Class', 'good', ['Boards up, again', 'السبورات مرفوعة، مرة أخرى'], ['Two boards still say "gone", down from eleven.', 'سبورتان فقط ما زالتا تقولان «اختفى»، بعد أن كانت إحدى عشرة.'], [], { closesNeeds: ['class-mis'], setFlag: 'u.evidence' }),
     uout('r6Later', 'mixed', ['Tomorrow, then', 'غدًا، إذن'], ['It goes on tomorrow\'s plan. It will still be there.', 'تُضاف إلى خطة الغد. وستبقى هناك.'], []),
   ],
 });

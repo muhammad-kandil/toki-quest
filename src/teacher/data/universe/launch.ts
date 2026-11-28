@@ -1,8 +1,10 @@
 /**
  * Launch scenarios: L01 (entry hub) and L02–L05 (after-launch pool).
- * Grade 7 · Math · yesterday equivalent ratios, today unit rates.
+ * Grade 7 · Science · dissolving and the particle model. On the board: a
+ * beaker of water on a scale and a spoonful of sugar (200 g + 10 g → 210 g).
+ * Yesterday: the particle model of solids and liquids.
  */
-import { T, ch, clue, card, fx, uout, scenario, uprofile, type UScenario } from './kit';
+import { T, ch, clue, card, fx, uch, uout, scenario, uprofile, type UScenario } from './kit';
 
 /* ================================================================ L01 */
 export const L01: UScenario = scenario({
@@ -11,84 +13,84 @@ export const L01: UScenario = scenario({
   phase: 'launch',
   title: T(['The First Five Minutes', 'الدقائق الخمس الأولى']),
   takeaway: T(['Find where each student is starting before you choose what to do.', 'اكتشف نقطة انطلاق كل طالب قبل أن تختار ما تفعله.']),
-  intro: [T(['Tap a student or an object. You choose the order.', 'اضغطي على طالب أو شيء. أنتِ تختارين الترتيب.'])],
+  intro: [T(['Tap each student to look closer. You choose the order.', 'اضغطي على كل طالب لتنظري عن قرب. أنتِ تختارين الترتيب.'])],
   discovers: ['assign', 'see-why', 'ai-helper', 'practice', 'teams', 'present-mode'],
   events: [
     {
       id: 'ahmed', kind: 'early-finisher', on: 'ahmed', interaction: 'investigate',
-      line: T(['"Miss, I already know today\'s topic!"', '«أستاذة، أنا أعرف درس اليوم من قبل!»']),
+      line: T(['"Miss, I already know this. Can I do something else?"', '«أستاذة، أنا أعرف هذا الدرس. ممكن أعمل شيئًا آخر؟»']),
       ask: T(['The Confidence Detective: three pieces of evidence before you decide.', 'محقّق الثقة: ثلاثة أدلة قبل أن تقرّري.']),
       investigate: {
         clues: [
-          clue('answer', ['His answer', 'إجابته'], ['"6 juice boxes cost 12 dirhams. How much is one?"', '«٦ علب عصير ثمنها ١٢ درهمًا. كم ثمن العلبة الواحدة؟»']),
-          clue('explain', ['His explanation', 'شرحه'], ['"How did you work it out?"', '«كيف توصّلت إلى ذلك؟»']),
-          clue('apply', ['A new problem', 'مسألة جديدة'], ['"Which is better value: 5 for 12 dirhams or 3 for 7?"', '«أيهما أوفر: ٥ بـ١٢ درهمًا أم ٣ بـ٧؟»']),
+          clue('answer', ['His prediction', 'توقّعه'], ['"Water 200 g, sugar 10 g. After it dissolves, what will the scale read?"', '«الماء ٢٠٠ غ، والسكر ١٠ غ. بعد أن يذوب، ماذا سيقرأ الميزان؟»']),
+          clue('explain', ['His explanation', 'شرحه'], ['"Why?"', '«لماذا؟»']),
+          clue('apply', ['A new situation', 'موقف جديد'], ['"Now we leave the beaker open and boil the water away. What does the scale read then?"', '«والآن نترك الكأس مفتوحة ونغلي الماء حتى يتبخّر. ماذا يقرأ الميزان حينها؟»']),
         ],
         profiles: [
           uprofile('secure', 35, 'u.ahmed:secure', {
-            answer: ['"2 dirhams." Correct, in seconds.', '«درهمان.» صحيحة، في ثوانٍ.'],
-            explain: ['"You share the cost between the boxes: 12 divided by 6."', '«نقسم الثمن على العلب: ١٢ ÷ ٦.»'],
-            apply: ['"2.40 each against 2.33 each, so 3 for 7 is better." Right, and he says why.', '«٢٫٤٠ للعلبة مقابل ٢٫٣٣، إذن ٣ بـ٧ أوفر.» صحيحة، ويقول السبب.'],
+            answer: ['"210 g." Straight away.', '«٢١٠ غ.» فورًا.'],
+            explain: ['"The sugar particles are still there, spread out between the water particles."', '«جزيئات السكر ما زالت موجودة، منتشرة بين جزيئات الماء.»'],
+            apply: ['"Less: the water particles escape as steam, but the sugar stays behind." Right, and he says why.', '«أقل: جزيئات الماء تخرج بخارًا، لكن السكر يبقى.» صحيح، ويقول السبب.'],
           }),
           uprofile('fragile', 35, 'u.ahmed:fragile', {
-            answer: ['"2 dirhams." Correct.', '«درهمان.» صحيحة.'],
-            explain: ['"You always divide the big number by the small number."', '«دائمًا نقسم العدد الكبير على الصغير.»'],
-            apply: ['For "12 boxes for 6 dirhams" he writes "2 dirhams each". His rule gives the wrong answer.', 'في «١٢ علبة بـ٦ دراهم» يكتب «درهمان للعلبة». قاعدته تعطي إجابة خاطئة.'],
+            answer: ['"210 g." Correct.', '«٢١٠ غ.» صحيحة.'],
+            explain: ['"Because mass always stays the same. That\'s the rule."', '«لأن الكتلة تبقى ثابتة دائمًا. هذه هي القاعدة.»'],
+            apply: ['"Still 210 g." His rule gives the wrong answer once something can leave the beaker.', '«ما زالت ٢١٠ غ.» قاعدته تعطي إجابة خاطئة حين يستطيع شيء أن يخرج من الكأس.'],
           }),
           uprofile('transfer', 30, 'u.ahmed:transfer', {
-            answer: ['"2 dirhams." Correct: 12 divides by 6.', '«درهمان.» صحيحة: ١٢ تقبل القسمة على ٦.'],
-            explain: ['"Cost divided by boxes." Clear.', '«الثمن تقسيم عدد العلب.» واضح.'],
-            apply: ['"3 for 7? 7 doesn\'t go into 3… I can\'t do that one." Dividing into decimals stops him.', '«٣ بـ٧؟ لا يمكن قسمة ٧ على ٣… لا أستطيع حلّها.» القسمة بالكسور العشرية توقفه.'],
+            answer: ['"210 g." Correct.', '«٢١٠ غ.» صحيحة.'],
+            explain: ['"The sugar is still in there. You can taste it." Clear.', '«السكر ما زال فيها. يمكنك أن تتذوّقه.» واضح.'],
+            apply: ['"Boiling… I don\'t know how particles fit with that." Using the particle model in a new situation stops him.', '«الغليان… لا أعرف كيف تنطبق الجزيئات على ذلك.» يتوقّف حين يستخدم نموذج الجزيئات في موقف جديد.'],
           }),
         ],
       },
       choices: [
         ch(['Assign him a challenge', 'كلّفيه بتحدٍّ'], ['Assign', 'التكليف'], 'ahmedExtend', { ifFlag: 'u.ahmed:secure' }),
         ch(['Let him start the main task now', 'دعيه يبدأ المهمة الرئيسية الآن'], ['Main task', 'المهمة الرئيسية'], 'ahmedAhead', { ifFlag: 'u.ahmed:secure', minutes: 0 }),
-        ch(['"Why does that rule work?"', '«لماذا تنجح هذه القاعدة؟»'], ['See Why', 'اعرف السبب'], 'ahmedSeeWhy', { ifFlag: 'u.ahmed:fragile' }),
+        ch(['"When does that rule work, and when not?"', '«متى تنطبق هذه القاعدة، ومتى لا؟»'], ['See Why', 'اعرف السبب'], 'ahmedSeeWhy', { ifFlag: 'u.ahmed:fragile' }),
         ch(['Give him the harder task anyway', 'أعطيه المهمة الأصعب على أي حال'], ['Challenge', 'تحدٍّ'], 'ahmedRuleBreaks', { ifFlag: 'u.ahmed:fragile', minutes: 0 }),
-        ch(['Two-minute refresher: dividing into decimals', 'تذكير في دقيقتين: القسمة بالكسور العشرية'], ['Targeted support', 'دعم موجّه'], 'ahmedRefresher', { ifFlag: 'u.ahmed:transfer' }),
+        ch(['Two-minute refresher: draw particles when water boils', 'تذكير في دقيقتين: ارسم الجزيئات حين يغلي الماء'], ['Targeted support', 'دعم موجّه'], 'ahmedRefresher', { ifFlag: 'u.ahmed:transfer' }),
         ch(['Note it; come back after the launch', 'دوّنيها وعودي إليها بعد الافتتاح'], ['Note for later', 'ملاحظة لاحقة'], 'ahmedNoted', { ifFlag: 'u.ahmed:transfer', minutes: 0 }),
       ],
     },
     {
       id: 'sara', kind: 'needs-help', on: 'sara', interaction: 'investigate',
-      line: T(['"Miss, I still don\'t understand what we learned yesterday."', '«أستاذة، ما زلت لا أفهم ما تعلّمناه أمس.»']),
+      line: T(['"Miss… I still don\'t really get yesterday\'s lesson."', '«أستاذة… ما زلت لم أفهم درس أمس جيدًا.»']),
       ask: T(['Find the Missing Piece: her notebook, her tablet, and what she says.', 'ابحثي عن القطعة الناقصة: دفترها، وجهازها، وما تقوله.']),
       investigate: {
         clues: [
-          clue('notebook', ['Notebook', 'الدفتر'], ['Yesterday: equivalent ratios.', 'درس الأمس: النسب المتكافئة.']),
+          clue('notebook', ['Notebook', 'الدفتر'], ['Yesterday: the particle model.', 'درس الأمس: نموذج الجزيئات.']),
           clue('tablet', ['Tablet', 'الجهاز اللوحي'], ['Yesterday\'s practice questions.', 'أسئلة التدريب من الأمس.']),
-          clue('bubble', ['What she says', 'ما تقوله'], ['"What part don\'t you understand?"', '«أي جزء لم تفهميه؟»']),
+          clue('bubble', ['What she says', 'ما تقوله'], ['"What part don\'t you get?"', '«أي جزء لم تفهميه؟»']),
         ],
         profiles: [
           uprofile('prerequisite', 30, 'u.sara:prerequisite', {
-            notebook: ['The ratio table stops after the first row, where 4:6 had to become 2:3.', 'جدول النسب يتوقّف بعد الصف الأول، حيث كان يجب أن تصبح ٤:٦ هي ٢:٣.'],
-            tablet: ['She stopped at question 2, the first one that needed simplifying.', 'توقّفت عند السؤال ٢، أول سؤال يحتاج إلى تبسيط.'],
-            bubble: ['"How can 4:6 be the same as 2:3? They\'re different numbers."', '«كيف تكون ٤:٦ مثل ٢:٣؟ إنها أعداد مختلفة.»'],
+            notebook: ['Her diagram of a liquid is one solid blue block, with no particles in it.', 'رسمها للسائل كتلة زرقاء واحدة، دون أي جزيئات.'],
+            tablet: ['She stopped at question 2: "What is between the particles in a liquid?"', 'توقّفت عند السؤال ٢: «ماذا يوجد بين جزيئات السائل؟»'],
+            bubble: ['"How is water made of particles? It\'s just water."', '«كيف يكون الماء من جزيئات؟ إنه ماء فقط.»'],
           }),
           uprofile('misconception', 25, 'u.sara:misconception', {
-            notebook: ['"2:3 = 4:5 = 6:7", neatly, all the way down.', '«٢:٣ = ٤:٥ = ٦:٧»، بخط مرتّب حتى آخر الصفحة.'],
-            tablet: ['The same mistake three times: she adds the same number to both parts.', 'الخطأ نفسه ثلاث مرات: تضيف العدد نفسه إلى الطرفين.'],
-            bubble: ['"You add the same to both sides, so it stays fair. Right?"', '«نضيف العدد نفسه إلى الطرفين حتى تبقى عادلة. صح؟»'],
+            notebook: ['"Sugar + water → water. The sugar is gone." Three times, neatly.', '«سكر + ماء ← ماء. السكر اختفى.» ثلاث مرات، بخط مرتّب.'],
+            tablet: ['The same answer three times: dissolved means disappeared.', 'الإجابة نفسها ثلاث مرات: الذوبان يعني الاختفاء.'],
+            bubble: ['"It disappears, Miss. You can\'t see it, so it isn\'t there."', '«يختفي يا أستاذة. لا يمكن أن نراه، إذن ليس موجودًا.»'],
           }),
           uprofile('explanation', 25, 'u.sara:explanation', {
-            notebook: ['Yesterday\'s example copied neatly; her own attempt below it is blank.', 'مثال الأمس منسوخ بترتيب، ومحاولتها تحته فارغة.'],
+            notebook: ['Yesterday\'s explanation copied neatly; her own diagram below it is blank.', 'شرح الأمس منسوخ بترتيب، ورسمها تحته فارغ.'],
             tablet: ['She replayed yesterday\'s explanation twice and stopped at the same point.', 'أعادت شرح الأمس مرتين وتوقّفت عند النقطة نفسها.'],
-            bubble: ['"I listened. It just didn\'t make sense the way you said it."', '«استمعت. لكنه لم يكن منطقيًا بالطريقة التي شرحتِها.»'],
+            bubble: ['"I listened. \'Particles spreading out\' just didn\'t make sense to me."', '«استمعت. لكن «الجزيئات تنتشر» لم يكن منطقيًا بالنسبة إليّ.»'],
           }),
           uprofile('independent', 20, 'u.sara:independent', {
-            notebook: ['Correct answers, with a lot of crossing out.', 'إجابات صحيحة، مع كثير من الشطب.'],
+            notebook: ['Correct diagrams, with a lot of rubbing out.', 'رسومات صحيحة، مع كثير من المسح.'],
             tablet: ['6 of 8 right, slowly, two answers changed at the last second.', '٦ من ٨ صحيحة، ببطء، وإجابتان غيّرتهما في اللحظة الأخيرة.'],
             bubble: ['"I think I get it. I\'m just not sure I\'ll remember."', '«أظن أنني فهمت. لكنني لست متأكدة أنني سأتذكّر.»'],
           }),
         ],
       },
       choices: [
-        ch(['Go back one step: simplify 4:6 together', 'عودي خطوة: لنبسّط ٤:٦ معًا'], ['Readiness support', 'دعم الاستعداد'], 'saraBridge', { ifFlag: 'u.sara:prerequisite' }),
+        ch(['Go back one step: draw water as particles together', 'عودي خطوة: لنرسم الماء جزيئات معًا'], ['Readiness support', 'دعم الاستعداد'], 'saraBridge', { ifFlag: 'u.sara:prerequisite' }),
         ch(['Start the new topic; she\'ll catch up', 'ابدئي الموضوع الجديد، وستلحق'], ['Continue', 'متابعة'], 'saraLater', { ifFlag: 'u.sara:prerequisite', minutes: 0 }),
-        ch(['"Show me how you got 4:5"', '«أريني كيف وصلتِ إلى ٤:٥»'], ['See Why', 'اعرف السبب'], 'saraSeeWhy', { ifFlag: 'u.sara:misconception' }),
-        ch(['Show her the rule again', 'أعيدي لها القاعدة'], ['Re-explain', 'إعادة الشرح'], 'saraRule', { ifFlag: 'u.sara:misconception' }),
+        ch(['"Show me where the sugar went"', '«أريني أين ذهب السكر»'], ['See Why', 'اعرف السبب'], 'saraSeeWhy', { ifFlag: 'u.sara:misconception' }),
+        ch(['Tell her the sugar is still there', 'أخبريها أن السكر ما زال موجودًا'], ['Re-explain', 'إعادة الشرح'], 'saraRule', { ifFlag: 'u.sara:misconception' }),
         ch(['Let her ask for another explanation', 'دعيها تطلب شرحًا آخر'], ['AI Helper', 'المساعد الذكي'], 'saraAnother', { ifFlag: 'u.sara:explanation' }),
         ch(['Explain it again, more slowly', 'اشرحي مرة أخرى، ببطء'], ['Re-explain', 'إعادة الشرح'], 'saraSlower', { ifFlag: 'u.sara:explanation', minutes: 0 }),
         ch(['A short practice set first', 'مجموعة تدريب قصيرة أولًا'], ['Practice', 'التدريب'], 'saraPractice', { ifFlag: 'u.sara:independent' }),
@@ -97,7 +99,7 @@ export const L01: UScenario = scenario({
     },
     {
       id: 'omar', kind: 'low-participation', on: 'omar', interaction: 'investigate',
-      line: T(['"Miss, what are we doing today?"', '«أستاذة، ماذا سنفعل اليوم؟»']),
+      line: T(['"What are we doing today?"', '«ماذا سنفعل اليوم؟»']),
       ask: T(['What\'s Behind the Silence? Look before you decide.', 'ما وراء الصمت؟ انظري قبل أن تقرّري.']),
       investigate: {
         clues: [
@@ -107,12 +109,12 @@ export const L01: UScenario = scenario({
         ],
         profiles: [
           uprofile('purpose', 30, 'u.omar:purpose', {
-            desk: ['His book is open on the wrong chapter.', 'كتابه مفتوح على الفصل الخطأ.'],
-            face: ['He keeps looking at the empty board, then at the others.', 'ينظر إلى السبورة الفارغة، ثم إلى زملائه.'],
-            reply: ['"I don\'t know what we\'re supposed to learn today."', '«لا أعرف ماذا يُفترض أن نتعلّم اليوم.»'],
+            desk: ['His book is open on last week\'s chapter.', 'كتابه مفتوح على فصل الأسبوع الماضي.'],
+            face: ['He keeps looking from the beaker on the scale to the others.', 'ينظر من الكأس على الميزان إلى زملائه، مرة بعد مرة.'],
+            reply: ['"What\'s the scale for? I don\'t know what we\'re supposed to learn."', '«لماذا الميزان؟ لا أعرف ماذا يُفترض أن نتعلّم.»'],
           }),
           uprofile('confidence', 25, 'u.omar:confidence', {
-            desk: ['An answer, written and rubbed out. You can still read it.', 'إجابة مكتوبة ثم ممسوحة. ما زال بالإمكان قراءتها.'],
+            desk: ['A prediction, "210 g", written and rubbed out. You can still read it.', 'توقّع «٢١٠ غ» مكتوب ثم ممسوح. ما زال بالإمكان قراءته.'],
             face: ['He looks down whenever you look his way.', 'ينظر إلى الأسفل كلما نظرتِ نحوه.'],
             reply: ['"I\'ll probably get it wrong."', '«غالبًا سأخطئ.»'],
           }),
@@ -123,7 +125,7 @@ export const L01: UScenario = scenario({
           }),
           uprofile('distraction', 20, 'u.omar:distraction', {
             desk: ['A football pitch drawn in the margin.', 'ملعب كرة قدم مرسوم على الهامش.'],
-            face: ['Out of the window: they are setting up for sports day.', 'ينظر من النافذة: إنهم يجهّزون ليوم الرياضة.'],
+            face: ['He is still looking back towards the corridor, where they are setting up for sports day.', 'ما زال ينظر نحو الممرّ، حيث يجهّزون ليوم الرياضة.'],
             reply: ['"Is the race today, Miss?"', '«هل السباق اليوم يا أستاذة؟»'],
           }),
         ],
@@ -131,33 +133,33 @@ export const L01: UScenario = scenario({
       choices: [
         ch(['Put today\'s learning intention up for everyone', 'اعرضي هدف التعلّم للجميع'], ['Present Mode', 'وضع العرض'], 'omarIntention', { ifFlag: 'u.omar:purpose' }),
         ch(['Tell him quietly what today is about', 'أخبريه بهدوء عن موضوع اليوم'], ['One-to-one', 'حديث فردي'], 'omarWhisper', { ifFlag: 'u.omar:purpose', minutes: 0 }),
-        ch(['"Everyone write one guess. No names."', '«ليكتب كل واحد تخمينًا. دون أسماء.»'], ['Low-risk start', 'بداية بلا مخاطرة'], 'omarLowRisk', { ifFlag: 'u.omar:confidence' }),
+        ch(['"Everyone write one prediction. No names."', '«ليكتب كل واحد توقّعًا. دون أسماء.»'], ['Low-risk start', 'بداية بلا مخاطرة'], 'omarLowRisk', { ifFlag: 'u.omar:confidence' }),
         ch(['Tell a partner first', 'أخبر زميلك أولًا'], ['Teams', 'الفرق'], 'omarPartner', { ifFlag: 'u.omar:confidence' }),
         ch(['Share a screen and give him a job', 'شاشة مشتركة ومهمة له'], ['Remove the barrier', 'إزالة العائق'], 'omarWayIn', { ifFlag: 'u.omar:barrier' }),
         ch(['Sort the login after the launch', 'حلّي مشكلة الدخول بعد الافتتاح'], ['Later', 'لاحقًا'], 'omarWatches', { ifFlag: 'u.omar:barrier', minutes: 0 }),
-        ch(['"Sports day! Who\'s faster, in metres per second?"', '«يوم الرياضة! من الأسرع، بالأمتار في الثانية؟»'], ['Connect to the day', 'ربط بيومه'], 'omarHook', { ifFlag: 'u.omar:distraction' }),
+        ch(['"Sports day! What happens to the powder in your sports drink?"', '«يوم الرياضة! ماذا يحدث للمسحوق في مشروبك الرياضي؟»'], ['Connect to the day', 'ربط بيومه'], 'omarHook', { ifFlag: 'u.omar:distraction' }),
         ch(['Move him nearer the board', 'انقليه قرب السبورة'], ['Move closer', 'تقريبه'], 'omarSeat', { ifFlag: 'u.omar:distraction', minutes: 0 }),
       ],
     },
     {
       id: 'omarGuess', kind: 'new-event', on: 'omar', interaction: 'investigate',
-      line: T(['Omar\'s guess: "2:3 is the same as 3:4."', 'تخمين عمر: «٢:٣ هي نفسها ٣:٤.»']),
+      line: T(['Omar\'s prediction: "200 g. The sugar melts away."', 'توقّع عمر: «٢٠٠ غ. السكر ينصهر ويختفي.»']),
       ask: T(['His first contribution today, and it hides a misconception.', 'أول مشاركة له اليوم، وتخفي فهمًا خاطئًا.']),
       investigate: {
         clues: [
           clue('note', ['His sticky note', 'ورقته اللاصقة'], ['What did he write?', 'ماذا كتب؟']),
-          clue('why', ['"Why that one?"', '«لماذا هذه؟»'], ['Ask him how he chose it.', 'اسأليه كيف اختارها.']),
+          clue('why', ['"Why that number?"', '«لماذا هذا الرقم؟»'], ['Ask him how he got it.', 'اسأليه كيف وصل إليه.']),
         ],
         profiles: [
-          uprofile('additive', 1, 'u.omarGuess', {
-            note: ['"2:3 → 3:4", with "+1" written over both arrows.', '«٢:٣ ← ٣:٤»، وفوق السهمين «+١».'],
-            why: ['"I added one to both, so it\'s still the same."', '«أضفت واحدًا إلى الاثنين، فبقيت كما هي.»'],
+          uprofile('melts', 1, 'u.omarGuess', {
+            note: ['"200 g", with a drawing of an ice cube dripping.', '«٢٠٠ غ»، مع رسم لمكعب ثلج يذوب.'],
+            why: ['"The sugar melts, like ice. Then it\'s just water, so it\'s only the water\'s weight."', '«السكر ينصهر، مثل الثلج. ثم يصبح ماء فقط، فيبقى وزن الماء وحده.»'],
           }),
         ],
       },
       choices: [
-        ch(['"How did you get 3:4?"', '«كيف وصلت إلى ٣:٤؟»'], ['See Why', 'اعرف السبب'], 'omarSeeWhy'),
-        ch(['Ask the class: same or not?', 'اسألي الصف: متساويتان أم لا؟'], ['Class discussion', 'نقاش صفّي'], 'omarClassVote'),
+        ch(['"Where did the sugar particles go?"', '«أين ذهبت جزيئات السكر؟»'], ['See Why', 'اعرف السبب'], 'omarSeeWhy'),
+        ch(['Ask the class: 200 g or 210 g?', 'اسألي الصف: ٢٠٠ غ أم ٢١٠ غ؟'], ['Class discussion', 'نقاش صفّي'], 'omarClassVote'),
       ],
     },
     {
@@ -166,7 +168,7 @@ export const L01: UScenario = scenario({
       ask: T(['How will the lesson open?', 'كيف سيبدأ الدرس؟']),
       choices: [
         ch(['Share the learning intention', 'اعرضي هدف التعلّم'], ['Present Mode', 'وضع العرض'], 'boardPresent'),
-        ch(['"Where have you seen rates outside school?"', '«أين رأيتم المعدّلات خارج المدرسة؟»'], ['Prior-knowledge discussion', 'نقاش المعرفة السابقة'], 'boardDiscuss'),
+        ch(['"Where have you seen something dissolve?"', '«أين رأيتم شيئًا يذوب؟»'], ['Prior-knowledge discussion', 'نقاش المعرفة السابقة'], 'boardDiscuss'),
       ],
     },
     {
@@ -183,34 +185,34 @@ export const L01: UScenario = scenario({
     },
   ],
   outcomes: [
-    uout('ahmedExtend', 'good', ['Ready for more', 'مستعد للمزيد'], ['You assign a problem with three shops and a discount. He starts sketching a table. Real extension, not more of the same.', 'تكلّفينه بمسألة فيها ثلاثة محلات وخصم. يبدأ برسم جدول. إثراء حقيقي، لا تكرار للشيء نفسه.'], [fx('ahmed', 1, 1)], { xp: 30, discover: 'assign', setFlag: 'u.stretch', studentDelta: [{ id: 'ahmed', key: 'readiness', delta: 1 }] }),
+    uout('ahmedExtend', 'good', ['Ready for more', 'مستعد للمزيد'], ['You assign him his own question: "Does stirring change the mass? Design a test." He starts drawing a table of before-and-after readings.', 'تكلّفينه بسؤاله الخاص: «هل يغيّر التحريك الكتلة؟ صمّم تجربة.» ويبدأ برسم جدول لقراءات قبل وبعد.'], [fx('ahmed', 1, 1)], { xp: 30, discover: 'assign', setFlag: 'u.stretch', studentDelta: [{ id: 'ahmed', key: 'readiness', delta: 1 }] }),
     uout('ahmedAhead', 'mixed', ['He finishes first, again', 'ينهي أولًا، مرة أخرى'], ['The main task takes him four minutes. Then he waits. The evidence said he was ready for more.', 'المهمة الرئيسية تأخذ منه أربع دقائق. ثم ينتظر. الأدلة قالت إنه مستعد للمزيد.'], [fx('ahmed', 0, -1)], { xp: 30 }),
-    uout('ahmedSeeWhy', 'insight', ['The rule cracks', 'القاعدة تتصدّع'], ['"Why big divided by small?" He tries 12 boxes for 6 dirhams and stops. "Oh. It\'s cost divided by boxes."', '«لماذا الكبير على الصغير؟» يجرّب ١٢ علبة بـ٦ دراهم ويتوقّف. «آه. إنه الثمن تقسيم عدد العلب.»'], [fx('ahmed', 1, 0)], { xp: 30, discover: 'see-why', setFlag: 'u.evidence' }),
-    uout('ahmedRuleBreaks', 'mixed', ['The rule will break later', 'القاعدة ستنكسر لاحقًا'], ['The harder task has a cheap bulk pack. His rule gives 2 dirhams a box, and he doesn\'t notice.', 'في المهمة الأصعب عبوة كبيرة رخيصة. قاعدته تعطي درهمين للعلبة، ولا ينتبه.'], [fx('ahmed', -1, 0)], { xp: 30, opensNeeds: ['ahmed-evidence'] }),
-    uout('ahmedRefresher', 'good', ['One step back, then forward', 'خطوة إلى الوراء، ثم إلى الأمام'], ['7 ÷ 3 on a mini board, the remainder as decimals. He finishes the comparison himself.', '٧ ÷ ٣ على سبورة صغيرة، والباقي كسور عشرية. ويكمل المقارنة بنفسه.'], [fx('ahmed', 1, 1)], { xp: 30 }),
-    uout('ahmedNoted', 'mixed', ['Noted, not yet solved', 'مدوّنة، لكنها لم تُحلّ بعد'], ['You write "decimals" next to his name. Until then, every comparison question will stop him.', 'تكتبين «كسور عشرية» بجانب اسمه. وحتى ذلك الحين، سيتوقّف عند كل سؤال مقارنة.'], [], { xp: 30, opensNeeds: ['ahmed-evidence'] }),
-    uout('saraBridge', 'insight', ['The missing piece', 'القطعة الناقصة'], ['4:6 and 2:3 side by side. "You can divide both by 2?" Simplifying was the missing step. It will need more than five minutes.', '٤:٦ و٢:٣ جنبًا إلى جنب. «يمكن قسمة الاثنين على ٢؟» التبسيط كان الخطوة الناقصة، وسيحتاج إلى أكثر من خمس دقائق.'], [fx('sara', 1, 1)], { xp: 30, setFlag: 'u.saraBridged', opensNeeds: ['sara-gap'] }),
-    uout('saraLater', 'mixed', ['The gap goes with her', 'الفجوة ترافقها'], ['She starts unit rates without simplifying. By the second question she will be stuck again.', 'تبدأ معدّل الوحدة دون تبسيط. وعند السؤال الثاني ستتعثّر من جديد.'], [fx('sara', 0, -1)], { xp: 30, opensNeeds: ['sara-gap'] }),
-    uout('saraSeeWhy', 'insight', ['Adding, not multiplying', 'تجمع، ولا تضرب'], ['"I added 2 to both." The same idea, three times yesterday. Now you both know what to fix.', '«أضفت ٢ إلى الاثنين.» الفكرة نفسها ثلاث مرات أمس. الآن تعرفان كلتاكما ما يجب إصلاحه.'], [fx('sara', 1, 1)], { xp: 30, discover: 'see-why', setFlag: 'u.evidence', opensNeeds: ['sara-gap'] }),
-    uout('saraRule', 'mixed', ['The rule, again', 'القاعدة، مرة أخرى'], ['She nods and copies the rule. On the next one she adds 2 to both parts again.', 'تومئ وتنسخ القاعدة. وفي السؤال التالي تضيف ٢ إلى الطرفين من جديد.'], [], { xp: 30, opensNeeds: ['sara-gap'] }),
-    uout('saraAnother', 'good', ['Another way in', 'مدخل آخر'], ['She asks for it explained differently and gets a ratio table with pictures. "Oh. It\'s the same groups, more of them."', 'تطلب شرحًا مختلفًا فتحصل على جدول نسب بالصور. «آه. إنها المجموعات نفسها، لكن أكثر.»'], [fx('sara', 1, 1)], { xp: 30, discover: 'ai-helper' }),
+    uout('ahmedSeeWhy', 'insight', ['The rule meets the steam', 'القاعدة تصطدم بالبخار'], ['"When does mass stay the same?" He thinks about the open beaker. "Oh. Only if nothing can get out."', '«متى تبقى الكتلة ثابتة؟» يفكّر في الكأس المفتوحة. «آه. فقط إذا لم يخرج شيء.»'], [fx('ahmed', 1, 0)], { xp: 30, discover: 'see-why', setFlag: 'u.evidence' }),
+    uout('ahmedRuleBreaks', 'mixed', ['The rule will break later', 'القاعدة ستنكسر لاحقًا'], ['The harder task has a fizzy tablet in an open cup. His rule says the mass stays the same, and he doesn\'t notice the bubbles leaving.', 'في المهمة الأصعب قرص فوّار في كوب مفتوح. قاعدته تقول إن الكتلة ثابتة، ولا ينتبه إلى الفقاعات وهي تخرج.'], [fx('ahmed', -1, 0)], { xp: 30, opensNeeds: ['ahmed-evidence'] }),
+    uout('ahmedRefresher', 'good', ['One step back, then forward', 'خطوة إلى الوراء، ثم إلى الأمام'], ['Two quick drawings: water particles close together, then flying off as steam. He answers the boiling question himself.', 'رسمتان سريعتان: جزيئات الماء متقاربة، ثم تنطلق بخارًا. ويجيب عن سؤال الغليان بنفسه.'], [fx('ahmed', 1, 1)], { xp: 30 }),
+    uout('ahmedNoted', 'mixed', ['Noted, not yet solved', 'مدوّنة، لكنها لم تُحلّ بعد'], ['You write "particles in new situations" next to his name. Until then, every "what if" question will stop him.', 'تكتبين «الجزيئات في مواقف جديدة» بجانب اسمه. وحتى ذلك الحين، سيتوقّف عند كل سؤال «ماذا لو».'], [], { xp: 30, opensNeeds: ['ahmed-evidence'] }),
+    uout('saraBridge', 'insight', ['The missing piece', 'القطعة الناقصة'], ['You draw water as dots close together, then add sugar dots between them. "So the sugar goes in the gaps?" The particle model was the missing step. It will need more than five minutes.', 'ترسمين الماء نقاطًا متقاربة، ثم تضيفين نقاط السكر بينها. «إذن السكر يدخل في الفراغات؟» نموذج الجزيئات كان الخطوة الناقصة، وسيحتاج إلى أكثر من خمس دقائق.'], [fx('sara', 1, 1)], { xp: 30, setFlag: 'u.saraBridged', opensNeeds: ['sara-gap'] }),
+    uout('saraLater', 'mixed', ['The gap goes with her', 'الفجوة ترافقها'], ['She starts dissolving without the particle model. By the second question she will be stuck again.', 'تبدأ درس الذوبان دون نموذج الجزيئات. وعند السؤال الثاني ستتعثّر من جديد.'], [fx('sara', 0, -1)], { xp: 30, opensNeeds: ['sara-gap'] }),
+    uout('saraSeeWhy', 'insight', ['"Gone" means "can\'t see it"', '«اختفى» تعني «لا أراه»'], ['"I can\'t see it, so it\'s gone." The same idea, three times yesterday. Now you both know what to test: if it\'s gone, why is the water sweet?', '«لا أراه، إذن اختفى.» الفكرة نفسها ثلاث مرات أمس. الآن تعرفان كلتاكما ما يجب اختباره: إذا اختفى، فلماذا الماء حلو؟'], [fx('sara', 1, 1)], { xp: 30, discover: 'see-why', setFlag: 'u.evidence', opensNeeds: ['sara-gap'] }),
+    uout('saraRule', 'mixed', ['Told, not changed', 'سمعتها، ولم تتغيّر'], ['She nods and writes "the sugar is still there". On the next question she writes "it disappears" again.', 'تومئ وتكتب «السكر ما زال موجودًا». وفي السؤال التالي تكتب «يختفي» من جديد.'], [], { xp: 30, opensNeeds: ['sara-gap'] }),
+    uout('saraAnother', 'good', ['Another way in', 'مدخل آخر'], ['She asks for it explained differently and gets marbles and rice: pour rice into a jar of marbles and it fills the gaps, and the jar weighs both. "Oh. The sugar is the rice."', 'تطلب شرحًا مختلفًا فتحصل على الكرات والأرز: صبّ الأرز في برطمان كرات فيملأ الفراغات، والبرطمان يزن الاثنين معًا. «آه. السكر هو الأرز.»'], [fx('sara', 1, 1)], { xp: 30, discover: 'ai-helper' }),
     uout('saraSlower', 'mixed', ['The same words, slower', 'الكلمات نفسها، أبطأ'], ['She listens carefully. It still doesn\'t land: it was the explanation, not the speed.', 'تستمع بانتباه. لكنه لا يصل: المشكلة في الشرح نفسه، لا في سرعته.'], [], { xp: 30, opensNeeds: ['sara-gap'] }),
-    uout('saraPractice', 'good', ['A little more, before new', 'قليل من التدريب، قبل الجديد'], ['Four short questions, all right. Her shoulders drop: now she believes it.', 'أربعة أسئلة قصيرة، كلها صحيحة. ترتاح كتفاها: الآن تصدّق أنها فهمت.'], [fx('sara', 1, 1)], { xp: 30, discover: 'practice', studentDelta: [{ id: 'sara', key: 'confidence', delta: 1 }] }),
+    uout('saraPractice', 'good', ['A little more, before new', 'قليل من التدريب، قبل الجديد'], ['Four short particle drawings, all right. Her shoulders drop: now she believes it.', 'أربعة رسوم قصيرة للجزيئات، كلها صحيحة. ترتاح كتفاها: الآن تصدّق أنها فهمت.'], [fx('sara', 1, 1)], { xp: 30, discover: 'practice', studentDelta: [{ id: 'sara', key: 'confidence', delta: 1 }] }),
     uout('saraTrust', 'mixed', ['Encouraged, still unsure', 'متشجّعة، لكنها غير واثقة'], ['"You\'ve got this." She smiles, and still checks every answer with her neighbour.', '«أنتِ قادرة.» تبتسم، لكنها ما زالت تتحقّق من كل إجابة مع جارتها.'], [], { xp: 30 }),
-    uout('omarIntention', 'good', ['Now he knows', 'الآن يعرف'], ['"Today: find the better deal using unit rates." Up for everyone. Omar reads it and turns to the right page.', '«اليوم: نجد العرض الأوفر باستخدام معدّل الوحدة.» معروض للجميع. يقرؤه عمر ويفتح الصفحة الصحيحة.'], [fx('omar', 0, 2)], { xp: 30, discover: 'present-mode', setFlag: 'u.intention' }),
+    uout('omarIntention', 'good', ['Now he knows', 'الآن يعرف'], ['"Today: find out what happens to the mass when sugar dissolves." Up for everyone. Omar looks at the scale again, differently.', '«اليوم: نكتشف ماذا يحدث للكتلة حين يذوب السكر.» معروض للجميع. وينظر عمر إلى الميزان من جديد، بطريقة مختلفة.'], [fx('omar', 0, 2)], { xp: 30, discover: 'present-mode', setFlag: 'u.intention' }),
     uout('omarWhisper', 'good', ['He knows; his table doesn\'t', 'هو يعرف، وطاولته لا تعرف'], ['You tell him quietly and he starts. Two others at his table still look lost.', 'تخبرينه بهدوء فيبدأ. واثنان آخران على طاولته ما زالا تائهين.'], [fx('omar', 0, 1)], { xp: 30 }),
-    uout('omarLowRisk', 'insight', ['One guess, no names', 'تخمين واحد، دون أسماء'], ['Everyone writes a guess on a sticky note. Omar writes one. His first contribution today.', 'يكتب كل واحد تخمينًا على ورقة لاصقة. ويكتب عمر تخمينه. أول مشاركة له اليوم.'], [fx('omar', 0, 1)], { xp: 30, next: { event: 'omarGuess', after: 0 } }),
-    uout('omarPartner', 'good', ['Partner first', 'الزميل أولًا'], ['He tells Sara before the class hears it. "I think it\'s 2 dirhams," he says, and he\'s right.', 'يخبر سارة قبل أن يسمعه الصف. «أظن أنها درهمان»، يقول، وهو محق.'], [fx('omar', 0, 2)], { xp: 30, discover: 'teams', setFlag: 'u.peerVoice', studentDelta: [{ id: 'omar', key: 'participation', delta: 1 }] }),
-    uout('omarWayIn', 'good', ['The barrier was the screen', 'العائق كان الشاشة'], ['Shared screen, and his job is to read the question aloud. The silence was never about the maths.', 'شاشة مشتركة، ومهمته أن يقرأ السؤال بصوت مسموع. الصمت لم يكن يومًا بسبب الرياضيات.'], [fx('omar', 0, 2)], { xp: 30, studentDelta: [{ id: 'omar', key: 'participation', delta: 1 }] }),
+    uout('omarLowRisk', 'insight', ['One prediction, no names', 'توقّع واحد، دون أسماء'], ['Everyone writes a prediction on a sticky note. Omar writes one. His first contribution today.', 'يكتب كل واحد توقّعًا على ورقة لاصقة. ويكتب عمر توقّعه. أول مشاركة له اليوم.'], [fx('omar', 0, 1)], { xp: 30, next: { event: 'omarGuess', after: 0 } }),
+    uout('omarPartner', 'good', ['Partner first', 'الزميل أولًا'], ['He tells Sara before the class hears it. "I think 210, because the sugar is still in there," he says, and he\'s right.', 'يخبر سارة قبل أن يسمعه الصف. «أظن ٢١٠، لأن السكر ما زال فيها»، يقول، وهو محق.'], [fx('omar', 0, 2)], { xp: 30, discover: 'teams', setFlag: 'u.peerVoice', studentDelta: [{ id: 'omar', key: 'participation', delta: 1 }] }),
+    uout('omarWayIn', 'good', ['The barrier was the screen', 'العائق كان الشاشة'], ['Shared screen, and his job is to read the scale out loud. The silence was never about the science.', 'شاشة مشتركة، ومهمته أن يقرأ الميزان بصوت مسموع. الصمت لم يكن يومًا بسبب العلوم.'], [fx('omar', 0, 2)], { xp: 30, studentDelta: [{ id: 'omar', key: 'participation', delta: 1 }] }),
     uout('omarWatches', 'mixed', ['Watching from the side', 'يتفرّج من الجانب'], ['He watches the launch on someone else\'s screen. He will join late, if at all.', 'يتابع الافتتاح على شاشة غيره. وسينضم متأخرًا، إن انضم.'], [], { xp: 30, opensNeeds: ['omar-voice'] }),
-    uout('omarHook', 'good', ['Sports day, in metres per second', 'يوم الرياضة، بالأمتار في الثانية'], ['"100 metres in 20 seconds, or 60 in 10?" Omar turns from the window to the board.', '«١٠٠ متر في ٢٠ ثانية، أم ٦٠ في ١٠؟» يلتفت عمر من النافذة إلى السبورة.'], [fx('omar', 0, 2)], { xp: 30 }),
-    uout('omarSeat', 'mixed', ['Closer, still elsewhere', 'أقرب، لكنه ما زال بعيدًا'], ['He is nearer the board now. His eyes are still on the yard.', 'صار أقرب إلى السبورة. لكن عينيه ما زالتا على الساحة.'], [], { xp: 30, opensNeeds: ['omar-voice'] }),
-    uout('omarSeeWhy', 'insight', ['Adding, not multiplying', 'يجمع، ولا يضرب'], ['"I added one to both." Now you know what the lesson\'s first example needs to show.', '«أضفت واحدًا إلى الاثنين.» الآن تعرفين ما يجب أن يُظهره أول مثال في الدرس.'], [fx('omar', 1, 0)], { xp: 30, discover: 'see-why', setFlag: 'u.evidence' }),
-    uout('omarClassVote', 'good', ['His guess starts a discussion', 'تخمينه يفتح نقاشًا'], ['"Same or not?" The class splits. Two students argue it out with a drawing. Omar\'s guess started the best discussion of the morning.', '«متساويتان أم لا؟» ينقسم الصف. ويتناقش طالبان برسم توضيحي. تخمين عمر فتح أفضل نقاش في الصباح.'], [fx('omar', 1, 1)], { xp: 30, setFlag: 'u.peerVoice', studentDelta: [{ id: 'omar', key: 'confidence', delta: 1 }] }),
-    uout('boardPresent', 'good', ['The learning intention is up', 'هدف التعلّم معروض'], ['Everyone can see what today is for.', 'الجميع يرى الغاية من درس اليوم.'], [fx('omar', 0, 1), fx('sara', 0, 1)], { discover: 'present-mode', setFlag: 'u.intention' }),
-    uout('boardDiscuss', 'insight', ['Starting points, out loud', 'نقاط الانطلاق، بصوت مسموع'], ['"Supermarket offers." "Petrol." "My dad\'s car: kilometres per litre." The answers show who already has a feel for rates.', '«عروض السوبرماركت.» «البنزين.» «سيارة أبي: كيلومترات لكل لتر.» الإجابات تُظهر من لديه إحساس مسبق بالمعدّلات.'], [fx('ahmed', 0, 1), fx('omar', 0, 1)], { setFlag: 'u.evidence' }),
+    uout('omarHook', 'good', ['Sports day, in a bottle', 'يوم الرياضة، في قارورة'], ['"The powder disappears… but the drink tastes of it." Omar turns from the corridor to the beaker.', '«المسحوق يختفي… لكن المشروب طعمه منه.» يلتفت عمر من الممرّ إلى الكأس.'], [fx('omar', 0, 2)], { xp: 30 }),
+    uout('omarSeat', 'mixed', ['Closer, still elsewhere', 'أقرب، لكنه ما زال بعيدًا'], ['He is nearer the board now. His eyes are still on the corridor.', 'صار أقرب إلى السبورة. لكن عينيه ما زالتا على الممرّ.'], [], { xp: 30, opensNeeds: ['omar-voice'] }),
+    uout('omarSeeWhy', 'insight', ['Melting, not dissolving', 'انصهار، لا ذوبان في الماء'], ['"It melts, like ice." Now you know what the lesson\'s first example needs to show: melting needs heat; dissolving needs water.', '«ينصهر، مثل الثلج.» الآن تعرفين ما يجب أن يُظهره أول مثال في الدرس: الانصهار يحتاج إلى حرارة، والذوبان في الماء يحتاج إلى ماء.'], [fx('omar', 1, 0)], { xp: 30, discover: 'see-why', setFlag: 'u.evidence' }),
+    uout('omarClassVote', 'good', ['His prediction starts a discussion', 'توقّعه يفتح نقاشًا'], ['"200 or 210?" The class splits. Two students argue it out with a drawing of particles. Omar\'s prediction started the best discussion of the morning.', '«٢٠٠ أم ٢١٠؟» ينقسم الصف. ويتناقش طالبان برسم للجزيئات. توقّع عمر فتح أفضل نقاش في الصباح.'], [fx('omar', 1, 1)], { xp: 30, setFlag: 'u.peerVoice', studentDelta: [{ id: 'omar', key: 'confidence', delta: 1 }] }),
+    uout('boardPresent', 'good', ['The learning intention is up', 'هدف التعلّم معروض'], ['"Today: what happens to the mass when sugar dissolves?" Everyone can see what the scale is for.', '«اليوم: ماذا يحدث للكتلة حين يذوب السكر؟» الجميع يرى لماذا الميزان هنا.'], [fx('omar', 0, 1), fx('sara', 0, 1)], { discover: 'present-mode', setFlag: 'u.intention' }),
+    uout('boardDiscuss', 'insight', ['Starting points, out loud', 'نقاط الانطلاق، بصوت مسموع'], ['"Sugar in tea." "Juice powder." "Salt in my mum\'s cooking." "It disappears." The answers show who already has the idea, and who thinks it\'s gone.', '«السكر في الشاي.» «مسحوق العصير.» «الملح في طبخ أمي.» «يختفي.» الإجابات تُظهر من لديه الفكرة، ومن يظن أنه اختفى.'], [fx('ahmed', 0, 1), fx('omar', 0, 1)], { setFlag: 'u.evidence' }),
     uout('journey', 'good', ['Your journey has a shape', 'رحلتكِ صار لها شكل'], ['Launch, facilitate, extend: today\'s plan has a shape. The planner shows one way, not the only way.', 'افتتاح، ثم تيسير، ثم إثراء: صار لخطة اليوم شكل. والمخطّط يعرض طريقة واحدة، لا الطريقة الوحيدة.'], [], { setFlag: 'u.journey' }),
-    uout('recipeCard', 'insight', ['A recipe card from last year', 'بطاقة وصفة من العام الماضي'], ['"Luqaimat for 30 people", in a student\'s handwriting, every amount tripled. A ratio problem someone made for fun. It goes in your notebook.', '«لقيمات لثلاثين شخصًا»، بخط طالب، وكل المقادير مضروبة في ثلاثة. مسألة نسب صنعها أحدهم للمتعة. تُحفظ في دفتركِ.'], [], { setFlag: 'u.collect:recipe' }),
+    uout('recipeCard', 'insight', ['An old lab notebook', 'دفتر مختبر قديم'], ['"Sugar test: 210 g before, 210 g after!!!" in a student\'s handwriting from years ago. Someone else was surprised by this too. It goes in your notebook.', '«تجربة السكر: ٢١٠ غ قبل، ٢١٠ غ بعد!!!» بخط طالب من سنوات مضت. أحدهم تفاجأ بهذا أيضًا. يُحفظ في دفتركِ.'], [], { setFlag: 'u.collect:recipe' }),
   ],
   puzzle: {
     id: 'journey',
@@ -219,8 +221,8 @@ export const L01: UScenario = scenario({
     cards: [
       { id: 'intention', text: T(['Share the learning intention', 'عرض هدف التعلّم']), stages: ['launch'] },
       { id: 'prior', text: T(['Find out what students already know', 'معرفة ما يعرفه الطلاب مسبقًا']), stages: ['launch', 'facilitate'] },
-      { id: 'try', text: T(['Students try the task', 'الطلاب يجرّبون المهمة']), stages: ['facilitate'] },
-      { id: 'compare', text: T(['Compare and discuss strategies', 'مقارنة الاستراتيجيات ومناقشتها']), stages: ['facilitate'] },
+      { id: 'try', text: T(['Students run the weighing test', 'الطلاب يُجرون تجربة الوزن']), stages: ['facilitate'] },
+      { id: 'compare', text: T(['Compare and discuss predictions', 'مقارنة التوقّعات ومناقشتها']), stages: ['facilitate'] },
       { id: 'support', text: T(['Support students who are stuck', 'دعم الطلاب المتعثّرين']), stages: ['facilitate'] },
       { id: 'reinforce', text: T(['Practise to reinforce', 'التدريب للتثبيت']), stages: ['facilitate', 'extend'] },
       { id: 'check', text: T(['Check understanding at the end', 'التحقّق من الفهم في النهاية']), stages: ['extend'] },
@@ -245,37 +247,37 @@ export const L02: UScenario = scenario({
   events: [
     {
       id: 'responses', kind: 'new-event', on: 'board', interaction: 'pattern',
-      line: T(['"Where do you meet rates outside school?"', '«أين تصادفون المعدّلات خارج المدرسة؟»']),
+      line: T(['"Where have you seen something dissolve?"', '«أين رأيتم شيئًا يذوب؟»']),
       ask: T(['Responses appear on the board. Tap the patterns before you decide where to start.', 'تظهر الإجابات على السبورة. اضغطي على الأنماط قبل أن تقرّري من أين تبدئين.']),
       task: {
         cards: [
-          card('r1', ['Response', 'إجابة'], ['"Supermarket: 2 for 5 dirhams."', '«السوبرماركت: ٢ بـ٥ دراهم.»']),
-          card('r2', ['Response', 'إجابة'], ['"Petrol: dirhams per litre."', '«البنزين: دراهم لكل لتر.»']),
-          card('r3', ['Response', 'إجابة'], ['"Speed: kilometres per hour."', '«السرعة: كيلومترات في الساعة.»']),
-          card('r4', ['Response', 'إجابة'], ['"2:3 is like 3:4, you add one."', '«٢:٣ مثل ٣:٤، نضيف واحدًا.»']),
-          card('r5', ['Response', 'إجابة'], ['"A taxi meter."', '«عدّاد التاكسي.»']),
-          card('r6', ['Response', 'إجابة'], ['"Double a recipe: double everything."', '«ضاعف الوصفة: ضاعف كل شيء.»']),
-          card('r7', ['Response', 'إجابة'], ['"6:9 is bigger than 2:3."', '«٦:٩ أكبر من ٢:٣.»']),
+          card('r1', ['Response', 'إجابة'], ['"Sugar in tea."', '«السكر في الشاي.»']),
+          card('r2', ['Response', 'إجابة'], ['"Juice powder in water."', '«مسحوق العصير في الماء.»']),
+          card('r3', ['Response', 'إجابة'], ['"Salt in cooking."', '«الملح في الطبخ.»']),
+          card('r4', ['Response', 'إجابة'], ['"The sugar disappears."', '«السكر يختفي.»']),
+          card('r5', ['Response', 'إجابة'], ['"Washing powder in the machine."', '«مسحوق الغسيل في الغسّالة.»']),
+          card('r6', ['Response', 'إجابة'], ['"It melts."', '«ينصهر.»']),
+          card('r7', ['Response', 'إجابة'], ['"It turns into water."', '«يتحوّل إلى ماء.»']),
           card('r8', ['Response', 'إجابة'], ['"I don\'t know."', '«لا أعرف.»']),
         ],
         patterns: [
-          { id: 'everyday', label: T(['Everyday rates', 'معدّلات من الحياة']), cards: ['r1', 'r2', 'r3', 'r5', 'r6'] },
-          { id: 'additive', label: T(['Adding, not multiplying', 'الجمع بدل الضرب']), cards: ['r4', 'r7'] },
+          { id: 'everyday', label: T(['Everyday dissolving', 'ذوبان من الحياة اليومية']), cards: ['r1', 'r2', 'r3', 'r5'] },
+          { id: 'gone', label: T(['Gone, melted, or turned to water', 'اختفى، أو انصهر، أو صار ماء']), cards: ['r4', 'r6', 'r7'] },
           { id: 'unsure', label: T(['Not sure yet', 'غير متأكد بعد']), cards: ['r8'] },
         ],
-        note: T(['Most of the class has the everyday idea; two responses show the additive misconception.', 'معظم الصف لديه الفكرة من الحياة اليومية، وإجابتان تُظهران فهم الجمع الخاطئ.']),
+        note: T(['Half the class knows dissolving from everyday life; three responses say the sugar is gone, melted, or became water.', 'نصف الصف يعرف الذوبان من حياته اليومية، وثلاث إجابات تقول إن السكر اختفى أو انصهر أو صار ماء.']),
       },
       choices: [
-        ch(['Build from the everyday examples, then test "add one"', 'ابني على أمثلة الحياة، ثم اختبري «نضيف واحدًا»'], ['Present Mode', 'وضع العرض'], 'l2Build'),
-        ch(['Correct the "add one" idea straight away', 'صحّحي فكرة «نضيف واحدًا» فورًا'], ['Correct it', 'تصحيح'], 'l2Correct', { minutes: 0 }),
-        ch(['Go to the planned example', 'انتقلي إلى المثال المخطّط'], ['Plan', 'الخطة'], 'l2Plan', { minutes: 0 }),
+        uch(['Build from everyday examples, then test "it disappears" on the scale', 'ابني على أمثلة الحياة، ثم اختبري «يختفي» على الميزان'], ['Present Mode', 'وضع العرض'], 'l2Build'),
+        uch(['Correct "it disappears" straight away', 'صحّحي «يختفي» فورًا'], ['Correct it', 'تصحيح'], 'l2Correct', { minutes: 0 }),
+        uch(['Go to the planned demo', 'انتقلي إلى العرض المخطّط'], ['Plan', 'الخطة'], 'l2Plan', { minutes: 0 }),
       ],
     },
   ],
   outcomes: [
-    uout('l2Build', 'good', ['Starting from them', 'البدء منهم'], ['"Two for five dirhams: how much for one?" The class\'s own example becomes the lesson, and "add one" gets tested, not just told.', '«اثنان بخمسة دراهم: كم الواحدة؟» يصبح مثال الصف هو الدرس، وتُختبر فكرة «نضيف واحدًا» بدل أن تُصحَّح بالكلام.'], [fx('omar', 0, 1), fx('sara', 1, 0)], { xp: 30, discover: 'present-mode', setFlag: 'u.evidence' }),
-    uout('l2Correct', 'mixed', ['Corrected, not changed', 'صُحّحت، ولم تتغيّر'], ['You explain why it\'s wrong. The two who wrote it nod, and keep the idea.', 'تشرحين لماذا هي خطأ. والاثنان اللذان كتباها يومئان، ويحتفظان بالفكرة.'], [], { xp: 30, opensNeeds: ['class-mis'] }),
-    uout('l2Plan', 'mixed', ['Back to the plan', 'العودة إلى الخطة'], ['The planned example is good. It doesn\'t start where they are.', 'المثال المخطّط جيد، لكنه لا يبدأ من حيث هم.'], [], { xp: 30, opensNeeds: ['class-mis'] }),
+    uout('l2Build', 'good', ['Starting from them', 'البدء منهم'], ['"Sugar in tea: is the sugar still there? How could we find out?" The class\'s own example becomes the test, and "it disappears" gets weighed, not just told.', '«السكر في الشاي: هل ما زال موجودًا؟ كيف نعرف؟» يصبح مثال الصف هو التجربة، وتُوزن فكرة «يختفي» بدل أن تُصحَّح بالكلام.'], [fx('omar', 0, 1), fx('sara', 1, 0)], { xp: 30, discover: 'present-mode', setFlag: 'u.evidence' }),
+    uout('l2Correct', 'mixed', ['Corrected, not changed', 'صُحّحت، ولم تتغيّر'], ['You explain why the sugar is still there. The three who wrote it nod, and keep the idea.', 'تشرحين لماذا ما زال السكر موجودًا. والثلاثة الذين كتبوها يومئون، ويحتفظون بالفكرة.'], [], { xp: 30, opensNeeds: ['class-mis'] }),
+    uout('l2Plan', 'mixed', ['Back to the plan', 'العودة إلى الخطة'], ['The planned demo is good. It doesn\'t start where they are.', 'العرض المخطّط جيد، لكنه لا يبدأ من حيث هم.'], [], { xp: 30, opensNeeds: ['class-mis'] }),
   ],
 });
 
@@ -288,48 +290,48 @@ export const L03: UScenario = scenario({
   events: [
     {
       id: 'ready', kind: 'early-finisher', on: 'ahmed', interaction: 'compare',
-      line: T(['"Miss, can I have the hard one?"', '«أستاذة، هل آخذ المسألة الصعبة؟»']),
+      line: T(['"Miss, can I do the hard one?"', '«أستاذة، هل آخذ السؤال الصعب؟»']),
       ask: T(['Reveal his three pieces of work side by side and compare them before you extend.', 'اكشفي أعماله الثلاثة جنبًا إلى جنب وقارنيها قبل أن تُثري.']),
       investigate: {
         clues: [
-          clue('answer', ['Answer', 'الإجابة'], ['Today\'s first question.', 'السؤال الأول اليوم.']),
+          clue('answer', ['Prediction', 'التوقّع'], ['Today\'s first question.', 'السؤال الأول اليوم.']),
           clue('explain', ['Explanation', 'الشرح'], ['"Talk me through it."', '«اشرح لي.»']),
-          clue('transfer', ['New context', 'سياق جديد'], ['A bulk-pack question he hasn\'t seen.', 'سؤال عن عبوة كبيرة لم يره من قبل.']),
+          clue('transfer', ['New situation', 'موقف جديد'], ['A fizzy tablet in an open cup, which he hasn\'t seen before.', 'قرص فوّار في كوب مفتوح، لم يره من قبل.']),
         ],
         profiles: [
           uprofile('secure', 1, 'u.l3:secure', {
-            answer: ['Right.', 'صحيحة.'],
-            explain: ['"Cost divided by boxes, so I can compare one each."', '«الثمن على عدد العلب، حتى أقارن سعر الواحدة.»'],
-            transfer: ['Right, with the same reasoning.', 'صحيحة، وبالتعليل نفسه.'],
+            answer: ['210 g. Right.', '٢١٠ غ. صحيحة.'],
+            explain: ['"The sugar particles spread between the water particles. Nothing leaves."', '«جزيئات السكر تنتشر بين جزيئات الماء. ولا شيء يخرج.»'],
+            transfer: ['"Lighter: the gas escapes." Right, with the same reasoning.', '«أخفّ: الغاز يخرج.» صحيحة، وبالتعليل نفسه.'],
           }, 'u.ahmed:secure'),
           uprofile('fragile', 1, 'u.l3:fragile', {
-            answer: ['Right.', 'صحيحة.'],
-            explain: ['"Big divided by small."', '«الكبير على الصغير.»'],
-            transfer: ['Wrong: his rule flips the division.', 'خاطئة: قاعدته تقلب القسمة.'],
+            answer: ['210 g. Right.', '٢١٠ غ. صحيحة.'],
+            explain: ['"Mass always stays the same."', '«الكتلة تبقى ثابتة دائمًا.»'],
+            transfer: ['"Same mass." Wrong: his rule ignores the gas leaving.', '«الكتلة نفسها.» خاطئة: قاعدته تتجاهل الغاز الخارج.'],
           }, 'u.ahmed:fragile'),
           uprofile('transfer', 1, 'u.l3:transfer', {
-            answer: ['Right.', 'صحيحة.'],
+            answer: ['210 g. Right.', '٢١٠ غ. صحيحة.'],
             explain: ['Clear.', 'واضح.'],
-            transfer: ['Stuck at 7 ÷ 3: dividing into decimals.', 'متوقّف عند ٧ ÷ ٣: القسمة بالكسور العشرية.'],
+            transfer: ['Stuck: "I don\'t know how particles explain bubbles."', 'متوقّف: «لا أعرف كيف تفسّر الجزيئات الفقاعات.»'],
           }, 'u.ahmed:transfer'),
         ],
       },
       choices: [
-        ch(['Assign an open problem: design a sale', 'كلّفيه بمسألة مفتوحة: صمّم عرض تخفيضات'], ['Assign', 'التكليف'], 'l3Open', { ifFlag: 'u.l3:secure' }),
-        ch(['Give him more of the same, harder numbers', 'أعطيه المزيد من الشيء نفسه، بأعداد أصعب'], ['Harder set', 'مجموعة أصعب'], 'l3More', { ifFlag: 'u.l3:secure', minutes: 0 }),
-        ch(['"Explain the bulk pack before we extend"', '«اشرح العبوة الكبيرة قبل أن ننتقل»'], ['See Why', 'اعرف السبب'], 'l3Why', { ifFlag: 'u.l3:fragile' }),
-        ch(['Extend anyway; he\'s quick', 'أثري على أي حال، فهو سريع'], ['Extend', 'إثراء'], 'l3Anyway', { ifFlag: 'u.l3:fragile', minutes: 0 }),
-        ch(['One bridging step, then assign the extension', 'خطوة جسر واحدة، ثم كلّفيه بالإثراء'], ['Assign', 'التكليف'], 'l3Bridge', { ifFlag: 'u.l3:transfer' }),
-        ch(['Extend anyway; he\'ll work it out', 'أثري على أي حال، وسيتدبّر الأمر'], ['Extend', 'إثراء'], 'l3Anyway', { ifFlag: 'u.l3:transfer', minutes: 0 }),
+        uch(['Assign an open problem: design your own mass test', 'كلّفيه بمسألة مفتوحة: صمّم تجربتك الخاصة للكتلة'], ['Assign', 'التكليف'], 'l3Open', { ifFlag: 'u.l3:secure' }),
+        uch(['Give him more of the same, with harder numbers', 'أعطيه المزيد من الشيء نفسه، بأعداد أصعب'], ['Harder set', 'مجموعة أصعب'], 'l3More', { ifFlag: 'u.l3:secure', minutes: 0 }),
+        uch(['"Explain the fizzy tablet before we extend"', '«اشرح القرص الفوّار قبل أن ننتقل»'], ['See Why', 'اعرف السبب'], 'l3Why', { ifFlag: 'u.l3:fragile' }),
+        uch(['Extend anyway; he\'s quick', 'أثري على أي حال، فهو سريع'], ['Extend', 'إثراء'], 'l3Anyway', { ifFlag: 'u.l3:fragile', minutes: 0 }),
+        uch(['One bridging step, then assign the extension', 'خطوة جسر واحدة، ثم كلّفيه بالإثراء'], ['Assign', 'التكليف'], 'l3Bridge', { ifFlag: 'u.l3:transfer' }),
+        uch(['Extend anyway; he\'ll work it out', 'أثري على أي حال، وسيتدبّر الأمر'], ['Extend', 'إثراء'], 'l3Anyway', { ifFlag: 'u.l3:transfer', minutes: 0 }),
       ],
     },
   ],
   outcomes: [
-    uout('l3Open', 'good', ['Deeper, not just further', 'أعمق، لا أبعد فقط'], ['Three offers, one budget, prove which is best. It is harder than anything in the book, and it is his kind of hard.', 'ثلاثة عروض وميزانية واحدة، وأثبت أيها الأفضل. أصعب من أي شيء في الكتاب، وهو نوع الصعوبة الذي يناسبه.'], [fx('ahmed', 1, 1)], { xp: 30, discover: 'assign', setFlag: 'u.stretch', closesNeeds: ['ahmed-evidence'], studentDelta: [{ id: 'ahmed', key: 'readiness', delta: 1 }] }),
-    uout('l3More', 'mixed', ['Faster, not further', 'أسرع، لا أبعد'], ['Ten harder questions, done in record time. He is busy, not stretched.', 'عشرة أسئلة أصعب، أنهاها في وقت قياسي. مشغول، لا متحدٍّ.'], [], { xp: 30 }),
-    uout('l3Why', 'insight', ['The rule meets a bulk pack', 'القاعدة تصطدم بالعبوة الكبيرة'], ['"12 boxes for 6… oh, half a dirham each." The extension can wait a day; his reasoning can\'t.', '«١٢ علبة بـ٦… آه، نصف درهم للعلبة.» الإثراء يمكنه الانتظار يومًا، أما تفكيره فلا.'], [fx('ahmed', 1, 0)], { xp: 30, discover: 'see-why', setFlag: 'u.evidence', closesNeeds: ['ahmed-evidence'] }),
+    uout('l3Open', 'good', ['Deeper, not just further', 'أعمق، لا أبعد فقط'], ['"Does stirring, heating or the kind of sugar change the mass? Design the test, predict, then weigh." Harder than anything in the book, and his kind of hard.', '«هل يغيّر التحريك أو التسخين أو نوع السكر الكتلة؟ صمّم التجربة، وتوقّع، ثم زِن.» أصعب من أي شيء في الكتاب، وهو نوع الصعوبة الذي يناسبه.'], [fx('ahmed', 1, 1)], { xp: 30, discover: 'assign', setFlag: 'u.stretch', closesNeeds: ['ahmed-evidence'], studentDelta: [{ id: 'ahmed', key: 'readiness', delta: 1 }] }),
+    uout('l3More', 'mixed', ['Faster, not further', 'أسرع، لا أبعد'], ['Ten more "what does the scale read?" questions, done in record time. He is busy, not stretched.', 'عشرة أسئلة أخرى من نوع «ماذا يقرأ الميزان؟»، أنهاها في وقت قياسي. مشغول، لا متحدٍّ.'], [], { xp: 30 }),
+    uout('l3Why', 'insight', ['The rule meets the bubbles', 'القاعدة تصطدم بالفقاعات'], ['"The bubbles are gas… and they leave the cup. Oh." The extension can wait a day; his reasoning can\'t.', '«الفقاعات غاز… وتخرج من الكوب. آه.» الإثراء يمكنه الانتظار يومًا، أما تفكيره فلا.'], [fx('ahmed', 1, 0)], { xp: 30, discover: 'see-why', setFlag: 'u.evidence', closesNeeds: ['ahmed-evidence'] }),
     uout('l3Anyway', 'mixed', ['Extension on a crack', 'إثراء فوق شقّ'], ['He starts the extension fast and hits the same wall on step two.', 'يبدأ الإثراء بسرعة ويصطدم بالجدار نفسه عند الخطوة الثانية.'], [fx('ahmed', 0, -1)], { xp: 30, opensNeeds: ['ahmed-evidence'] }),
-    uout('l3Bridge', 'good', ['One step, then up', 'خطوة، ثم إلى الأعلى'], ['7 ÷ 3 as 2.33 on a mini board, then the sale problem. He finishes both.', '٧ ÷ ٣ تساوي ٢٫٣٣ على سبورة صغيرة، ثم مسألة التخفيضات. ويُنهي الاثنتين.'], [fx('ahmed', 1, 1)], { xp: 30, discover: 'assign', setFlag: 'u.stretch', closesNeeds: ['ahmed-evidence'] }),
+    uout('l3Bridge', 'good', ['One step, then up', 'خطوة، ثم إلى الأعلى'], ['A quick drawing of gas particles leaving the cup, then the open test. He finishes both.', 'رسم سريع لجزيئات الغاز وهي تخرج من الكوب، ثم التجربة المفتوحة. ويُنهي الاثنتين.'], [fx('ahmed', 1, 1)], { xp: 30, discover: 'assign', setFlag: 'u.stretch', closesNeeds: ['ahmed-evidence'] }),
   ],
 });
 
@@ -337,7 +339,7 @@ export const L03: UScenario = scenario({
 export const L04: UScenario = scenario({
   code: 'L04', kind: 'scenario', phase: 'launch', cooldown: 3, requires: { unresolved: ['sara-gap'], notVisited: ['L04'] },
   title: T(['Find the Missing Piece', 'ابحثي عن القطعة الناقصة']),
-  takeaway: T(['"I don\'t understand" can mean four different things. Match the evidence to the need before you help.', '«لم أفهم» قد تعني أربعة أشياء مختلفة. طابق الدليل مع الحاجة قبل أن تساعد.']),
+  takeaway: T(['"I don\'t get it" can mean four different things. Match the evidence to the need before you help.', '«لم أفهم» قد تعني أربعة أشياء مختلفة. طابق الدليل مع الحاجة قبل أن تساعد.']),
   discovers: ['need-help', 'see-why'],
   events: [
     {
@@ -346,10 +348,10 @@ export const L04: UScenario = scenario({
       ask: T(['Match each piece of evidence to what it tells you, then decide.', 'طابقي كل دليل مع ما يدلّ عليه، ثم قرّري.']),
       task: {
         cards: [
-          card('e1', ['Evidence', 'دليل'], ['Stops at the first step that needs simplifying.', 'تتوقّف عند أول خطوة تحتاج إلى تبسيط.']),
-          card('e2', ['Evidence', 'دليل'], ['The same wrong pattern, three times: "+2 to both".', 'النمط الخاطئ نفسه ثلاث مرات: «+٢ للطرفين».']),
-          card('e3', ['Evidence', 'دليل'], ['Copied the example neatly; her own attempt is blank.', 'نسخت المثال بترتيب، ومحاولتها فارغة.']),
-          card('e4', ['Evidence', 'دليل'], ['Right, slowly, with a lot of crossing out.', 'صحيحة، ببطء، مع كثير من الشطب.']),
+          card('e1', ['Evidence', 'دليل'], ['Draws water as a solid block, with no particles.', 'ترسم الماء كتلة واحدة، دون جزيئات.']),
+          card('e2', ['Evidence', 'دليل'], ['Writes "the sugar is gone" three times.', 'تكتب «السكر اختفى» ثلاث مرات.']),
+          card('e3', ['Evidence', 'دليل'], ['Copied the explanation neatly; her own diagram is blank.', 'نسخت الشرح بترتيب، ورسمها هي فارغ.']),
+          card('e4', ['Evidence', 'دليل'], ['Right, slowly, with a lot of rubbing out.', 'صحيحة، ببطء، مع كثير من المسح.']),
         ],
         targets: [
           card('t1', ['Interpretation', 'تفسير'], ['A missing prerequisite', 'متطلّب سابق ناقص']),
@@ -358,35 +360,33 @@ export const L04: UScenario = scenario({
           card('t4', ['Interpretation', 'تفسير'], ['Ready for independent practice', 'مستعدة للتدريب المستقل']),
         ],
         answer: { e1: 't1', e2: 't2', e3: 't3', e4: 't4' },
-        note: T(['Where she stops, what she repeats, and what she can do alone each point to a different need.', 'أين تتوقّف، وماذا تكرّر، وماذا تستطيع وحدها: كلٌّ منها يشير إلى حاجة مختلفة.']),
+        note: T(['What she can\'t draw, what she repeats, and what she can do alone each point to a different need.', 'ما لا تستطيع رسمه، وما تكرّره، وما تستطيعه وحدها: كلٌّ منها يشير إلى حاجة مختلفة.']),
       },
       investigate: {
-        clues: [
-          clue('work', ['Her work today', 'عملها اليوم'], ['Which of these does her page show?', 'أيّ هذه تُظهره ورقتها؟']),
-        ],
+        clues: [clue('work', ['Her work today', 'عملها اليوم'], ['Which of these does her page show?', 'أيّ هذه تُظهره ورقتها؟'])],
         profiles: [
-          uprofile('prerequisite', 1, 'u.l4:prerequisite', { work: ['She stops where 6:9 has to become 2:3.', 'تتوقّف حيث يجب أن تصبح ٦:٩ هي ٢:٣.'] }, 'u.sara:prerequisite'),
-          uprofile('misconception', 1, 'u.l4:misconception', { work: ['"6:9 = 8:11", added again.', '«٦:٩ = ٨:١١»، جمعت مرة أخرى.'] }, 'u.sara:misconception'),
-          uprofile('explanation', 1, 'u.l4:explanation', { work: ['Today\'s example copied, her own line blank.', 'مثال اليوم منسوخ، وسطرها فارغ.'] }, 'u.sara:explanation'),
-          uprofile('carried', 1, 'u.l4:carried', { work: ['Yesterday\'s gap is back: she stops where simplifying starts.', 'عادت فجوة الأمس: تتوقّف حيث يبدأ التبسيط.'] }),
+          uprofile('prerequisite', 1, 'u.l4:prerequisite', { work: ['She can\'t show where the sugar goes: her water has no particles.', 'لا تستطيع أن تُظهر أين يذهب السكر: الماء في رسمها بلا جزيئات.'] }, 'u.sara:prerequisite'),
+          uprofile('misconception', 1, 'u.l4:misconception', { work: ['"Sugar + water = water", again.', '«سكر + ماء = ماء»، مرة أخرى.'] }, 'u.sara:misconception'),
+          uprofile('explanation', 1, 'u.l4:explanation', { work: ['Today\'s explanation copied, her own diagram blank.', 'شرح اليوم منسوخ، ورسمها فارغ.'] }, 'u.sara:explanation'),
+          uprofile('carried', 1, 'u.l4:carried', { work: ['Yesterday\'s gap is back: her water is a blue block again.', 'عادت فجوة الأمس: الماء في رسمها كتلة زرقاء من جديد.'] }),
         ],
       },
       choices: [
-        ch(['Guidance on the missing step only', 'توجيه في الخطوة الناقصة فقط'], ['Need Help', 'أحتاج مساعدة'], 'l4Step', { ifFlag: 'u.l4:prerequisite' }),
-        ch(['Start the task; she\'ll pick it up', 'ابدئي المهمة، وستلحق'], ['Continue', 'متابعة'], 'l4Hope', { ifFlag: 'u.l4:prerequisite', minutes: 0 }),
-        ch(['"Why does adding feel right?"', '«لماذا يبدو الجمع صحيحًا؟»'], ['See Why', 'اعرف السبب'], 'l4Why', { ifFlag: 'u.l4:misconception' }),
-        ch(['Give her the rule again', 'أعيدي لها القاعدة'], ['Re-explain', 'إعادة الشرح'], 'l4Hope', { ifFlag: 'u.l4:misconception', minutes: 0 }),
-        ch(['A different representation: a picture table', 'تمثيل مختلف: جدول بالصور'], ['Need Help', 'أحتاج مساعدة'], 'l4Picture', { ifFlag: 'u.l4:explanation' }),
-        ch(['The same explanation, once more', 'الشرح نفسه، مرة أخرى'], ['Re-explain', 'إعادة الشرح'], 'l4Hope', { ifFlag: 'u.l4:explanation', minutes: 0 }),
-        ch(['Guidance on the step she stops at', 'توجيه في الخطوة التي تتوقّف عندها'], ['Need Help', 'أحتاج مساعدة'], 'l4Step', { ifFlag: 'u.l4:carried' }),
-        ch(['Let her keep trying alone', 'دعيها تحاول وحدها'], ['Continue', 'متابعة'], 'l4Hope', { ifFlag: 'u.l4:carried', minutes: 0 }),
+        uch(['Guidance on the missing step only', 'توجيه في الخطوة الناقصة فقط'], ['Need Help', 'أحتاج مساعدة'], 'l4Step', { ifFlag: 'u.l4:prerequisite' }),
+        uch(['Start the task; she\'ll pick it up', 'ابدئي المهمة، وستلحق'], ['Continue', 'متابعة'], 'l4Hope', { ifFlag: 'u.l4:prerequisite', minutes: 0 }),
+        uch(['"Why does it feel like the sugar is gone?"', '«لماذا يبدو أن السكر اختفى؟»'], ['See Why', 'اعرف السبب'], 'l4Why', { ifFlag: 'u.l4:misconception' }),
+        uch(['Tell her again that it\'s still there', 'أخبريها مرة أخرى أنه ما زال موجودًا'], ['Re-explain', 'إعادة الشرح'], 'l4Hope', { ifFlag: 'u.l4:misconception', minutes: 0 }),
+        uch(['A different model: marbles and rice', 'نموذج مختلف: الكرات والأرز'], ['Need Help', 'أحتاج مساعدة'], 'l4Picture', { ifFlag: 'u.l4:explanation' }),
+        uch(['The same explanation, once more', 'الشرح نفسه، مرة أخرى'], ['Re-explain', 'إعادة الشرح'], 'l4Hope', { ifFlag: 'u.l4:explanation', minutes: 0 }),
+        uch(['Guidance on the step she stops at', 'توجيه في الخطوة التي تتوقّف عندها'], ['Need Help', 'أحتاج مساعدة'], 'l4Step', { ifFlag: 'u.l4:carried' }),
+        uch(['Let her keep trying alone', 'دعيها تحاول وحدها'], ['Continue', 'متابعة'], 'l4Hope', { ifFlag: 'u.l4:carried', minutes: 0 }),
       ],
     },
   ],
   outcomes: [
-    uout('l4Step', 'good', ['One step, named', 'خطوة واحدة، بالاسم'], ['"Divide both by the same number." Just that. She does the rest of question 2 herself.', '«اقسمي الطرفين على العدد نفسه.» هذا فقط. وتُكمل بقية السؤال الثاني بنفسها.'], [fx('sara', 1, 1)], { xp: 30, discover: 'need-help', setFlag: 'u.saraDiagnosed' }),
-    uout('l4Why', 'insight', ['"It feels fair"', '«يبدو عادلًا»'], ['"Adding the same keeps it fair." Now you know the idea to replace, not just the answer to fix.', '«إضافة العدد نفسه تُبقيها عادلة.» الآن تعرفين الفكرة التي يجب تغييرها، لا الإجابة فقط.'], [fx('sara', 1, 0)], { xp: 30, discover: 'see-why', setFlag: 'u.saraDiagnosed' }),
-    uout('l4Picture', 'good', ['Pictures, then numbers', 'الصور، ثم الأعداد'], ['Two juice boxes, three biscuits, drawn twice. "So it\'s groups!" A different explanation, and it lands.', 'علبتا عصير وثلاث قطع بسكويت، مرسومة مرتين. «إذن هي مجموعات!» شرح مختلف، ووصل.'], [fx('sara', 1, 1)], { xp: 30, discover: 'need-help', setFlag: 'u.saraDiagnosed' }),
+    uout('l4Step', 'good', ['One step, named', 'خطوة واحدة، بالاسم'], ['"Draw the water as particles first." Just that. She adds the sugar particles between them herself.', '«ارسمي الماء جزيئات أولًا.» هذا فقط. وتضيف جزيئات السكر بينها بنفسها.'], [fx('sara', 1, 1)], { xp: 30, discover: 'need-help', setFlag: 'u.saraDiagnosed' }),
+    uout('l4Why', 'insight', ['"I can\'t see it"', '«لا أراه»'], ['"If I can\'t see it, it isn\'t there." Now you know the idea to replace, not just the answer to fix. Taste and the scale will both argue with it.', '«إذا لم أره، فهو غير موجود.» الآن تعرفين الفكرة التي يجب تغييرها، لا الإجابة فقط. والطعم والميزان سيجادلانها معًا.'], [fx('sara', 1, 0)], { xp: 30, discover: 'see-why', setFlag: 'u.saraDiagnosed' }),
+    uout('l4Picture', 'good', ['Marbles, then particles', 'الكرات، ثم الجزيئات'], ['Rice poured into a jar of marbles disappears into the gaps, and the jar gets heavier. "So it\'s hiding, not gone!" A different explanation, and it lands.', 'الأرز المصبوب في برطمان الكرات يختفي في الفراغات، والبرطمان يصبح أثقل. «إذن هو مختبئ، لا مختفٍ!» شرح مختلف، ووصل.'], [fx('sara', 1, 1)], { xp: 30, discover: 'need-help', setFlag: 'u.saraDiagnosed' }),
     uout('l4Hope', 'mixed', ['Hoping it clicks', 'على أمل أن تفهم'], ['She tries again, the same way. The need is still there; you know a little more about it.', 'تحاول مرة أخرى، بالطريقة نفسها. الحاجة ما زالت قائمة، لكنكِ تعرفين عنها أكثر قليلًا.'], [], { xp: 30 }),
   ],
 });
@@ -404,10 +404,10 @@ export const L05: UScenario = scenario({
       ask: T(['Sort each opening activity by its purpose, then choose.', 'صنّفي كل نشاط افتتاحي حسب غرضه، ثم اختاري.']),
       task: {
         cards: [
-          card('a1', ['Activity', 'نشاط'], ['Three warm-up questions on yesterday', 'ثلاثة أسئلة تمهيدية عن درس الأمس']),
-          card('a2', ['Activity', 'نشاط'], ['"Where have you seen rates?"', '«أين رأيتم المعدّلات؟»']),
-          card('a3', ['Activity', 'نشاط'], ['A puzzling price tag: which is the better deal?', 'بطاقة سعر محيّرة: أي عرض أوفر؟']),
-          card('a4', ['Activity', 'نشاط'], ['An open problem for students who are ready', 'مسألة مفتوحة للمستعدين']),
+          card('a1', ['Activity', 'نشاط'], ['Three warm-up questions on yesterday\'s particle model', 'ثلاثة أسئلة تمهيدية عن نموذج الجزيئات من الأمس']),
+          card('a2', ['Activity', 'نشاط'], ['"Where have you seen something dissolve?"', '«أين رأيتم شيئًا يذوب؟»']),
+          card('a3', ['Activity', 'نشاط'], ['A puzzling demo: the sugar vanishes. Where did it go?', 'عرض محيّر: السكر يختفي. أين ذهب؟']),
+          card('a4', ['Activity', 'نشاط'], ['Design your own mass test, for students who are ready', 'صمّم تجربتك الخاصة للكتلة، للمستعدين']),
         ],
         targets: [
           card('p1', ['Purpose', 'الغرض'], ['Check readiness', 'التحقّق من الاستعداد']),
@@ -419,16 +419,16 @@ export const L05: UScenario = scenario({
         note: T(['The same five minutes can check, activate, spark or stretch. Today\'s evidence decides which you need, and it may differ by student.', 'الدقائق الخمس نفسها يمكن أن تتحقّق أو تنشّط أو تثير أو تُثري. وأدلّة اليوم تحدّد ما تحتاجينه، وقد يختلف من طالب لآخر.']),
       },
       choices: [
-        ch(['Assign different starts to different students', 'كلّفي كل طالب ببداية مختلفة'], ['Assign', 'التكليف'], 'l5Different'),
-        ch(['One warm-up for everyone', 'تمهيد واحد للجميع'], ['One start', 'بداية واحدة'], 'l5One', { minutes: 0 }),
-        ch(['The fun one, for energy', 'النشاط الممتع، للطاقة'], ['Energy', 'طاقة'], 'l5Fun', { minutes: 0 }),
+        uch(['Assign different starts to different students', 'كلّفي كل طالب ببداية مختلفة'], ['Assign', 'التكليف'], 'l5Different'),
+        uch(['One warm-up for everyone', 'تمهيد واحد للجميع'], ['One start', 'بداية واحدة'], 'l5One', { minutes: 0 }),
+        uch(['The fun one, for energy', 'النشاط الممتع، للطاقة'], ['Energy', 'طاقة'], 'l5Fun', { minutes: 0 }),
       ],
     },
   ],
   outcomes: [
-    uout('l5Different', 'good', ['Three starts, one lesson', 'ثلاث بدايات، ودرس واحد'], ['The warm-up for those who need a check, the price tag for most, the open problem for the ready. Everyone starts where they are.', 'التمهيد لمن يحتاج إلى تحقّق، وبطاقة السعر لمعظم الصف، والمسألة المفتوحة للمستعدين. ويبدأ كلٌّ من حيث هو.'], [fx('ahmed', 0, 1), fx('sara', 0, 1)], { xp: 30, discover: 'assign', setFlag: 'u.differentiated' }),
+    uout('l5Different', 'good', ['Three starts, one lesson', 'ثلاث بدايات، ودرس واحد'], ['The particle warm-up for those who need a check, the vanishing-sugar demo for most, the open test for the ready. Everyone starts where they are.', 'التمهيد عن الجزيئات لمن يحتاج إلى تحقّق، وعرض السكر المختفي لمعظم الصف، والتجربة المفتوحة للمستعدين. ويبدأ كلٌّ من حيث هو.'], [fx('ahmed', 0, 1), fx('sara', 0, 1)], { xp: 30, discover: 'assign', setFlag: 'u.differentiated' }),
     uout('l5One', 'mixed', ['Fair, and the same for all', 'عادل، ومتشابه للجميع'], ['Everyone does the warm-up. Ahmed finishes in a minute; Sara needs ten.', 'الجميع يحلّ التمهيد. أحمد ينهيه في دقيقة، وسارة تحتاج إلى عشر.'], [], { xp: 30 }),
-    uout('l5Fun', 'mixed', ['Energy, without a purpose', 'طاقة، دون غرض'], ['The room wakes up. Nobody is closer to unit rates.', 'يستيقظ الصف. لكن لا أحد اقترب من معدّل الوحدة.'], [fx('omar', 0, 1)], { xp: 30 }),
+    uout('l5Fun', 'mixed', ['Energy, without a purpose', 'طاقة، دون غرض'], ['The room wakes up. Nobody is closer to the particle model.', 'يستيقظ الصف. لكن لا أحد اقترب من نموذج الجزيئات.'], [fx('omar', 0, 1)], { xp: 30 }),
   ],
 });
 

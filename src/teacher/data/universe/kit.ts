@@ -95,8 +95,25 @@ export interface UCondition extends UniverseCondition {
   /** At least one of these needs is open. */
   anyUnresolved?: string[];
 }
-export interface UEnding extends Omit<UniverseEnding, 'when'> {
+/** Storyboard production notes (docs/design/storyboards): not player-facing, English only. */
+export interface ShotNotes {
+  seconds?: number;
+  shot?: string;
+  action?: string;
+  motion?: string;
+  audio?: string;
+}
+export interface UEnding extends Omit<UniverseEnding, 'when'>, ShotNotes {
   when: UCondition;
+}
+/** Opening shot. `speaker` names a non-student voice (Ms. Mariam, thinking). */
+export interface UOpening extends ShotNotes {
+  id: string;
+  picture: string;
+  narration?: Text;
+  who?: string;
+  speaker?: Text;
+  line?: Text;
 }
 export interface UArcStep {
   pool: Universe['arc'][number]['pool'];
@@ -104,6 +121,8 @@ export interface UArcStep {
   draws: number;
   /** The phase ends early once one of these is played (reconvergence). */
   endsOn?: string[];
+  /** Always played last in this phase: if the phase ends without it, it plays then. */
+  final?: string;
 }
 
 /* ---------------- the one classroom ---------------- */
@@ -111,18 +130,18 @@ export interface UArcStep {
 export const SCENE = 'teacher/scenes/classroom.jpg';
 export const NEEDS = ['ahmed-evidence', 'sara-gap', 'omar-voice', 'class-mis'] as const;
 
-const homeAhmed = T(['His older brother is in Grade 9 and often shows him next year\'s maths at home.', 'أخوه الأكبر في الصف التاسع، وكثيرًا ما يريه رياضيات السنوات القادمة في البيت.']);
+const homeAhmed = T(['His older brother is in Grade 9 and often shows him his science experiments at home.', 'أخوه الأكبر في الصف التاسع، وكثيرًا ما يريه تجاربه العلمية في البيت.']);
 const homeSara = T(['She looks after her younger brothers after school most days, so homework is done late.', 'تعتني بإخوتها الصغار بعد المدرسة معظم الأيام، فتحلّ واجباتها في وقت متأخر.']);
 const homeOmar = T(['His dad works night shifts, so mornings at home are rushed.', 'والده يعمل في نوبات ليلية، فالصباح في البيت مستعجل.']);
 
 export const STUDENTS: Student[] = [
-  { id: 'ahmed', name: T(['Ahmed', 'أحمد']), x: 64, y: 50, understanding: 2, engagement: 2, idle: T(['Ahmed has already opened today\'s lesson.', 'فتح أحمد درس اليوم بالفعل.']), homeNote: homeAhmed },
+  { id: 'ahmed', name: T(['Ahmed', 'أحمد']), x: 64, y: 50, understanding: 2, engagement: 2, idle: T(['Ahmed already has his notebook out.', 'أخرج أحمد دفتره بالفعل.']), homeNote: homeAhmed },
   { id: 'sara', name: T(['Sara', 'سارة']), x: 34, y: 58, understanding: 1, engagement: 2, idle: T(['Sara is flicking back through yesterday\'s pages.', 'سارة تقلّب صفحات درس الأمس.']), homeNote: homeSara },
   { id: 'omar', name: T(['Omar', 'عمر']), x: 18, y: 44, understanding: 1, engagement: 1, idle: T(['Omar is sitting quietly by the window.', 'عمر جالس بهدوء قرب النافذة.']), homeNote: homeOmar },
 ];
 
 export const OBJECTS: SceneObject[] = [
-  { id: 'board', label: T(['Interactive board', 'السبورة التفاعلية']), icon: '▭', x: 50, y: 16, idle: T(['Today: unit rates. "Find the better deal."', 'اليوم: معدّل الوحدة. «جِد العرض الأوفر.»']) },
+  { id: 'board', label: T(['Interactive board', 'السبورة التفاعلية']), icon: '▭', x: 50, y: 16, idle: T(['A beaker of water on a scale, and a spoonful of sugar.', 'كأس ماء على ميزان، وملعقة سكر.']) },
   { id: 'laptop', label: T(['Alef laptop', 'حاسوب «ألف»']), icon: '▣', x: 82, y: 64, idle: T(['Your lesson plan for today is open.', 'خطة درس اليوم مفتوحة.']) },
   { id: 'bookshelf', label: T(['Bookshelf', 'رفّ الكتب']), icon: '▥', x: 10, y: 30, idle: T(['Old textbooks, a globe, and something tucked behind the atlas.', 'كتب قديمة، وكرة أرضية، وشيء مخبّأ خلف الأطلس.']) },
 ];
@@ -157,9 +176,9 @@ export const uprofile = (id: string, weight: number, setFlag: string, clues: Rec
 });
 
 const META: Record<Scenario['phase'], Pair> = {
-  launch: ['Launch · Grade 7 · Math', 'الافتتاح · الصف السابع · الرياضيات'],
-  facilitate: ['Facilitate & Synthesise · Grade 7 · Math', 'التيسير والتوليف · الصف السابع · الرياضيات'],
-  extend: ['Extend & Assess · Grade 7 · Math', 'الإثراء والتقييم · الصف السابع · الرياضيات'],
+  launch: ['Launch · Grade 7 · Science', 'الافتتاح · الصف السابع · العلوم'],
+  facilitate: ['Facilitate & Synthesise · Grade 7 · Science', 'التيسير والتوليف · الصف السابع · العلوم'],
+  extend: ['Extend & Assess · Grade 7 · Science', 'الإثراء والتقييم · الصف السابع · العلوم'],
 };
 
 /** Scenario with the shared classroom filled in. */
