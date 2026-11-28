@@ -1,0 +1,97 @@
+Opening cinematic storyboard
+Every Classroom Has a Story · لكل صفّ حكاية
+Opening cinematic
+Five beats take the teacher from an empty classroom to her first decision. The last frame hands over to L01 without a cut.
+Built for Telegram on a phone, held upright.
+Skip is on every frame; subtitles are always on.
+Sound is optional: nothing depends on audio.
+Reduced motion turns every beat into a still with a fade.
+No words drawn into the art, so both languages stay live.
+0:00
+Runtime 40 seconds
+0:40
+OPEN-01 · 8s
+OPEN-02 · 9s
+OPEN-03 · 10s
+OPEN-04 · 8s
+OPEN-05 · 5s
+OPEN-01
+Before the bell
+0:00–0:08
+Skip
+Narrator
+Seven forty. The corridor is still quiet. Ms. Mariam has taught this class for six weeks, and she still learns something new about them every day.
+Shot
+Wide, establishing. Empty desks in morning light.
+Action
+Ms. Mariam switches on the board: a beaker of water on a scale, a spoonful of sugar.
+Motion
+Slow 5% push-in. Reduced motion: still frame, fade in.
+Audio
+Room tone, a distant corridor, soft music begins.
+الراوي: «السابعة وأربعون دقيقة. الممرّ ما زال هادئًا. تُدرّس الأستاذة مريم هذا الصف منذ ستة أسابيع، وما زالت تكتشف في طلابها شيئًا جديدًا كل يوم.»
+OPEN-02
+They arrive
+0:08–0:17
+Skip
+Narrator
+Students arrive. Ahmed walks in already pulling out his notebook. Sara stops at the door and checks yesterday’s worksheet. Omar comes in last, looking back toward the corridor.
+Shot
+Wide. Three 3-second character beats, told through body language.
+Action
+Ahmed: notebook out. Sara: rereads her worksheet. Omar: looks back at the corridor.
+Motion
+Each student gets a soft highlight in turn. Reduced motion: three stills.
+Audio
+Footsteps, chairs, chatter rising.
+الراوي: «يدخل الطلاب. يدخل أحمد وهو يُخرج دفتره. تتوقّف سارة عند الباب وتتفقّد ورقة الأمس. ويدخل عمر أخيرًا، ونظره ما زال نحو الممرّ.»
+OPEN-03
+Three voices
+0:17–0:27
+Skip
+Ahmed
+“Miss, I already know this. Can I do something else?”
+Sara
+“Miss… I still don’t really get yesterday’s lesson.”
+Omar
+“What are we doing today?”
+Shot
+Medium. All three seated, speaking over each other.
+Action
+Lines appear one at a time; a ring marks who is speaking.
+Motion
+Bubbles pop in. Reduced motion: rings only, no pop.
+Audio
+Overlapping voices. Every line is subtitled, so sound is never needed.
+أحمد: «أستاذة، أنا أعرف هذا الدرس. ممكن أعمل شيئًا آخر؟» · سارة: «أستاذة… ما زلت لم أفهم درس أمس جيدًا.» · عمر: «ماذا سنفعل اليوم؟»
+OPEN-04
+Where do I start?
+0:27–0:35
+Skip
+Ms. Mariam
+(thinking) “Five minutes before we begin. Where should I start?”
+Shot
+Close-up on Ms. Mariam.
+Action
+She looks across the room. A thought bubble forms.
+Motion
+Slow push-in to 135%. Reduced motion: cut to the close-up.
+Audio
+Classroom noise softens to near silence.
+الأستاذة مريم (تُفكّر): «خمس دقائق قبل أن نبدأ. من أين أبدأ؟»
+OPEN-05
+Your turn
+0:35–0:40
+Skip
+Prompt
+Tap each student to look closer.
+Shot
+Wide. The camera settles into the playable classroom.
+Action
+Ahmed, Sara and Omar each pulse once. No cut: the scene becomes L01.
+Motion
+One pulse per student. Reduced motion: static rings.
+Audio
+Music resolves; a soft chime as the rings appear.
+تلميح على الشاشة: «اضغطي على كل طالب لتنظري عن قرب.»
+Sample lesson: Grade 7 science, dissolving and the particle model. Characters and art are placeholders for art production; frames show the 2:1 scene area at the top of a phone screen in Telegram, with the subtitle tray below it.

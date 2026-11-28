@@ -1,0 +1,77 @@
+Ending cinematics storyboard
+Every Classroom Has a Story · لكل صفّ حكاية
+Ending cinematics
+One ending plays after Tomorrow’s Plan. The game checks them in this order and plays the first that applies. None of them is a loss.
+Order of checks: END-B, END-D, END-C, then END-A.
+Each runs 6 to 8 seconds, then an end card.
+End card: ending name, what carries forward, XP, tools discovered.
+Buttons on the end card: Play a new session, Replay this session.
+END-B
+The Unfinished Puzzle
+7 s
+Skip
+Narrator
+Not every piece fell into place today. A student still needs something you haven’t given them yet. Tomorrow starts there.
+Plays
+First check: an open need was left out of tomorrow’s plan.
+Shot
+Close-up on the planner. Ms. Mariam pins a red-edged card.
+Motion
+The card slides in and settles. Reduced motion: still.
+Audio
+A gentle, unresolved chord.
+End card
+Follow-up mission: next session opens on the open need. All progress and XP kept.
+الراوي: «لم تكتمل كل القطع اليوم. ما زال أحد الطلاب يحتاج شيئًا لم تقدّميه له بعد، ومن هنا يبدأ الغد.»
+END-D
+Evidence to Action
+8 s
+Skip
+Narrator
+You didn’t just collect evidence today. You used it. Tomorrow’s lesson is already different because of what you saw.
+Plays
+Second check: tomorrow’s plan used today’s evidence.
+Shot
+Wide, the next morning. The board shows the weighing test: before and after, same mass.
+Action
+Students start different activities: Ahmed on a Pathways extension, Sara working alone, a small group at the front.
+Audio
+Bright, warm resolve.
+End card
+Tomorrow’s plan is applied when the next session opens.
+الراوي: «لم تجمعي الدليل اليوم فحسب، بل استخدمتِه. درس الغد أصبح مختلفًا بالفعل بسبب ما رأيتِه.»
+END-C
+An Unexpected Opportunity
+7 s
+Skip
+Narrator
+The best explanation today didn’t come from you. You made room for it, and a student learned from another student.
+Plays
+Third check: a student helped another student learn.
+Shot
+Medium two-shot. Ahmed points at the beaker; Sara follows.
+Motion
+Slow drift toward the pair. Reduced motion: still.
+Audio
+Light, curious music.
+End card
+The helper keeps the confidence they gained.
+الراوي: «أفضل شرح اليوم لم يأتِ منكِ. أنتِ فتحتِ له المجال، فتعلّم طالب من زميله.»
+END-A
+Purposeful Launch
+6 s
+Skip
+Narrator
+Every student started today knowing what the lesson was for, and you knew what each of them needed. That’s a strong place to build from.
+Plays
+When none of the other checks apply.
+Shot
+Wide pull-back. The class settled and working; Ms. Mariam walks between the desks.
+Motion
+Slow pull-back. Reduced motion: still.
+Audio
+Calm resolve.
+End card
+Student states carry over; next session opens with one new variant.
+الراوي: «بدأ كل طالب يومه وهو يعرف هدف الدرس، وكنتِ تعرفين ما يحتاجه كل واحد منهم. هذه أرض صلبة للبناء عليها.»
+Sample lesson: Grade 7 science, dissolving and the particle model. Characters and art are placeholders for art production; frames show the 2:1 scene area at the top of a phone screen in Telegram, with the subtitle tray below it.
