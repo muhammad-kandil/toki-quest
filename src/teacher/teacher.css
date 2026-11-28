@@ -36,7 +36,10 @@ textarea.ts-input { min-height: 84px; resize: vertical; }
 .ts-list li { margin-bottom: 4px; }
 .ts-colleague { margin: 0; padding: 8px 12px; border-radius: var(--t-r-sm); background: var(--t-panel-2); font-size: var(--t-fs-sm); font-style: italic; }
 .ts-chev { display: inline-block; font-family: var(--t-display); font-size: 26px; line-height: 1; }
-[dir='rtl'] .ts-chev { -webkit-transform: scaleX(-1); transform: scaleX(-1); }
+/* Chevrons are SVG (text glyphs get Bidi-mirrored unpredictably); RTL flips them once, here. */
+.ts-chev svg { display: block; width: 0.8em; height: 0.8em; }
+[dir='rtl'] .ts-chev, [dir='rtl'] .ts-cine__next svg { -webkit-transform: scaleX(-1); transform: scaleX(-1); }
+.ts-cine__next svg { display: block; width: 18px; height: 18px; margin: 13px auto; }
 
 /* Toast container */
 .ts-toast-wrap { position: fixed; left: 0; right: 0; bottom: 0; height: 0; z-index: var(--t-z-toast); }
@@ -75,6 +78,9 @@ textarea.ts-input { min-height: 84px; resize: vertical; }
 }
 .ts-sub__title { -webkit-box-flex: 1; -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; margin: 0 12px; font-size: var(--t-fs-xl); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ts-sub__right { -webkit-flex-shrink: 0; flex-shrink: 0; }
+/* the back button never shrinks under the title, with a clear gap */
+.ts-sub > .ts-back { -webkit-flex-shrink: 0; flex-shrink: 0; }
+.ts-sub > .ts-sub__title { margin: 0 12px; padding: 0; }
 .ts-body { padding: 16px var(--t-gutter) 0; }
 .ts-screen > .t-card, .ts-community > section { margin: 16px var(--t-gutter) 0; }
 
@@ -465,7 +471,8 @@ textarea.ts-input { min-height: 84px; resize: vertical; }
 /* Cinematics (components/Cinematic.tsx)                                */
 /* ------------------------------------------------------------------ */
 .ts-cine { min-height: 100vh; background: var(--t-indigo-deep); color: var(--t-on-dark); padding-top: var(--t-safe-top, 0); }
-.ts-cine__timeline { display: -webkit-box; display: -webkit-flex; display: flex; margin: 0; padding: 10px var(--t-gutter) 8px; list-style: none; }
+.ts-cine__top { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; padding: 8px var(--t-gutter); }
+.ts-cine__timeline { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-flex: 1; -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; list-style: none; }
 .ts-cine__timeline li { position: relative; min-width: 0; height: 22px; margin: 0 2px; border-radius: 6px; overflow: hidden; background: rgba(255, 255, 255, 0.14); }
 .ts-cine__fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--t-teal); opacity: 0.85; }
 [dir='rtl'] .ts-cine__fill { left: auto; right: 0; }
@@ -479,8 +486,8 @@ textarea.ts-input { min-height: 84px; resize: vertical; }
 .ts-cine__shot { position: absolute; left: 0; top: 0; width: 100%; height: 100%; -webkit-animation: ts-cls-fade 0.6s ease-out both; animation: ts-cls-fade 0.6s ease-out both; }
 .teacher-app.ts-reduce-motion .ts-cine .ts-cine__shot { -webkit-animation-duration: 0.6s !important; animation-duration: 0.6s !important; }
 .is-still .ts-cls__bubble { display: none; }
-.ts-cine__skip { position: absolute; z-index: 3; top: 8px; right: 8px; min-width: 64px; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--t-r-pill); background: rgba(35, 27, 69, 0.78); color: #ffffff; font-family: var(--t-body); font-size: var(--t-fs-sm); font-weight: var(--t-fw-strong); cursor: pointer; }
-[dir='rtl'] .ts-cine__skip { right: auto; left: 8px; }
+.ts-cine__skip { -webkit-flex-shrink: 0; flex-shrink: 0; margin-left: 10px; min-width: 64px; min-height: 44px; padding: 0 14px; border-radius: var(--t-r-pill); background: rgba(255, 255, 255, 0.16); border: 1.5px solid rgba(255, 255, 255, 0.55); color: #ffffff; font-family: var(--t-body); font-size: var(--t-fs-sm); font-weight: var(--t-fw-strong); cursor: pointer; }
+[dir='rtl'] .ts-cine__skip { margin-left: 0; margin-right: 10px; }
 .ts-cine__tray { position: relative; min-height: 132px; margin: 12px var(--t-gutter) 0; padding: 14px 56px 14px 16px; border-radius: var(--t-r-md); background: #1c1433; font-size: var(--t-fs-base); line-height: 1.45; }
 [dir='rtl'] .ts-cine__tray { padding: 14px 16px 14px 56px; }
 .ts-cine__line { margin: 0 0 6px; color: var(--t-on-dark-muted); }
@@ -489,7 +496,7 @@ textarea.ts-input { min-height: 84px; resize: vertical; }
 .ts-cine__note { font-style: normal; color: var(--t-on-dark-muted); }
 .ts-cine__eyebrow { display: block; margin-bottom: 6px; color: var(--t-orange); }
 .ts-cine__next { position: absolute; top: 10px; right: 8px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.12); color: #ffffff; font-size: 24px; line-height: 44px; cursor: pointer; }
-[dir='rtl'] .ts-cine__next { right: auto; left: 8px; -webkit-transform: scaleX(-1); transform: scaleX(-1); }
+[dir='rtl'] .ts-cine__next { right: auto; left: 8px; }
 /* scenario scenes on the 2:1 classroom (universe mode) */
 .ts-adv.is-universe .ts-scene { padding-top: 50%; background: #efe9f7; }
 .ts-adv.is-universe .ts-dock { margin-top: 0; }
@@ -557,3 +564,13 @@ textarea.ts-input { min-height: 84px; resize: vertical; }
 .teacher-app { --t-primary: #4b2a8c; --t-primary-deep: #3b2070; --t-primary-ink: #ffffff; }
 .ts-start .t-btn.ts-start__continue { background: var(--t-primary); background-image: none; box-shadow: 0 3px 0 var(--t-primary-deep); color: var(--t-primary-ink); font-family: var(--t-body); font-weight: var(--t-fw-heavy); }
 .ts-start .t-btn.ts-start__new { border: 1.5px solid var(--t-primary); color: var(--t-primary); background: transparent; background-image: none; box-shadow: none; font-family: var(--t-body); font-weight: var(--t-fw-heavy); }
+
+/* Evidence / clue cards grow to fit their text (never clip): no fixed-height 3D flip inside .ts-clues */
+.ts-clues > .t-clue { height: auto; min-height: var(--t-clue-h); }
+.ts-clues .t-clue__inner { position: relative; left: auto; top: auto; right: auto; bottom: auto; min-height: var(--t-clue-h); -webkit-transform: none !important; transform: none !important; }
+.ts-clues .t-clue__back, .ts-clues .t-clue__face { position: relative; left: auto; top: auto; right: auto; bottom: auto; display: block; min-height: var(--t-clue-h); overflow: visible; -webkit-backface-visibility: visible; backface-visibility: visible; }
+.ts-clues .t-clue__face { -webkit-transform: none; transform: none; }
+.ts-clues .t-clue.is-open .t-clue__back, .ts-clues .t-clue:not(.is-open) .t-clue__face { display: none; }
+.ts-clues .t-clue.is-open .t-clue__face { -webkit-animation: ts-cls-pop 0.3s ease-out both; animation: ts-cls-pop 0.3s ease-out both; }
+.ts-clues .t-clue__text, .ts-clues .t-clue__hint { overflow-wrap: break-word; word-wrap: break-word; }
+.ts-adv.is-universe .t-hot:not(.t-hot--object) .t-hot__ring { background: rgba(255, 255, 255, 0.85); color: var(--t-indigo); }

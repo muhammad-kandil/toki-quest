@@ -63,13 +63,19 @@ async function waitUp() {
 
 const shotTypes = new Set();
 let failures = 0;
+/** Elements whose content is cut off (scrollHeight beyond the box). */
+const clipped = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter((e) => e.offsetParent && e.scrollHeight > e.clientHeight + 1).length);
+const once = new Set();
 const check = (ok, msg) => { if (!ok) { failures++; console.error('  FAIL ' + msg); } else console.log('  ok   ' + msg); };
 const count = (page, sel) => page.locator(sel).count();
 
 /** Complete whatever interaction the open event has (uses data-* test hooks). */
 async function solve(page, seen) {
   // investigate: clue cards
+  const hadClues = await count(page, '.ts-clues .t-clue');
+  if (hadClues && !once.has('clue-closed')) { once.add('clue-closed'); check(await clipped(page, '.ts-clues .t-clue, .ts-clues .t-clue__back') === 0, 'clue cards (closed) show all their text'); }
   while (await count(page, '.t-clue:not(.is-open)')) { await page.locator('.t-clue:not(.is-open)').first().click(); await page.waitForTimeout(80); seen.add('investigate'); }
+  if (hadClues && !once.has('clue-open')) { once.add('clue-open'); await page.waitForTimeout(350); check(await clipped(page, '.ts-clues .t-clue, .ts-clues .t-clue__face') === 0, 'evidence cards (open) show all their text'); }
   // compare
   for (let i = 0; i < 6 && await count(page, '[data-compare]:not(.is-open)'); i++) { await page.locator('[data-compare]:not(.is-open)').first().click(); seen.add('compare'); }
   // hint
@@ -187,6 +193,8 @@ async function closeSession(page, { skip = true, shotName } = {}) {
   check(await count(page, '.ts-endcard .ts-end__new') === 1 && await count(page, '.ts-endcard .ts-end__replay') === 1, 'end card: Play a new session / Replay this session');
   check(await count(page, '.ts-endcard .ts-endcard__carries') === 1 && await count(page, '.ts-endcard .t-xp') === 1 && await count(page, '.ts-endcard__tools') === 1, 'end card: what carries forward, XP, tools discovered');
   await page.waitForSelector('.ts-closing__actions');
+  const xpText = await page.locator('.ts-endcard .t-xp').innerText();
+  check(/\+[1-9]\d*/.test(xpText.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))), `end card XP for the session: ${xpText}`);
   if (played === 'END-D' && eligible.split(',').includes('END-C')) {
     check(await count(page, '.ts-endcard__also[data-also="END-C"]') === 1, 'END-C offered after END-D (peer help held)');
     await page.click('.ts-end__also');
@@ -239,6 +247,8 @@ async function run(lang) {
   await page.waitForTimeout(300);
   check(await count(page, '.t-pin') === 5, 'campus: classroom, staff room, library, community, shop');
   check(await count(page, '.ts-energy, .t-meter--pips') === 0, 'no energy system');
+  const classLine = await page.locator('.ts-teacher__meta').first().innerText();
+  check(/Science|العلوم/.test(classLine) && !/Math|رياضيات/.test(classLine), `campus class line from content: ${classLine}`);
   await shot('01-campus');
 
   // Accessibility settings
@@ -271,6 +281,8 @@ async function run(lang) {
   check(await count(page, '.ts-cine__stage') === 1 && await count(page, '.ts-cine__line') >= 1, 'opening: 2:1 scene + subtitle tray');
   const box = await page.locator('.ts-cine__stage').boundingBox();
   check(Math.abs(box.width / box.height - 2) < 0.05, `opening scene is 2:1 (${Math.round(box.width)}×${Math.round(box.height)})`);
+  const skipBox = await page.locator('.ts-cine__skip').boundingBox();
+  check(skipBox.y + skipBox.height <= box.y + 0.5 && skipBox.height >= 44, 'Skip sits in the top bar, never over the art (≥44 px)');
   if (lang === 'en') {
     // plays through: Skip on every frame, then OPEN-05 becomes the playable L01 (no card, no cut)
     const beats = [];
@@ -312,6 +324,12 @@ async function run(lang) {
   }
   check(boxes.length === 6 && hits.length === 0, `L01 labels clear of each other (${boxes.map((b) => b.t).join(', ')})${hits.length ? ': ' + hits.join(', ') : ''}`);
   const sceneBox = await page.locator('.ts-scene').boundingBox();
+  const faces = await page.evaluate(() => ['ahmed', 'sara', 'omar'].map((id) => {
+    const f = document.querySelector(`.ts-scene [data-fig="${id}"] .ts-cls__skin`).getBoundingClientRect();
+    const m = document.querySelector(`.ts-scene [data-target="${id}"] .t-hot__ring`).getBoundingClientRect();
+    return { id, hit: f.left < m.right && m.left < f.right && f.top < m.bottom && m.top < f.bottom };
+  }));
+  check(faces.every((f) => !f.hit), 'tap markers sit beside the heads, not on the faces' + faces.filter((f) => f.hit).map((f) => ' ' + f.id).join(''));
   check(boxes.every((b) => b.l >= sceneBox.x - 1 && b.r <= sceneBox.x + sceneBox.width + 1 && b.t0 >= sceneBox.y - 1 && b.b <= sceneBox.y + sceneBox.height + 1), 'L01 labels inside the scene');
   const seen = new Set();
   const n1 = await playToEnding(page, seen, async (i) => {
@@ -335,6 +353,10 @@ async function run(lang) {
   await page.click('.ts-back');
   await page.click('[data-loc="staffroom"]');
   await page.waitForSelector('.t-tool');
+  const hb = await page.evaluate(() => { const b = document.querySelector('.ts-sub .ts-back').getBoundingClientRect(); const t = document.querySelector('.ts-sub .ts-sub__title').getBoundingClientRect(); return { bl: b.left, br: b.right, tl: t.left, tr: t.right }; });
+  check(lang === 'ar' ? hb.bl >= hb.tr + 4 : hb.br + 4 <= hb.tl, 'toolkit: back button clear of the title');
+  const chev = await page.locator('.ts-sub .ts-chev').evaluate((el) => getComputedStyle(el).transform);
+  check(lang === 'ar' ? /^matrix\(-1/.test(chev) : (chev === 'none' || /^matrix\(1,/.test(chev)), `back chevron points ${lang === 'ar' ? 'right (RTL)' : 'left'}`);
   check(await count(page, '.t-tool:not(.t-tool--unfound)') >= 1, 'NCLE tools discovered in the session');
   check(await count(page, '.ts-status[data-status]') >= 1, 'tool status chip shown');
   const toolCards = await page.locator('.t-tool:not(.t-tool--unfound)').evaluateAll((els) => els.map((e) => ({ chips: e.querySelectorAll('.ts-status').length, ph: e.querySelectorAll('.t-chip--placeholder:not(.ts-status)').length, monday: (e.querySelector('.t-tool__monday') || {}).textContent || '' })));

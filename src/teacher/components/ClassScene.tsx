@@ -17,9 +17,10 @@ import type { SceneObject, Student } from '../types';
 
 /** Where things are, in % of the 2:1 frame. Hotspots use these so the rings sit on the art. */
 export const SCENE_SPOTS: Record<string, { x: number; y: number }> = {
-  ahmed: { x: 17.5, y: 67 },
-  sara: { x: 36.5, y: 67 },
-  omar: { x: 55.5, y: 67 },
+  // tap markers sit beside each student's head (shoulder side), never on the face
+  ahmed: { x: 26.5, y: 58 },
+  sara: { x: 45.5, y: 58 },
+  omar: { x: 64.5, y: 58 },
   teacher: { x: 77.5, y: 60 },
   board: { x: 51, y: 26 },
   laptop: { x: 89, y: 72 },

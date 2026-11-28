@@ -3,7 +3,7 @@ import { useLocale } from '../../i18n/LocaleContext';
 import { useSound } from '../../audio/useSound';
 import { sfx } from '../../audio/sfx';
 import { SKINS } from '../../data/skins';
-import { adventures, adventuresAt, locations, getTermPass, universeClassroom, ENABLE_CUSTOMISATION, TOKI_IN_TEACHER_GAME, USING_FIXTURE, shopItem } from '../content';
+import { adventures, adventuresAt, classLine, locations, getTermPass, universeClassroom, ENABLE_CUSTOMISATION, TOKI_IN_TEACHER_GAME, USING_FIXTURE, shopItem } from '../content';
 import { DECOR_SLOTS } from '../dev/shopFixture';
 import type { GameSave } from '../engine/save';
 import type { UState } from '../engine/universe';
@@ -157,12 +157,12 @@ export function CampusScreen({ save, ustate, go, onSession, onCoach, onReset }: 
             </span>
             <span className="ts-teacher__txt">
               <strong className="ts-teacher__name">{save.playerName || tx(S.teacher)}</strong>
-              <span className="ts-teacher__meta">{tx(S.gradeSeven)}</span>
+              <span className="ts-teacher__meta">{tx(classLine() ?? S.gradeSeven)}</span>
               <span className="ts-teacher__meta">{fmt(tx(S.toolkitFound), { n: save.toolkit.length })}</span>
             </span>
           </div>
           <div className="t-hud-card ts-clock">
-            <span className="t-eyebrow">{tx(S.gradeSeven)}</span>
+            <span className="t-eyebrow">{tx(classLine() ?? S.gradeSeven)}</span>
             <span className="ts-clock__day t-num">{fmt(tx(S.sessionN), { n: ustate.session })}</span>
             <span className="ts-clock__period">
               {(['launch', 'facilitate', 'extend'] as const).map((p) => <i key={p} className={ustate.inSession && p === ustate.phase ? 'is-on' : ''} />)}

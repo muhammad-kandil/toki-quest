@@ -70,7 +70,7 @@ export function SubHeader({ title, onBack, backLabel, right }: { title: string; 
   return (
     <header className="ts-sub">
       <button type="button" className="t-btn t-btn--icon ts-back" aria-label={backLabel ?? tx(S.campus)} onClick={() => { sfx.play('tap'); onBack(); }}>
-        <span className="ts-chev" aria-hidden="true">‹</span>
+        <span className="ts-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M10.5 2.5 5 8l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
       </button>
       <h1 className="ts-sub__title">{title}</h1>
       <div className="ts-sub__right">{right}</div>

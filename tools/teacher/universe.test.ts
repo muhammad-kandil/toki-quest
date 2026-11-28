@@ -244,6 +244,21 @@ test('resume: a session restored from its saved state draws the same next scenar
   assert.equal(currentCode(restored, U)!.code, next);
 });
 
+test('session XP: counted from the session start kept in the save, across a reload mid-session', () => {
+  let s = startSession({ ...newUniverseState(U, 'sx', 32), xp: 120, tools: ['assign'] }, U);
+  assert.deepEqual(s.sessionStart, { xp: 120, tools: ['assign'] });
+  const play = autoPlay();
+  let c = currentCode(s, U)!;
+  s = completeScenario(s, U, c.code, play(scenarioByCode(U, c.code)!, s), c).state;
+  const mid = s.xp;
+  assert.ok(mid > 120, 'the hub earns XP');
+  s = normalizeUniverse(JSON.parse(JSON.stringify(s)), U, 'sx'); // reload
+  assert.deepEqual(s.sessionStart, { xp: 120, tools: ['assign'] });
+  for (let g = 0; g < 20 && (c = currentCode(s, U)!); g++) s = completeScenario(s, U, c.code, play(scenarioByCode(U, c.code)!, s), c).state;
+  assert.ok(s.xp - s.sessionStart!.xp >= mid - 120, 'the end card counts XP from before the reload');
+  assert.equal(endSession(s, U, 'END-A').sessionStart, undefined);
+});
+
 test('normalizeUniverse: corrupt → fresh; other content version keeps progress, resets the session', () => {
   assert.equal(normalizeUniverse('junk', U, 'k').session, 1);
   const st = { ...newUniverseState(U, 'k', 1), contentVersion: 'old', inSession: true, visited: ['L01'], xp: 90, tools: ['assign'], cooldowns: { F01: 2 } };

@@ -126,8 +126,10 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
     const eligible = eligibleUniverseEndings(st, U).map((e) => e.id);
     const ending = pickUniverseEnding(st, U).primary;
     const path = st.visited;
-    const tools = st.tools.filter((t) => !startTools.current.includes(t));
-    const xp = st.xp - startXp.current;
+    // from the session's own start point (kept in the save), so a reload / resume mid-session still counts everything
+    const start = st.sessionStart ?? { xp: startXp.current, tools: startTools.current };
+    const tools = st.tools.filter((t) => !start.tools.includes(t));
+    const xp = Math.max(0, st.xp - start.xp);
     track('ending_reached', { ending: ending.id, session: st.session, steps: path.length });
     // Term Pass: one step per finished session (cosmetic progression only)
     let gained = false;
@@ -265,7 +267,7 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
           ))}
         </ol>
         <div className="ts-adv__top">
-          <button type="button" className="t-btn t-btn--icon ts-leave" onClick={onExit} aria-label={tx(S.back)}><span className="ts-chev" aria-hidden="true">‹</span></button>
+          <button type="button" className="t-btn t-btn--icon ts-leave" onClick={onExit} aria-label={tx(S.back)}><span className="ts-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M10.5 2.5 5 8l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg></span></button>
           <div className="ts-adv__heading">
             <div className="t-eyebrow ts-on-dark-eyebrow">{fmt(tx(S.sessionN), { n: closing && phase === 'closing' ? closing.session : ustate.session })}</div>
             <h1 className="ts-adv__title">{tx(S.universeName)}</h1>

@@ -726,7 +726,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
         </ol>
         <div className="ts-adv__top">
           <button type="button" className="t-btn t-btn--icon ts-leave" onClick={pauseAndExit} aria-label={inPlay ? tx(S.pauseExit) : tx(S.back)}>
-            <span className="ts-chev" aria-hidden="true">‹</span>
+            <span className="ts-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M10.5 2.5 5 8l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
           </button>
           <div className="ts-adv__heading">
             <div className="t-eyebrow ts-on-dark-eyebrow">{scenario ? scenario.eyebrow : missionLine(fmt(tx(S.missionN), { n: String(adv.number).padStart(2, '0') }), tx(adv.meta))}</div>
