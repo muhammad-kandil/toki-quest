@@ -28,6 +28,8 @@ export interface UState extends UniverseSave {
   inSession: boolean;
   /** Scenario an outcome triggered (played next if its requires hold; not a draw). */
   trigger?: string;
+  /** XP and tools when this session started: the end card's "+XP" and "tools discovered" survive a reload / resume. */
+  sessionStart?: { xp: number; tools: string[] };
 }
 export interface ArcPos { step: number; left: number | null; randomUsed: boolean }
 /** How the scenario being played was reached. */
@@ -115,6 +117,8 @@ export function normalizeUniverse(raw: unknown, u: Universe, key: string): UStat
     s.flags = obj(r.flags);
     s.arc = r.arc && typeof r.arc.step === 'number' && 'randomUsed' in r.arc ? r.arc : { ...ARC0 };
     s.trigger = typeof r.trigger === 'string' ? r.trigger : undefined;
+    const ss = obj<{ xp?: unknown; tools?: unknown }>(r.sessionStart);
+    s.sessionStart = typeof ss.xp === 'number' ? { xp: ss.xp, tools: arr<string>(ss.tools) } : undefined;
     s.phase = (['launch', 'facilitate', 'extend'] as Phase[]).includes(r.phase as Phase) ? (r.phase as Phase) : 'launch';
     s.resume = r.resume;
   }
@@ -200,7 +204,7 @@ export function drawNext(s: UState, u: Universe): Draw | null {
 
 /** Start a session (the entry hub is always first). Cooldowns, needs, students persist. */
 export function startSession(s: UState, u: Universe): UState {
-  return { ...s, inSession: true, visited: [], flags: {}, arc: { ...ARC0 }, trigger: undefined, phase: 'launch', resume: { code: u.entry, step: 'start' } };
+  return { ...s, inSession: true, visited: [], flags: {}, arc: { ...ARC0 }, trigger: undefined, phase: 'launch', resume: { code: u.entry, step: 'start' }, sessionStart: { xp: s.xp, tools: [...s.tools] } };
 }
 
 /** The scenario to play now: the entry hub, then a triggered scenario (if its requires hold), then draws. */
@@ -346,7 +350,7 @@ export function endSession(s: UState, u: Universe, endingId: string): UState {
     history: [...s.history, { session: s.session, path: s.visited, ending: endingId, seed: s.seed }],
     session,
     seed: sessionSeed(s.key ?? 'anon', u.version, session),
-    visited: [], flags: {}, arc: { ...ARC0 }, trigger: undefined, inSession: false, phase: 'launch', resume: undefined,
+    visited: [], flags: {}, arc: { ...ARC0 }, trigger: undefined, inSession: false, phase: 'launch', resume: undefined, sessionStart: undefined,
   };
 }
 

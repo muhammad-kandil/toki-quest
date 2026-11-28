@@ -141,6 +141,15 @@ export const getTermPass = (): TermPass => REAL_PASS ?? TERM_PASS_FIXTURE;
 /* ------------------------------------------------------------------ */
 /** The classroom universe (content's kit subtypes are valid Universe values). */
 export const getUniverse = (): Universe => UNIVERSE as unknown as Universe;
+
+/** "Grade 7 · Science": the class line, from the entry scenario's meta ("Launch · Grade 7 · Science"), never hard-coded. */
+export function classLine(): Universe['students'][number]['name'] | undefined {
+  const U = getUniverse();
+  const meta = U.scenarios.find((s) => s.code === U.entry)?.meta;
+  if (!meta) return undefined;
+  const cut = (x: string) => x.split('·').map((p) => p.trim()).filter(Boolean).slice(1).join(' · ');
+  return { en: cut(meta.en), ar: cut(meta.ar) };
+}
 /** The campus classroom that holds the universe (first classroom location). */
 export const universeClassroom = (): Location | undefined => {
   const u = getUniverse();

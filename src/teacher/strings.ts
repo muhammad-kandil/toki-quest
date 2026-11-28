@@ -382,7 +382,7 @@ export const S = {
   noNewTools: t('No new tools this time. A different path may reveal one.', 'لا أدوات جديدة هذه المرة. قد يكشف مسار آخر أداة.'),
   sessionShare: t('Today’s lesson ended with “{e}”. What I’d try on Monday: start with the evidence.', 'انتهى درس اليوم بـ«{e}». ما سأجرّبه يوم الاثنين: أبدأ بالدليل.'),
   playAgain: t('Play another session', 'العبي جلسة أخرى'),
-  gradeSeven: t('Grade 7 · Math', 'الصف السابع · رياضيات'),
+  gradeSeven: t('Grade 7', 'الصف السابع'),
   sessionsDone: t('{n} sessions taught', 'جلسات مكتملة: {n}'),
   endLessonHere: t('End the lesson here', 'اختمي الدرس هنا'),
   classroomPin: t('Classroom', 'الصف'),

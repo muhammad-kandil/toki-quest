@@ -71,6 +71,7 @@ function FilmFrame({ kind, segments, index, still, speed, stage, tray, onSkip, o
   const total = segments.reduce((n, s) => n + s.seconds, 0);
   return (
     <main className={'ts-cine ts-cine--' + kind + (still ? ' is-still' : '')} data-beat={segments[index]?.id} data-seconds={segments[index]?.seconds} {...data}>
+      <div className="ts-cine__top">
       <ol className="ts-cine__timeline" aria-label={fmt(tx(S.filmTimeline), { i: index + 1, n: segments.length })} data-total={total}>
         {segments.map((s, i) => (
           <li key={s.id + i} className={i < index ? 'is-done' : i === index ? 'is-now' : ''} style={{ WebkitBoxFlex: s.seconds, WebkitFlex: `${s.seconds} 1 0`, flex: `${s.seconds} 1 0` } as React.CSSProperties}>
@@ -79,13 +80,15 @@ function FilmFrame({ kind, segments, index, still, speed, stage, tray, onSkip, o
           </li>
         ))}
       </ol>
+        {/* Skip lives in the top bar, on its own backdrop: never over the art */}
+        <button type="button" className="ts-cine__skip" onClick={onSkip}>{tx(S.skipFilm)}</button>
+      </div>
       <div className="ts-cine__stage">
         <div className="ts-cine__shot" key={segments[index]?.id + ':' + index}>{stage}</div>
-        <button type="button" className="ts-cine__skip" onClick={onSkip}>{tx(S.skipFilm)}</button>
       </div>
       <div className="ts-cine__tray" aria-live="polite">
         {tray}
-        {onNext && <button type="button" className="ts-cine__next" onClick={onNext} aria-label={tx(S.next)}><span aria-hidden="true">›</span></button>}
+        {onNext && <button type="button" className="ts-cine__next" onClick={onNext} aria-label={tx(S.next)}><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 2.5 11 8l-5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
       </div>
     </main>
   );
