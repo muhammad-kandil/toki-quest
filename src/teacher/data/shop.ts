@@ -1,19 +1,20 @@
 /**
  * Campus Shop catalogue. Owned by the content designer.
+ * Studio decisions (docs/design/review/DECISIONS.md, 2026-11-29):
+ *  - Ms. Mariam outfits (modest, UAE-appropriate) and decor for her Grade 7
+ *    science room. No Toki items (no Toki in the teacher game).
+ *  - Information power-ups only: Rewind, Second look, Parent call. They show
+ *    you more; they never buy an outcome. (Extra 5 minutes and Teaching
+ *    assistant are cut.)
  *
  * Prices are in thank-you notes (بطاقات شكر), earned only from the Term Pass
- * and the end-of-term bundle (see termPass.ts). Nothing here is sold for
- * money, and Alef resources, story chapters and lessons are never priced.
+ * and the end-of-term bundle (termPass.ts). Nothing is sold for money, and
+ * Alef tools, story chapters and lessons are never priced.
+ * Balance: check-content.ts prints it (a full term buys most cosmetics and a
+ * handful of power-ups, never everything).
  *
- * Balance (one term = 8 adventures + 4 replays = 12 Term Pass steps):
- * 54 notes earned + 5 items given by the pass. All cosmetics cost 68
- * (56 after the pass gifts), power-ups 2–3 each. A full term buys most
- * cosmetics and a handful of power-ups, never everything. See
- * docs/content/TEACHER_CONTENT.md "Shop and Term Pass".
- *
- * Slots: one placed item per slot. Classroom slots match the "place it"
- * spots in docs/design/TEACHER_UI.md §8 (window, shelf, back wall, desk).
- * Toki outfits use the existing sprites in src/assets/skins/.
+ * Slots: one placed item per slot (window, shelf, wall, desk; Ms. Mariam's
+ * outfit and her accessories).
  */
 import type { Text } from '../../i18n/types';
 import { t } from '../../i18n/types';
@@ -21,6 +22,7 @@ import { t } from '../../i18n/types';
 export interface ShopItem {
   id: string;
   kind: 'outfit' | 'accessory' | 'powerup';
+  /** 'toki' is kept only for older saves; no item uses it. */
   target?: 'toki' | 'mariam' | 'classroom';
   name: Text;
   desc: Text;
@@ -29,89 +31,95 @@ export interface ShopItem {
 }
 
 export const SHOP_ITEMS: ShopItem[] = [
-  /* ---------------- Outfits: Toki (sprites in src/assets/skins) ---------------- */
-  {
-    id: 'toki-cap-teal', kind: 'outfit', target: 'toki', slot: 'toki-outfit', price: 3,
-    name: t('Teal cap Toki', 'توكي بالقبعة الفيروزية'),
-    desc: t('Toki in a teal cap, ready for playground duty.', 'توكي بقبعة فيروزية، جاهز لمناوبة الساحة.'),
-  },
-  {
-    id: 'toki-cap-orange', kind: 'outfit', target: 'toki', slot: 'toki-outfit', price: 3,
-    name: t('Orange cap Toki', 'توكي بالقبعة البرتقالية'),
-    desc: t('Bright enough to find in any school trip crowd.', 'زاهية بما يكفي ليُرى وسط زحام أي رحلة مدرسية.'),
-  },
-  {
-    id: 'toki-cap-checkered', kind: 'outfit', target: 'toki', slot: 'toki-outfit', price: 4,
-    name: t('Checkered cap Toki', 'توكي بالقبعة ذات المربّعات'),
-    desc: t('For the days when the lesson plan works first time.', 'للأيام التي تنجح فيها خطة الدرس من المرة الأولى.'),
-  },
-  {
-    id: 'toki-basketball', kind: 'outfit', target: 'toki', slot: 'toki-outfit', price: 4,
-    name: t('Sports day Toki', 'توكي في اليوم الرياضي'),
-    desc: t('Basketball kit for the house cup.', 'زيّ كرة السلة لبطولة الفِرَق.'),
-  },
-  {
-    id: 'toki-headwrap-a', kind: 'outfit', target: 'toki', slot: 'toki-outfit', price: 5,
-    name: t('Desert walk Toki', 'توكي في نزهة الصحراء'),
-    desc: t('A cool headwrap for the science trip to the dunes.', 'غطاء رأس خفيف لرحلة العلوم إلى الكثبان.'),
-  },
-  {
-    id: 'toki-headwrap-b', kind: 'outfit', target: 'toki', slot: 'toki-outfit', price: 5,
-    name: t('Heritage day Toki', 'توكي في يوم التراث'),
-    desc: t('Dressed for the school heritage day.', 'بزيّ يوم التراث في المدرسة.'),
-  },
   /* ---------------- Outfits: Ms. Mariam ---------------- */
   {
-    id: 'mariam-abaya-teal', kind: 'outfit', target: 'mariam', slot: 'mariam-outfit', price: 5,
+    id: 'mariam-abaya-teal', kind: 'outfit', target: 'mariam', slot: 'mariam-outfit', price: 6,
     name: t('Abaya with teal trim', 'عباءة بحواف فيروزية'),
     desc: t('Ms. Mariam\'s favourite for parents\' evening.', 'المفضّلة لدى الأستاذة مريم في أمسية أولياء الأمور.'),
   },
   {
-    id: 'mariam-national-day', kind: 'outfit', target: 'mariam', slot: 'mariam-outfit', price: 6,
+    id: 'mariam-abaya-navy', kind: 'outfit', target: 'mariam', slot: 'mariam-outfit', price: 5,
+    name: t('Navy abaya, embroidered cuffs', 'عباءة كحلية بأكمام مطرّزة'),
+    desc: t('For assembly mornings and visitors.', 'لصباحات الطابور الصباحي وأيام الزيارات.'),
+  },
+  {
+    id: 'mariam-abaya-sand', kind: 'outfit', target: 'mariam', slot: 'mariam-outfit', price: 6,
+    name: t('Sand linen abaya', 'عباءة كتّانية بلون الرمل'),
+    desc: t('Light and cool for the hot weeks before the summer break.', 'خفيفة ومنعشة لأسابيع الحرّ قبل العطلة الصيفية.'),
+  },
+  {
+    id: 'mariam-national-day', kind: 'outfit', target: 'mariam', slot: 'mariam-outfit', price: 7,
     name: t('National Day shayla', 'شيلة اليوم الوطني'),
     desc: t('A shayla with a sash in the flag\'s colours, for the school\'s National Day.', 'شيلة ووشاح بألوان العلم، لاحتفال المدرسة باليوم الوطني.'),
   },
   {
     id: 'mariam-lab-coat', kind: 'outfit', target: 'mariam', slot: 'mariam-outfit', price: 4,
     name: t('Science lab coat', 'معطف المختبر'),
-    desc: t('For experiment days, and spills.', 'لأيام التجارب، وللانسكابات.'),
+    desc: t('Over her abaya, for experiment days, and spills.', 'فوق عباءتها، لأيام التجارب، وللانسكابات.'),
   },
   {
-    id: 'mariam-sports', kind: 'outfit', target: 'mariam', slot: 'mariam-outfit', price: 4,
+    id: 'mariam-sports', kind: 'outfit', target: 'mariam', slot: 'mariam-outfit', price: 5,
     name: t('Sports day tracksuit', 'بدلة اليوم الرياضي'),
     desc: t('Modest, comfortable, and fast enough for the teachers\' relay.', 'محتشمة ومريحة، وسريعة بما يكفي لسباق التتابع بين المعلمات.'),
   },
 
-  /* ---------------- Accessories: classroom ---------------- */
+  /* ---------------- Accessories: Ms. Mariam ---------------- */
+  {
+    id: 'mariam-lanyard', kind: 'accessory', target: 'mariam', slot: 'mariam-lanyard', price: 1,
+    name: t('Teal lanyard', 'شريط بطاقة فيروزي'),
+    desc: t('Keeps the staff card and the store-room key together.', 'يجمع بطاقة العمل ومفتاح المخزن معًا.'),
+  },
+  {
+    id: 'mariam-tote', kind: 'accessory', target: 'mariam', slot: 'mariam-bag', price: 2,
+    name: t('Marking tote bag', 'حقيبة التصحيح'),
+    desc: t('Big enough for twenty-four notebooks.', 'تتّسع لأربعة وعشرين دفترًا.'),
+  },
+  {
+    id: 'mariam-goggles', kind: 'accessory', target: 'mariam', slot: 'mariam-lanyard', price: 1,
+    name: t('Her own safety goggles', 'نظّارتها الواقية'),
+    desc: t('The science teacher puts hers on first.', 'معلّمة العلوم ترتدي نظّارتها أولًا.'),
+  },
+
+  /* ---------------- Accessories: the Grade 7 science room ---------------- */
   {
     id: 'room-plant', kind: 'accessory', target: 'classroom', slot: 'classroom-window', price: 1,
     name: t('Window plant', 'نبتة النافذة'),
     desc: t('The class waters it on Sundays. It is still alive.', 'يسقيها الصف كل يوم أحد. وما زالت حيّة.'),
   },
   {
-    id: 'room-reading-lamp', kind: 'accessory', target: 'classroom', slot: 'classroom-window', price: 2,
-    name: t('Reading lamp', 'مصباح القراءة'),
-    desc: t('A warm corner for the quiet readers.', 'ركن دافئ للقرّاء الهادئين.'),
+    id: 'room-prism', kind: 'accessory', target: 'classroom', slot: 'classroom-window', price: 2,
+    name: t('Window prism', 'منشور النافذة'),
+    desc: t('The morning sun throws a rainbow on the back wall. Someone always asks why.', 'شمس الصباح ترسم قوس قزح على الجدار الخلفي. ودائمًا يسأل أحدهم: لماذا؟'),
   },
   {
-    id: 'room-bookshelf', kind: 'accessory', target: 'classroom', slot: 'classroom-shelf', price: 3,
-    name: t('Class library shelf', 'رفّ مكتبة الصف'),
-    desc: t('Arabic and English storybooks at three reading levels.', 'قصص عربية وإنجليزية بثلاثة مستويات قرائية.'),
-  },
-  {
-    id: 'room-science-corner', kind: 'accessory', target: 'classroom', slot: 'classroom-shelf', price: 3,
+    id: 'room-science-corner', kind: 'accessory', target: 'classroom', slot: 'classroom-shelf', price: 4,
     name: t('Science corner', 'ركن العلوم'),
     desc: t('Magnifiers, beakers and a jar of sand from the dunes.', 'عدسات مكبّرة وكؤوس زجاجية وقارورة رمل من الكثبان.'),
   },
   {
-    id: 'room-fraction-poster', kind: 'accessory', target: 'classroom', slot: 'classroom-wall', price: 1,
-    name: t('Fraction wall poster', 'ملصق جدار الكسور'),
-    desc: t('Halves, quarters and eighths, all the same size of whole.', 'أنصاف وأرباع وأثمان، كلها من الكلّ نفسه.'),
+    id: 'room-bookshelf', kind: 'accessory', target: 'classroom', slot: 'classroom-shelf', price: 4,
+    name: t('Science book shelf', 'رفّ الكتب العلمية'),
+    desc: t('Science books and magazines in Arabic and English, at three reading levels.', 'كتب ومجلات علمية بالعربية والإنجليزية، بثلاثة مستويات قرائية.'),
   },
   {
-    id: 'room-world-map', kind: 'accessory', target: 'classroom', slot: 'classroom-wall', price: 2,
-    name: t('World map', 'خريطة العالم'),
-    desc: t('With a pin in every country a student\'s family comes from.', 'مع دبوس في كل بلد جاءت منه عائلة أحد الطلاب.'),
+    id: 'room-scale-bench', kind: 'accessory', target: 'classroom', slot: 'classroom-shelf', price: 2,
+    name: t('Digital scale', 'ميزان رقمي'),
+    desc: t('The one from the weighing test, now with its own place on the bench.', 'ميزان تجربة الوزن، وقد صار له مكانه على الطاولة.'),
+  },
+  {
+    id: 'room-particle-poster', kind: 'accessory', target: 'classroom', slot: 'classroom-wall', price: 1,
+    name: t('Particle model poster', 'ملصق نموذج الجسيمات'),
+    desc: t('Solid, liquid, gas: the particles drawn the way the class drew them.', 'صلب، سائل، غاز: الجسيمات مرسومة كما رسمها الصف.'),
+  },
+  {
+    id: 'room-periodic-table', kind: 'accessory', target: 'classroom', slot: 'classroom-wall', price: 3,
+    name: t('Periodic table', 'الجدول الدوري'),
+    desc: t('Grade 7 won\'t need most of it yet. They read it anyway.', 'لن يحتاج الصف السابع معظمه بعد. لكنهم يقرؤونه على أي حال.'),
+  },
+  {
+    id: 'room-safety-poster', kind: 'accessory', target: 'classroom', slot: 'classroom-wall', price: 1,
+    name: t('Lab safety rules', 'قواعد السلامة في المختبر'),
+    desc: t('Drawn by the class, in Arabic and English.', 'رسمها الصف، بالعربية والإنجليزية.'),
   },
   {
     id: 'room-art-wall', kind: 'accessory', target: 'classroom', slot: 'classroom-wall', price: 2,
@@ -133,52 +141,19 @@ export const SHOP_ITEMS: ShopItem[] = [
     name: t('Spare pencil pot', 'علبة الأقلام الاحتياطية'),
     desc: t('For every "Miss, I forgot my pencil."', 'لكل «أستاذة، نسيت قلمي».'),
   },
-  /* ---------------- Accessories: Ms. Mariam ---------------- */
   {
-    id: 'mariam-lanyard', kind: 'accessory', target: 'mariam', slot: 'mariam-lanyard', price: 1,
-    name: t('Teal lanyard', 'شريط بطاقة فيروزي'),
-    desc: t('Keeps the staff card and the store-room key together.', 'يجمع بطاقة العمل ومفتاح المخزن معًا.'),
-  },
-  {
-    id: 'mariam-tote', kind: 'accessory', target: 'mariam', slot: 'mariam-bag', price: 2,
-    name: t('Marking tote bag', 'حقيبة التصحيح'),
-    desc: t('Big enough for twenty-four notebooks.', 'تتّسع لأربعة وعشرين دفترًا.'),
-  },
-  /* ---------------- Accessories: Toki ---------------- */
-  {
-    id: 'toki-grad-cap', kind: 'accessory', target: 'toki', slot: 'toki-head', price: 3,
-    name: t('Graduation cap', 'قبعة التخرّج'),
-    desc: t('For the end of term.', 'لنهاية الفصل الدراسي.'),
-  },
-  {
-    id: 'toki-reading-glasses', kind: 'accessory', target: 'toki', slot: 'toki-face', price: 2,
-    name: t('Reading glasses', 'نظارة القراءة'),
-    desc: t('Toki reads every exit ticket.', 'توكي يقرأ بطاقات الخروج كلها.'),
+    id: 'desk-magnifier', kind: 'accessory', target: 'classroom', slot: 'classroom-desk', price: 1,
+    name: t('Hand lens', 'عدسة يدوية'),
+    desc: t('For looking closer, in every sense.', 'للنظر عن قرب، بكل معنى الكلمة.'),
   },
 
-  /* ---------------- Power-ups (one use per lesson; see TEACHER_UI.md §8) ---------------- */
+  /* ---------------- Power-ups: information only (one use per lesson) ---------------- */
   {
     id: 'rewind', kind: 'powerup', price: 3,
     name: t('Rewind', 'إعادة اللحظة'),
     desc: t(
-      'Take back your last choice and replay the moment. The notebook keeps both paths.',
-      'تراجعي عن آخر اختيار وأعيدي اللحظة. ويحتفظ الدفتر بالمسارين.',
-    ),
-  },
-  {
-    id: 'extra-time', kind: 'powerup', price: 2,
-    name: t('Extra 5 minutes', '٥ دقائق إضافية'),
-    desc: t(
-      'The next class is late back from PE: five more lesson minutes, in the last ten.',
-      'الصف التالي تأخّر في العودة من حصة الرياضة: خمس دقائق إضافية للدرس، في آخر عشر دقائق.',
-    ),
-  },
-  {
-    id: 'assistant', kind: 'powerup', price: 3,
-    name: t('Teaching assistant', 'معلمة مساعدة'),
-    desc: t(
-      'A colleague with a free period keeps one table working while you deal with a moment.',
-      'زميلة لديها حصة فراغ تتابع عمل طاولة واحدة بينما تتعاملين أنتِ مع موقف.',
+      'See where the choice you didn\'t take would have led, then choose again. The notebook keeps both paths.',
+      'اطّلعي على ما كان سيحدث لو اخترتِ غير ذلك، ثم اختاري من جديد. ويحتفظ الدفتر بالمسارين.',
     ),
   },
   {
@@ -193,8 +168,8 @@ export const SHOP_ITEMS: ShopItem[] = [
     id: 'parent-call', kind: 'powerup', price: 2,
     name: t('Parent call', 'اتصال بولي الأمر'),
     desc: t(
-      'Call one family before the lesson. You learn something about home, and that student starts a little more ready.',
-      'اتصلي بعائلة طالب قبل الدرس. تعرفين شيئًا عن البيت، ويبدأ ذلك الطالب الدرس وهو أكثر استعدادًا قليلًا.',
+      'Call one family before the lesson and hear one thing about home that helps you read that student today.',
+      'اتصلي بعائلة طالب قبل الدرس، واسمعي شيئًا واحدًا عن البيت يساعدكِ على فهم ذلك الطالب اليوم.',
     ),
   },
 ];
