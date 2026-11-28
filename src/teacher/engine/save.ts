@@ -20,7 +20,7 @@ export const PERIODS: Period[] = ['morning', 'midday', 'afternoon'];
 export const MAX_ENERGY = 3;
 export const SAVE_KEY = 'teacher:v1';
 
-export const emptyPass = (): PassState => ({ stage: 0, claimed: [], sharedFor: [], replayedFor: [] });
+export const emptyPass = (): PassState => ({ stage: 0, claimed: [], sharedFor: [], replayedFor: [], firsts: [] });
 
 export function newSave(firstAdventure?: string): GameSave {
   return {
@@ -57,7 +57,7 @@ export function normalizeSave(raw: unknown, firstAdventure?: string): GameSave {
     seenOutcomes: obj(r.seenOutcomes),
     pass: {
       stage: typeof p.stage === 'number' ? Math.max(0, p.stage) : 0,
-      claimed: arr<string>(p.claimed), sharedFor: arr<string>(p.sharedFor), replayedFor: arr<string>(p.replayedFor),
+      claimed: arr<string>(p.claimed), sharedFor: arr<string>(p.sharedFor), replayedFor: arr<string>(p.replayedFor), firsts: arr<string>(p.firsts),
     },
     notes: typeof r.notes === 'number' && r.notes > 0 ? Math.floor(r.notes) : 0,
     owned: arr<string>(r.owned),
@@ -148,19 +148,36 @@ export function toggleSaved(s: GameSave, id: string): GameSave {
   return { ...s, saved: s.saved.includes(id) ? s.saved.filter((x) => x !== id) : [...s.saved, id] };
 }
 
-/** "I tried it in a real lesson": recorded once per resource; at most one Term Pass stage per school day. */
+/**
+ * Meaningful firsts (PASS_FIRSTS in data/termPass.ts; DECISIONS.md 2026-11-29):
+ * the only things that move the Term Pass. One stage per new key.
+ *  - 'tool-used-well'     once per tool id (first good / insight outcome that discovers it)
+ *  - 'new-ending'         once per ending id
+ *  - 'new-evidence-path'  once per scenario code + evidence profile
+ *  - 'try-it-monday-done' a Try-it-Monday marked done (at most one per day)
+ */
+export type PassFirstKind = 'tool-used-well' | 'new-ending' | 'new-evidence-path' | 'try-it-monday-done';
+export function passFirst(s: GameSave, kind: PassFirstKind, id: string, termStages: number): { save: GameSave; credited: boolean } {
+  const key = `${kind}:${id}`;
+  const firsts = s.pass.firsts ?? [];
+  if (firsts.includes(key)) return { save: s, credited: false };
+  const pass = bump({ ...s.pass, firsts: [...firsts, key] }, termStages);
+  return { save: { ...s, pass }, credited: pass.stage > s.pass.stage };
+}
+
+/** "I tried it in a real lesson": recorded once per resource; a meaningful first, at most one Term Pass stage per school day. */
 export function markTried(s: GameSave, id: string, termStages: number): { save: GameSave; credited: boolean } {
   if (s.tried.some((x) => x.id === id)) return { save: s, credited: false };
   const creditToday = !s.tried.some((x) => x.day === s.day);
-  const pass = creditToday ? bump(s.pass, termStages) : s.pass;
-  return { save: { ...s, tried: [...s.tried, { id, day: s.day }], pass }, credited: pass.stage > s.pass.stage };
+  const next = { ...s, tried: [...s.tried, { id, day: s.day }] };
+  if (!creditToday) return { save: next, credited: false };
+  return passFirst(next, 'try-it-monday-done', id, termStages);
 }
 
-/** Shared a move to the community: one stage once per adventure. */
-export function markShared(s: GameSave, advId: string, termStages: number): { save: GameSave; credited: boolean } {
+/** Shared to the community: recorded (once per topic); sharing does not move the Term Pass. */
+export function markShared(s: GameSave, advId: string, _termStages: number): { save: GameSave; credited: boolean } {
   if (s.pass.sharedFor.includes(advId)) return { save: s, credited: false };
-  const pass = bump({ ...s.pass, sharedFor: [...s.pass.sharedFor, advId] }, termStages);
-  return { save: { ...s, pass }, credited: pass.stage > s.pass.stage };
+  return { save: { ...s, pass: { ...s.pass, sharedFor: [...s.pass.sharedFor, advId] } }, credited: false };
 }
 
 export const stageReached = (p: PassState, stage: number) => p.stage >= stage;

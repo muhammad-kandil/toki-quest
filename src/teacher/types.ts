@@ -318,7 +318,7 @@ export interface TeacherSave {
   seenOutcomes?: Record<string, string[]>;
   lang?: 'en' | 'ar';
   /** Term Pass: stage reached and reward ids claimed. Free for everyone; no paid lane. */
-  pass?: { stage: number; claimed: string[]; sharedFor: string[]; replayedFor: string[] };
+  pass?: { stage: number; claimed: string[]; sharedFor: string[]; replayedFor: string[]; /** Meaningful firsts already credited ("kind:id"; PASS_FIRSTS). */ firsts?: string[] };
   /** Thank-you notes: earned only from the Term Pass; spent in the shop. Never bought with money. */
   notes?: number;
   /** Shop item ids owned (outfits, accessories). */
@@ -438,6 +438,8 @@ export interface Universe {
   /** `draws` counts scenarios (random events are bonus draws, max one per phase); a phase ends early on an `endsOn` node. */
   /** `final`: always the phase's last scenario (E05 Tomorrow's Plan closes every session). */
   arc: { pool: PoolId; draws: number; endsOn?: string[]; final?: string }[];
+  /** At most this many random events in a session, a triggered one included (DECISIONS.md: 1). */
+  maxRandomPerSession?: number;
   endings: UniverseEnding[];
   students: { id: string; name: Text; start: StudentVars }[];
 }

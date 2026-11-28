@@ -17,7 +17,8 @@ import { t, type Text } from '../../i18n/types';
 export type ShopKind = 'outfit' | 'accessory' | 'powerup';
 /** Where an item goes when used. Power-ups have no slot (consumables). */
 export type ShopSlot = 'window' | 'wall' | 'corner' | 'desk' | 'toki' | 'toki-hat' | 'mariam' | 'mariam-acc';
-export type PowerupId = 'rewind' | 'extra5' | 'assistant' | 'second-look' | 'parent-call';
+/** Information power-ups only (DECISIONS.md, 2026-11-29): Extra 5 minutes and Teaching assistant were removed. */
+export type PowerupId = 'rewind' | 'second-look' | 'parent-call';
 
 export interface ShopItem {
   id: string;
@@ -68,10 +69,6 @@ export const SHOP_FIXTURE: ShopItem[] = [
   // ---- Power-ups: one use each per adventure; none reveals an answer or skips a decision ----
   { id: 'pu-rewind', kind: 'powerup', powerup: 'rewind', icon: '↶', price: 2, name: t('Rewind', 'اِرجع خطوة'),
     what: t('Undo your last choice and pick again. Your notebook keeps both branches.', 'تراجعي عن اختيارك الأخير واختاري من جديد. يحتفظ دفترك بالفرعين.') },
-  { id: 'pu-extra5', kind: 'powerup', powerup: 'extra5', icon: '+5', price: 2, name: t('Extra 5 minutes', '٥ دقائق إضافية'),
-    what: t('This lesson runs five minutes longer.', 'يمتدّ هذا الدرس خمس دقائق.') },
-  { id: 'pu-assistant', kind: 'powerup', powerup: 'assistant', icon: '♙', price: 2, name: t('Teaching assistant', 'مساعدة التدريس'),
-    what: t('Handles one unexpected challenge for you: no time spent, no change to students.', 'تتولّى تحديًا غير متوقع واحدًا عنكِ: بلا وقت، وبلا تغيير على الطلاب.') },
   { id: 'pu-second-look', kind: 'powerup', powerup: 'second-look', icon: '◎', price: 2, name: t('Second look', 'نظرة ثانية'),
     what: t('Shows what one student’s page says, as if you had looked closer.', 'تُظهر ما في ورقة أحد الطلاب، كأنكِ نظرتِ عن قرب.') },
   { id: 'pu-parent-call', kind: 'powerup', powerup: 'parent-call', icon: '☏', price: 2, name: t('Parent call', 'اتصال بوليّ الأمر'),

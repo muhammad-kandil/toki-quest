@@ -7,12 +7,12 @@ import {
   choose, peek, band, pickBadge, teaserEntry, railStepFor, encodePath, decodePath, findEvent,
 } from '../../src/teacher/engine/sim';
 import {
-  newSave, normalizeSave, advancePeriod, powerupFlag, rest, recordCompletion, markTried, markShared, claimReward, toggleSaved,
+  newSave, normalizeSave, advancePeriod, powerupFlag, rest, recordCompletion, markTried, markShared, passFirst, claimReward, toggleSaved,
 } from '../../src/teacher/engine/save';
 import { allSlots, applyClaim, slotState, termComplete } from '../../src/teacher/engine/termPass';
 import { buy, place, unplace, grant, isSellable } from '../../src/teacher/engine/shop';
 import { SHOP_FIXTURE } from '../../src/teacher/dev/shopFixture';
-import { canUse, consume, rewind, withExtraTime, assist, secondLook, parentCallTargets, applicable, ASSIST_OUTCOME } from '../../src/teacher/engine/powerups';
+import { canUse, consume, rewind, secondLook, parentCallTargets, applicable, POWERUPS } from '../../src/teacher/engine/powerups';
 import { validateAdventure } from '../../src/teacher/engine/validate';
 import { pickWeighted, seeded, triggerEvent, activeTargets, meets, startEncounter, profileOf, revealClue, cluesReady, offeredChoices, awardXp, checkPuzzle, resolveEnding } from '../../src/teacher/engine/mission';
 import { drawPool, earnedBadges, isPoolEvent, liveOn, liveTargets, milestoneReached, opensPuzzle, unlockFlags } from '../../src/teacher/engine/mission';
@@ -171,8 +171,13 @@ test('Try it Monday: saved toggle; tried max one stage per day; share once per a
   assert.equal(t2.save.pass.stage, 1);
   const t3 = markTried({ ...t2.save, day: 2 }, 'offline', STAGES); assert.ok(t3.credited);
   assert.equal(markTried(t3.save, 'roles', STAGES).credited, false, 'already tried');
-  const sh = markShared(t3.save, 'a1', STAGES); assert.ok(sh.credited);
-  assert.equal(markShared(sh.save, 'a1', STAGES).credited, false);
+  const sh = markShared(t3.save, 'a1', STAGES); assert.equal(sh.credited, false, 'sharing records, never moves the pass');
+  assert.deepEqual(sh.save.pass.sharedFor, ['a1']);
+  // meaningful firsts: once per key
+  const f1 = passFirst(sh.save, 'new-ending', 'END-D', STAGES); assert.ok(f1.credited);
+  assert.equal(passFirst(f1.save, 'new-ending', 'END-D', STAGES).credited, false, 'same ending again');
+  assert.ok(passFirst(f1.save, 'tool-used-well', 'present-mode', STAGES).credited);
+  assert.ok(f1.save.pass.firsts!.includes('new-ending:END-D'));
   // Never past the last stage
   let full = { ...sh.save, pass: { ...sh.save.pass, stage: STAGES } };
   full = markShared(full, 'a9', STAGES).save; assert.equal(full.pass.stage, STAGES);
@@ -245,11 +250,12 @@ test('Shop balance: a full term buys most cosmetics + a handful of power-ups, ne
   for (const r of allSlots(TERM_PASS_FIXTURE)) if (r.reward.kind === 'decor' || r.reward.kind === 'outfit') assert.ok(SHOP_FIXTURE.some((i) => i.id === r.reward.ref), r.reward.id);
 });
 
-test('Power-ups: rewind, extra time, assistant, second look, parent call, once each', () => {
-  let s = { ...newSave('a1'), powerups: { rewind: 1, assistant: 2 } };
+test('Power-ups: information only (rewind, second look, parent call), once each', () => {
+  assert.deepEqual([...POWERUPS].sort(), ['parent-call', 'rewind', 'second-look'], 'no Extra 5 minutes, no Teaching assistant');
+  let s = { ...newSave('a1'), powerups: { rewind: 1 } };
   assert.ok(canUse(s, [], 'rewind'));
   assert.equal(canUse(s, ['rewind'], 'rewind'), false, 'once per adventure');
-  assert.equal(canUse(s, [], 'extra5'), false, 'not owned');
+  assert.equal(canUse(s, [], 'second-look'), false, 'not owned');
   s = consume(s, 'rewind'); assert.equal(s.powerups.rewind, 0);
   // Rewind: back to before the last choice, undone outcome kept
   const s0 = createSim(A);
@@ -263,19 +269,6 @@ test('Power-ups: rewind, extra time, assistant, second look, parent call, once e
   assert.deepEqual(after.rewound, ['persists'], 'kept through later choices');
   const rec = recordCompletion(newSave('a1'), A, after, 'first-lesson', STAGES).save;
   assert.deepEqual(rec.seenOutcomes.a1.sort(), ['misconception', 'persists']);
-  // Extra time
-  assert.equal(withExtraTime(A).lessonMinutes, A.lessonMinutes + 5);
-  assert.equal(A.lessonMinutes, 40, 'content untouched');
-  // Assistant: only for a live unexpected event, neutral, 0 minutes
-  assert.equal(assist(s0, A), null);
-  const at22 = { ...s0, t: 22 };
-  const a = assist(at22, A)!;
-  assert.equal(a.event, 'tablet');
-  assert.equal(a.sim.t, 22);
-  assert.deepEqual(a.sim.students, at22.students);
-  assert.deepEqual(a.sim.path.at(-1), { event: 'tablet', choice: -1, outcome: ASSIST_OUTCOME });
-  const rec2 = recordCompletion(newSave('a1'), A, a.sim, 'first-lesson', STAGES).save;
-  assert.deepEqual(rec2.seenOutcomes.a1, [], 'synthetic outcome is not a branch');
   // Second look: sets the peek flag → Sara's support resolves to misconception
   const sl = secondLook(s0, A)!;
   assert.equal(sl.student.id, 'sara');
@@ -289,14 +282,11 @@ test('Power-ups: rewind, extra time, assistant, second look, parent call, once e
   assert.equal(applicable('parent-call', { ...ctx, phase: 'watch' }), false);
   assert.equal(applicable('parent-call', { ...ctx, adv: withHome, phase: 'watch' }), true);
   assert.equal(applicable('rewind', { ...ctx, phase: 'result' }), false);
-  assert.equal(applicable('assistant', { ...ctx, sim: at22, phase: 'sim' }), true);
-  // Rewind waits on the debrief; Extra 5 only in the last 10 minutes
+  // Rewind waits on the debrief
   assert.equal(applicable('rewind', { ...ctx, history: [s0], phase: 'result', resultShownMs: 200 }), false, 'debrief first');
   assert.equal(applicable('rewind', { ...ctx, history: [s0], phase: 'result', resultShownMs: 1600 }), true);
-  assert.equal(applicable('extra5', { ...ctx, phase: 'sim' }), false);
-  assert.equal(applicable('extra5', { ...ctx, sim: { ...s0, t: 31 }, phase: 'sim' }), true);
   // Notebook mark
-  const marked = recordCompletion(newSave('a1'), A, a.sim, 'first-lesson', STAGES, true).save;
+  const marked = recordCompletion(newSave('a1'), A, after, 'first-lesson', STAGES, true).save;
   assert.equal(marked.flags[powerupFlag('a1')], true);
 });
 

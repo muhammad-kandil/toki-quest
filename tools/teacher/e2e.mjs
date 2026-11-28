@@ -364,7 +364,7 @@ async function run(lang) {
   check(toolCards.every((c) => !/monday[^]*monday/i.test(c.monday) && (c.monday.match(/الاثنين/g) || []).length <= 1), '"Try it Monday" shown once per card');
   await page.click('.ts-back');
   await page.waitForSelector('.ts-campus');
-  check(/1\/\d+/.test(await page.locator('.ts-pass-btn').innerText()), 'Term Pass +1 for the session');
+  check(/(^|[^0-9])[1-9][0-9]*\/[0-9]+/.test(await page.locator('.ts-pass-btn').innerText()), 'Term Pass moved on the session (meaningful firsts)');
   // L-08: the community shows the finished session as a topic (no dead screen)
   await page.click('[data-loc="community"]');
   await page.waitForSelector('.ts-community');

@@ -21,7 +21,7 @@ import {
 } from '../engine/mission';
 import { markShared, recordCompletion, type GameSave } from '../engine/save';
 import {
-  POWERUPS, REWIND_DWELL_MS, applicable, assist, canUse, consume, owned, parentCallTargets, rewind, secondLook, withExtraTime, type PowerupPhase,
+  POWERUPS, REWIND_DWELL_MS, applicable, canUse, consume, owned, parentCallTargets, rewind, secondLook, type PowerupPhase,
 } from '../engine/powerups';
 import { S, fmt } from '../strings';
 import { ResourceCard, gradeOf, missionLine, reducedMotion, useToast } from '../ui';
@@ -42,7 +42,7 @@ const KIND_CHIP: Record<ClassEvent['kind'], string> = {
   'needs-help': 't-chip--poor', 'early-finisher': 't-chip--good', 'low-participation': 't-chip--insight', 'new-event': '', unexpected: 't-chip--mixed',
 };
 const TONE_CARD: Record<Outcome['tone'], string> = { good: 't-card--good', mixed: 't-card--mixed', poor: 't-card--poor', insight: 't-card--insight' };
-const PU_CLASS: Record<PowerupId, string> = { rewind: 't-powerup--rewind', extra5: 't-powerup--time', assistant: 't-powerup--assistant', 'second-look': 't-powerup--look', 'parent-call': 't-powerup--parent' };
+const PU_CLASS: Record<PowerupId, string> = { rewind: 't-powerup--rewind', 'second-look': 't-powerup--look', 'parent-call': 't-powerup--parent' };
 
 const clueKind = (id: string): 'notebook' | 'tablet' | 'bubble' | 'evidence' =>
   /notebook|page/.test(id) ? 'notebook' : /tablet|screen/.test(id) ? 'tablet' : /bubble|say|neighbour/.test(id) ? 'bubble' : 'evidence';
@@ -178,7 +178,6 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
     setSim(r.sim);
     setUsed(r.used ?? []);
     setSolved(!!r.solved);
-    if (r.minutes > 0) setAdv(withExtraTime(baseAdv, r.minutes));
     setPhase('explore');
     goStep(1);
   };
@@ -387,18 +386,6 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
         setPhase('explore');
         break;
       }
-      case 'assistant': {
-        const r = assist(sim, adv);
-        if (!r) return;
-        setSim(r.sim);
-        setActive(null);
-        toast(tx(S.assistDone));
-        break;
-      }
-      case 'extra5':
-        setAdv(withExtraTime(adv));
-        toast(tx(S.extraDone));
-        break;
     }
     sfx.play('discover');
     setUsed((u) => [...u, id]);
@@ -406,8 +393,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
   };
   const trayIds = ENABLE_CUSTOMISATION
     ? POWERUPS.filter((id) => (owned(save, id) > 0 || used.includes(id))
-      && (id !== 'parent-call' || parentCallTargets(adv).length > 0)
-      && (id !== 'extra5' || !untimed))
+      && (id !== 'parent-call' || parentCallTargets(adv).length > 0))
     : [];
   const tray = trayIds.length > 0 && puPhase !== 'other' ? (
     <div className="t-powerup-tray ts-tray" role="group" aria-label={tx(S.powerups)}>

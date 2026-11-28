@@ -45,9 +45,9 @@ const SLOT_MAP: Record<string, ShopSlot> = {
   'toki-outfit': 'toki', 'toki-head': 'toki-hat', 'toki-face': 'toki-hat',
 };
 const POWERUP_MAP: Record<string, PowerupId> = {
-  rewind: 'rewind', 'extra-time': 'extra5', assistant: 'assistant', 'second-look': 'second-look', 'parent-call': 'parent-call',
+  rewind: 'rewind', 'second-look': 'second-look', 'parent-call': 'parent-call',
 };
-const POWERUP_ICON: Record<PowerupId, string> = { rewind: '↶', extra5: '+5', assistant: 'TA', 'second-look': '◎', 'parent-call': '☏' };
+const POWERUP_ICON: Record<PowerupId, string> = { rewind: '↶', 'second-look': '◎', 'parent-call': '☏' };
 const ICON: Record<string, string> = {
   'room-plant': '❦', 'room-reading-lamp': '☼', 'room-bookshelf': '❑', 'room-science-corner': '◬', 'room-fraction-poster': '½',
   'room-world-map': '◍', 'room-art-wall': '▦', 'desk-karak-mug': '◘', 'desk-name-plate': '▭', 'desk-pencil-pot': '✐',

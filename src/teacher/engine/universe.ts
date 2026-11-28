@@ -166,17 +166,25 @@ export const scenarioByCode = (u: Universe, code: string) => u.scenarios.find((x
  * drop entries that fail `requires`, are on cooldown, repeat the last code,
  * or are a second random event in this phase.
  */
+/** Random events still allowed this session (maxRandomPerSession; a triggered one counts). */
+export function randomBudget(s: UState, u: Universe): number {
+  if (u.maxRandomPerSession === undefined) return Infinity;
+  const played = s.visited.filter((c) => scenarioByCode(u, c)?.kind === 'random').length;
+  return u.maxRandomPerSession - played;
+}
+
 export function eligibleInPool(s: UState, u: Universe, pool: PoolId, randomUsed = s.arc.randomUsed): { sc: Scenario; weight: number }[] {
   const p = u.pools.find((x) => x.id === pool);
   if (!p) return [];
   const last = s.visited[s.visited.length - 1];
+  const randomsLeft = randomBudget(s, u) > 0;
   const out: { sc: Scenario; weight: number }[] = [];
   for (const e of p.entries) {
     const sc = scenarioByCode(u, e.code);
     if (!sc || e.weight <= 0) continue;
     if ((s.cooldowns[sc.code] ?? 0) > 0) continue;
     if (last === sc.code) continue;
-    if (sc.kind === 'random' && randomUsed) continue;
+    if (sc.kind === 'random' && (randomUsed || !randomsLeft)) continue;
     if (!meetsU(sc.requires, s)) continue;
     out.push({ sc, weight: e.weight });
   }
@@ -220,7 +228,7 @@ export function currentCode(s: UState, u: Universe): Draw | null {
   if (!s.visited.includes(u.entry)) return { code: u.entry, arc: s.arc, via: 'entry' };
   if (s.trigger) {
     const t = scenarioByCode(u, s.trigger);
-    if (t && meetsU(t.requires, s)) return { code: t.code, arc: s.arc, via: 'trigger' };
+    if (t && meetsU(t.requires, s) && (t.kind !== 'random' || randomBudget(s, u) > 0)) return { code: t.code, arc: s.arc, via: 'trigger' };
     return drawNext({ ...s, trigger: undefined }, u);
   }
   return drawNext(s, u);

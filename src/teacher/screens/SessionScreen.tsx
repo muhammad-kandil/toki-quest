@@ -17,7 +17,7 @@ import {
   scenarioFlags, type Draw, type ScenarioResult, type UState,
 } from '../engine/universe';
 import type { SimState } from '../engine/sim';
-import { markShared, type GameSave } from '../engine/save';
+import { markShared, passFirst, type GameSave, type PassFirstKind } from '../engine/save';
 import { track } from '../analytics';
 import { S, fmt } from '../strings';
 import { ResourceCard, reducedMotion, useToast } from '../ui';
@@ -30,7 +30,7 @@ import type { Universe, UniverseEnding, Phase as UPhase } from '../types';
 const AdventureScreen = lazy(() => import('./AdventureScreen'));
 
 type Phase = 'opening' | 'card' | 'play' | 'ending' | 'closing';
-interface Closing { ending: UniverseEnding; order: string[]; eligible: string[]; path: string[]; xp: number; tools: string[]; gained: boolean; session: number; seed: number }
+interface Closing { ending: UniverseEnding; order: string[]; eligible: string[]; path: string[]; xp: number; tools: string[]; gained: number; session: number; seed: number }
 
 interface Props {
   universe: Universe;
@@ -84,6 +84,7 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
       });
     }
     startXp.current = stRef.current.xp;
+    passGained.current = 0;
     startTools.current = stRef.current.tools;
     setAutoStart(!!opts.auto);
     setClosing(null);
@@ -102,6 +103,13 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /** Term Pass moves only on meaningful firsts (PASS_FIRSTS); count them for the end card. */
+  const passGained = useRef(0);
+  const first = (kind: PassFirstKind, id: string) => {
+    const stages = getTermPass().stages.length;
+    update((g) => { const r = passFirst(g, kind, id, stages); if (r.credited) passGained.current++; return r.save; });
+  };
+
   const onScenarioDone = (draw: Draw, sim: SimState) => {
     const code = draw.code;
     const sc = scenarioByCode(U, code)!;
@@ -112,6 +120,12 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
     };
     const r = completeScenario(stRef.current, U, code, result, draw);
     setU(() => r.state);
+    // meaningful firsts: a tool used well (good / insight outcome that discovers it), a new evidence path
+    for (const oid of result.outcomes) {
+      const o = sc.outcomes.find((x) => x.id === oid);
+      if (o?.discover && (o.tone === 'good' || o.tone === 'insight')) first('tool-used-well', o.discover);
+    }
+    for (const prof of Object.values(result.profiles ?? {})) first('new-evidence-path', `${code}:${prof}`);
     setAutoStart(false);
     track('scenario_complete', { scenario: code, xp: r.xpGained, tools: r.newTools.length });
     if (r.newTools.length) update((s) => ({ ...s, toolkit: Array.from(new Set([...s.toolkit, ...r.newTools])) }));
@@ -131,14 +145,9 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
     const tools = st.tools.filter((t) => !start.tools.includes(t));
     const xp = Math.max(0, st.xp - start.xp);
     track('ending_reached', { ending: ending.id, session: st.session, steps: path.length });
-    // Term Pass: one step per finished session (cosmetic progression only)
-    let gained = false;
-    const stages = getTermPass().stages.length;
-    update((s) => {
-      if (s.pass.stage >= stages) return s;
-      gained = true;
-      return { ...s, pass: { ...s.pass, stage: s.pass.stage + 1 } };
-    });
+    // Term Pass: a new ending is a meaningful first (sessions themselves don't move it)
+    first('new-ending', ending.id);
+    const gained = passGained.current;
     setU((s) => endSession(s, U, ending.id));
     setClosing({ ending, order, eligible, path, xp, tools, gained, session: st.session, seed: st.seed });
     void ambience.shot('bell', 0.7);
@@ -232,7 +241,7 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
             <button type="button" className="t-btn t-btn--ghost ts-end__also" onClick={() => { setExtra(also); setPhase('ending'); }}>{tx(S.watchAlso)}</button>
           </div>
         )}
-        {closing.gained && <button type="button" className="t-pass-btn ts-passline" onClick={onPass}>▲ {fmt(tx(S.passGained), { n: 1 })}</button>}
+        {closing.gained > 0 && <button type="button" className="t-pass-btn ts-passline" onClick={onPass}>▲ {fmt(tx(S.passGained), { n: closing.gained })}</button>}
         <h3>{tx(S.yourPath)}</h3>
         <div className="ts-path">
           {closing.path.map((c, i) => {

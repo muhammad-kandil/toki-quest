@@ -103,6 +103,8 @@ test('arc over 400 seeds: 4–10 scenarios (median 7), ≤ draws per phase, ≤ 
       assert.ok(p.draws <= U.arc[i].draws, `seed ${seed} step ${i}: ${p.draws} draws`);
       assert.ok(p.randoms <= 1, `seed ${seed} step ${i}: ${p.randoms} randoms`);
     });
+    const randoms = s.visited.filter((c) => kindOf(c) === 'random').length;
+    assert.ok(randoms <= (U.maxRandomPerSession ?? 99), `seed ${seed}: ${randoms} random events (max ${U.maxRandomPerSession}): ${s.visited.join(' ')}`);
     assert.equal(s.visited[s.visited.length - 1], 'E05', `seed ${seed}: session ends on E05 Tomorrow's Plan (${s.visited.join(' ')})`);
     lens.push(s.visited.length);
     paths.add(s.visited.join('>'));
@@ -127,6 +129,22 @@ test('arc final: E05 always closes the late phase, even when its draws went else
   assert.equal(currentCode(after, U), null, 'then the endings');
   // already played: nothing more
   assert.equal(drawNext({ ...s, visited: [...s.visited, 'E05'] }, U), null);
+});
+
+test('maxRandomPerSession: one random event per session, a triggered R05 included', () => {
+  assert.equal(U.maxRandomPerSession, 1);
+  // after a random event, F01's trigger of R05 is skipped and no other random is drawn
+  let s = { ...startSession(newUniverseState(U, 'mx', 4), U), visited: ['L01', 'R04'] };
+  assert.ok(!eligibleInPool(s, U, 'mid-lesson', false).some((c) => c.sc.kind === 'random'), 'no second random in the pool');
+  s = completeScenario(s, U, 'F01', autoPlay()(scenarioByCode(U, 'F01')!, s), { code: 'F01', via: 'draw', arc: { step: 1, left: 1, randomUsed: false } }).state;
+  assert.equal(s.trigger, 'R05');
+  const d = currentCode(s, U)!;
+  assert.notEqual(d.code, 'R05', 'the trigger counts against the one random');
+  assert.equal(d.via, 'draw');
+  // without an earlier random, R05 plays (and then no other random follows)
+  let t = { ...startSession(newUniverseState(U, 'mx2', 4), U), visited: ['L01', 'L02'] };
+  t = completeScenario(t, U, 'F01', autoPlay()(scenarioByCode(U, 'F01')!, t), { code: 'F01', via: 'draw', arc: { step: 1, left: 1, randomUsed: false } }).state;
+  assert.equal(currentCode(t, U)!.code, 'R05');
 });
 
 test('random events are bonus draws: drawing one keeps the step\'s budget', () => {
