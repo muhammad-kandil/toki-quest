@@ -3,7 +3,7 @@
  * dev fixtures only while that data is empty. Content shapes that differ
  * from the engine's (shop, Term Pass) are adapted here, nowhere else.
  */
-import { ADVENTURES, END_OF_TERM, LOCATIONS, RESOURCES, SHOP_ITEMS, TERM_PASS, TOOL_STATUS, UNIVERSE } from './data';
+import { ADVENTURES, END_OF_TERM, LOCATIONS, RESOURCES, SHOP_ITEMS, TERM_PASS, TOOL_STATUS, UNIVERSE, NEXT_MORNING } from './data';
 import type { ShopItem as DataShopItem } from './data/shop';
 import type { TermPassStage } from './data/termPass';
 import { FIXTURE_ADVENTURES, FIXTURE_LOCATIONS, FIXTURE_RESOURCES } from './dev/fixture';
@@ -141,6 +141,8 @@ export const getTermPass = (): TermPass => REAL_PASS ?? TERM_PASS_FIXTURE;
 /* ------------------------------------------------------------------ */
 /** The classroom universe (content's kit subtypes are valid Universe values). */
 export const getUniverse = (): Universe => UNIVERSE as unknown as Universe;
+/** "Next morning" beat lines (data/nextMorning.ts). */
+export const nextMorning = () => NEXT_MORNING;
 
 /** "Grade 7 · Science": the class line, from the entry scenario's meta ("Launch · Grade 7 · Science"), never hard-coded. */
 export function classLine(): Universe['students'][number]['name'] | undefined {

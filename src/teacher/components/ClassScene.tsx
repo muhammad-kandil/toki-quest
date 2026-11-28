@@ -42,7 +42,7 @@ export function onScene<T extends Student | SceneObject>(list: T[]): T[] {
 
 const STUDENT_X: Record<string, number> = { ahmed: 140, sara: 292, omar: 444 };
 
-export type Board = 'task' | 'evidence' | 'off';
+export type Board = 'task' | 'evidence' | 'plan' | 'off';
 export type Camera = 'none' | 'push5' | 'push135' | 'drift' | 'pull' | 'settle';
 
 export interface ClassSceneProps {
@@ -56,6 +56,10 @@ export interface ClassSceneProps {
   lit?: string[];
   speaker?: string | null;
   pulse?: string[];
+  /** Each student's expression (from their current state). */
+  moods?: Record<string, Mood>;
+  /** The student reacting to the decision just made (a short pose change). */
+  react?: string | null;
   thinking?: boolean;
   board?: Board;
   /** The board lights up (OPEN-01). */
@@ -71,10 +75,12 @@ export interface ClassSceneProps {
   children?: ReactNode;
 }
 
-function Student({ id, x, lit, speaking, pulse, delay }: { id: string; x: number; lit: boolean; speaking: boolean; pulse: boolean; delay: number }) {
+export type Mood = 'good' | 'mixed' | 'poor';
+
+function Student({ id, x, lit, speaking, pulse, delay, mood, react }: { id: string; x: number; lit: boolean; speaking: boolean; pulse: boolean; delay: number; mood?: Mood; react?: boolean }) {
   const anim = { animationDelay: delay + 's', WebkitAnimationDelay: delay + 's' } as CSSProperties;
   return (
-    <g className={'ts-cls__kid ts-cls__kid--' + id + (lit ? ' is-lit' : '') + (speaking ? ' is-speaking' : '') + (pulse ? ' is-pulse' : '')} data-fig={id}>
+    <g className={'ts-cls__kid ts-cls__kid--' + id + (lit ? ' is-lit' : '') + (speaking ? ' is-speaking' : '') + (pulse ? ' is-pulse' : '') + (react ? ' is-react' : '')} data-fig={id} data-mood={mood ?? 'mixed'}>
       <ellipse className="ts-cls__glow" cx={x} cy="290" rx="62" ry="70" />
       <circle className="ts-cls__ring" cx={x} cy="292" r="48" style={pulse ? anim : undefined} />
       {/* body */}
@@ -82,7 +88,10 @@ function Student({ id, x, lit, speaking, pulse, delay }: { id: string; x: number
       {id === 'sara' && <path className="ts-cls__scarf" d={`M${x - 19} 268 Q${x - 19} 238 ${x} 238 Q${x + 19} 238 ${x + 19} 268 L${x + 20} 290 Q${x} 298 ${x - 20} 290 Z`} />}
       <circle className="ts-cls__skin" cx={x} cy="264" r={id === 'sara' ? 13 : 16} />
       {id !== 'sara' && <path className="ts-cls__hair" d={`M${x - 16} 262 Q${x - 17} 245 ${x} 245 Q${x + 17} 245 ${x + 16} 262 Q${x + 10} 252 ${x} 253 Q${x - 10} 252 ${x - 16} 262 Z`} />}
-      {id === 'omar' && <circle className="ts-cls__eye" cx={x + 8} cy="266" r="1.6" />}
+      {/* face: eyes + a mouth that shows the student's state (expression is evidence) */}
+      <circle className="ts-cls__eye" cx={x - 5} cy="263" r="1.7" />
+      <circle className="ts-cls__eye" cx={x + 5} cy="263" r="1.7" />
+      <path className="ts-cls__mouth" d={mood === 'good' ? `M${x - 5} 269 Q${x} 274 ${x + 5} 269` : mood === 'poor' ? `M${x - 5} 272 Q${x} 267 ${x + 5} 272` : `M${x - 4} 270.5 H${x + 4}`} />
       {id === 'ahmed' && <rect className="ts-cls__pencil" x={x + 18} y="338" width="26" height="6" rx="2" />}
       {id === 'sara' && <rect className="ts-cls__paper" x={x - 12} y="334" width="26" height="12" rx="2" />}
       {speaking && (
@@ -98,6 +107,7 @@ function Student({ id, x, lit, speaking, pulse, delay }: { id: string; x: number
 export function ClassScene({
   students = ['ahmed', 'sara', 'omar'], people = true, teacher = true, teacherWalk = false, lit = [], speaker = null, pulse = [],
   thinking = false, board = 'task', boardOn = false, group = false, camera = 'none', seconds = 8, label, className = '', style, children,
+  moods = {}, react = null,
 }: ClassSceneProps) {
   const camStyle: CSSProperties = { animationDuration: seconds + 's', WebkitAnimationDuration: seconds + 's' } as CSSProperties;
   return (
@@ -132,6 +142,14 @@ export function ClassScene({
                 <g className="ts-cls__dots"><circle cx="434" cy="132" r="2.4" /><circle cx="452" cy="128" r="2.4" /><circle cx="470" cy="134" r="2.4" /><circle cx="442" cy="146" r="2.4" /><circle cx="462" cy="144" r="2.4" /><circle cx="476" cy="148" r="2.4" /></g>
                 <path className="ts-cls__spoon" d="M462 110 L494 92" />
                 <ellipse className="ts-cls__spoonhead" cx="458" cy="112" rx="9" ry="5" />
+              </g>
+            )}
+            {board === 'plan' && (
+              <g className="ts-cls__bcontent ts-cls__plan">
+                <rect className="ts-cls__paper" x="340" y="56" width="132" height="118" rx="3" transform="rotate(-3 406 115)" />
+                <path className="ts-cls__planlines" d="M356 84 H452 M356 102 H440 M356 120 H452 M356 138 H428" transform="rotate(-3 406 115)" />
+                <circle className="ts-cls__pin" cx="404" cy="62" r="6" />
+                <rect className="ts-cls__sticky" x="458" y="132" width="34" height="30" rx="2" transform="rotate(6 475 147)" />
               </g>
             )}
             {board === 'evidence' && (
@@ -188,7 +206,7 @@ export function ClassScene({
             return <g key={'d' + id} className="ts-cls__desk"><rect x={x - 58} y="345" width="116" height="10" rx="3" /><path d={`M${x - 48} 355 V398 M${x + 48} 355 V398`} /></g>;
           })}
           {people && students.map((id, i) => (
-            <Student key={id} id={id} x={STUDENT_X[id] ?? 140} lit={lit.includes(id)} speaking={speaker === id} pulse={pulse.includes(id)} delay={0.4 + i * 1.3} />
+            <Student key={id} id={id} x={STUDENT_X[id] ?? 140} lit={lit.includes(id)} speaking={speaker === id} pulse={pulse.includes(id)} delay={0.4 + i * 1.3} mood={moods[id]} react={react === id} />
           ))}
           {/* Ms. Mariam */}
           {teacher && (

@@ -17,15 +17,16 @@ import {
   runToNext, teaserEntry, unresolvedEvents, type ChoiceResult, type SimState,
 } from '../engine/sim';
 import {
-  activeTargets, awardXp, drawPool, earnedBadges, isPoolEvent, liveOn, liveTargets, milestoneReached, opensPuzzle, unlockFlags, eligibleEndings, cluesReady, offeredChoices, profileOf, resolveEnding, revealClue, seeded, startEncounter, triggerEvent, type Rand,
+  activeTargets, awardXp, drawPool, earnedBadges, isPoolEvent, liveOn, liveTargets, milestoneReached, opensPuzzle, unlockFlags, eligibleEndings, cluesReady, cluesRevealed, offeredChoices, profileOf, resolveEnding, revealClue, seeded, startEncounter, triggerEvent, type Rand,
 } from '../engine/mission';
 import { markShared, recordCompletion, type GameSave } from '../engine/save';
 import {
   POWERUPS, REWIND_DWELL_MS, applicable, canUse, consume, owned, parentCallTargets, rewind, secondLook, type PowerupPhase,
 } from '../engine/powerups';
 import { S, fmt } from '../strings';
-import { ResourceCard, gradeOf, missionLine, reducedMotion, useToast } from '../ui';
-import { ClassScene, SCENE_LABELS } from '../components/ClassScene';
+import { ResourceCard, ToolStatus, gradeOf, missionLine, mondayText, reducedMotion, useToast } from '../ui';
+import { ClassScene, SCENE_LABELS, type Mood } from '../components/ClassScene';
+import { haptic } from '../haptics';
 import { CommunityPanel, useShareText } from '../components/CommunityPanel';
 import { PathChips } from '../components/PathChips';
 import { InteractionView } from '../components/Interactions';
@@ -33,6 +34,7 @@ import { interactionOf } from '../engine/interactions';
 import { track } from '../analytics';
 import { StudentRows } from '../components/StudentRows';
 import type { Adventure, ClassEvent, Ending, Outcome } from '../types';
+import type { Text } from '../../i18n/types';
 
 const PuzzleBoard = lazy(() => import('../components/PuzzleBoard'));
 
@@ -249,6 +251,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
 
   const clue = (ev: ClassEvent, clueId: string) => {
     sfx.play('discover');
+    haptic.tap();
     track('evidence_reveal', { event: ev.id, clue: clueId });
     setSim((cur) => {
       let n = revealClue(cur, ev.id, clueId);
@@ -263,6 +266,8 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
     const r = choose(base, adv, ev.id, i, save.rewarded);
     const isNew = !!r.discovered && !toolkitAtStart.current.includes(r.discovered) && !base.found.includes(r.discovered);
     track('choice_commit', { event: ev.id, choice: i, outcome: r.outcome.id });
+    haptic.decide();
+    if (isNew) window.setTimeout(() => haptic.success(), 1200);
     if (isNew && r.discovered) track('tool_discovered', { tool: r.discovered, event: ev.id });
     let n = r.sim;
     if (isNew && r.discovered) n = awardXp(n, `tool:${r.discovered}`, XP_TOOL, save.rewarded);
@@ -311,6 +316,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
   const tapTarget = (id: string) => {
     if (phase !== 'explore' || active) return;
     track('hotspot_tap', { target: id });
+    haptic.tap();
     if (untimed && hasSchedule) {
       const firstOpen = liveTargets(sim, adv)[0];
       const ev = scenario && !scenario.hub && id !== firstOpen ? undefined : liveOn(sim, adv, id)[0];
@@ -490,7 +496,10 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
     const inter = interactionOf(ev);
     const usesClues = !!ev.investigate && (!inter || inter === 'investigate' || inter === 'compare');
     const interDone = !!sim.clues?.[ev.id]?.includes('__done');
-    const ready = usesClues || !inter || !ev.task ? cluesReady(sim, ev) : interDone;
+    // detective play (DECISIONS.md): in the classroom universe the choices open after the first clue
+    const ready = usesClues || !inter || !ev.task ? cluesReady(sim, ev, scenario ? 1 : undefined) : interDone;
+    const shownClues = cluesRevealed(sim, ev);
+    const profName = prof && shownClues > 0 ? ((prof as { name?: Text }).name ?? S.profileName[prof.id]) : undefined;
     const offer = offeredChoices(ev, sim.flags);
     panelBody = (
       <div className="t-stack--3">
@@ -499,10 +508,11 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
           {!untimed && <span className="t-chip t-chip--time"><bdi>{fmt(tx(S.minLeft), { n: minsLeft })}</bdi></span>}
         </div>
         <h2 className="ts-h-lg">{withSpeaker(whoName(ev.on), tx(ev.line))}</h2>
+        {profName && <p className="ts-profile"><span className="t-chip t-chip--insight" data-profile={prof!.id}>{fmt(tx(S.todayProfile), { p: tx(profName) })}</span></p>}
         <p className="ts-hint">{tx(ev.ask)}</p>
         {ev.investigate && (() => {
           const firstClosed = ev.investigate.clues.find((c) => !revealed.includes(c.id))?.id;
-          const need = ev.investigate.minClues ?? ev.investigate.clues.length;
+          const need = ev.investigate.minClues ?? (scenario ? 1 : ev.investigate.clues.length);
           return (
             <>
               <div className="ts-clues" role="group" aria-label={tx(S.clues)}>
@@ -529,10 +539,10 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
                 })}
               </div>
               <p className="t-clue-progress">
-                <bdi>{fmt(tx(S.cluesOf), { a: revealed.length, b: ev.investigate.clues.length })}</bdi>
-                <span className="t-meter t-meter--pips" aria-hidden="true">{ev.investigate.clues.map((c, i) => <i key={c.id} className={i < revealed.length ? 'on' : ''} />)}</span>
+                <bdi>{fmt(tx(S.cluesOf), { a: shownClues, b: ev.investigate.clues.length })}</bdi>
+                <span className="t-meter t-meter--pips" aria-hidden="true">{ev.investigate.clues.map((c, i) => <i key={c.id} className={i < shownClues ? 'on' : ''} />)}</span>
               </p>
-              {!ready && <p className="t-lock-note">{fmt(tx(S.lookMore), { n: need - revealed.length })}</p>}
+              {!ready && need - shownClues > 0 && <p className="t-lock-note">{fmt(tx(S.lookMore), { n: need - shownClues })}</p>}
             </>
           );
         })()}
@@ -597,7 +607,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
     const res = last.discovered ? resource(last.discovered) : undefined;
     const xpNow = (last.sim.xp ?? 0) - ((history[history.length - 1]?.xp) ?? 0);
     panelBody = (
-      <div className="t-stack--3">
+      <div className={'t-stack--3' + (scenario ? ' ts-after-moment' : '')}>
         <div className={`t-card ${TONE_CARD[o.tone]} ts-result`}>
           <h3>{tx(o.title)}</h3>
           <p className="ts-hint">{tx(o.body)}</p>
@@ -613,7 +623,16 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
           )}
           {xpNow > 0 && <span className="t-xp">+{xpNow} {tx(S.xp)}</span>}
         </div>
-        {res && last.isNew && <div className="t-reveal"><ResourceCard r={res} eyebrow={`${tx(S.newTool)} · ${tx(S.stage[res.stage])}`} /></div>}
+        {res && last.isNew && (
+          <section className="ts-aha" data-tool={res.id} role="status">
+            <span className="ts-aha__icon" aria-hidden="true">{res.icon}</span>
+            <span className="ts-aha__eyebrow">{tx(S.newTool)} · {tx(S.stage[res.stage])}</span>
+            <h3 className="ts-aha__title">{tx(res.title)}</h3>
+            <p className="ts-aha__what">{tx(res.what)}</p>
+            <p className="ts-aha__monday"><b>{tx(S.tryMonday)}</b> {mondayText(tx(res.monday))}</p>
+            <ToolStatus r={res} />
+          </section>
+        )}
         {last.opened && <p className="ts-hint">{tx(S.opensLater)}</p>}
         <div className="ts-row"><button type="button" className="t-btn ts-adv__back" onClick={() => { sfx.play('tap'); backToClass(); }}>{tx(S.backToClass)}</button></div>
       </div>
@@ -746,7 +765,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
           )}
           {untimed && (phase === 'explore' || phase === 'result' || phase === 'puzzle') && (
             <div className="t-hud-card t-hud-card--dark ts-adv__clock ts-bell">
-              <span className="ts-bell__label">{tx(S.beforeBell)}</span>
+              <span className="ts-bell__label">{tx(scenario ? [S.beforeBell, S.midLesson, S.lessonEnd][scenario.phaseIndex] ?? S.beforeBell : S.beforeBell)}</span>
               <span className="t-meter t-meter--pips" role="img" aria-label={fmt(tx(S.studentsMet), { a: metCount, b: adv.students.length })}>
                 {adv.students.map((st, i) => <i key={st.id} className={i < metCount ? 'on' : ''} />)}
               </span>
@@ -756,7 +775,20 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
       </div>
 
       <div className={'ts-scene' + (dim ? ' is-dim' : '')}>
-        <ClassScene label={tx(adv.title)} lit={activeOn ? [activeOn] : []} />
+        <ClassScene label={tx(adv.title)} lit={activeOn ? [activeOn] : []}
+          moods={Object.fromEntries(adv.students.map((st) => [st.id, band(sim.students[st.id]) as Mood]))}
+          react={phase === 'result' && last ? findEvent(adv, last.event)?.on ?? null : null} />
+        {phase === 'result' && last && scenario && (() => {
+          // the class reacts first: the outcome's first line over the student (or object) it happened to
+          const on = findEvent(adv, last.event)?.on;
+          const spot = adv.students.find((st) => st.id === on) ?? adv.objects.find((o) => o.id === on);
+          if (!spot) return null;
+          const body = tx(last.outcome.body);
+          const m = body.search(/[.!?؟…](\s|$)/);
+          const line = m > 0 && m < body.length - 1 ? body.slice(0, m + 1) : body;
+          return <div className={'ts-moment ts-moment--' + last.outcome.tone} data-moment={on} key={last.at}
+            style={{ left: Math.min(80, Math.max(20, spot.x)) + '%', top: Math.max(14, spot.y - 6) + '%' }}>{line}</div>;
+        })()}
         {decor.map(({ slot, item, pos }) => (
           <span key={slot} className="ts-decor" style={{ left: pos!.x + '%', top: pos!.y + '%' }} title={tx(item!.name)} aria-hidden="true">{item!.icon}</span>
         ))}

@@ -234,6 +234,8 @@ export interface EvidenceProfile {
   setFlag: string;
   /** Drawn only when this flag holds (candidates = flagged profiles if any hold, else those without ifFlag). */
   ifFlag?: string;
+  /** Name shown on the student card once evidence is in ("Today: Missing prerequisite"); falls back to the UI's name for the id. */
+  name?: Text;
 }
 
 /** Tap-to-investigate step before choosing a response. */

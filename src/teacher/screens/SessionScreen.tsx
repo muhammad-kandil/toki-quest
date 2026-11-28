@@ -11,9 +11,9 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useLocale } from '../../i18n/LocaleContext';
 import { sfx } from '../../audio/sfx';
 import { ambience } from '../../audio/ambience';
-import { getTermPass, resource } from '../content';
+import { getTermPass, nextMorning, resource } from '../content';
 import {
-  completeScenario, currentCode, eligibleUniverseEndings, endSession, pickUniverseEnding, scenarioAdventure, scenarioByCode, scenarioRand, startSession,
+  completeScenario, currentCode, eligibleUniverseEndings, hash32, endSession, pickUniverseEnding, scenarioAdventure, scenarioByCode, scenarioRand, startSession,
   scenarioFlags, type Draw, type ScenarioResult, type UState,
 } from '../engine/universe';
 import type { SimState } from '../engine/sim';
@@ -22,14 +22,15 @@ import { track } from '../analytics';
 import { S, fmt } from '../strings';
 import { ResourceCard, reducedMotion, useToast } from '../ui';
 import { ClassScene, onScene } from '../components/ClassScene';
-import { EndingFilm, OpeningFilm } from '../components/Cinematic';
+import { EndingFilm, NextMorningFilm, OpeningFilm } from '../components/Cinematic';
+import { haptic } from '../haptics';
 import { CommunityPanel } from '../components/CommunityPanel';
 import { StudentNotes } from '../components/StudentNotes';
 import type { Universe, UniverseEnding, Phase as UPhase } from '../types';
 
 const AdventureScreen = lazy(() => import('./AdventureScreen'));
 
-type Phase = 'opening' | 'card' | 'play' | 'ending' | 'closing';
+type Phase = 'opening' | 'morning' | 'card' | 'play' | 'ending' | 'closing';
 interface Closing { ending: UniverseEnding; order: string[]; eligible: string[]; path: string[]; xp: number; tools: string[]; gained: number; session: number; seed: number }
 
 interface Props {
@@ -89,7 +90,8 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
     setAutoStart(!!opts.auto);
     setClosing(null);
     setShare(false);
-    setPhase('play');
+    // sessions after the first open on a short "Next morning" beat instead of the opening film
+    setPhase(!resume && stRef.current.history.length > 0 ? 'morning' : 'play');
     window.scrollTo(0, 0);
   };
 
@@ -151,6 +153,7 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
     setU((s) => endSession(s, U, ending.id));
     setClosing({ ending, order, eligible, path, xp, tools, gained, session: st.session, seed: st.seed });
     void ambience.shot('bell', 0.7);
+    haptic.success();
     setPhase('ending');
     window.scrollTo(0, 0);
   };
@@ -160,14 +163,17 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
   if (phase === 'play' && cur) {
     const sc = scenarioByCode(U, cur.code)!;
     const base = scenarioAdventure(sc, ustate);
-    const adv = { ...base, students: onScene(base.students), objects: onScene(base.objects) };
+    // L01 hub: the three students plus ONE object, rotating per session (seeded)
+    const hubObjects = cur.code === U.entry && base.objects.length > 1 ? [base.objects[hash32(`${ustate.seed}:object`) % base.objects.length]] : base.objects;
+    const adv = { ...base, students: onScene(base.students), objects: onScene(hubObjects) };
     const label = `${tx(S.stageShort[sc.phase])} · ${fmt(tx(S.stepOf), { n: ustate.visited.length + 1 })}`;
     return (
       <Suspense fallback={<div className="ts-loading" />}>
         <AdventureScreen key={`${cur.code}-${ustate.visited.length}-${ustate.session}`} adv={adv} save={save} update={update} registerBack={registerBack}
           scenario={{
             rand: scenarioRand(ustate.seed, cur.code, ustate.visited.length), label, flags: scenarioFlags(ustate), hub: cur.code === U.entry,
-            autoStart: autoStart && cur.code === U.entry,
+            // the hub never shows a "Start playing" card: it opens in play (after the opening / next-morning beat)
+            autoStart: cur.code === U.entry || autoStart,
             restore: ustate.scene && ustate.scene.code === cur.code && ustate.scene.visit === ustate.visited.length ? ustate.scene.snap : undefined,
             onSnapshot: (snap) => setU((s) => (s.inSession ? { ...s, scene: { code: cur.code, visit: s.visited.length, snap } } : s)),
             eyebrow: `${fmt(tx(S.sessionN), { n: ustate.session })} · ${tx(S.stageShort[sc.phase])}`, phaseIndex: PHASE_ORDER.indexOf(sc.phase),
@@ -180,6 +186,13 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
 
   if (phase === 'opening') {
     return <OpeningFilm universe={U} still={still} onDone={(skipped) => { track('scenario_enter', { scenario: 'opening', skipped }); begin(false, { auto: true }); }} />;
+  }
+  if (phase === 'morning') {
+    const M = nextMorning();
+    const need = M.needs.find((n) => ustate.unresolved.includes(n.need));
+    const last = ustate.history[ustate.history.length - 1];
+    const line = need ? need.line : (last && M.endings[last.ending]) || M.fallback;
+    return <NextMorningFilm line={line} highlight={need?.highlight} still={still} onDone={() => { setAutoStart(true); setPhase('play'); window.scrollTo(0, 0); }} />;
   }
   if (phase === 'ending' && closing) {
     return <EndingFilm key={extra?.id ?? closing.ending.id} ending={extra ?? closing.ending} order={closing.order} eligible={closing.eligible} still={still}

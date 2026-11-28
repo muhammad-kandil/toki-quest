@@ -94,10 +94,15 @@ export function revealClue(sim: SimState, evId: string, clueId: string): SimStat
   return { ...sim, clues: { ...(sim.clues ?? {}), [evId]: [...seen, clueId] } };
 }
 
-export function cluesReady(sim: SimState, ev: ClassEvent): boolean {
+export function cluesReady(sim: SimState, ev: ClassEvent, minDefault?: number): boolean {
   if (!ev.investigate) return true;
-  const need = ev.investigate.minClues ?? ev.investigate.clues.length;
-  return (sim.clues?.[ev.id] ?? []).length >= need;
+  const need = ev.investigate.minClues ?? minDefault ?? ev.investigate.clues.length;
+  return cluesRevealed(sim, ev) >= need;
+}
+/** Clues actually revealed on an event (interaction markers like '__done' don't count). */
+export function cluesRevealed(sim: SimState, ev: ClassEvent): number {
+  const ids = new Set((ev.investigate?.clues ?? []).map((c) => c.id));
+  return (sim.clues?.[ev.id] ?? []).filter((id) => ids.has(id)).length;
 }
 
 /** Choices on offer, with their original index (paths store the index). */

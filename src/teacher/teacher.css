@@ -696,3 +696,45 @@ textarea.ts-input { min-height: 84px; resize: vertical; }
 
 /* QA M1: toast inside the app root; wraps on narrow phones */
 .t-toast { white-space: normal; max-width: calc(100vw - 32px); text-align: center; }
+
+/* Next morning: yesterday's plan pinned on the board */
+.ts-cls__paper { fill: #fbf8f2; }
+.ts-cls__planlines { stroke: #cfc5dc; stroke-width: 5; stroke-linecap: round; fill: none; }
+.ts-cls__pin { fill: #d4483f; }
+.ts-cls__sticky { fill: #f2b630; }
+
+/* faces and reactions (DECISIONS: the class reacts) */
+.ts-cls__eye { fill: #2b1b12; }
+.ts-cls__mouth { fill: none; stroke: #2b1b12; stroke-width: 1.8; stroke-linecap: round; }
+.ts-cls__kid.is-react { -webkit-animation: ts-cls-react 0.7s ease-out both; animation: ts-cls-react 0.7s ease-out both; }
+@-webkit-keyframes ts-cls-react { 0% { -webkit-transform: none; } 35% { -webkit-transform: translateY(-8px); } 70% { -webkit-transform: translateY(2px); } 100% { -webkit-transform: none; } }
+@keyframes ts-cls-react { 0% { transform: none; } 35% { transform: translateY(-8px); } 70% { transform: translateY(2px); } 100% { transform: none; } }
+/* the in-scene moment: the outcome's first line in a bubble over the student, before the outcome text */
+.ts-moment {
+  position: absolute; z-index: var(--t-z-bubble); max-width: 62%; padding: 6px 10px; border-radius: 12px;
+  -webkit-transform: translate(-50%, -100%); transform: translate(-50%, -100%);
+  background: #ffffff; color: var(--t-ink); box-shadow: var(--t-elev-2);
+  font-size: var(--t-fs-xs); font-weight: var(--t-fw-strong); line-height: 1.3; text-align: center;
+  -webkit-animation: ts-cls-pop 0.35s ease-out both; animation: ts-cls-pop 0.35s ease-out both;
+}
+.ts-moment--good { border: 2px solid var(--t-good); }
+.ts-moment--mixed { border: 2px solid var(--t-mixed); }
+.ts-moment--poor { border: 2px solid var(--t-poor); }
+.ts-moment--insight { border: 2px solid var(--t-insight); }
+.ts-after-moment { -webkit-animation: ts-cls-fade 0.4s ease-out 1.1s both; animation: ts-cls-fade 0.4s ease-out 1.1s both; }
+.teacher-app.ts-reduce-motion .ts-after-moment { -webkit-animation-delay: 0.2s !important; animation-delay: 0.2s !important; }
+@media (prefers-reduced-motion: reduce) { .ts-after-moment { -webkit-animation-delay: 0.2s; animation-delay: 0.2s; } }
+/* tool discovery: the "aha" moment */
+.ts-aha { position: relative; overflow: hidden; padding: 16px; border-radius: var(--t-r-lg); background: linear-gradient(160deg, #4b2a8c 0%, #2a1a55 100%); color: #ffffff; box-shadow: var(--t-elev-3); -webkit-animation: ts-aha-in 0.6s cubic-bezier(.2,1.4,.4,1) 1.2s both; animation: ts-aha-in 0.6s cubic-bezier(.2,1.4,.4,1) 1.2s both; }
+.ts-aha__eyebrow { display: block; color: var(--t-orange); font-size: var(--t-fs-xs); font-weight: var(--t-fw-heavy); letter-spacing: var(--t-track-eyebrow); text-transform: var(--t-case-eyebrow); }
+.ts-aha__title { margin: 6px 0 0; color: #ffffff; font-family: var(--t-display); font-size: var(--t-fs-xl); line-height: 1.15; }
+.ts-aha__icon { float: right; width: 52px; height: 52px; margin: 0 0 6px 10px; border-radius: 14px; background: var(--t-orange); color: #2a1a55; font-family: var(--t-display); font-weight: var(--t-fw-heavy); font-size: 26px; line-height: 52px; text-align: center; }
+[dir='rtl'] .ts-aha__icon { float: left; margin: 0 10px 6px 0; }
+.ts-aha__what { margin: 8px 0 0; color: rgba(255, 255, 255, 0.88); font-size: var(--t-fs-sm); line-height: 1.45; }
+.ts-aha__monday { margin: 10px 0 0; padding: 8px 10px; border-radius: var(--t-r-sm); background: rgba(255, 255, 255, 0.12); font-size: var(--t-fs-sm); }
+.ts-aha .ts-status { margin-top: 10px; display: inline-block; }
+.ts-aha:after { content: ""; position: absolute; left: -40%; top: 0; width: 40%; height: 100%; background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0) 100%); -webkit-animation: ts-aha-shine 1.4s ease-out 1.6s both; animation: ts-aha-shine 1.4s ease-out 1.6s both; }
+@-webkit-keyframes ts-aha-in { from { opacity: 0; -webkit-transform: scale(0.9) translateY(12px); } to { opacity: 1; -webkit-transform: none; } }
+@keyframes ts-aha-in { from { opacity: 0; transform: scale(0.9) translateY(12px); } to { opacity: 1; transform: none; } }
+@-webkit-keyframes ts-aha-shine { from { left: -40%; } to { left: 120%; } }
+@keyframes ts-aha-shine { from { left: -40%; } to { left: 120%; } }

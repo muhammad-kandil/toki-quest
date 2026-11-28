@@ -62,6 +62,7 @@ async function waitUp() {
 }
 
 const shotTypes = new Set();
+let lastPage = null;
 let failures = 0;
 /** Elements whose content is cut off (scrollHeight beyond the box). */
 const clipped = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter((e) => e.offsetParent && e.scrollHeight > e.clientHeight + 1).length);
@@ -129,6 +130,7 @@ async function solve(page, seen) {
  * are done), first offered choice each time, then "Continue the lesson".
  */
 async function playScenario(page, seen) {
+  lastPage = page;
   if (await count(page, '.ts-mission__start')) await page.click('.ts-mission__start');
   await page.waitForSelector('.ts-chips');
   for (let guard = 0; guard < 12; guard++) {
@@ -150,6 +152,14 @@ async function playScenario(page, seen) {
     const opt = page.locator('.ts-opt:not([disabled])').first();
     await opt.click();
     await page.waitForSelector('.ts-result');
+    if (!once.has('moment')) {
+      once.add('moment');
+      check(await count(page, '.ts-scene .ts-moment') === 1 && await count(page, '.ts-after-moment .ts-result') === 1 && await count(page, '.ts-scene .ts-cls__kid.is-react, .ts-scene .ts-moment[data-moment]') >= 1, 'the class reacts first: an in-scene moment (bubble + pose) before the outcome text');
+    }
+    if (!once.has('aha') && await count(page, '.ts-aha')) {
+      once.add('aha');
+      check(await count(page, '.ts-aha .ts-aha__title') === 1, 'tool discovery: a full-width "aha" card');
+    }
     await page.click('.ts-adv__back');
     await page.waitForTimeout(150);
   }
@@ -216,7 +226,7 @@ async function run(lang) {
   console.log(`\n[${lang}]`);
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: lang === 'ar' ? 'ar-AE' : 'en-US' });
-  await ctx.addInitScript(() => { window.__tokiTrack = []; });
+  await ctx.addInitScript(() => { window.__tokiTrack = []; window.__tokiHaptics = []; });
   const page = await ctx.newPage();
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -311,6 +321,7 @@ async function run(lang) {
   }
   await page.waitForSelector('.ts-adv.is-universe[data-phase="explore"]');
   check(await count(page, '.ts-mission__start') === 0, 'opening hands over to L01 without a card');
+  check(await count(page, '.ts-scene .t-hot--object') === 1, 'L01 hub: three students and one (rotating) object');
   check(await count(page, '.ts-scene svg.ts-cls__svg') === 1 && await count(page, '.ts-scene__bg') === 0, 'L01 is the vector classroom (no painted / fallback picture)');
   const sbox = await page.locator('.ts-scene').boundingBox();
   check(Math.abs(sbox.width / sbox.height - 2) < 0.05, 'scenario scene is 2:1');
@@ -322,7 +333,7 @@ async function run(lang) {
     const a = boxes[i], b = boxes[j];
     if (a.l < b.r - 1 && b.l < a.r - 1 && a.t0 < b.b - 1 && b.t0 < a.b - 1) hits.push(a.t + '/' + b.t);
   }
-  check(boxes.length === 6 && hits.length === 0, `L01 labels clear of each other (${boxes.map((b) => b.t).join(', ')})${hits.length ? ': ' + hits.join(', ') : ''}`);
+  check(boxes.length === 4 && hits.length === 0, `L01 labels clear of each other (${boxes.map((b) => b.t).join(', ')})${hits.length ? ': ' + hits.join(', ') : ''}`);
   const sceneBox = await page.locator('.ts-scene').boundingBox();
   const faces = await page.evaluate(() => ['ahmed', 'sara', 'omar'].map((id) => {
     const f = document.querySelector(`.ts-scene [data-fig="${id}"] .ts-cls__skin`).getBoundingClientRect();
@@ -390,7 +401,7 @@ async function run(lang) {
   await page.waitForSelector('.ts-session__start');
   check(await count(page, '.ts-cine--opening') === 0, 'the opening plays only before the first session');
   await page.click('.ts-session__start');
-  await page.waitForSelector('.ts-mission__start');
+  await page.waitForSelector('.ts-cine--morning');
   await page.waitForTimeout(300);
   const saved = await page.evaluate(() => {
     for (let i = 0; i < localStorage.length; i++) {
@@ -403,8 +414,18 @@ async function run(lang) {
   check(!!saved && saved.session === 2 && saved.history.length === 1, 'saved universe: session 2, one session in history');
   check(JSON.stringify(savedVars) === JSON.stringify(one.vars), 'session 2 starts from the students session 1 left');
   // QA M2: leave mid-event and come back to the exact place (Back, then a reload)
-  await page.click('.ts-mission__start').catch(() => {});
+  // DECISIONS: sessions after the first open on a "Next morning" beat (plan on the board, a student highlighted), then the hub in play
+  await page.waitForSelector('.ts-cine--morning');
+  const morning = await page.evaluate(() => {
+    const m = document.querySelector('.ts-cine--morning');
+    const hl = m.getAttribute('data-highlight');
+    return { hl, plan: !!m.querySelector('.ts-cls__plan'), lit: hl ? !!m.querySelector(`[data-fig="${hl}"].is-lit`) : true, line: (m.querySelector('.ts-cine__line') || {}).textContent || '', skip: !!m.querySelector('.ts-cine__skip') };
+  });
+  check(morning.plan && morning.lit && morning.line.length > 10 && morning.skip, `next morning: yesterday's plan on the board, ${morning.hl || 'no student'} highlighted, a narrator line, Skip`);
+  check(await count(page, '.ts-cine--opening') === 0, 'no opening film after the first session');
+  await page.click('.ts-cine--morning .ts-cine__stage'); // tap to advance
   await page.waitForSelector('.ts-adv.is-universe[data-phase="explore"]');
+  check(await count(page, '.ts-mission__start') === 0, 'the hub opens in play (no Start playing card)');
   await page.locator('[data-target="ahmed"]').click();
   await page.waitForSelector('.ts-clues .t-clue');
   await page.locator('.ts-clues .t-clue:not(.is-open)').first().click();
@@ -452,6 +473,8 @@ async function run(lang) {
   await shot('10-closing-2');
   // Replay this session: a new play on the same seed, straight into the hub
   await page.click('.ts-end__replay');
+  await page.waitForSelector('.ts-cine--morning');
+  await page.click('.ts-cine--morning .ts-cine__skip');
   await page.waitForSelector('.ts-adv.is-universe[data-phase="explore"]');
   const rs = await page.evaluate(() => {
     for (let i = 0; i < localStorage.length; i++) {
@@ -470,6 +493,8 @@ async function run(lang) {
   await page.waitForSelector('.ts-campus');
   check(seen.size >= 3, 'interactions used: ' + [...seen].join(', '));
 
+  const hx = await page.evaluate(() => window.__tokiHaptics || []);
+  check(['tap', 'decide', 'success'].every((k) => hx.includes(k)), `haptics: selection on taps, impact on decisions, success on tools / endings (${[...new Set(hx)].join(', ')})`);
   // the analytics queue persists across the reload (no PROGRESS_URL here, so nothing is sent)
   const events = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('toki:teacher:events') || '[]').map((e) => e.name); } catch { return []; } });
   for (const n of ['game_open', 'language_change', 'accessibility_setting_change', 'scenario_enter', 'hotspot_tap', 'evidence_reveal', 'choice_commit', 'tool_discovered', 'scenario_complete', 'ending_reached', 'replay_started', 'resume_success']) {
@@ -481,7 +506,7 @@ async function run(lang) {
 }
 
 /** A second seed whose path covers the remaining interaction types (hint, match, order). */
-async function coverage(seed) {
+async function coverage(seed, expect) {
   console.log(`\n[interactions · seed ${seed}]`);
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
@@ -498,8 +523,8 @@ async function coverage(seed) {
   await playToEnding(page, seen);
   await page.screenshot({ path: join(SHOTS, `qa-ending-${seed}.png`) });
   const qa = await closeSession(page);
-  if (seed === 6) check(qa.path.join('>').includes('F01>R05'), 'F01 triggers R05 Quiet Confidence (not in any pool)');
-  for (const t of ['hint', 'order', 'pattern', 'match', 'sort']) check(seen.has(t), `interaction played: ${t}`);
+  if (expect.trigger) check(qa.path.join('>').includes('F01>R05'), 'F01 triggers R05 Quiet Confidence (not in any pool)');
+  for (const t of expect.types) check(seen.has(t), `interaction played: ${t} (seed ${seed})`);
   check(errors.length === 0, 'no console errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await browser.close();
 }
@@ -611,7 +636,7 @@ async function layout(w, h, lang) {
   const labels = await sceneLabels(page);
   const hits = [];
   for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) if (overlaps(labels[i], labels[j])) hits.push(labels[i].t + '/' + labels[j].t);
-  check(labels.length === 6 && hits.length === 0, `${tag}: scene labels clear of each other (L-01)${hits.length ? ': ' + hits.join(', ') : ''}`);
+  check(labels.length === 4 && hits.length === 0, `${tag}: scene labels clear of each other (L-01)${hits.length ? ': ' + hits.join(', ') : ''}`);
   const sc = await page.locator('.ts-scene').boundingBox();
   const outside = labels.filter((b) => !(b.l >= sc.x - 1 && b.r <= sc.x + sc.width + 1 && b.t0 >= sc.y - 1 && b.b <= sc.y + sc.height + 1));
   check(outside.length === 0, `${tag}: scene labels inside the scene (L-01)` + outside.map((b) => ` ${b.t} [${Math.round(b.l)},${Math.round(b.t0)}–${Math.round(b.r)},${Math.round(b.b)}] in [${Math.round(sc.x)},${Math.round(sc.y)}–${Math.round(sc.x + sc.width)},${Math.round(sc.y + sc.height)}]`).join(''));
@@ -644,6 +669,11 @@ async function layout(w, h, lang) {
     check(r.over.length === 0 && !r.spill, `${tag}: evidence card text fits inside the cards (${state}) (L-03)` + (r.over.length ? ' ' + r.over.join(', ') : ''));
   };
   await clueCheck('closed');
+  check(await count(page, '.ts-opt:not([disabled])') === 0, `${tag}: choices locked before any evidence`);
+  await page.locator('.ts-clues .t-clue:not(.is-open)').first().click();
+  await page.waitForTimeout(250);
+  check(await count(page, '.ts-opt:not([disabled])') >= 1, `${tag}: choices unlock after the first clue (detective play)`);
+  check(await count(page, '.ts-profile [data-profile]') === 1, `${tag}: the day's evidence profile is named on the student card`);
   while (await count(page, '.ts-clues .t-clue:not(.is-open)')) { await page.locator('.ts-clues .t-clue:not(.is-open)').first().click(); await page.waitForTimeout(60); }
   await page.waitForTimeout(350);
   await clueCheck('open');
@@ -730,17 +760,21 @@ async function coach() {
 try {
   await waitUp();
   if (!process.env.LAYOUT_ONLY) {
-    const en = await run('en');
+    const en = process.env.SKIP_EN ? null : await run('en');
+    if (process.env.ONLY_EN) throw new Error('ONLY_EN: stop after the EN run');
     const ar = await run('ar');
     console.log('');
     check(en === ar, `same seed → same path in EN and AR (${en})`);
-    await coverage(Number(process.env.SEED2 || 6)); // … F04 → F05 → F01 → R05 (trigger) …
+    // arc 1/2/1 + E05, one random per session: two seeds cover the rest
+    await coverage(6, { types: ['sort', 'hint', 'order', 'match'] }); // L01 → L05 → F04 → F05 → E01 → E05
+    await coverage(37, { types: ['sort', 'pattern', 'hint'], trigger: true }); // L01 → L05 → F01 → R05 → F04 → E03 → E05
   }
   for (const [w, h] of [[320, 568], [390, 844], [412, 915]]) for (const lang of ['en', 'ar']) await layout(w, h, lang);
   await coach();
 } catch (e) {
   failures++;
   console.error(e);
+  try { if (lastPage) await lastPage.screenshot({ path: join(SHOTS, 'failure.png') }); } catch { /* ignore */ }
 } finally {
   stop();
 }

@@ -54,7 +54,7 @@ function useSteps(lengths: number[], key: string): number {
 }
 
 interface FrameProps {
-  kind: 'opening' | 'ending';
+  kind: 'opening' | 'ending' | 'morning';
   segments: { id: string; seconds: number }[];
   index: number;
   still: boolean;
@@ -83,7 +83,8 @@ function FilmFrame({ kind, segments, index, still, speed, stage, tray, onSkip, o
         {/* Skip lives in the top bar, on its own backdrop: never over the art */}
         <button type="button" className="ts-cine__skip" onClick={onSkip}>{tx(S.skipFilm)}</button>
       </div>
-      <div className="ts-cine__stage">
+      {/* tap the scene to move on (the tray's › does the same) */}
+      <div className="ts-cine__stage" onClick={onNext ?? undefined}>
         <div className="ts-cine__shot" key={segments[index]?.id + ':' + index}>{stage}</div>
       </div>
       <div className="ts-cine__tray" aria-live="polite">
@@ -163,6 +164,27 @@ export function OpeningFilm({ universe: U, still, onDone }: { universe: Universe
   );
 }
 
+/* ---------------- next morning (sessions after the first) ---------------- */
+
+/** One short beat: yesterday's plan pinned on the board, the student who still needs help highlighted. */
+export function NextMorningFilm({ line, highlight, still, onDone }: { line: Text; highlight?: string; still: boolean; onDone: () => void }) {
+  const { tx } = useLocale();
+  const speed = useRef(filmSpeed()).current;
+  const seconds = 6;
+  const doneRef = useRef(onDone);
+  doneRef.current = onDone;
+  useEffect(() => {
+    const id = window.setTimeout(() => doneRef.current(), seconds * 1000 / speed);
+    return () => window.clearTimeout(id);
+  }, [speed]);
+  return (
+    <FilmFrame kind="morning" segments={[{ id: 'MORNING', seconds }]} index={0} still={still} speed={speed}
+      stage={<ClassScene board="plan" lit={highlight ? [highlight] : []} camera="settle" seconds={2} label={tx(S.universeName)} />}
+      tray={<><span className="t-eyebrow ts-cine__eyebrow">{tx(S.nextMorning)}</span><Line who={tx(S.narrator)} text={tx(line)} /></>}
+      onSkip={onDone} onNext={onDone} data={{ 'data-highlight': highlight ?? '' }} />
+  );
+}
+
 /* ---------------- endings ---------------- */
 
 export function EndingFilm({ ending, order, eligible, still, onDone }: { ending: UniverseEnding; order: string[]; eligible: string[]; still: boolean; onDone: () => void }) {
@@ -184,6 +206,6 @@ export function EndingFilm({ ending, order, eligible, still, onDone }: { ending:
   return (
     <FilmFrame kind="ending" segments={[{ id: ending.id, seconds }]} index={0} still={still} speed={speed} stage={stage}
       tray={<><span className="t-eyebrow ts-cine__eyebrow">{tx(S.endingFilm)} · {tx(ending.title)}</span><Line who={tx(S.narrator)} text={tx(ending.narration)} /></>}
-      onSkip={onDone} data={{ 'data-ending': ending.id, 'data-order': order.join(','), 'data-eligible': eligible.join(',') }} />
+      onSkip={onDone} onNext={onDone} data={{ 'data-ending': ending.id, 'data-order': order.join(','), 'data-eligible': eligible.join(',') }} />
   );
 }
