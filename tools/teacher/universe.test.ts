@@ -6,8 +6,9 @@ import assert from 'node:assert/strict';
 import {
   completeScenario, currentCode, drawNext, drawRand, eligibleInPool, endSession, hash32, meetsU, mulberry32, newUniverseState,
   normalizeUniverse, pickUniverseEnding, scenarioAdventure, scenarioByCode, scenarioFlags, scenarioRand, sessionSeed, simulatePath,
-  startSession, XP_EXPLORE, XP_TOOL, type ScenarioResult, type UState,
+  startSession, XP_EXPLORE, XP_TOOL, encounterKey, shuffleKeyed, type ScenarioResult, type UState,
 } from '../../src/teacher/engine/universe';
+import { creditSession, newSave, type PassFirstKind } from '../../src/teacher/engine/save';
 import { checkCardToTarget, checkOrder, checkPattern, checkPlan, fitOf, interactionOf, moveItem } from '../../src/teacher/engine/interactions';
 import { choose, createSim, findEvent } from '../../src/teacher/engine/sim';
 import { offeredChoices, startEncounter } from '../../src/teacher/engine/mission';
@@ -26,7 +27,8 @@ const test = (name: string, fn: () => void) => {
  * Auto-play a scenario: in the hub only the student hotspots (objects are optional),
  * elsewhere every hotspot event in order. Choice: the `pick`-th offered, or seeded if pick < 0.
  */
-function autoPlay(pick = 0) {
+const outcomeOf = (c: { outcome: string | { ifFlag?: string; outcome: string }[] }) => (typeof c.outcome === 'string' ? c.outcome : c.outcome[c.outcome.length - 1].outcome);
+function autoPlay(pick = 0, shuffled = false, stats?: { good: number; total: number }) {
   return (sc: Scenario, s: UState): ScenarioResult => {
     const adv = scenarioAdventure(sc, s);
     let sim = createSim(adv, scenarioFlags(s));
@@ -38,7 +40,8 @@ function autoPlay(pick = 0) {
       if (hub && !STUDENTS.has(ev.on)) continue;
       for (let guard = 0; ev && guard < 5; guard++) {
         sim = startEncounter(sim, ev, rand);
-        const offer = offeredChoices(ev, sim.flags);
+        const offer = shuffled ? shuffleKeyed(offeredChoices(ev, sim.flags), encounterKey(s.seed, sc.code, ev.id)) : offeredChoices(ev, sim.flags);
+        if (stats) { const o = sc.outcomes.find((x) => x.id === outcomeOf(offer[Math.min(Math.max(pick, 0), offer.length - 1)].choice)); stats.total++; if (o && (o.tone === 'good' || o.tone === 'insight')) stats.good++; }
         const c = pick < 0 ? offer[Math.floor(rand() * offer.length)] : offer[Math.min(pick, offer.length - 1)];
         const r = choose(sim, adv, ev.id, c.index);
         sim = r.sim;
@@ -320,6 +323,57 @@ test('interactions: all 8 types used; every real task is solvable from its evide
   // nothing is "wrong", only pending
   const f1 = scenarioByCode(U, 'F01')!.events[0].task!;
   assert.deepEqual(checkPattern(f1, { c1: 'conserved' }).pending, ['c2', 'c3', 'c4']);
+});
+
+test('M-2: the good option is not given away by its position (seeded shuffle per encounter)', () => {
+  // every event with a single good / insight option: where does it land over 300 seeds?
+  const pos = [0, 0, 0, 0, 0, 0];
+  let total = 0;
+  for (const sc of U.scenarios) for (const ev of sc.events) {
+    const offer = offeredChoices(ev, {});
+    const good = offer.filter((c) => { const o = sc.outcomes.find((x) => x.id === outcomeOf(c.choice)); return o && o.tone === 'good'; });
+    if (offer.length < 2 || good.length !== 1) continue;
+    for (let seed = 1; seed <= 300; seed++) {
+      const sh = shuffleKeyed(offer, encounterKey(seed, sc.code, ev.id));
+      pos[sh.indexOf(good[0])]++; total++;
+    }
+  }
+  assert.ok(total > 0);
+  const share = pos.map((x) => x / total);
+  assert.ok(Math.max(...share) <= 0.45, 'no position holds the good option more than 45%: ' + share.map((x) => x.toFixed(2)).join(' / '));
+  // deterministic: same key, same order (QA, ?seed=, resume)
+  const ev0 = U.scenarios[0].events[0];
+  assert.deepEqual(shuffleKeyed(offeredChoices(ev0, {}), encounterKey(7, 'L01', ev0.id)), shuffleKeyed(offeredChoices(ev0, {}), encounterKey(7, 'L01', ev0.id)));
+});
+
+test('M-1: 1,000 players per choice style all finish the Term Pass within 8 sessions; always-first no longer plays perfectly', () => {
+  for (const [name, pick] of [['random', -1], ['always 1st', 0], ['always 2nd', 1], ['always 3rd', 2]] as const) {
+    let worst = 0;
+    const stats = { good: 0, total: 0 };
+    for (let pl = 0; pl < 1000; pl++) {
+      let st = newUniverseState(U, `p${pl}`, (hash32(`${name}:${pl}`) >>> 0));
+      let g = newSave('a1');
+      let sessions = 0;
+      while (g.pass.stage < 12 && sessions < 12) {
+        sessions++;
+        const before = st.tools;
+        const r = simulatePath(st, U, autoPlay(pick, true, pl < 100 ? stats : undefined));
+        const tools = r.state.tools.filter((t) => !before.includes(t));
+        const cands: { kind: PassFirstKind; id: string }[] = [
+          { kind: 'new-ending', id: r.ending },
+          ...(r.path.includes('E05') ? [{ kind: 'plan-done' as const, id: 'E05' }] : []),
+          ...tools.map((id) => ({ kind: 'tool-found' as const, id })),
+          ...['ahmed', 'sara', 'omar'].map((id) => ({ kind: 'student-read' as const, id })),
+        ];
+        g = creditSession(g, cands, 12, { reflection: `session-${r.state.session}` }).save;
+        st = endSession(r.state, U, r.ending);
+      }
+      worst = Math.max(worst, g.pass.stage < 12 ? 99 : sessions);
+    }
+    assert.ok(worst <= 8, `${name}: every player finishes in ≤ 8 sessions (worst ${worst === 99 ? 'never' : worst})`);
+    if (pick === 0) assert.ok(stats.good / stats.total < 0.6, `always-1st is no longer perfect after the shuffle (${Math.round((100 * stats.good) / stats.total)}% good)`);
+    console.log(`       ${name}: worst ${worst} sessions; first-pick good ${Math.round((100 * stats.good) / Math.max(1, stats.total))}%`);
+  }
 });
 
 console.log(`\nteacher universe: ${n} tests passed`);

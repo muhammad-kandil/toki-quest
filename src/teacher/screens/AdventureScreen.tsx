@@ -33,6 +33,7 @@ import { CommunityPanel, useShareText } from '../components/CommunityPanel';
 import { PathChips } from '../components/PathChips';
 import { InteractionView } from '../components/Interactions';
 import { interactionOf } from '../engine/interactions';
+import { shuffleKeyed } from '../engine/universe';
 import { track } from '../analytics';
 import { StudentRows } from '../components/StudentRows';
 import type { Adventure, ClassEvent, Ending, Outcome } from '../types';
@@ -102,6 +103,8 @@ export interface ScenarioMode {
   onSnapshot?: (snap: unknown) => void;
   /** A student (or object) was tapped to look closer. */
   onLook?: (id: string) => void;
+  /** Session seed + scenario code: the options' shuffle key (with the event id). */
+  shuffleKey?: string;
   onDone: (sim: SimState) => void;
 }
 
@@ -556,7 +559,8 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
     const ready = usesClues || !inter || !ev.task ? cluesReady(sim, ev, scenario ? 1 : undefined) : interDone;
     const shownClues = cluesRevealed(sim, ev);
     const profName = prof && shownClues > 0 ? ((prof as { name?: Text }).name ?? S.profileName[prof.id]) : undefined;
-    const offer = offeredChoices(ev, sim.flags);
+    // M-2: the options in a seeded order per encounter (visual = DOM = focus order)
+    const offer = shuffleKeyed(offeredChoices(ev, sim.flags), scenario?.shuffleKey ? `${scenario.shuffleKey}:${ev.id}` : `${adv.id}:${ev.id}`);
     panelBody = (
       <div className="t-stack--3">
         <div className="ts-row ts-row--between">
@@ -615,7 +619,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
           <div className={'t-stack ts-choices' + (ready ? '' : ' t-choices-locked')}>
             {ev.investigate && <h3 className="ts-h-md">{tx(S.whatNow)}</h3>}
             {offer.map(({ choice: c, index: i }) => (
-              <button key={i} type="button" className="t-btn t-btn--choice ts-opt" disabled={!ready} onClick={() => pick(ev, i)}>
+              <button key={i} type="button" className="t-btn t-btn--choice ts-opt" data-choice={i} disabled={!ready} onClick={() => pick(ev, i)}>
                 <span className="ts-opt__txt"><strong>{tx(c.label)}</strong><small>{tx(c.sub)}</small></span>
                 {!untimed && <span className="t-chip t-chip--time ts-opt__min"><bdi>{fmt(tx(S.min), { n: c.minutes })}</bdi></span>}
               </button>
@@ -1006,10 +1010,12 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
                     {actEv && (() => {
                       // m-B2: the bubble sits low on the art; it may grow up only to the measured header
                       // (+6 px). Too little room (short task scenes): no bubble, the line heads the panel.
+                      // m-1 (rc4): whole lines only: the bubble shows when at least 2 full lines fit, else it is dropped
                       const top = Math.max(0, ...hdr.map((h) => h.b)) + 6;
-                      const room = l.bh - 74 - top;
-                      if (room < 48) return null;
-                      return <div className="ps-say glass" data-room={Math.round(room)} style={{ maxHeight: room, WebkitLineClamp: Math.max(1, Math.floor((room - 20) / 23)) }}>{tx(actEv.line)}</div>;
+                      const LINE = 23, PAD = 20; // 17 px serif at 1.35, 10 px padding top and bottom
+                      const lines = Math.floor((l.bh - 74 - top - PAD) / LINE);
+                      if (lines < 2) return null;
+                      return <div className="ps-say glass" data-lines={lines} style={{ maxHeight: lines * LINE + PAD, WebkitLineClamp: lines }}>{tx(actEv.line)}</div>;
                     })()}
                     {phase === 'result' && last && reactOn && (() => {
                       const sp = P.spots[reactOn];

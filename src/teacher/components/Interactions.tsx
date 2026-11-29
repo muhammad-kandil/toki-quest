@@ -85,7 +85,7 @@ function Hint({ task, done, onDone, onEvidence }: Props) {
 /* ---------------- match: evidence → interpretation (tap one, then the other) ---------------- */
 function Match({ type, task, done, onDone, rand }: Props) {
   const { tx } = useLocale();
-  const cards = task.cards ?? [];
+  const cards = useMemo(() => shuffled(task.cards ?? [], rand), [task, rand]);
   const targets = useMemo(() => shuffled(task.targets ?? [], rand), [task, rand]);
   const [sel, setSel] = useState<string | null>(null);
   const [chosen, setChosen] = useState<Record<string, string>>({});
@@ -132,9 +132,10 @@ function Match({ type, task, done, onDone, rand }: Props) {
 }
 
 /* ---------------- sort / plan: place cards into bins or plan slots (tap card, tap bin; or drag) ---------------- */
-function Buckets({ type, task, done, onDone }: Props) {
+function Buckets({ type, task, done, onDone, rand }: Props) {
   const { tx } = useLocale();
-  const cards = task.cards ?? [];
+  // M-2: the tray is shuffled (seeded per scenario visit), so card order never hints at the bins
+  const cards = useMemo(() => shuffled(task.cards ?? [], rand), [task, rand]);
   const bins = task.targets ?? [];
   const oneEach = type === 'plan';
   const [placed, setPlaced] = useState<Record<string, string | undefined>>({});

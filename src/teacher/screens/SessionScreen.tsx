@@ -151,8 +151,9 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
       ...tools.map((id) => ({ kind: 'tool-found' as const, id })),
       ...(st.read ?? []).map((id) => ({ kind: 'student-read' as const, id })),
     ];
-    const gained = creditSession(save, candidates, stages).gained;
-    update((g) => creditSession(g, candidates, stages).save);
+    const opts = { reflection: `session-${st.session}` };
+    const gained = creditSession(save, candidates, stages, opts).gained;
+    update((g) => creditSession(g, candidates, stages, opts).save);
     setU((s) => endSession(s, U, ending.id));
     setClosing({ ending, order, eligible, path, xp, tools, gained, session: st.session, seed: st.seed, read: (st.read ?? []).length });
     void ambience.shot('bell', 0.7);
@@ -180,6 +181,7 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
             restore: ustate.scene && ustate.scene.code === cur.code && ustate.scene.visit === ustate.visited.length ? ustate.scene.snap : undefined,
             onSnapshot: (snap) => setU((s) => (s.inSession ? { ...s, scene: { code: cur.code, visit: s.visited.length, snap } } : s)),
             eyebrow: fmt(tx(S.sessionN), { n: ustate.session }), stage: tx(S.stageShort[sc.phase]), phaseIndex: PHASE_ORDER.indexOf(sc.phase),
+            shuffleKey: `${ustate.seed >>> 0}:${cur.code}`,
             onLook: (id) => { if (U.students.some((x) => x.id === id)) setU((s) => ((s.read ?? []).includes(id) ? s : { ...s, read: [...(s.read ?? []), id] })); },
             onDone: (sim) => onScenarioDone(cur, sim),
           }}

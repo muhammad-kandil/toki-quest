@@ -74,6 +74,19 @@ export const sessionSeed = (sessionId: string, contentVersion: string, session: 
 export const drawRand = (seed: number, n: number): Rand => mulberry32((seed ^ Math.imul(n + 1, 0x9e3779b9)) >>> 0);
 
 /** The PRNG for randomness inside one scenario (evidence profiles), stable for (seed, code, visit). */
+/**
+ * Omar rc4 M-2: a seeded shuffle keyed on a string (session seed + scenario + event), so the
+ * best option is never given away by its position, while QA, ?seed= and resume see the same order.
+ */
+export function shuffleKeyed<T>(items: readonly T[], key: string): T[] {
+  const r = mulberry32(hash32(key));
+  const a = items.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+/** The shuffle key for an encounter's options. */
+export const encounterKey = (seed: number, code: string, eventId: string) => `${seed >>> 0}:${code}:${eventId}`;
+
 export const scenarioRand = (seed: number, code: string, visit: number): Rand => mulberry32((seed ^ hash32(code + '#' + visit)) >>> 0);
 
 /* ---------------- new / normalise ---------------- */

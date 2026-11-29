@@ -533,3 +533,10 @@
 @media (max-width: 359px) { .ps-thought { -webkit-line-clamp: 3; } }
 /* c-A: the simulation label wraps to two lines */
 .teacher-app .t-laptop__bar { height: auto; min-height: 26px; white-space: normal; overflow: visible; line-height: 1.35; padding-top: 4px; padding-bottom: 4px; }
+
+/* m-1 (rc4): whole-line bubble; the STAND-IN ART tag moves to the top when a bubble is shown */
+.ps-say { line-height: 23px; }
+[dir='rtl'] .ps-say { line-height: 23px; }
+.ps-scene.is-focus .ps__standin, .ps-scene.is-task .ps__standin { bottom: auto; top: 112px; }
+/* c-1 (rc4): every toolkit filter chip is at least 44 x 44 */
+.teacher-app .ts-filter { min-width: 44px; }

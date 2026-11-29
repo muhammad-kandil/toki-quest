@@ -158,7 +158,7 @@ export function toggleSaved(s: GameSave, id: string): GameSave {
  *  - 'plan-done'     once per plan (E05 Tomorrow's Plan completed)
  * A new evidence path, a Try-it-Monday and sharing are recorded but no longer move it.
  */
-export type PassFirstKind = 'tool-found' | 'student-read' | 'new-ending' | 'plan-done';
+export type PassFirstKind = 'tool-found' | 'student-read' | 'new-ending' | 'plan-done' | 'reflection';
 export const PASS_STEPS_PER_SESSION = 3;
 
 /**
@@ -167,7 +167,7 @@ export const PASS_STEPS_PER_SESSION = 3;
  * most PASS_STEPS_PER_SESSION move the pass. A first-time discovery that misses the cap is kept as
  * pending credit for the next sessions, so nothing found is ever lost (Omar rc3 m-A).
  */
-export function creditSession(s: GameSave, candidates: { kind: PassFirstKind; id: string }[], termStages: number): { save: GameSave; gained: number } {
+export function creditSession(s: GameSave, candidates: { kind: PassFirstKind; id: string }[], termStages: number, opts: { reflection?: string } = {}): { save: GameSave; gained: number } {
   let save = s;
   let gained = 0;
   const firsts = () => save.pass.firsts ?? [];
@@ -178,6 +178,13 @@ export function creditSession(s: GameSave, candidates: { kind: PassFirstKind; id
     if (gained >= PASS_STEPS_PER_SESSION || save.pass.stage >= termStages) { pending.push(key); continue; }
     const i = key.indexOf(':');
     const r = passFirst(save, key.slice(0, i) as PassFirstKind, key.slice(i + 1), termStages);
+    save = r.save;
+    if (r.credited) gained++;
+  }
+  // Omar rc4 M-1: a session that reached its ending but earned nothing still gives one
+  // "reflection" step for finishing the lesson (inside the cap), so every style can finish the term
+  if (gained === 0 && opts.reflection && save.pass.stage < termStages) {
+    const r = passFirst(save, 'reflection', opts.reflection, termStages);
     save = r.save;
     if (r.credited) gained++;
   }

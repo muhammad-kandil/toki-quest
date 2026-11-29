@@ -65,6 +65,8 @@ async function waitUp() {
 
 const shotTypes = new Set();
 let lastPage = null;
+/** M-2: how many encounters showed their options out of data order. */
+const shuffledSeen = { n: 0, total: 0 };
 let failures = 0;
 /** Elements whose content is cut off (scrollHeight beyond the box). */
 const clipped = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter((e) => e.offsetParent && e.scrollHeight > e.clientHeight + 1).length);
@@ -151,7 +153,10 @@ async function playScenario(page, seen) {
       }
     }
     await solve(page, seen);
-    const opt = page.locator('.ts-opt:not([disabled])').first();
+    const idx = await page.locator('.ts-opt:not([disabled])').evaluateAll((els) => els.map((e) => +e.getAttribute('data-choice')));
+    if (idx.some((v, i) => i > 0 && v < idx[i - 1])) shuffledSeen.n++;
+    shuffledSeen.total++;
+    const opt = page.locator(`.ts-opt:not([disabled])[data-choice="${Math.min(...idx)}"]`);
     await opt.click();
     await page.waitForSelector('.ts-result');
     if (!once.has('moment')) {
@@ -466,7 +471,7 @@ async function run(lang) {
   await page.waitForSelector('.ts-campus');
   await backAt('a reload');
   await solve(page, seen);
-  await page.locator('.ts-opt:not([disabled])').first().click();
+  await page.locator('.ts-opt:not([disabled])').evaluateAll((els) => els.sort((x, y) => +x.getAttribute('data-choice') - +y.getAttribute('data-choice'))[0].click());
   await page.waitForSelector('.ts-result');
   await page.click('.ts-adv__back');
   await playScenario(page, seen);
@@ -852,7 +857,7 @@ async function layout(w, h, lang) {
   await clueCheck('open');
   await shot('evidence');
   // finish the hub, then L05 (sort) for L-04
-  await page.locator('.ts-opt:not([disabled])').first().click();
+  await page.locator('.ts-opt:not([disabled])').evaluateAll((els) => els.sort((x, y) => +x.getAttribute('data-choice') - +y.getAttribute('data-choice'))[0].click());
   await page.waitForSelector('.ts-result');
   await page.click('.ts-adv__back');
   const seen = new Set();
@@ -960,6 +965,7 @@ try {
   }
   for (const [w, h] of [[320, 568], [360, 740], [375, 812], [390, 844], [412, 915]]) for (const lang of ['en', 'ar']) await layout(w, h, lang);
   for (const lang of ['en', 'ar']) await headerSweep(360, 640, lang);
+  check(shuffledSeen.total < 10 || shuffledSeen.n / shuffledSeen.total > 0.3, `options are shuffled per encounter: ${shuffledSeen.n} of ${shuffledSeen.total} encounters out of data order (M-2)`);
   await coach();
 } catch (e) {
   failures++;
