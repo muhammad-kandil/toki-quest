@@ -865,22 +865,47 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
                 const clampX = (x: number) => Math.min(l.bw - 56, Math.max(56, x));
                 // the HUD (rail, back, title) floats over the top of the art: tags never go under it
                 const HUD_SAFE = 118;
-                // name tags: over the head (below the chin when the HUD is above it); two tags on one line
-                // slide apart (the stem keeps pointing at the student, and stays under its pill)
-                type Tag = { id: string; x: number; y: number; fx: number; hy: number; below: boolean; half: number };
+                // name tags (R3-01): a plate spot may prefer a placement ("below", "side-start"); otherwise
+                // over the head, and when the HUD is above it: beside the head (away from the nearest
+                // neighbour), and only then below the chin. Pills never cover another student's head
+                // (22 px circle). Two tags on one line slide apart (the stem keeps pointing at the student).
+                type Place = 'above' | 'below' | 'side-l' | 'side-r';
+                type Tag = { id: string; x: number; y: number; fx: number; hx: number; hy: number; place: Place; half: number };
+                const rtl = lang === 'ar';
+                const heads = adv.students.flatMap((st) => { const sp = P.spots[st.id]; return sp?.head && sp.figure ? [{ id: st.id, ...toPx(P, l, sp.head) }] : []; });
+                const pillBox = (t: Pick<Tag, 'x' | 'y' | 'place' | 'half'>) =>
+                  t.place === 'above' ? { l: t.x - t.half, r: t.x + t.half, t: t.y - 38, b: t.y - 6 }
+                    : t.place === 'below' ? { l: t.x - t.half, r: t.x + t.half, t: t.y + 12, b: t.y + 44 }
+                      : t.place === 'side-l' ? { l: t.x - 10 - 2 * t.half, r: t.x - 10, t: t.y - 16, b: t.y + 16 }
+                        : { l: t.x + 10, r: t.x + 10 + 2 * t.half, t: t.y - 16, b: t.y + 16 };
+                const onHead = (id: string, b: { l: number; r: number; t: number; b: number }) => heads.some((h) => h.id !== id
+                  && (Math.max(b.l, Math.min(h.x, b.r)) - h.x) ** 2 + (Math.max(b.t, Math.min(h.y, b.b)) - h.y) ** 2 < 22 * 22);
+                const inScene = (b: { l: number; r: number; t: number; b: number }) => b.l >= 6 && b.r <= l.bw - 6 && b.t >= HUD_SAFE - 24 && b.b <= l.bh - 40;
                 const tags: Tag[] = mode === 'hub' && showPins ? adv.students.flatMap((st) => {
                   const sp = P.spots[st.id];
                   if (!sp?.head || !sp.figure) return [];
                   const head = toPx(P, l, sp.head);
                   const fx = toPx(P, l, sp.figure).x;
-                  const below = head.y - 0.045 * P.h * l.s - 44 < HUD_SAFE;
-                  const y = below ? head.y + 0.05 * P.h * l.s : head.y - 0.045 * P.h * l.s;
                   const half = (44 + 9 * tx(st.name).length) / 2; // pill width estimate (dot, padding, ~9 px a glyph)
-                  return [{ id: st.id, x: clampX(fx), y, fx, hy: head.y, below, half }];
+                  const above: Tag = { id: st.id, x: clampX(fx), y: head.y - 0.045 * P.h * l.s, fx, hx: head.x, hy: head.y, place: 'above', half };
+                  const below: Tag = { ...above, y: head.y + 0.05 * P.h * l.s, place: 'below' };
+                  const side = (p: 'side-l' | 'side-r'): Tag => ({ ...above, x: head.x, y: head.y - 8, place: p });
+                  // start = left in LTR, right in RTL
+                  const startSide: 'side-l' | 'side-r' = rtl ? 'side-r' : 'side-l';
+                  const endSide: 'side-l' | 'side-r' = rtl ? 'side-l' : 'side-r';
+                  const near = heads.filter((h) => h.id !== st.id).sort((a, b) => Math.hypot(a.x - head.x, a.y - head.y) - Math.hypot(b.x - head.x, b.y - head.y))[0];
+                  const away: ('side-l' | 'side-r')[] = near && near.x < head.x ? ['side-r', 'side-l'] : ['side-l', 'side-r'];
+                  const pref = sp.tag;
+                  const order: Tag[] = pref === 'below' ? [below, above]
+                    : pref === 'side-start' ? [side(startSide), side(endSide), above, below]
+                      : pref === 'side-end' ? [side(endSide), side(startSide), above, below]
+                        : [above, ...away.map(side), below];
+                  const ok = (t: Tag) => inScene(pillBox(t)) && !onHead(st.id, pillBox(t)) && (t.place !== 'above' || t.y - 44 >= HUD_SAFE);
+                  return [order.find(ok) ?? (pref === 'below' ? below : order.find((t) => t.place === 'below') ?? below)];
                 }) : [];
-                tags.sort((a, b) => a.x - b.x);
-                for (let i = 1; i < tags.length; i++) {
-                  const a = tags[i - 1], b = tags[i];
+                const rows = tags.filter((t) => t.place === 'above' || t.place === 'below').sort((a, b) => a.x - b.x);
+                for (let i = 1; i < rows.length; i++) {
+                  const a = rows[i - 1], b = rows[i];
                   const gap = b.x - b.half - (a.x + a.half) - 6;
                   if (gap >= 0 || Math.abs(a.y - b.y) >= 46) continue;
                   const room = (t: Tag, dir: number) => Math.max(0, Math.min(t.half - 16 - dir * (t.x - t.fx), dir > 0 ? l.bw - 8 - t.half - t.x : t.x - t.half - 8));
@@ -891,7 +916,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
                 }
                 const tagAt = Object.fromEntries(tags.map((t) => [t.id, t]));
                 // the tags' boxes (pill ~50 px tall above, or below, the anchor): object rings step aside from them
-                const tagBoxes = tags.map((t) => ({ l: t.x - t.half - 4, r: t.x + t.half + 4, t: t.below ? t.y : t.y - 52, b: t.below ? t.y + 52 : t.y }));
+                const tagBoxes = tags.map((t) => { const b = pillBox(t); return { l: b.l - 4, r: b.r + 4, t: b.t - 8, b: b.b + 8 }; });
                 // each placed ring joins the boxes, so two rings never stack either
                 const placeRing = (x0: number, y0: number) => {
                   const hit = (cx: number, cy: number) => tagBoxes.find((b) => cx + 24 > b.l && cx - 24 < b.r && cy + 24 > b.t && cy - 24 < b.b);
@@ -915,11 +940,11 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
                       const needs = pulsing.includes(st.id);
                       const looked = lookedAt(st.id);
                       return (
-                        <button key={st.id} type="button" className={'t-hot ps-tag' + (t.below ? ' is-below' : '') + (needs ? ' t-hot--needs' : '') + (looked ? ' is-looked' : '') + (reactOn === st.id ? ' is-react' : '')}
-                          data-target={st.id} data-fx={Math.round(t.fx)} data-hy={Math.round(t.hy)}
+                        <button key={st.id} type="button" className={'t-hot ps-tag' + (t.place === 'below' ? ' is-below' : t.place !== 'above' ? ' is-' + t.place : '') + (needs ? ' t-hot--needs' : '') + (looked ? ' is-looked' : '') + (reactOn === st.id ? ' is-react' : '')}
+                          data-target={st.id} data-place={t.place} data-fx={Math.round(t.fx)} data-hx={Math.round(t.hx)} data-hy={Math.round(t.hy)}
                           style={{ left: t.x, top: t.y }} onClick={() => tapTarget(st.id)} aria-label={tx(st.name) + (needs ? ', ' + tx(S.lookCloser) : '')}>
                           <span className="ps-tag__pill glass"><b className="ps-tag__dot" aria-hidden="true" />{tx(st.name)}</span>
-                          <i className="ps-tag__stem" aria-hidden="true" style={{ left: `calc(50% + ${Math.round(t.fx - t.x)}px)` }} />
+                          <i className="ps-tag__stem" aria-hidden="true" style={t.place === 'above' || t.place === 'below' ? { left: `calc(50% + ${Math.round(t.fx - t.x)}px)` } : undefined} />
                         </button>
                       );
                     })}

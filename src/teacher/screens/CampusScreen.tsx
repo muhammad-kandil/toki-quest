@@ -185,7 +185,7 @@ export function CampusScreen({ save, ustate, go, onSession, onCoach, onReset }: 
           </button>
           <div className="ps-sheet__row">
             <button type="button" className="ts-toolkit-btn ps-sheet__btn" aria-label={fmt(tx(S.toolkitOf), { n: save.toolkit.length, total: resources().length })} onClick={() => { sfx.play('tap'); go('staffroom'); }}>
-              <Icon name="toolkit" size={18} /><span className="ts-toolkit__long">{tx(S.toolkit)} </span><span className="ts-toolkit__short t-num">{save.toolkit.length}/{resources().length}</span>
+              <Icon name="toolkit" size={18} /><span className="ps-sheet__word">{tx(S.toolkit)}</span>
             </button>
             {library && <button type="button" className="ps-sheet__btn" data-go="library" onClick={() => open(library)}><Icon name="notebook" size={18} /><span>{tx(library.name)}</span></button>}
             {shop && (

@@ -14,7 +14,8 @@ import PLATES from '../data/plates.json';
 import { asset } from '../ui';
 
 export interface Pt { x: number; y: number }
-export interface PlateSpot { kind: 'student' | 'object'; head?: Pt; figure?: Pt; focus?: { x: number; y: number; w: number; h: number }; at?: Pt }
+/** `tag`: where the name tag prefers to sit (R3-01); 'side-start' is beside the head, on the reading-start side. */
+export interface PlateSpot { kind: 'student' | 'object'; head?: Pt; figure?: Pt; focus?: { x: number; y: number; w: number; h: number }; at?: Pt; tag?: 'above' | 'below' | 'side-start' | 'side-end' }
 export interface Plate { file: string; w: number; h: number; focal: Pt; spots: Record<string, PlateSpot>; standIn?: boolean }
 
 export const plates = PLATES as unknown as Record<string, Plate>;
@@ -109,8 +110,11 @@ export function PaintedScene({ plateId, camera, breathe = [], drift = true, kb, 
 export function Portrait({ id, plateId, size = 52, className = '' }: { id: string; plateId?: string; size?: number; className?: string }) {
   const p = plate(plateId);
   const sp = p.spots[id];
-  const c = sp?.head ?? sp?.at ?? p.focal;
-  const s = size / (0.12 * p.w); // about 12% of the plate width (a head and shoulders) fills the portrait
+  // a tight focus box (head and shoulders, e.g. Omar's on the stand-in) frames the portrait exactly;
+  // otherwise about 12% of the plate width around the head fills it
+  const f = sp?.focus && sp.focus.w <= 15 ? sp.focus : undefined;
+  const c = f ? { x: f.x + f.w / 2, y: f.y + f.h / 2 - 4 } : sp?.head ?? sp?.at ?? p.focal;
+  const s = f ? size / Math.max((f.w / 100) * p.w, (f.h / 100) * p.h) : size / (0.12 * p.w);
   const x = size / 2 - (c.x / 100) * p.w * s;
   const y = size / 2 - ((c.y + 4) / 100) * p.h * s;
   return <span className={'ps-portrait ' + className} aria-hidden="true"

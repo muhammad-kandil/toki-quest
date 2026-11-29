@@ -456,8 +456,8 @@
 .ps-row.is-quiet { opacity: 0.72; }
 .ps-row.is-quiet .ps-row__cue { color: var(--p-muted); }
 .ps-thought { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-/* R2-04: 320 header: smaller title, the bell pill keeps its label, the stage name is on the rail already */
-@media (max-width: 359px) {
+/* R2-04 / R3-02: narrow header (≤374 px): smaller title, the bell pill keeps its label, the stage name is on the rail already */
+@media (max-width: 374px) {
   .ts-adv.is-universe .ts-adv__title { font-size: 18px; line-height: 1.12; }
   [dir='rtl'] .ts-adv.is-universe .ts-adv__title { font-size: 19px; line-height: 1.3; }
   .ts-adv.is-universe .ts-adv__clock { min-width: 0; width: 56px; padding: 4px 6px; font-size: 11px; line-height: 1.15; }
@@ -479,11 +479,10 @@
   .ps-campus .ts-teacher__name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 15px; line-height: 1.15; }
   .ps-campus .ts-teacher__meta { white-space: normal; font-size: 12px; line-height: 1.2; }
   .ps-campus__standin { display: none; }
-  .ps-sheet__btn.ts-toolkit-btn .pi, .ps-sheet__btn.ts-toolkit-btn svg { display: inline-block; }
 }
 .ps-round__cap { position: absolute; left: 0; right: 0; top: 100%; margin-top: 2px; font: 600 11px/1 var(--p-sans); color: #ffffff; text-align: center; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5); }
 /* R2-m2: the toolkit quick link is the icon and n/13 at every width */
-.ps-sheet__btn .ts-toolkit__long { display: none; }
+/* R3 decision 2: the toolkit link is icon + "Toolkit" like its siblings; the count is in the aria-label */
 /* R2-m4: long film narration at 320 / short phones */
 @media (max-width: 359px), (max-height: 640px) {
   .teacher-app[data-skin='premium'] .ts-cine__line { font-size: 20px; line-height: 1.3; }
@@ -492,7 +491,7 @@
 .ts-session[data-phase='closing'] .ts-adv__bar .t-rail, .ts-session[data-phase='closing'] .ts-adv__heading { display: none; }
 /* L-17 / c-1: the simulation label wraps */
 .t-laptop__bar { white-space: normal; }
-@media (max-width: 359px) {
+@media (max-width: 374px) {
   .ts-adv.is-universe .ts-bell__label { display: block; font-size: 10px; line-height: 1.1; white-space: normal; }
   .ts-adv.is-universe .ts-bell .t-meter--pips > i { width: 10px; }
 }
@@ -505,3 +504,12 @@
 /* m-E: sub-screen titles wrap to two lines instead of an ellipsis */
 .teacher-app .ts-sub__title { white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-overflow: clip; }
 .ps-scene.has-bubble .ps-tag { opacity: 0; pointer-events: none; }
+
+/* R3-01: a tag beside the head: pill centred at head.y - 8, ending 10 px short of the head, a 10 px
+   horizontal stem toward it; the button keeps a 44 px hit area */
+.ps-tag.is-side-l, .ps-tag.is-side-r { padding: 6px 0; }
+.ps-tag.is-side-l { -webkit-transform: translate(-100%, -50%); transform: translate(-100%, -50%); padding-right: 10px; }
+.ps-tag.is-side-r { -webkit-transform: translate(0, -50%); transform: translate(0, -50%); padding-left: 10px; }
+.ps-tag.is-side-l .ps-tag__stem, .ps-tag.is-side-r .ps-tag__stem { top: 50%; width: 10px; height: 1.5px; margin: -0.75px 0 0; }
+.ps-tag.is-side-l .ps-tag__stem { left: auto; right: 0; background: linear-gradient(90deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0)); }
+.ps-tag.is-side-r .ps-tag__stem { left: 0; background: linear-gradient(270deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0)); }

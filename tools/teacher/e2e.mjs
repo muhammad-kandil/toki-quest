@@ -42,6 +42,8 @@ const PORT = Number(process.env.PORT) || (await freePort());
 const BASE = `http://127.0.0.1:${PORT}/toki-quest/`;
 
 if (!process.env.SKIP_BUILD) execSync('npx vite build', { cwd: ROOT, stdio: 'inherit' });
+/** Every scenario title [en, ar] (R3-02: all titles in the header at every width). */
+const TITLES = JSON.parse(/TITLES(.*)/.exec(execSync('npx vite-node tools/teacher/dump-titles.ts', { cwd: ROOT, encoding: 'utf8' }))[1]);
 // Own process group, so stopping kills vite too (not just npx).
 const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { cwd: ROOT, stdio: 'pipe', detached: true });
 let serverOut = '';
@@ -571,8 +573,30 @@ const tagPlacement = (page) => page.evaluate(() => [...document.querySelectorAll
   const fx = +t.getAttribute('data-fx') + scene.left, hy = +t.getAttribute('data-hy') + scene.top;
   const sc = (stem.left + stem.right) / 2;
   const below = t.classList.contains('is-below');
-  return { id: t.getAttribute('data-target'), fx: Math.round(fx - scene.left), inFrame: fx >= scene.left + 24 && fx <= scene.right - 24, ok: Math.abs(sc - fx) <= 10 && sc > pill.left + 8 && sc < pill.right - 8 && (below ? pill.top >= hy : pill.bottom <= hy + 1) };
+  const place = t.getAttribute('data-place');
+  const hx = +t.getAttribute('data-hx') + scene.left;
+  const side = place === 'side-l' || place === 'side-r';
+  // beside the head: centred at head.y - 8 (±6), ending 10 px short of the head (±4)
+  const sideOk = side && Math.abs((pill.top + pill.bottom) / 2 - (hy - 8)) <= 6 && (place === 'side-l' ? Math.abs(pill.right - (hx - 10)) <= 4 : Math.abs(pill.left - (hx + 10)) <= 4);
+  return { id: t.getAttribute('data-target'), place, fx: Math.round(fx - scene.left), inFrame: fx >= scene.left + 24 && fx <= scene.right - 24,
+    ok: side ? sideOk : Math.abs(sc - fx) <= 10 && sc > pill.left + 8 && sc < pill.right - 8 && (below ? pill.top >= hy : pill.bottom <= hy + 1) };
 }));
+/** R3-01: no tag's pill covers another tagged student's head (22 px circle). */
+const tagsOnHeads = (page) => page.evaluate(() => {
+  const scene = document.querySelector('.ts-scene').getBoundingClientRect();
+  const tags = [...document.querySelectorAll('.ts-scene .ps-tag[data-target]')];
+  const heads = tags.map((t) => ({ id: t.getAttribute('data-target'), x: +t.getAttribute('data-hx') + scene.left, y: +t.getAttribute('data-hy') + scene.top }));
+  const hits = [];
+  for (const t of tags) {
+    const b = t.querySelector('.ps-tag__pill').getBoundingClientRect();
+    for (const h of heads) {
+      if (h.id === t.getAttribute('data-target')) continue;
+      const cx = Math.max(b.left, Math.min(h.x, b.right)), cy = Math.max(b.top, Math.min(h.y, b.bottom));
+      if ((cx - h.x) ** 2 + (cy - h.y) ** 2 < 22 * 22) hits.push(t.getAttribute('data-target') + '→' + h.id);
+    }
+  }
+  return hits;
+});
 /** Visible name labels in the scene (students' tags and object rings). */
 const sceneLabels = (page) => page.locator('.ts-scene .ps-tag__pill, .ts-scene .ps-ring__in').evaluateAll((els) => els
   .filter((e) => e.offsetParent && getComputedStyle(e).display !== 'none')
@@ -607,6 +631,25 @@ async function layout(w, h, lang) {
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForSelector('.ts-start');
   if (await page.evaluate(() => document.documentElement.lang) !== lang) { await page.click('.ts-start__lang'); await page.waitForTimeout(150); }
+  // R3-02 (Layla's headers-rc3 logic): every scenario title in the live header, ≤2 lines, nothing cut,
+  // clear of the bell pill and the back button, eyebrow on one line
+  const allTitlesFit = async () => {
+    const res = await page.evaluate(([titles, ar]) => {
+      const el = document.querySelector('.ts-adv__title'); const keep = el.textContent; const bad = [];
+      const box = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; };
+      for (const [en, a] of titles) {
+        el.textContent = ar ? a : en;
+        const cs = getComputedStyle(el), lh = parseFloat(cs.lineHeight), tr = el.getBoundingClientRect();
+        const hit = (b) => b && tr.left < b.right - 1 && b.left < tr.right - 1 && tr.top < b.bottom - 1 && b.top < tr.bottom - 1;
+        const eb = document.querySelector('.ts-adv__heading .t-eyebrow');
+        const lines = Math.round(tr.height / lh);
+        if (lines > 2 || el.scrollHeight > el.clientHeight + lh * 0.5 || el.scrollWidth > el.clientWidth + 1 || hit(box('.ts-adv__clock')) || hit(box('.ts-leave')) || (eb && eb.scrollWidth > eb.clientWidth + 1)) bad.push(el.textContent);
+      }
+      el.textContent = keep;
+      return bad;
+    }, [TITLES, lang === 'ar']);
+    check(res.length === 0, `${tag}: all ${TITLES.length} scenario titles fit the header (≤2 lines, not cut, clear of bell / back) (R3-02)` + (res.length ? ': ' + res.join(' | ') : ''));
+  };
   const headerFits = async (where) => {
     const r = await page.evaluate(() => {
       const t = document.querySelector('.ts-adv__title'), e = document.querySelector('.ts-adv__heading .t-eyebrow');
@@ -655,6 +698,9 @@ async function layout(w, h, lang) {
     check(r.bottom.bottom <= h + 1, `${tag}${label}: campus bottom cards on screen (${Math.round(r.bottom.bottom)} ≤ ${h}) (L-07)`);
   };
   await hud('');
+  const links = await page.evaluate(() => [...document.querySelectorAll('.ps-sheet__btn')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent));
+  check(links.length === 0, `${tag}: campus quick links fit (Toolkit / Library / Store)` + (links.length ? ': ' + links.join(', ') : ''));
+  check(/Toolkit|الأدوات/.test(await page.locator('.ts-toolkit-btn').innerText()) && /\d/.test(await page.locator('.ts-toolkit-btn').getAttribute('aria-label')), `${tag}: the toolkit link says "Toolkit"; the count is in its label`);
   await noHScroll('campus');
   await shot('campus');
   await page.click('.ts-settings-btn');
@@ -683,6 +729,9 @@ async function layout(w, h, lang) {
   await page.waitForTimeout(300);
   // L-01: discs above heads, labels centred under each figure, nothing overlaps
   const kids = await tagPlacement(page);
+  const onHeads = await tagsOnHeads(page);
+  check(onHeads.length === 0, `${tag}: no name tag covers another student's head (R3-01)` + (onHeads.length ? ' ' + onHeads.join(', ') : '') + ' [' + kids.map((k) => k.id + ':' + k.place).join(' ') + ']');
+  await allTitlesFit();
   check(kids.every((k) => k.inFrame), `${tag}: every tagged student is inside the frame, figure x in [24, W-24] (R2-02)` + kids.filter((k) => !k.inFrame).map((k) => ` ${k.id} ${k.fx}`).join(''));
   check(h > 640 || await count(page, '.ts-scene .ps-ring:visible') === 0, `${tag}: short phone: the object ring lives in the panel only (R2-02)`);
   check(await noTokiText(page), `${tag}: no "Toki" text on the hub (R2-05)`);
