@@ -184,9 +184,34 @@ test('Try it Monday: saved toggle; tried max one stage per day; share once per a
   const c1 = creditSession(newSave('x'), cands, STAGES);
   assert.equal(c1.gained, 3);
   assert.equal(c1.save.pass.stage, 3);
-  assert.ok(!c1.save.pass.firsts!.includes('student-read:ahmed'), 'uncredited key not recorded');
-  const c2 = creditSession(c1.save, cands, STAGES);
-  assert.equal(c2.gained, 2, 'next session: the two students');
+  assert.ok(!c1.save.pass.firsts!.includes('student-read:ahmed'), 'uncredited key not credited yet');
+  assert.deepEqual(c1.save.pass.pending, ['student-read:ahmed', 'student-read:sara'], 'capped-out firsts are kept as pending credit');
+  const c2 = creditSession(c1.save, [], STAGES);
+  assert.equal(c2.gained, 2, 'next session: the two pending students, with no new candidates');
+  assert.deepEqual(c2.save.pass.pending, []);
+  // a tool found in a capped session is never lost (it is not re-listed later)
+  const c3 = creditSession(newSave('t'), [{ kind: 'new-ending', id: 'END-D' }, { kind: 'plan-done', id: 'E05' }, ...['a', 'b', 'c', 'd'].map((id) => ({ kind: 'tool-found' as const, id }))], 12);
+  assert.equal(c3.gained, 3);
+  const c4 = creditSession(c3.save, [{ kind: 'new-ending', id: 'END-D' }], 12);
+  assert.equal(c4.gained, 3, 'the banked tools are credited next session');
+  // 1,000 seeded players: random endings, 0-4 new tools a session (13 in all), all three students read;
+  // nobody needs more than 8 sessions to finish the 12 stages
+  let seed = 12345;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+  let worst = 0;
+  for (let pl = 0; pl < 1000; pl++) {
+    let g = newSave('p' + pl); let found = 0; let n = 0;
+    while (g.pass.stage < 12 && n < 30) {
+      n++;
+      const k = Math.min(13 - found, Math.floor(rnd() * 5));
+      const tools = Array.from({ length: k }, (_, i) => ({ kind: 'tool-found' as const, id: 't' + (found + i) }));
+      found += k;
+      const ending = ['END-A', 'END-B', 'END-C', 'END-D'][Math.floor(rnd() * 4)];
+      g = creditSession(g, [{ kind: 'new-ending', id: ending }, { kind: 'plan-done', id: 'E05' }, ...tools, ...['ahmed', 'sara', 'omar'].map((id) => ({ kind: 'student-read' as const, id }))], 12).save;
+    }
+    worst = Math.max(worst, n);
+  }
+  assert.ok(worst <= 8, `every player finishes in 8 sessions or fewer (worst ${worst})`);
   // pacing: three sessions reading the same three students + one new tool each still need 4+ sessions for 12 stages
   let ps = newSave('y'); let n = 0;
   for (let k = 0; k < 10 && ps.pass.stage < 12; k++) { n++; ps = creditSession(ps, [{ kind: 'new-ending', id: 'END-D' }, { kind: 'tool-found', id: 't' + k }, ...['ahmed', 'sara', 'omar'].map((id) => ({ kind: 'student-read' as const, id }))], 12).save; }

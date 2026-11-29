@@ -7,7 +7,7 @@
     "spots": {
       "ahmed": {"kind": "student", "head": {"x": 21.0, "y": 51.0}, "figure": {"x": 22.0, "y": 62.0}, "focus": {"x": 8.0, "y": 40.0, "w": 30.0, "h": 34.0}, "tag": "below"},
       "sara": {"kind": "student", "head": {"x": 42.5, "y": 58.5}, "figure": {"x": 43.5, "y": 70.0}, "focus": {"x": 30.0, "y": 47.0, "w": 30.0, "h": 34.0}},
-      "omar": {"kind": "student", "head": {"x": 30.5, "y": 40.0}, "figure": {"x": 30.5, "y": 46.5}, "focus": {"x": 26.5, "y": 37.0, "w": 6.5, "h": 9.0}, "tag": "side-start"},
+      "omar": {"kind": "student", "head": {"x": 30.5, "y": 40.0}, "figure": {"x": 30.5, "y": 46.5}, "focus": {"x": 26.5, "y": 37.0, "w": 6.5, "h": 9.0}, "tag": ["above", "side-l"]},
       "teacher": {"kind": "student", "head": {"x": 76.0, "y": 32.5}, "figure": {"x": 76.0, "y": 45.0}, "focus": {"x": 66.0, "y": 26.0, "w": 22.0, "h": 30.0}},
       "board": {"kind": "object", "at": {"x": 58.5, "y": 26.0}},
       "laptop": {"kind": "object", "at": {"x": 32.0, "y": 34.5}},

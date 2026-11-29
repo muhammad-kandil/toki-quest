@@ -123,7 +123,7 @@ function adaptPass(): TermPass | undefined {
   });
   return {
     id: 'term1',
-    name: t('Term 1 · one step per lesson', 'الفصل الأول · خطوة لكل درس'),
+    name: t('Term 1 · up to 3 steps a session', 'الفصل الأول · حتى 3 خطوات في الجلسة'),
     stages,
     certificate: {
       id: 'tp-cert', kind: 'certificate', icon: '✺', amount: END_OF_TERM.notes,

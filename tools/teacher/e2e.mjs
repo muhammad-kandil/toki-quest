@@ -578,9 +578,57 @@ const tagPlacement = (page) => page.evaluate(() => [...document.querySelectorAll
   const side = place === 'side-l' || place === 'side-r';
   // beside the head: centred at head.y - 8 (±6), ending 10 px short of the head (±4)
   const sideOk = side && Math.abs((pill.top + pill.bottom) / 2 - (hy - 8)) <= 6 && (place === 'side-l' ? Math.abs(pill.right - (hx - 10)) <= 4 : Math.abs(pill.left - (hx + 10)) <= 4);
+  const dotOk = place === 'dot' && Math.abs((pill.left + pill.right) / 2 - hx) <= 4 && Math.abs((pill.top + pill.bottom) / 2 - hy) <= 4 && t.getBoundingClientRect().height >= 44;
   return { id: t.getAttribute('data-target'), place, fx: Math.round(fx - scene.left), inFrame: fx >= scene.left + 24 && fx <= scene.right - 24,
-    ok: side ? sideOk : Math.abs(sc - fx) <= 10 && sc > pill.left + 8 && sc < pill.right - 8 && (below ? pill.top >= hy : pill.bottom <= hy + 1) };
+    ok: place === 'dot' ? dotOk : side ? sideOk : Math.abs(sc - fx) <= 10 && sc > pill.left + 8 && sc < pill.right - 8 && (below ? pill.top >= hy : pill.bottom <= hy + 1) };
 }));
+/** R4-02: no tag pill touches the header (title + eyebrow, back, bell). */
+const tagsOnHeader = (page) => page.evaluate(() => {
+  const hb = ['.ts-adv__heading', '.ts-leave', '.ts-adv__clock'].map((s) => document.querySelector(s)).filter(Boolean).map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+  return [...document.querySelectorAll('.ts-scene .ps-tag[data-target]')].filter((t) => {
+    const b = t.querySelector('.ps-tag__pill').getBoundingClientRect();
+    return hb.some((h) => b.left < h.right && h.left < b.right && b.top < h.bottom && h.top < b.bottom);
+  }).map((t) => t.getAttribute('data-target') + ':' + t.getAttribute('data-place'));
+});
+/** R4-02: every scenario title in the header; the tags re-place around it; none touches it. */
+async function tagsClearAllTitles(page, tag, lang) {
+  const bad = [];
+  const keep = await page.locator('.ts-adv__title').textContent();
+  for (const [en, ar] of TITLES) {
+    await page.evaluate((t) => { document.querySelector('.ts-adv__title').textContent = t; }, lang === 'ar' ? ar : en);
+    await page.waitForTimeout(120);
+    const hits = await tagsOnHeader(page);
+    if (hits.length) bad.push(`${lang === 'ar' ? ar : en} (${hits.join(', ')})`);
+  }
+  await page.evaluate((t) => { document.querySelector('.ts-adv__title').textContent = t; }, keep);
+  check(bad.length === 0, `${tag}: with each of the ${TITLES.length} titles, no name tag touches the header (R4-02)` + (bad.length ? ': ' + bad.join(' | ') : ''));
+}
+/** R4-02 sweep on a short phone: hub with every title, tags clear the header. */
+async function headerSweep(w, h, lang) {
+  const tag = `${w}×${h} ${lang}`;
+  console.log(`\n[header sweep ${tag}]`);
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, locale: lang === 'ar' ? 'ar-AE' : 'en-US' });
+  const page = await ctx.newPage();
+  lastPage = page;
+  const url = BASE + '?mode=teacher&seed=6&filmspeed=8';
+  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.evaluate(() => { try { localStorage.clear(); localStorage.setItem('toki:mode', 'teacher'); } catch { /* ignore */ } });
+  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.ts-start');
+  if (await page.evaluate(() => document.documentElement.lang) !== lang) { await page.click('.ts-start__lang'); await page.waitForTimeout(150); }
+  await page.click('.ts-start__new');
+  await page.waitForSelector('.ts-cine--opening');
+  await page.click('.ts-cine__skip');
+  await page.waitForSelector('.ts-adv.is-universe[data-phase="explore"]');
+  await page.waitForTimeout(300);
+  const kids = await tagPlacement(page);
+  check(kids.every((k) => k.ok), `${tag}: tags placed (${kids.map((k) => k.id + ':' + k.place).join(' ')})`);
+  check((await tagsOnHeads(page)).length === 0, `${tag}: no tag on another student's head`);
+  await tagsClearAllTitles(page, tag, lang);
+  await page.screenshot({ path: join(SHOTS, `sweep-${w}x${h}-${lang}.png`) });
+  await browser.close();
+}
 /** R3-01: no tag's pill covers another tagged student's head (22 px circle). */
 const tagsOnHeads = (page) => page.evaluate(() => {
   const scene = document.querySelector('.ts-scene').getBoundingClientRect();
@@ -732,6 +780,17 @@ async function layout(w, h, lang) {
   const onHeads = await tagsOnHeads(page);
   check(onHeads.length === 0, `${tag}: no name tag covers another student's head (R3-01)` + (onHeads.length ? ' ' + onHeads.join(', ') : '') + ' [' + kids.map((k) => k.id + ':' + k.place).join(' ') + ']');
   await allTitlesFit();
+  // Omar rc3: on short phones the objects are reached through the chips under the rows: tappable, ≥44 px, not covered
+  const chips = await page.evaluate(() => [...document.querySelectorAll('.ps-obj[data-obj]')].map((e) => {
+    e.scrollIntoView({ block: 'center' });
+    const r = e.getBoundingClientRect();
+    const top = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+    return { id: e.getAttribute('data-obj'), ok: r.height >= 44 && r.width >= 44 && !!top && (top === e || e.contains(top)) };
+  }));
+  await page.evaluate(() => window.scrollTo(0, 0));
+  check(chips.length >= 1 && chips.every((c) => c.ok), `${tag}: object chips (${chips.map((c) => c.id).join(', ')}) are tappable, ≥44 px`);
+  if (h <= 640) await tagsClearAllTitles(page, tag, lang);
+  else check((await tagsOnHeader(page)).length === 0, `${tag}: no name tag touches the header (R4-02)`);
   check(kids.every((k) => k.inFrame), `${tag}: every tagged student is inside the frame, figure x in [24, W-24] (R2-02)` + kids.filter((k) => !k.inFrame).map((k) => ` ${k.id} ${k.fx}`).join(''));
   check(h > 640 || await count(page, '.ts-scene .ps-ring:visible') === 0, `${tag}: short phone: the object ring lives in the panel only (R2-02)`);
   check(await noTokiText(page), `${tag}: no "Toki" text on the hub (R2-05)`);
@@ -817,8 +876,12 @@ async function layout(w, h, lang) {
   check(panel.thought && panel.thought !== hubThought, `${tag}: Mariam's thought comes from this scenario (R2-03)`);
   check(panel.amber === panel.needs && panel.quiet, `${tag}: amber Look only on the student who needs it, quiet rows have no pill (R2-03)`);
   await headerFits('L05');
+  check((await tagsOnHeader(page)).length === 0, `${tag}: L05: no name tag touches the header (R4-02)`);
   await page.locator('.t-hot--needs:visible, .ps-obj.is-new').first().click();
   await page.waitForSelector('.ts-int--buckets');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(250);
+  await headerFits('L05 task');
   const sortCheck = async (state) => {
     const r = await page.evaluate(() => {
       const bins = [...document.querySelectorAll('.ts-bucket')].map((b) => b.getBoundingClientRect());
@@ -895,7 +958,8 @@ try {
     await coverage(6, { types: ['sort', 'hint', 'order', 'match'] }); // L01 → L05 → F04 → F05 → E01 → E05
     await coverage(37, { types: ['sort', 'pattern', 'hint'], trigger: true }); // L01 → L05 → F01 → R05 → F04 → E03 → E05
   }
-  for (const [w, h] of [[320, 568], [360, 740], [390, 844], [412, 915]]) for (const lang of ['en', 'ar']) await layout(w, h, lang);
+  for (const [w, h] of [[320, 568], [360, 740], [375, 812], [390, 844], [412, 915]]) for (const lang of ['en', 'ar']) await layout(w, h, lang);
+  for (const lang of ['en', 'ar']) await headerSweep(360, 640, lang);
   await coach();
 } catch (e) {
   failures++;

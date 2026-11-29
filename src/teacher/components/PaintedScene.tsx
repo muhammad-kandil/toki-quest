@@ -14,8 +14,13 @@ import PLATES from '../data/plates.json';
 import { asset } from '../ui';
 
 export interface Pt { x: number; y: number }
-/** `tag`: where the name tag prefers to sit (R3-01); 'side-start' is beside the head, on the reading-start side. */
-export interface PlateSpot { kind: 'student' | 'object'; head?: Pt; figure?: Pt; focus?: { x: number; y: number; w: number; h: number }; at?: Pt; tag?: 'above' | 'below' | 'side-start' | 'side-end' }
+/**
+ * `tag`: where the name tag may sit, in order, in ART space (R4-m1): the plate is not mirrored in
+ * Arabic, so 'side-l' / 'side-r' are the picture's left / right. ('side-start' / 'side-end' are read
+ * as logical sides for older data.) When none fits, the tag is a dot on the head.
+ */
+export type TagPlace = 'above' | 'below' | 'side-l' | 'side-r' | 'side-start' | 'side-end';
+export interface PlateSpot { kind: 'student' | 'object'; head?: Pt; figure?: Pt; focus?: { x: number; y: number; w: number; h: number }; at?: Pt; tag?: TagPlace | TagPlace[] }
 export interface Plate { file: string; w: number; h: number; focal: Pt; spots: Record<string, PlateSpot>; standIn?: boolean }
 
 export const plates = PLATES as unknown as Record<string, Plate>;

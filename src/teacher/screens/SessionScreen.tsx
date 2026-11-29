@@ -263,7 +263,7 @@ export default function SessionScreen({ universe: U, ustate, setU, qaSeed, entry
             <button type="button" className="t-btn t-btn--ghost ts-end__also" onClick={() => { setExtra(also); setPhase('ending'); }}>{tx(S.watchAlso)}</button>
           </div>
         )}
-        {closing.gained > 0 && <button type="button" className="t-pass-btn ts-passline" onClick={onPass}>▲ {fmt(tx(S.passGained), { n: closing.gained })}</button>}
+        {closing.gained > 0 && <button type="button" className="t-pass-btn ts-passline" onClick={onPass}>▲ {(closing.gained === 1 ? tx(S.passGainedOne) : closing.gained === 2 ? tx(S.passGainedTwo) : fmt(tx(S.passGained), { n: closing.gained }))}</button>}
         <h3>{tx(S.yourPath)}</h3>
         <div className="ts-path">
           {closing.path.map((c, i) => {

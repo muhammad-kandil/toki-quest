@@ -22,7 +22,7 @@
       // picked the same way as src/main.tsx (?mode=, then the remembered mode).
       (function () {
         try {
-          var m = (/[?&]mode=(teacher|coach)/.exec(location.search) || [])[1] || localStorage.getItem('toki:mode');
+          var m = (/[?&]mode=(teacher|coach)(?:&|$)/.exec(location.search) || [])[1] || localStorage.getItem('toki:mode');
           if (m !== 'teacher') return;
           var raw = localStorage.getItem('toki_teacher_v1') || '';
           var ar = /"lang":"ar"/.test(raw) || (!/"lang":"en"/.test(raw) && /^ar/i.test(navigator.language || ''));

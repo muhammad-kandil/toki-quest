@@ -57,7 +57,7 @@ export function normalizeSave(raw: unknown, firstAdventure?: string): GameSave {
     seenOutcomes: obj(r.seenOutcomes),
     pass: {
       stage: typeof p.stage === 'number' ? Math.max(0, p.stage) : 0,
-      claimed: arr<string>(p.claimed), sharedFor: arr<string>(p.sharedFor), replayedFor: arr<string>(p.replayedFor), firsts: arr<string>(p.firsts),
+      claimed: arr<string>(p.claimed), sharedFor: arr<string>(p.sharedFor), replayedFor: arr<string>(p.replayedFor), firsts: arr<string>(p.firsts), pending: arr<string>(p.pending),
     },
     notes: typeof r.notes === 'number' && r.notes > 0 ? Math.floor(r.notes) : 0,
     owned: arr<string>(r.owned),
@@ -162,20 +162,26 @@ export type PassFirstKind = 'tool-found' | 'student-read' | 'new-ending' | 'plan
 export const PASS_STEPS_PER_SESSION = 3;
 
 /**
- * Credit a finished session: candidates in priority order (ending, plan, tools, students);
- * the first PASS_STEPS_PER_SESSION not yet credited move the pass. Uncredited keys are not
- * recorded, so a student read again next session can still count.
+ * Credit a finished session: first the discoveries banked by earlier capped sessions (oldest
+ * first), then this session's candidates in priority order (ending, plan, tools, students); at
+ * most PASS_STEPS_PER_SESSION move the pass. A first-time discovery that misses the cap is kept as
+ * pending credit for the next sessions, so nothing found is ever lost (Omar rc3 m-A).
  */
 export function creditSession(s: GameSave, candidates: { kind: PassFirstKind; id: string }[], termStages: number): { save: GameSave; gained: number } {
   let save = s;
   let gained = 0;
-  for (const c of candidates) {
-    if (gained >= PASS_STEPS_PER_SESSION) break;
-    const r = passFirst(save, c.kind, c.id, termStages);
+  const firsts = () => save.pass.firsts ?? [];
+  const keys = [...(s.pass.pending ?? []), ...candidates.map((c) => `${c.kind}:${c.id}`)];
+  const pending: string[] = [];
+  for (const key of keys) {
+    if (firsts().includes(key) || pending.includes(key)) continue;
+    if (gained >= PASS_STEPS_PER_SESSION || save.pass.stage >= termStages) { pending.push(key); continue; }
+    const i = key.indexOf(':');
+    const r = passFirst(save, key.slice(0, i) as PassFirstKind, key.slice(i + 1), termStages);
     save = r.save;
     if (r.credited) gained++;
   }
-  return { save, gained };
+  return { save: { ...save, pass: { ...save.pass, pending } }, gained };
 }
 export function passFirst(s: GameSave, kind: PassFirstKind, id: string, termStages: number): { save: GameSave; credited: boolean } {
   const key = `${kind}:${id}`;

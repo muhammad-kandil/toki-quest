@@ -52,6 +52,7 @@ const clueKind = (id: string): 'notebook' | 'tablet' | 'bubble' | 'evidence' =>
   /notebook|page/.test(id) ? 'notebook' : /tablet|screen/.test(id) ? 'tablet' : /bubble|say|neighbour/.test(id) ? 'bubble' : 'evidence';
 /** "Sara: Sara is stuck…" → "Sara is stuck…" (cue rows already name the student). */
 const withoutSpeaker = (s: string) => s.replace(/^[^:：\n]{1,24}[:：]\s*/, '');
+type Box = { l: number; r: number; t: number; b: number };
 const CLUE_GLYPH = { notebook: '✎', tablet: '▣', bubble: '❝', evidence: '∴' } as const;
 const CLUE_ICON = { notebook: 'page', tablet: 'tablet', bubble: 'speech', evidence: 'beaker' } as const;
 /** Detective evidence in order: what they wrote, what they said, a new situation (mock 04). */
@@ -470,6 +471,46 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
     : (studentHot.length ? studentHot : adv.schedule).every((q) => sim.done.includes(q.event)) && adv.students.every((st) => liveOn(sim, adv, st.id).length === 0);
   const film = adv.film ?? [];
 
+  /**
+   * R4-02: the header floating on the art (title + eyebrow, back, bell) is measured, in scene
+   * coordinates + 4 px, and every tag placement must clear it. Re-measured whenever the header or
+   * the scene resizes (a different title is a different height).
+   */
+  const advRef = useRef<HTMLElement>(null);
+  const [hdr, setHdr] = useState<Box[]>([]);
+  useEffect(() => {
+    const root = advRef.current;
+    if (!root || !scenario) return;
+    const measure = () => {
+      const sc = root.querySelector('.ts-scene');
+      if (!sc) return;
+      const s = sc.getBoundingClientRect();
+      const boxes = ['.ts-adv__heading', '.ts-leave', '.ts-adv__clock'].flatMap((sel) => {
+        const e = root.querySelector(sel);
+        const r = e && e.getBoundingClientRect();
+        return r && r.width ? [{ l: Math.round(r.left - s.left - 4), r: Math.round(r.right - s.left + 4), t: Math.round(r.top - s.top - 4), b: Math.round(r.bottom - s.top + 4) }] : [];
+      });
+      setHdr((prev) => (JSON.stringify(prev) === JSON.stringify(boxes) ? prev : boxes));
+    };
+    measure();
+    const RO = (window as unknown as { ResizeObserver?: typeof ResizeObserver }).ResizeObserver;
+    const MO = (window as unknown as { MutationObserver?: typeof MutationObserver }).MutationObserver;
+    const heading = root.querySelector('.ts-adv__heading');
+    const cleanups: (() => void)[] = [];
+    if (RO) {
+      const ro = new RO(measure);
+      [heading, root.querySelector('.ts-scene')].forEach((e) => e && ro.observe(e));
+      cleanups.push(() => ro.disconnect());
+    } else {
+      const t = window.setInterval(measure, 500); // iOS 12
+      cleanups.push(() => window.clearInterval(t));
+    }
+    if (MO && heading) { const mo = new MO(measure); mo.observe(heading, { childList: true, characterData: true, subtree: true }); cleanups.push(() => mo.disconnect()); }
+    window.addEventListener('resize', measure);
+    cleanups.push(() => window.removeEventListener('resize', measure));
+    return () => cleanups.forEach((f) => f());
+  }, [scenario, phase, lang, adv.id]);
+
   let panelBody: React.ReactNode = null;
   if (phase === 'film') {
     const sh = film[shot];
@@ -780,7 +821,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
           : <p className="ts-hint">{tx(S.noResources)}</p>}
         {done.xp > 0 && <p className="ts-hint"><span className="t-xp"><bdi dir="ltr">+{done.xp}</bdi> {tx(S.xp)}</span> {tx(S.xpNote)}</p>}
         {ENABLE_CUSTOMISATION && done.gained > 0 && (
-          <button type="button" className="t-pass-btn ts-passline" onClick={onPass}>▲ {fmt(tx(S.passGained), { n: done.gained })}</button>
+          <button type="button" className="t-pass-btn ts-passline" onClick={onPass}>▲ {(done.gained === 1 ? tx(S.passGainedOne) : done.gained === 2 ? tx(S.passGainedTwo) : fmt(tx(S.passGained), { n: done.gained }))}</button>
         )}
         <h3>{tx(S.missionsOpened)}</h3>
         {teaser && <p className="ts-hint">{tx(teaser.text)}</p>}
@@ -812,7 +853,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
 
   const showClock = !untimed && (phase === 'explore' || phase === 'result');
   return (
-    <main className={'ts-adv' + (untimed ? ' is-untimed' : '') + (scenario ? ' is-universe' : '')} data-phase={phase}>
+    <main ref={advRef} className={'ts-adv' + (untimed ? ' is-untimed' : '') + (scenario ? ' is-universe' : '')} data-phase={phase}>
       <div className="ts-adv__bar">
         <ol className="t-rail" aria-label={tx(S.steps)}>
           {scenario
@@ -865,22 +906,26 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
                 const clampX = (x: number) => Math.min(l.bw - 56, Math.max(56, x));
                 // the HUD (rail, back, title) floats over the top of the art: tags never go under it
                 const HUD_SAFE = 118;
-                // name tags (R3-01): a plate spot may prefer a placement ("below", "side-start"); otherwise
-                // over the head, and when the HUD is above it: beside the head (away from the nearest
-                // neighbour), and only then below the chin. Pills never cover another student's head
-                // (22 px circle). Two tags on one line slide apart (the stem keeps pointing at the student).
-                type Place = 'above' | 'below' | 'side-l' | 'side-r';
+                // name tags (R3-01, R4-02): a plate spot lists its placements in art space ("above", "side-l",
+                // "side-r", "below"); the default is above, then the picture's left, then its right, then below
+                // (the art is not mirrored, so the sides are the same in Arabic). A pill must stay in the scene,
+                // clear the measured header and every other student's head (22 px circle). When nothing fits,
+                // a dot on the head (44 px hit area; the name is in the row below the scene).
+                type Place = 'above' | 'below' | 'side-l' | 'side-r' | 'dot';
                 type Tag = { id: string; x: number; y: number; fx: number; hx: number; hy: number; place: Place; half: number };
                 const rtl = lang === 'ar';
                 const heads = adv.students.flatMap((st) => { const sp = P.spots[st.id]; return sp?.head && sp.figure ? [{ id: st.id, ...toPx(P, l, sp.head) }] : []; });
                 const pillBox = (t: Pick<Tag, 'x' | 'y' | 'place' | 'half'>) =>
-                  t.place === 'above' ? { l: t.x - t.half, r: t.x + t.half, t: t.y - 38, b: t.y - 6 }
+                  t.place === 'dot' ? { l: t.x - 8, r: t.x + 8, t: t.y - 8, b: t.y + 8 }
+                  : t.place === 'above' ? { l: t.x - t.half, r: t.x + t.half, t: t.y - 38, b: t.y - 6 }
                     : t.place === 'below' ? { l: t.x - t.half, r: t.x + t.half, t: t.y + 12, b: t.y + 44 }
                       : t.place === 'side-l' ? { l: t.x - 10 - 2 * t.half, r: t.x - 10, t: t.y - 16, b: t.y + 16 }
                         : { l: t.x + 10, r: t.x + 10 + 2 * t.half, t: t.y - 16, b: t.y + 16 };
                 const onHead = (id: string, b: { l: number; r: number; t: number; b: number }) => heads.some((h) => h.id !== id
                   && (Math.max(b.l, Math.min(h.x, b.r)) - h.x) ** 2 + (Math.max(b.t, Math.min(h.y, b.b)) - h.y) ** 2 < 22 * 22);
-                const inScene = (b: { l: number; r: number; t: number; b: number }) => b.l >= 6 && b.r <= l.bw - 6 && b.t >= HUD_SAFE - 24 && b.b <= l.bh - 40;
+                const measured = hdr.length > 0;
+                const inScene = (b: Box) => b.l >= 6 && b.r <= l.bw - 6 && b.t >= (measured ? 4 : HUD_SAFE - 24) && b.b <= l.bh - 40;
+                const onHeader = (b: Box) => hdr.some((h) => b.l < h.r && h.l < b.r && b.t < h.b && h.t < b.b);
                 const tags: Tag[] = mode === 'hub' && showPins ? adv.students.flatMap((st) => {
                   const sp = P.spots[st.id];
                   if (!sp?.head || !sp.figure) return [];
@@ -890,18 +935,13 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
                   const above: Tag = { id: st.id, x: clampX(fx), y: head.y - 0.045 * P.h * l.s, fx, hx: head.x, hy: head.y, place: 'above', half };
                   const below: Tag = { ...above, y: head.y + 0.05 * P.h * l.s, place: 'below' };
                   const side = (p: 'side-l' | 'side-r'): Tag => ({ ...above, x: head.x, y: head.y - 8, place: p });
-                  // start = left in LTR, right in RTL
-                  const startSide: 'side-l' | 'side-r' = rtl ? 'side-r' : 'side-l';
-                  const endSide: 'side-l' | 'side-r' = rtl ? 'side-l' : 'side-r';
-                  const near = heads.filter((h) => h.id !== st.id).sort((a, b) => Math.hypot(a.x - head.x, a.y - head.y) - Math.hypot(b.x - head.x, b.y - head.y))[0];
-                  const away: ('side-l' | 'side-r')[] = near && near.x < head.x ? ['side-r', 'side-l'] : ['side-l', 'side-r'];
-                  const pref = sp.tag;
-                  const order: Tag[] = pref === 'below' ? [below, above]
-                    : pref === 'side-start' ? [side(startSide), side(endSide), above, below]
-                      : pref === 'side-end' ? [side(endSide), side(startSide), above, below]
-                        : [above, ...away.map(side), below];
-                  const ok = (t: Tag) => inScene(pillBox(t)) && !onHead(st.id, pillBox(t)) && (t.place !== 'above' || t.y - 44 >= HUD_SAFE);
-                  return [order.find(ok) ?? (pref === 'below' ? below : order.find((t) => t.place === 'below') ?? below)];
+                  const dot: Tag = { ...above, x: head.x, y: head.y, place: 'dot' };
+                  // older plates may still say side-start / side-end (logical): map them to the art
+                  const physical = (p: string): Place => (p === 'side-start' ? (rtl ? 'side-r' : 'side-l') : p === 'side-end' ? (rtl ? 'side-l' : 'side-r') : p as Place);
+                  const prefs = (sp.tag === undefined ? ['above', 'side-l', 'side-r', 'below'] : Array.isArray(sp.tag) ? sp.tag : [sp.tag]).map(physical);
+                  const cand = (p: Place): Tag => (p === 'above' ? above : p === 'below' ? below : p === 'dot' ? dot : side(p));
+                  const ok = (t: Tag) => { const b = pillBox(t); return inScene(b) && !onHead(st.id, b) && !onHeader(b) && (measured || t.place !== 'above' || t.y - 44 >= HUD_SAFE); };
+                  return [prefs.map(cand).find(ok) ?? dot];
                 }) : [];
                 const rows = tags.filter((t) => t.place === 'above' || t.place === 'below').sort((a, b) => a.x - b.x);
                 for (let i = 1; i < rows.length; i++) {
@@ -916,7 +956,7 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
                 }
                 const tagAt = Object.fromEntries(tags.map((t) => [t.id, t]));
                 // the tags' boxes (pill ~50 px tall above, or below, the anchor): object rings step aside from them
-                const tagBoxes = tags.map((t) => { const b = pillBox(t); return { l: b.l - 4, r: b.r + 4, t: b.t - 8, b: b.b + 8 }; });
+                const tagBoxes = tags.map((t) => { const b = t.place === 'dot' ? { l: t.x - 22, r: t.x + 22, t: t.y - 22, b: t.y + 22 } : pillBox(t); return { l: b.l - 4, r: b.r + 4, t: b.t - 8, b: b.b + 8 }; });
                 // each placed ring joins the boxes, so two rings never stack either
                 const placeRing = (x0: number, y0: number) => {
                   const hit = (cx: number, cy: number) => tagBoxes.find((b) => cx + 24 > b.l && cx - 24 < b.r && cy + 24 > b.t && cy - 24 < b.b);
@@ -963,7 +1003,14 @@ export default function AdventureScreen({ scenario, adv: baseAdv, save, update, 
                       );
                     })}
                     {/* the open event's line: a glass caption low on the art (mock 04), clear of the title HUD and the faces */}
-                    {actEv && <div className="ps-say glass">{tx(actEv.line)}</div>}
+                    {actEv && (() => {
+                      // m-B2: the bubble sits low on the art; it may grow up only to the measured header
+                      // (+6 px). Too little room (short task scenes): no bubble, the line heads the panel.
+                      const top = Math.max(0, ...hdr.map((h) => h.b)) + 6;
+                      const room = l.bh - 74 - top;
+                      if (room < 48) return null;
+                      return <div className="ps-say glass" data-room={Math.round(room)} style={{ maxHeight: room, WebkitLineClamp: Math.max(1, Math.floor((room - 20) / 23)) }}>{tx(actEv.line)}</div>;
+                    })()}
                     {phase === 'result' && last && reactOn && (() => {
                       const sp = P.spots[reactOn];
                       const pt = sp?.head ?? sp?.at;

@@ -324,7 +324,8 @@ export interface TeacherSave {
   seenOutcomes?: Record<string, string[]>;
   lang?: 'en' | 'ar';
   /** Term Pass: stage reached and reward ids claimed. Free for everyone; no paid lane. */
-  pass?: { stage: number; claimed: string[]; sharedFor: string[]; replayedFor: string[]; /** Meaningful firsts already credited ("kind:id"; PASS_FIRSTS). */ firsts?: string[] };
+  pass?: { stage: number; claimed: string[]; sharedFor: string[]; replayedFor: string[]; /** Meaningful firsts already credited ("kind:id"; PASS_FIRSTS). */ firsts?: string[];
+    /** First-time discoveries that missed a session's cap: credited first in the next sessions (Omar rc3 m-A). */ pending?: string[] };
   /** Thank-you notes: earned only from the Term Pass; spent in the shop. Never bought with money. */
   notes?: number;
   /** Shop item ids owned (outfits, accessories). */
