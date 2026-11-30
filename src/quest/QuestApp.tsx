@@ -11,7 +11,7 @@ import { LocaleProvider, detectInitialLang } from '../i18n/LocaleContext';
 import type { Lang } from '../i18n/types';
 import { bootstrapTelegram } from '../telegram/bootstrap';
 import { loadJSON, saveJSON } from '../telegram/storage';
-import type { SubjectId } from './data/types';
+import type { MissionId } from './data/types';
 import { mission } from './content';
 import { startRun, type RunState } from './engine/run';
 import { buy, claimPass, equip, finishRun, newSave, normalizeSave, runSeed, usePowerup, type QuestSave } from './engine/save';
@@ -92,7 +92,7 @@ export default function QuestApp() {
   }, [screen]);
 
   /* ---------- runs ---------- */
-  const play = (id: SubjectId) => {
+  const play = (id: MissionId) => {
     const m = mission(id);
     if (!m) return;
     update((s) => {

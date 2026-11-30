@@ -4,16 +4,17 @@
  * (outfits, decor, information power-ups), a notebook of runs, and the active
  * run for save/resume. No streaks, no energy, no pay.
  */
-import type { SubjectId } from '../data/types';
+import type { MissionId } from '../data/types';
 import { achievementEarned, titleOf, type ResultTitle, type RunState } from './run';
 
-export const SUBJECTS: SubjectId[] = ['math', 'science', 'english', 'arabic', 'social', 'islamic'];
+/** Campus order follows SIX_SUBJECTS.md (as in data/missions MISSIONS). */
+export const SUBJECTS: MissionId[] = ['science', 'english', 'math', 'arabic', 'social', 'islamic'];
 export const PASS_STAGES = 12;
 export const NOTEBOOK_MAX = 60;
 
 export interface MissionProgress { runs: number; best: number; bestReadiness: number; title?: ResultTitle; achievement: boolean }
 export interface RunRecord {
-  mission: SubjectId; seed: number; at: number; xp: number; readiness: number; title: ResultTitle;
+  mission: MissionId; seed: number; at: number; xp: number; readiness: number; title: ResultTitle;
   results: { id: string; correct: boolean; recovered: boolean }[];
   branch?: { id: string; effective?: boolean };
 }
@@ -23,7 +24,7 @@ export interface QuestSave {
   /** Mixed into run seeds so two players don't share a sequence. */
   seedBase: number;
   runsStarted: number;
-  missions: Partial<Record<SubjectId, MissionProgress>>;
+  missions: Partial<Record<MissionId, MissionProgress>>;
   notebook: RunRecord[];
   pass: { stage: number; firsts: string[]; claimed: number[] };
   notes: number;

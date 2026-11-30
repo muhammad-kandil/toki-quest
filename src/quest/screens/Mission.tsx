@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from '../../i18n/LocaleContext';
 import type { BranchEvent, Challenge, Mission } from '../data/types';
 import {
-  advance, branchOptions, chooseBranch, slotEnd, slotStart, submit, submitRecovery, viewOf, type Answer, type RunState,
+  advance, branchOptions, chooseBranch, chooseRecovery, choiceOptions, hintLevel, recoveryOf, slotEnd, slotStart, submit, submitRecovery, viewOf, type Answer, type RunState,
 } from '../engine/run';
 import { Stage, type Bubble, type Cue, type Evidence, type Light, type Shot } from '../anim/Stage';
 import { ROOMS, withOutfit } from '../art/manifest';
@@ -73,7 +73,7 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
 
   /* ---------- choreography per step ---------- */
   useEffect(() => {
-    setBubbles([]); setEvidence([]); setWrong([]); setTries(0); setPinned(false);
+    setBubbles([]); setEvidence([]); setWrong([]); setTries(0); setPinned(false); setRecFeedback(null); setLockedOpts([]);
     if (step.t === 'intro') { setShot('wide'); setLight('neutral'); setBeat(0); return; }
     if (step.t === 'challenge') {
       setSub(initialSub());
@@ -84,7 +84,7 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
     if (step.t === 'recovery') {
       const c = m.challenges[step.i];
       setSub(initialSub()); setLight('dim'); setShot('students'); setBeat(0);
-      setBubbles([{ who: 's1', text: tx(c.recovery.scene[0]), tone: 'doubt' }]);
+      setBubbles([{ who: run.variant === 'B' && c.kind === 'dropdown' ? 's3' : 's1', text: tx(recoveryOf(run, c).scene[0]), tone: 'doubt' }]);
       play([{ who: 's1', action: 'confused' }, { who: 'teacher', action: 'think', delay: 0.4 }]);
     }
     if (step.t === 'branch' && branch) {
@@ -103,8 +103,9 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
       case 'order': play([{ who: 'teacher', action: 'point' }, { who: 'students', action: 'think', delay: 0.6 }]); break;
       case 'dropdown':
         play([{ who: 's1', action: 'handRaise' }, { who: 's3', action: 'confused', delay: 0.5 }, { who: 'teacher', action: 'headTurn', delay: 0.8 }]);
-        setBubbles([{ who: 's1', text: tx(c.prompt), tone: 'doubt' }]);
-        if (room.board === 'equation') setEvidence([{ who: 's1', text: 'x = 17', mark: 'x' }, { who: 's3', text: 'x = 7', mark: '?' }]);
+        // the evidence on screen follows this run's C3 variant: A = a content misconception, B = right but unexplained
+        setBubbles([{ who: run.variant === 'B' ? 's3' : 's1', text: tx(c.prompt), tone: 'doubt' }]);
+        if (room.board === 'equation') setEvidence(run.variant === 'B' ? [{ who: 's3', text: 'x = 7', mark: '?' }] : [{ who: 's1', text: 'x = 17', mark: 'x' }]);
         break;
       case 'match': play([{ who: 'students', action: 'handRaise' }, { who: 'teacher', action: 'nod', delay: 0.6 }]); break;
     }
@@ -125,19 +126,31 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
     } else {
       setLight('dim'); setShot('students');
       play([{ who: 's1', action: 'confused' }, { who: 'students', action: 'think', delay: 0.3 }]);
-      setBubbles([{ who: 's1', text: tx(m.challenges[step.i].recovery.scene[0]), tone: 'doubt' }]);
+      setBubbles([{ who: 's1', text: tx(recoveryOf(run, m.challenges[step.i]).scene[0]), tone: 'doubt' }]);
     }
   };
 
+  const [recFeedback, setRecFeedback] = useState<{ text: string; effective: boolean } | null>(null);
+  const [lockedOpts, setLockedOpts] = useState<string[]>([]);
+  const recoveryDone = () => {
+    haptic.success();
+    setSub('done'); setLight('warm'); setBubbles([]);
+    play([{ who: 's1', action: 'rest' }, { who: 'students', action: 'brighten', delay: 0.2 }, { who: 'teacher', action: 'nod' }]);
+  };
+  const pickRecovery = (id: string) => {
+    haptic.decide();
+    const r = chooseRecovery(run, m, id);
+    onRun(r.run);
+    setTries((n) => n + 1);
+    setRecFeedback(r.feedback ? { text: tx(r.feedback), effective: r.effective } : null);
+    if (r.effective) recoveryDone(); else { setLockedOpts((l) => [...l, id]); play([{ who: 's1', action: 'confused' }]); }
+  };
   const commitRecovery = (a: Answer) => {
     const r = submitRecovery(run, m, a);
     onRun(r.run);
     setTries((n) => n + 1);
-    if (r.correct) {
-      haptic.success();
-      setSub('done'); setLight('warm'); setBubbles([]);
-      play([{ who: 's1', action: 'rest' }, { who: 'students', action: 'brighten', delay: 0.2 }, { who: 'teacher', action: 'nod' }]);
-    } else {
+    if (r.correct) recoveryDone();
+    else {
       setWrong(r.wrong);
       play([{ who: 's1', action: 'confused' }]);
     }
@@ -177,7 +190,7 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
         <p className="qs-eyebrow">{tx(S.missionLine)} · {tx(S.subject[m.id])} · {fmt(tx(S.gradeN), { n: m.grade })}</p>
         <h1 className="qs-h1">{tx(m.title)}</h1>
         <p className="qs-topic">{tx(m.topic)}</p>
-        <p className={'qs-caption' + (m.stimulus && beat === beats.length - 1 ? ' qs-caption--stimulus' : '')} key={beat}>{tx(beats[beat])}</p>
+        <p className={'qs-caption' + (m.stimulus && beat === beats.length - 1 ? ' qs-caption--stimulus' : '')} key={beat}>{tx(beats[beat])}<Draft l={beats[beat]} /></p>
         <div className="qs-row">
           {!last && <button type="button" className="qs-btn qs-btn--ghost" onClick={() => { haptic.tap(); setBeat(beats.length - 1); }}>{tx(S.skip)}</button>}
           {!last
@@ -192,6 +205,7 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
       <div className="qs-panel" data-kind={ch.kind}>
         <p className="qs-eyebrow">{fmt(tx(S.challengeOf), { n: step.i + 1 })} · <bdi>{ch.slot.replace('-', '–')}</bdi> min</p>
         <h2 className="qs-h2">{tx(ch.title)}</h2>
+        {ch.evidence && <p className="qs-evidence" data-evidence="1"><b>{tx(S.stimulus)}:</b> {tx(ch.evidence)}</p>}
         <p className="qs-prompt">{tx(ch.prompt)}</p>
         {sub === 'show' && <button type="button" className="qs-btn qs-btn--ghost qs-skipbeat" onClick={() => setSub('ask')}>{tx(S.next)}</button>}
         {sub === 'ask' && (
@@ -212,34 +226,54 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
       </div>
     );
   } else if (step.t === 'recovery' && ch && view) {
-    const rec = ch.recovery;
+    const rec = recoveryOf(run, ch);
     const scene = rec.scene;
+    const level = hintLevel(tries);
+    const choose = rec.task === 'choose' && rec.choice;
     panel = (
-      <div className="qs-panel qs-panel--recovery" data-kind={ch.kind} data-sub={sub}>
+      <div className="qs-panel qs-panel--recovery" data-kind={ch.kind} data-sub={sub} data-task={choose ? 'choose' : 'reattempt'} data-variant={ch.recovery.variants ? run.variant ?? '' : ''}>
         <p className="qs-eyebrow">{tx(S.recovery)} · {tx(ch.title)} <span className="qs-chip">{tx(S.noXpRecovery)}</span></p>
         {sub === 'scene' && (
           <>
-            <p className="qs-caption" key={beat}>{tx(scene[Math.min(beat, scene.length - 1)])}</p>
+            <p className="qs-caption" key={beat}>{tx(scene[Math.min(beat, scene.length - 1)])}<Draft l={scene[Math.min(beat, scene.length - 1)]} /></p>
             <button type="button" className="qs-btn qs-btn--primary qs-next" onClick={() => {
               haptic.tap();
-              if (beat + 1 < scene.length) { setBeat(beat + 1); setBubbles([]); play([{ who: 'teacher', action: 'point' }]); } else { setSub('task'); setShot(KIND_SHOT[ch.kind]); setLight('neutral'); }
+              if (beat + 1 < scene.length) { setBeat(beat + 1); setBubbles([]); play([{ who: 'teacher', action: 'point' }]); } else { setSub('task'); setShot(choose ? 'teacher' : KIND_SHOT[ch.kind]); setLight('neutral'); }
             }}>{tx(S.next)}</button>
           </>
         )}
         {sub === 'task' && (
           <>
-            <p className="qs-prompt">{tx(rec.task === 'choose' ? S.recoveryChoose : S.recoveryTry)}</p>
-            {(rec.task === 'reattempt' || tries > 0) && rec.hint && <p className="qs-hint"><b>{tx(S.hint)}:</b> {tx(rec.hint)}</p>}
-            {wrong.length > 0 && <p className="qs-nudge" role="status">{tx(S.notYetRight)}</p>}
-            <Interaction key={tries} c={ch} view={view} flagged={wrong}
-              locked={rec.task === 'choose' && run.results[step.i]?.first.kind === 'mcq' ? [(run.results[step.i]!.first as { choice: string }).choice] : []}
-              onSubmit={commitRecovery} />
+            {/* progressive help: a nudge after the first miss, the spelled-out hint only after the second */}
+            {level === 'nudge' && <p className="qs-nudge" role="status" data-hint="nudge">{recFeedback && !recFeedback.effective ? recFeedback.text : tx(S.notYetRight)}</p>}
+            {level === 'full' && (
+              <>
+                {recFeedback && !recFeedback.effective && <p className="qs-nudge" role="status">{recFeedback.text}</p>}
+                {rec.hint && <p className="qs-hint" data-hint="full"><b>{tx(S.hint)}:</b> {tx(rec.hint)}</p>}
+              </>
+            )}
+            {choose && rec.choice ? (
+              <>
+                <p className="qs-prompt">{tx(rec.choice.prompt)}<Draft l={rec.choice.prompt} /></p>
+                <div className="qs-opts qs-int--recovery" role="radiogroup">
+                  {choiceOptions(run, rec.choice, `${ch.id}:recovery:${run.variant ?? ''}`).map((o) => (
+                    <button key={o.id} type="button" role="radio" aria-checked={false} className={'qs-opt' + (lockedOpts.includes(o.id) ? ' is-flagged' : '')} data-opt={o.id}
+                      disabled={lockedOpts.includes(o.id)} onClick={() => pickRecovery(o.id)}><span className="qs-opt__txt">{tx(o.text)}</span></button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="qs-prompt">{tx(S.recoveryTry)}</p>
+                <Interaction key={tries} c={ch} view={view} flagged={wrong} onSubmit={commitRecovery} />
+              </>
+            )}
             {tries >= 2 && <button type="button" className="qs-link qs-moveon" onClick={next}>{tx(S.moveOn)}</button>}
           </>
         )}
         {sub === 'done' && (
           <div className="qs-consequence is-good" data-recovered="1">
-            <p className="qs-feedback">{tx(S.recovered)}</p>
+            <p className="qs-feedback">{recFeedback?.effective ? recFeedback.text : tx(S.recovered)}</p>
             <p className="qs-feedback qs-feedback--small">{tx(ch.effective)}</p>
             <button type="button" className="qs-btn qs-btn--primary qs-continue" onClick={next}>{tx(S.continue)}</button>
           </div>
@@ -343,4 +377,12 @@ function PowerRow({ save, onUse }: { save: QuestSave; onUse: (id: string) => voi
       {ids.map((id) => <button key={id} type="button" className="qs-chipbtn" data-power={id} onClick={() => onUse(id)}>{tx(S.item[id])} <b className="t-num">×{save.powerups[id]}</b></button>)}
     </div>
   );
+}
+
+/** QA only (?qa=1): a subtle marker on team-written text pending Alef review. Players never see it. */
+const QA = (() => { try { return new URLSearchParams(window.location.search).get('qa') === '1'; } catch { return false; } })();
+function Draft({ l }: { l?: { draft?: boolean } }) {
+  const { tx } = useLocale();
+  if (!QA || !l?.draft) return null;
+  return <span className="qs-draftmark">{tx(S.draftMark)}</span>;
 }

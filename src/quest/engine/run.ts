@@ -8,7 +8,7 @@
  * Every list the player sees is shuffled with a key on the run seed; answer keys stay here
  * (the UI gets display items and sends back ids).
  */
-import type { BranchEvent, BranchOption, Challenge, Item, Mission, SubjectId } from '../data/types';
+import type { BranchEvent, Challenge, Choice, L, Option, Mission, MissionId } from '../data/types';
 import { hash32, mulberry32, shuffleKeyed } from './rng';
 
 export const XP_PER_CHALLENGE = 25;
@@ -52,13 +52,15 @@ export interface BranchState {
 
 export interface RunState {
   v: 1;
-  mission: SubjectId;
+  mission: MissionId;
   seed: number;
   startedAt: number;
   xp: number;
   readiness: number;
   results: (ChallengeResult | null)[];
   branch: BranchState | null;
+  /** C3 recovery variant for this run (seeded): A = a content misconception, B = right but unexplained. */
+  variant: 'A' | 'B' | null;
   step: Step;
 }
 
@@ -75,15 +77,52 @@ export function drawBranch(m: Mission, seed: number, force?: { id?: string | 'no
   return { id: b.id, after: force?.after ?? (where < 0.5 ? 1 : 2), done: false };
 }
 
-export function startRun(m: Mission, seed: number, now = 0, force?: { id?: string | 'none'; after?: 1 | 2 }): RunState {
+export function startRun(m: Mission, seed: number, now = 0, force?: { id?: string | 'none'; after?: 1 | 2; variant?: 'A' | 'B' }): RunState {
   return {
     v: 1, mission: m.id, seed: seed >>> 0, startedAt: now,
     xp: 0, readiness: READINESS_START,
     results: m.challenges.map(() => null),
     branch: drawBranch(m, seed, force),
+    variant: drawVariant(m, seed, force?.variant),
     step: { t: 'intro' },
   };
 }
+
+/** Which C3 variant this run's classroom shows (seeded, or forced for QA). */
+export function drawVariant(m: Mission, seed: number, force?: 'A' | 'B'): 'A' | 'B' | null {
+  const vs = m.challenges[2].recovery.variants;
+  if (!vs?.length) return null;
+  if (force && vs.some((v) => v.id === force)) return force;
+  return mulberry32(hash32(`${seed >>> 0}:${m.id}:variant`))() < 0.5 ? vs[0].id : vs[vs.length - 1].id;
+}
+
+/** The recovery as played this run: a C3 variant replaces the base scene and decision. */
+export interface PlayedRecovery { task: 'reattempt' | 'choose'; scene: L[]; hint?: L; choice?: Choice }
+export function recoveryOf(r: RunState, c: Challenge): PlayedRecovery {
+  const rec = c.recovery;
+  const v = r.variant && rec.variants?.find((x) => x.id === r.variant);
+  if (v) return { task: 'choose', scene: v.scene, hint: rec.hint, choice: v.choice };
+  return { task: rec.task, scene: rec.scene, hint: rec.hint, choice: rec.choice };
+}
+
+/** A recovery decision ('choose'): effective ends the recovery; never XP. */
+export function chooseRecovery(r: RunState, m: Mission, optionId: string): { run: RunState; effective: boolean; feedback?: L } {
+  const s = r.step;
+  if (s.t !== 'recovery') throw new Error('recovery outside a recovery step');
+  const rec = recoveryOf(r, m.challenges[s.i]);
+  const o = rec.choice?.options.find((x) => x.id === optionId);
+  const effective = !!o?.effective;
+  const results = r.results.slice();
+  const prev = results[s.i]!;
+  results[s.i] = { ...prev, attempts: prev.attempts + 1, recovered: prev.recovered || effective };
+  return { run: { ...r, results }, effective, feedback: o?.feedback };
+}
+
+/**
+ * Progressive hints (team decision): the first miss gets a nudge, the spelled-out
+ * hint shows only after a second miss.
+ */
+export const hintLevel = (attempts: number): 'none' | 'nudge' | 'full' => (attempts >= 2 ? 'full' : attempts === 1 ? 'nudge' : 'none');
 
 /* ---------------- grading (answer keys never leave the engine) ---------------- */
 
@@ -187,14 +226,17 @@ export const achievementEarned = (xp: number) => xp >= PURPOSEFUL_AT;
 
 /* ---------------- seeded views (display order only) ---------------- */
 
+/** A decision's options in this run's seeded order. */
+export function choiceOptions(r: RunState, c: Choice, k: string): Choice['options'] { return shuffleKeyed(c.options, key(r, k, 'options')); }
+
 const key = (r: RunState, ...parts: string[]) => [r.seed >>> 0, r.mission, ...parts].join(':');
 
 export interface View {
-  mcq?: Item[];
+  mcq?: Option[];
   /** The order task's starting arrangement (never already solved). */
-  order?: Item[];
-  dropdown?: [Item[], Item[]];
-  match?: { groups: Item[]; responses: Item[] };
+  order?: Option[];
+  dropdown?: [Option[], Option[]];
+  match?: { groups: Option[]; responses: Option[] };
 }
 
 export function viewOf(r: RunState, c: Challenge): View {
@@ -210,7 +252,7 @@ export function viewOf(r: RunState, c: Challenge): View {
   }
 }
 
-export function branchOptions(r: RunState, b: BranchEvent): BranchOption[] {
+export function branchOptions(r: RunState, b: BranchEvent): Choice['options'] {
   return b.choice ? shuffleKeyed(b.choice.options, key(r, b.id, 'options')) : [];
 }
 

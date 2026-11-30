@@ -1,7 +1,7 @@
 /** Campus: six classrooms (one per subject) with progress and achievement, a Continue banner, and the meta doors. */
 import { useLocale } from '../../i18n/LocaleContext';
-import type { SubjectId } from '../data/types';
-import { mission, USING_FIXTURE } from '../content';
+import type { MissionId } from '../data/types';
+import { mission } from '../content';
 import { SUBJECTS, type QuestSave } from '../engine/save';
 import { ROOMS, withOutfit } from '../art/manifest';
 import { Puppet } from '../anim/Puppet';
@@ -10,7 +10,7 @@ import { haptic } from '../../teacher/haptics';
 
 interface Props {
   save: QuestSave;
-  onPlay: (id: SubjectId) => void;
+  onPlay: (id: MissionId) => void;
   onContinue: () => void;
   go: (s: 'notebook' | 'shop' | 'pass' | 'settings') => void;
   onLang: () => void;
@@ -65,7 +65,6 @@ export function Campus({ save, onPlay, onContinue, go, onLang }: Props) {
           );
         })}
       </ul>
-      {USING_FIXTURE && <p className="qs-note">{tx(S.devFixture)}</p>}
     </main>
   );
 }

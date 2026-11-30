@@ -10,6 +10,12 @@ const out = missions().map((m) => ({
   title: m.title,
   achievement: m.achievement,
   branches: m.branches.map((b) => ({ id: b.id, options: b.choice?.options.map((o) => ({ id: o.id, effective: o.effective })) ?? [] })),
+  recovery: m.challenges.map((c) => ({
+    task: c.recovery.task,
+    good: c.recovery.choice?.options.find((o) => o.effective)?.id,
+    bad: c.recovery.choice?.options.find((o) => !o.effective)?.id,
+    variants: Object.fromEntries((c.recovery.variants ?? []).map((v) => [v.id, { good: v.choice.options.find((o) => o.effective)!.id, bad: v.choice.options.find((o) => !o.effective)!.id }])),
+  })),
   challenges: m.challenges.map((c) => {
     switch (c.kind) {
       case 'mcq': return { kind: c.kind, correct: c.correct, all: c.options.map((o) => o.id) };

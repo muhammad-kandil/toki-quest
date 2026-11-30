@@ -1,79 +1,128 @@
 /**
- * Alef Classroom Quest — content data contract (docs/quest/DIRECTION.md).
- * Hessa owns the mission files (src/quest/data/missions/*.ts); this file is
- * the contract they and the engine share. Keep it in step with DIRECTION.md.
+ * Alef Classroom Quest — content data contract.
+ *
+ * Source of truth: docs/quest/DIRECTION.md ("Content data contract").
+ * Everything in the contract is reproduced here unchanged. A few OPTIONAL
+ * fields are added (marked "ext") so that team-written material can be flagged
+ * and the storyboard's recovery spec (playable recovery decisions, C3
+ * variants A/B) can be expressed. An object that ignores the ext fields is
+ * still a valid contract object. See docs/quest/CONTENT_NOTES.md.
  */
 
-/** Bilingual text. `needsNativeReview` marks a team translation Alef must verify. */
-export type L = { en: string; ar: string; needsNativeReview?: boolean };
-
-export type SubjectId = 'science' | 'english' | 'math' | 'arabic' | 'social' | 'islamic';
+export type MissionId = 'science' | 'english' | 'math' | 'arabic' | 'social' | 'islamic';
 export type Slot = '0-2' | '2-5' | '5-7' | '7-10';
 
-export interface Recovery {
-  /** The recovery beat (a student voices the confusion, the teacher refocuses). Team-written: draft. */
-  scene: L[];
-  /** 'reattempt': play the interaction again; 'choose': a short decision. */
-  task: 'reattempt' | 'choose';
-  hint?: L;
+/** Bilingual string. */
+export type L = {
+  en: string;
+  ar: string;
+  /** One side is a team translation; a native speaker must review it. */
+  needsNativeReview?: boolean;
+  /** ext: written by the team (not in the Alef docs); Alef must verify. */
+  draft?: boolean;
+};
+
+export interface Option {
+  id: string;
+  text: L;
 }
 
-interface Base {
+/** ext: a short playable decision (same shape as BranchEvent.choice). */
+export interface Choice {
+  prompt: L;
+  options: { id: string; text: L; effective: boolean; feedback: L }[];
+}
+
+export interface Recovery {
+  scene: L[];
+  task: 'reattempt' | 'choose';
+  hint?: L;
+  /** ext: required when task === 'choose' — the recovery decision itself. */
+  choice?: Choice;
+  /**
+   * ext: storyboard "Challenge 3 variant A/B". The engine picks one variant
+   * by classroom evidence (A = an operation/content misconception surfaced,
+   * B = a correct answer that cannot be justified) and plays its scene and
+   * choice instead of the base ones. Never adds XP.
+   */
+  variants?: RecoveryVariant[];
+}
+
+export interface RecoveryVariant {
+  id: 'A' | 'B';
+  /** Designer-facing description of when the variant plays (not shown). */
+  when: string;
+  scene: L[];
+  choice: Choice;
+}
+
+export interface Base {
   id: string;
   slot: Slot;
   title: L;
   prompt: L;
+  /** ext: classroom evidence shown before the prompt (doc-verbatim only). */
+  evidence?: L;
   effective: L;
   lessEffective: L;
   recovery: Recovery;
 }
 
-export interface Item { id: string; text: L }
+export interface MCQ extends Base {
+  kind: 'mcq';
+  options: Option[];
+  correct: string;
+}
 
-export interface MCQ extends Base { kind: 'mcq'; options: Item[]; correct: string }
-export interface Order extends Base { kind: 'order'; cards: Item[]; correctOrder: string[] }
-export interface DropSlot { options: Item[]; correct: string }
+export interface Order extends Base {
+  kind: 'order';
+  cards: Option[];
+  correctOrder: string[];
+}
+
+export interface DropdownSlot {
+  options: Option[];
+  correct: string;
+}
+
 export interface Dropdown extends Base {
   kind: 'dropdown';
-  /** The sentence with {1} and {2} where the two menus go. */
+  /** Sentence with {1} and {2} placeholders. */
   template: L;
-  slots: [DropSlot, DropSlot];
+  slots: [DropdownSlot, DropdownSlot];
 }
+
 export interface Match extends Base {
   kind: 'match';
-  groups: Item[];
-  responses: Item[];
-  /** group id → response id */
+  groups: Option[];
+  responses: Option[];
+  /** group id -> response id */
   pairs: Record<string, string>;
 }
 
 export type Challenge = MCQ | Order | Dropdown | Match;
 
-export interface BranchOption { id: string; text: L; effective: boolean; feedback: L }
 export interface BranchEvent {
   id: string;
-  /** The event as the doc states it. */
+  /** The doc's branching-event line (verbatim on the authoring side). */
   text: L;
-  /** The short playable moment (team-written). */
   scene: L[];
-  choice?: { prompt: L; options: BranchOption[] };
+  choice?: Choice;
   draft: true;
 }
 
 export interface Mission {
-  id: SubjectId;
+  id: MissionId;
   grade: number;
   topic: L;
-  /** e.g. "The Mystery of Motion" */
   title: L;
   teacher: { id: string; name: L; gender: 'f' | 'm' };
-  /** Scene-setting beats, verbatim from the doc. */
+  /** Scene-setting beats (team-written from the doc's scene description). */
   intro: L[];
   /** Passage / situation shown (verbatim). */
   stimulus?: L;
   pathways: boolean;
   challenges: [MCQ, Order, Dropdown, Match];
-  /** 4, from the doc. */
   branches: BranchEvent[];
   achievement: L;
 }

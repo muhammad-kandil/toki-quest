@@ -171,11 +171,26 @@ async function playMission(page, m, plan, { tag, drag = false, shots = false, br
       check(await count(page, '.qs-bubble') >= 1, `${tag}: C${i + 1} recovery opens on a student voicing the confusion`);
       while (await count(page, '.qs-panel--recovery .qs-next')) await page.click('.qs-panel--recovery .qs-next');
       const xpBefore = await page.locator('.qs-mission').getAttribute('data-xp');
-      // one wrong try first (a mismatch is flagged, never the answer), then the right one
-      await answer(page, c, false, { avoid: [] });
-      await page.waitForSelector('.qs-nudge');
-      check(await count(page, '.is-flagged') >= 1 || c.kind === 'mcq', `${tag}: C${i + 1} recovery flags what still needs a look`);
-      await answer(page, c, true);
+      // one miss first (a nudge, never the answer; the full hint only after a second miss), then the effective move
+      const task = await page.locator('.qs-panel--recovery').getAttribute('data-task');
+      if (task === 'choose') {
+        const variant = await page.locator('.qs-panel--recovery').getAttribute('data-variant');
+        const k = variant ? m.recovery[i].variants[variant] : m.recovery[i];
+        await page.click(`.qs-int--recovery .qs-opt[data-opt="${k.bad}"]`);
+        await page.waitForSelector('.qs-nudge[data-hint="nudge"]');
+        check(await count(page, '.qs-hint[data-hint="full"]') === 0, `${tag}: C${i + 1} recovery decision: a nudge first, no spelled-out hint yet`);
+        await page.click(`.qs-int--recovery .qs-opt[data-opt="${k.good}"]`);
+      } else {
+        await answer(page, c, false);
+        await page.waitForSelector('.qs-nudge[data-hint="nudge"]');
+        check((await count(page, '.is-flagged')) >= 1 && (await count(page, '.qs-hint[data-hint="full"]')) === 0, `${tag}: C${i + 1} recovery flags what still needs a look (nudge, no full hint yet)`);
+        if (i === 1) {
+          await answer(page, c, false);
+          await page.waitForSelector('.qs-hint[data-hint="full"]');
+          check(true, `${tag}: C${i + 1} the spelled-out hint appears after a second miss`);
+        }
+        await answer(page, c, true);
+      }
       await page.waitForSelector('[data-recovered="1"]');
       check(await page.locator('.qs-mission').getAttribute('data-xp') === xpBefore, `${tag}: C${i + 1} recovery adds no XP`);
       if (shots && i === 0) await page.screenshot({ path: join(SHOTS, `${tag}-recovered.png`.replace(/ /g, '_')) });

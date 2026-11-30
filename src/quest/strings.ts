@@ -1,16 +1,17 @@
 /** UI strings for Alef Classroom Quest (EN / AR). Mission content lives in data/missions. */
 import { t, type Text } from '../i18n/types';
-import type { SubjectId } from './data/types';
+import type { MissionId } from './data/types';
 
 export const S = {
   appName: t('Alef Classroom Quest', 'رحلة الصف مع ألف'),
-  missionLine: t('Mission 01 · The First 10 Minutes', 'المهمة 01 · الدقائق العشر الأولى'),
+  missionLine: t('Mission 01 – The First 10 Minutes', 'المهمة 01 – الدقائق العشر الأولى'),
+  draftMark: t('Draft – pending Alef review', 'مسودة – بانتظار مراجعة ألف'),
   launch: t('Launch', 'الانطلاق'),
   campusIntro: t('Six classrooms, six teachers, ten minutes each. Make the decisions that launch learning.', 'ستة صفوف، وستة معلمين، وعشر دقائق لكلّ صف. اتخذي القرارات التي تُطلق التعلّم.'),
   subject: {
     math: t('Mathematics', 'الرياضيات'), science: t('Science', 'العلوم'), english: t('English', 'اللغة الإنجليزية'),
     arabic: t('Arabic', 'اللغة العربية'), social: t('Social Studies', 'الدراسات الاجتماعية'), islamic: t('Islamic Education', 'التربية الإسلامية'),
-  } as Record<SubjectId, Text>,
+  } as Record<MissionId, Text>,
   gradeN: t('Grade {n}', 'الصف {n}'),
   beingWritten: t('Being written', 'قيد الكتابة'),
   play: t('Play', 'العبي'),

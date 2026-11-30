@@ -8,7 +8,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPE } from 'react';
 import { gsap } from 'gsap';
 import { useLocale } from '../../i18n/LocaleContext';
-import type { Item } from '../data/types';
+import type { Option } from '../data/types';
 import type { Answer } from '../engine/run';
 import { isReduced, T } from '../anim/motion';
 import { haptic } from '../../teacher/haptics';
@@ -32,7 +32,7 @@ function Confirm({ disabled, onClick, label }: { disabled: boolean; onClick: () 
 }
 
 /* ---------------- MCQ ---------------- */
-export function Mcq({ items, flagged = [], locked = [], onSubmit, confirmLabel }: Common & { items: Item[] }) {
+export function Mcq({ items, flagged = [], locked = [], onSubmit, confirmLabel }: Common & { items: Option[] }) {
   const { tx } = useLocale();
   const [sel, setSel] = useState<string | null>(null);
   const box = useDealIn('.qs-opt');
@@ -55,7 +55,7 @@ export function Mcq({ items, flagged = [], locked = [], onSubmit, confirmLabel }
 }
 
 /* ---------------- Order ---------------- */
-export function Order({ items, flagged = [], onSubmit, confirmLabel }: Common & { items: Item[] }) {
+export function Order({ items, flagged = [], onSubmit, confirmLabel }: Common & { items: Option[] }) {
   const { tx } = useLocale();
   const [order, setOrder] = useState(items.map((x) => x.id));
   const [drag, setDrag] = useState<string | null>(null);
@@ -129,8 +129,10 @@ export function Order({ items, flagged = [], onSubmit, confirmLabel }: Common & 
 }
 
 /* ---------------- Drop-downs ---------------- */
-export function Dropdown({ template, slots, flagged = [], onSubmit, confirmLabel }: Common & { template: string; slots: [Item[], Item[]] }) {
-  const { tx } = useLocale();
+const lowerFirst = (s: string) => (s.length > 1 && /[A-Z]/.test(s[0]) && !/[A-Z]/.test(s[1]) ? s[0].toLowerCase() + s.slice(1) : s);
+
+export function Dropdown({ template, slots, flagged = [], onSubmit, confirmLabel }: Common & { template: string; slots: [Option[], Option[]] }) {
+  const { tx, lang } = useLocale();
   const [picks, setPicks] = useState<[string | null, string | null]>([null, null]);
   const [open, setOpen] = useState<0 | 1 | null>(0);
   const parts = template.split(/(\{1\}|\{2\})/);
@@ -150,11 +152,14 @@ export function Dropdown({ template, slots, flagged = [], onSubmit, confirmLabel
           if (p !== '{1}' && p !== '{2}') return <span key={i}>{p}</span>;
           const k = p === '{1}' ? 0 : 1;
           const chosen = slots[k].find((x) => x.id === picks[k]);
+          // EN: a filled option mid-sentence starts lowercase ("use targeted questioning"); acronyms and Arabic unchanged
+          const mid = parts.slice(0, i).join('').trim().length > 0;
+          const shown = chosen ? (lang === 'en' && mid ? lowerFirst(tx(chosen.text)) : tx(chosen.text)) : '';
           return (
             <button key={i} type="button" data-slot={k + 1} aria-expanded={open === k} aria-haspopup="listbox"
               className={'qs-slot' + (chosen ? ' is-filled' : '') + (open === k ? ' is-open' : '') + (flagged.includes(String(k + 1)) ? ' is-flagged' : '')}
               onClick={() => { haptic.tap(); setOpen(open === k ? null : (k as 0 | 1)); }}>
-              {chosen ? tx(chosen.text) : tx(S.choose)}
+              {chosen ? shown : tx(S.choose)}
             </button>
           );
         })}
@@ -173,7 +178,7 @@ export function Dropdown({ template, slots, flagged = [], onSubmit, confirmLabel
 }
 
 /* ---------------- Match ---------------- */
-export function Match({ groups, responses, flagged = [], onSubmit, confirmLabel }: Common & { groups: Item[]; responses: Item[] }) {
+export function Match({ groups, responses, flagged = [], onSubmit, confirmLabel }: Common & { groups: Option[]; responses: Option[] }) {
   const { tx, dir } = useLocale();
   const [pairs, setPairs] = useState<Record<string, string>>({});
   const [sel, setSel] = useState<string | null>(null);

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { missions } from '../../src/quest/content';
 import type { Challenge, Mission } from '../../src/quest/data/types';
 import {
-  advance, branchOptions, chooseBranch, drawBranch, grade, mismatches, nextStep, startRun, submit, submitRecovery, titleOf, viewOf,
+  advance, branchOptions, chooseBranch, chooseRecovery, drawBranch, drawVariant, grade, hintLevel, mismatches, nextStep, recoveryOf, startRun, submit, submitRecovery, titleOf, viewOf,
   READINESS_START, type Answer, type RunState,
 } from '../../src/quest/engine/run';
 import { buy, claimPass, equip, finishRun, newSave, normalizeSave, PASS_STAGES, runSeed, usePowerup } from '../../src/quest/engine/save';
@@ -32,18 +32,30 @@ const wrong = (c: Challenge): Answer => {
   }
 };
 
+/** Play a recovery: one miss first, then the effective move (a decision or a re-attempt). */
+function recover(r: RunState, m: Mission, i: number): RunState {
+  const c = m.challenges[i];
+  const rec = recoveryOf(r, c);
+  if (rec.task === 'choose' && rec.choice) {
+    const bad = rec.choice.options.find((o) => !o.effective)!, good = rec.choice.options.find((o) => o.effective)!;
+    const a = chooseRecovery(r, m, bad.id);
+    assert.equal(a.effective, false);
+    const b = chooseRecovery(a.run, m, good.id);
+    assert.equal(b.effective, true);
+    return b.run;
+  }
+  const a = submitRecovery(r, m, wrong(c));
+  assert.equal(a.correct, false);
+  return submitRecovery(a.run, m, right(c)).run;
+}
+
 /** Play a run: `good[i]` decides challenge i; recovery solved on the second try; branch choice first option. */
 function play(m: Mission, seed: number, good: boolean[], force?: Parameters<typeof startRun>[3]): RunState {
   let r = startRun(m, seed, 0, force);
   for (let g = 0; g < 40 && r.step.t !== 'results'; g++) {
     const s = r.step;
     if (s.t === 'challenge') r = submit(r, m, good[s.i] ? right(m.challenges[s.i]) : wrong(m.challenges[s.i])).run;
-    else if (s.t === 'recovery') {
-      const c = m.challenges[s.i];
-      const a = submitRecovery(r, m, wrong(c));
-      assert.equal(a.correct, false);
-      r = submitRecovery(a.run, m, right(c)).run;
-    } else if (s.t === 'branch') {
+    else if (s.t === 'recovery') r = recover(r, m, s.i); else if (s.t === 'branch') {
       const b = m.branches.find((x) => x.id === r.branch!.id)!;
       r = chooseBranch(r, m, b.choice?.options[0].id ?? null);
     }
@@ -93,7 +105,7 @@ for (const m of missions()) {
         const s = r.step;
         seen.push(s.t === 'challenge' || s.t === 'recovery' ? `${s.t[0]}${s.i}` : s.t);
         if (s.t === 'challenge') r = submit(r, m, s.i === 0 ? wrong(m.challenges[0]) : right(m.challenges[s.i])).run;
-        if (s.t === 'recovery') r = submitRecovery(r, m, right(m.challenges[s.i])).run;
+        if (s.t === 'recovery') r = recover(r, m, s.i);
         if (s.t === 'branch') r = chooseBranch(r, m, b.choice!.options.find((o) => !o.effective)!.id);
         r = advance(r, m);
       }
@@ -183,6 +195,27 @@ test('meta: pass claims, shop (outfits, decor, info power-ups), equip, normalize
   assert.equal(runSeed(newSave(1), 123), 123);
   assert.deepEqual(shuffleKeyed([1, 2, 3, 4], 'k'), shuffleKeyed([1, 2, 3, 4], 'k'));
   assert.equal(nextStep(startRun(missions()[0], 1), missions()[0]).t, 'challenge');
+});
+
+test('C3 variants A/B: seeded per run, both occur, the variant\'s scene and decision replace the base; hints are progressive', () => {
+  for (const m of missions()) {
+    const c3 = m.challenges[2];
+    if (!c3.recovery.variants?.length) continue;
+    const seen = new Set<string>();
+    for (let seed = 0; seed < 200; seed++) {
+      const v = drawVariant(m, seed);
+      assert.equal(v, drawVariant(m, seed));
+      seen.add(v!);
+      const r = { ...startRun(m, seed), variant: v };
+      const rec = recoveryOf(r, c3);
+      const vv = c3.recovery.variants.find((x) => x.id === v)!;
+      assert.deepEqual(rec.scene, vv.scene);
+      assert.deepEqual(rec.choice, vv.choice);
+    }
+    assert.equal(seen.size, 2, `[${m.id}] both variants occur`);
+    assert.equal(startRun(m, 1, 0, { variant: 'B' }).variant, 'B');
+  }
+  assert.deepEqual([0, 1, 2, 3].map(hintLevel), ['none', 'nudge', 'full', 'full']);
 });
 
 console.log(`\nquest engine: ${n} tests passed`);

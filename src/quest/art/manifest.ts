@@ -4,7 +4,7 @@
  * public/quest/art/<subject>/. Missing paintings fall back to the SVG stand-in
  * (silhouette puppets on a painted-gradient classroom), never a broken image.
  */
-import type { SubjectId } from '../data/types';
+import type { MissionId } from '../data/types';
 
 export interface Look {
   skin: string;
@@ -45,7 +45,7 @@ function shade(hex: string) {
 
 const cast = (a: number) => [boy(a), girl(a + 1, '#f2eefa'), boy(a + 2), girl(a + 3), boy(a + 4)];
 
-export const ROOMS: Record<SubjectId, Classroom> = {
+export const ROOMS: Record<MissionId, Classroom> = {
   math: { accent: '#4b2e83', wall: '#efe9f6', floor: '#d9cbb4', teacher: ms('#4b2e83', '#2f1d55'), students: cast(0), board: 'equation' },
   science: { accent: '#008c8a', wall: '#e6f2f1', floor: '#d4c6ae', teacher: mr(), students: cast(1), board: 'motion' },
   english: { accent: '#3b6fc4', wall: '#e9f1fc', floor: '#d8c9b1', teacher: { skin: '#f0c7a0', outfit: '#3b6fc4', outfitShade: '#2f5aa0', long: true, headwear: 'hair-long', hair: '#6b4a2b', lanyard: true, prop: 'tablet' }, students: cast(2), board: 'passage' },
