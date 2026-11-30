@@ -239,7 +239,7 @@ Rules for every skin:
 - **Lift.** On a long-press (180 ms) or immediate drag, the card rises (Lifted card), tilts 1.5° toward the drag direction, and a soft shadow grows.
 - **Move.** Other cards slide out of the way with a 220 ms spring and a light `selectionChanged` haptic per slot crossed.
 - **Snap.** On release the card settles into its slot with a 4 px overshoot and an `impactOccurred('light')`.
-- **Accessible alternative.** Each card has ▲ ▼ buttons at its end edge (40 × 44, glass-light chip) that move it one slot, with the same animation. There is also a VoiceOver rotor action: "Move up / Move down".
+- **Accessible alternative.** Each card has ▲ ▼ buttons side by side at its end edge (44 × 44 each, lilac chip; the disabled one keeps its box at 30% opacity; accepted in LAYOUT_REVIEW_quest1 D1) that move it one slot, with the same animation. There is also a VoiceOver rotor action: "Move up / Move down".
 - A drag handle (⋮⋮) at the end edge signals draggability. In RTL the handle and buttons sit on the left.
 
 ### 6.3 The sentence drop-down
