@@ -219,6 +219,18 @@ async function playMission(page, m, plan, { tag, drag = false, shots = false, br
     const iv = await primaryInView(page);
     check(iv.ok, `${tag}: C${i + 1} Confirm is on screen without scrolling (${iv.why})`);
     if (c.kind === 'match') check(await noSceneFaces(page), `${tag}: C4 group tiles use cast medallions, never scene crops`);
+    if (i === 0 || i === 2) {
+      // scene states: Maths plays one painted room (s0 → s1 at C3, a masked crossfade on Alya); others keep stand-in plates
+      const st = await page.evaluate(() => {
+        const ps = document.querySelectorAll('.qs-layer--back .qs-plate');
+        const p = ps[ps.length - 1];
+        return { state: p?.getAttribute('data-state') ?? '', src: p?.getAttribute('src') ?? '', glow: !!document.querySelector('.qs-glow'), masked: window.__qsMasked ?? 0 };
+      });
+      if (m.id === 'math') {
+        if (i === 0) check(st.state === 's0-base' && /quest\/art\/scenes\/math\//.test(st.src), `${tag}: Maths C1 is the base scene state (${st.state})`);
+        else check(st.state === 's1-alya-hand' && st.glow && st.masked >= 1, `${tag}: Maths C3 hero: s0 → s1 (Alya's hand) by a masked crossfade, with a glow (${JSON.stringify(st)})`);
+      } else if (i === 0) check(/\/art\/scenes\/L\d+\.jpg/.test(st.src) && !st.state, `${tag}: no scene states yet: the stand-in plate is used`);
+    }
     if ((page.viewportSize()?.width ?? 999) <= 360 && (c.kind === 'order' || c.kind === 'match')) await tabFocusCheck(page, `${tag} C${i + 1}`);
     if (c.kind === 'mcq') orders.push((await page.locator('.qs-opt').evaluateAll((els) => els.map((e) => e.getAttribute('data-opt')))).join(''));
     if (shots) await page.screenshot({ path: join(SHOTS, `${tag}-c${i + 1}-ask.png`.replace(/ /g, '_')) });
@@ -291,7 +303,19 @@ async function playMission(page, m, plan, { tag, drag = false, shots = false, br
 
 async function newPage(browser, w, h, lang, q = '') {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, locale: lang === 'ar' ? 'ar-AE' : 'en-US' });
-  await ctx.addInitScript(() => { window.__tokiHaptics = []; });
+  await ctx.addInitScript(() => {
+    window.__tokiHaptics = [];
+    // count masked scene-state transitions (a plate that appears with a .mask.png mask)
+    window.__qsMasked = 0;
+    const seen = new WeakSet();
+    new MutationObserver(() => {
+      document.querySelectorAll('.qs-plate.is-masked').forEach((e) => {
+        if (seen.has(e)) return;
+        seen.add(e);
+        if (/\.mask\.png/.test(e.getAttribute('style') || '')) window.__qsMasked++;
+      });
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  });
   const page = await ctx.newPage();
   lastPage = page;
   const errors = [];

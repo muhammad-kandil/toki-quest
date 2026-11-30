@@ -15,7 +15,7 @@ import {
   READINESS_START, type Answer, type RunState,
 } from '../engine/run';
 import { Stage, type Board, type Bubble, type Cue, type Light, type Shot, type Who } from '../anim/Stage';
-import { ROOMS, bust, plate as plateOf, withOutfit, type Beat } from '../art/manifest';
+import { ROOMS, bust, plate as plateOf, sceneSteps, withOutfit, type Beat } from '../art/manifest';
 import { Meter, Stamp } from '../anim/Reward';
 import { Dropdown, Match, Mcq, Order, useDealIn, type CastFace } from '../ui/Interactions';
 import { Hud, type Pip } from '../ui/Hud';
@@ -275,7 +275,20 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
     // quest2 q2-1: on short phones the result card starts below the scene so the student's line stays readable
     sheetTop = vh <= 640 ? plateH - 8 : plateH - 110;
   }
-  const plate = plateOf(m.id, beatId);
+  // scene states: a beat may be a short sequence of states of the one painted room (Maths C3: s0 → Alya's hand goes up)
+  const chKey = ch ? (['c1', 'c2', 'c3', 'c4'] as const)[(step as { i: number }).i] : undefined;
+  const steps = sceneSteps(m.id, beatId, chKey);
+  const sceneKey = beatId + (chKey ?? '') + (steps ? steps.map((s) => s.state).join() : '');
+  const [scene, setScene] = useState<{ k: string; i: number }>({ k: '', i: 0 });
+  const sceneStep = scene.k === sceneKey ? scene.i : 0;
+  useEffect(() => {
+    setScene({ k: sceneKey, i: 0 });
+    if (!steps) return;
+    let live = true;
+    steps.forEach((s, i) => { if (i && s.at !== undefined) void wait(s.at).then(() => { if (live) setScene((c) => (c.k === sceneKey && c.i < i ? { k: sceneKey, i } : c)); }); });
+    return () => { live = false; };
+  }, [sceneKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const plate = plateOf(m.id, beatId, chKey, sceneStep);
   const teacherLook = withOutfit(room.teacher, save.equipped.outfit);
 
   /* ---------- HUD ---------- */

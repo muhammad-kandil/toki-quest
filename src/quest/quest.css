@@ -452,6 +452,22 @@ body { overflow-x: hidden; }
 /* q-1 / q-2: HUD label and campus title on narrow phones */
 @media (max-width: 389px) { html:not([dir='rtl']) .qs-pips__word { display: none; } }
 @media (max-width: 399px) { .qs-topbar__brand small { display: none; } .qs-topbar__brand b { white-space: normal; font-size: 14px; line-height: 1.15; } }
+/* ---------- scene states: one painted room, a masked crossfade where the character changed ---------- */
+.qs-plate.is-masked { -webkit-animation: qs-mfade 400ms var(--q-ease-out) both; animation: qs-mfade 400ms var(--q-ease-out) both; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+@-webkit-keyframes qs-mfade { from { opacity: 0; -webkit-transform: scale(1.015); } to { opacity: 1; -webkit-transform: none; } }
+@keyframes qs-mfade { from { opacity: 0; transform: scale(1.015); } to { opacity: 1; transform: none; } }
+.qs-reduce .qs-plate.is-masked { -webkit-animation: qs-fade 150ms linear both; animation: qs-fade 150ms linear both; }
+.qs-glow { position: absolute; z-index: 2; pointer-events: none; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 246, 214, 0.42), rgba(255, 246, 214, 0.16) 55%, rgba(255, 246, 214, 0) 100%); mix-blend-mode: screen; -webkit-animation: qs-glow 3.2s var(--q-ease-breath) infinite alternate, qs-fade 700ms var(--q-ease-out) both; animation: qs-glow 3.2s var(--q-ease-breath) infinite alternate, qs-fade 700ms var(--q-ease-out) both; }
+@-webkit-keyframes qs-glow { from { opacity: 0.65; } to { opacity: 1; } }
+@keyframes qs-glow { from { opacity: 0.65; } to { opacity: 1; } }
+.qs-reduce .qs-glow { -webkit-animation: none; animation: none; opacity: 0.85; }
+.qs-layer--tags { z-index: 41; pointer-events: none; }
+.qs-bubble-anchor { position: absolute; z-index: 41; -webkit-transform: translateY(-100%); transform: translateY(-100%); }
+.qs-bubble-anchor.is-below, .qs-bubble-anchor.is-pinned { -webkit-transform: none; transform: none; }
+.qs-bubble.is-anchored { position: relative; left: auto; right: auto; top: auto; display: block; width: -webkit-max-content; width: max-content; max-width: 230px; -webkit-transform-origin: 20% 100%; transform-origin: 20% 100%; }
+.qs-bubble.is-anchored.is-below { -webkit-transform-origin: 20% 0; transform-origin: 20% 0; }
+.qs-bubble.is-anchored.is-below:after { bottom: auto; top: -7px; -webkit-transform: rotate(225deg); transform: rotate(225deg); }
+
 /* quest2 q2-2: the HUD (pips, arc, XP, readiness) stays on screen when the sheet scrolls */
 .qs-hud { position: fixed; }
 /* quest2 m-7: keyboard scrolling keeps focus clear of the fixed HUD and the sticky Confirm bar

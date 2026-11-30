@@ -7,12 +7,12 @@
  * in her mocks. Flip `PRODUCTION[subject]` to true when the set is accepted.
  */
 import type { MissionId } from '../data/types';
+import { SCENE_STATES } from './scenes.gen';
 
 const BASE = import.meta.env.BASE_URL;
 
 /** A beat of the mission, each with its storyboard plate or frame. */
 export type Beat = 'intro' | 'c1' | 'c2' | 'c3' | 'c4' | 'effective' | 'less' | 'recovery' | 'branch' | 'complete';
-export interface Plate { src: string; x: number; y: number; standIn: boolean }
 
 /** Storyboard mapping (ART_BRIEF §3): beat → plate / frame id. */
 const PROD: Record<Beat, string> = {
@@ -32,8 +32,54 @@ const STAND_IN: Record<MissionId, Record<Beat, Crop>> = {
   islamic: { intro: ['L24', 55, 50], c1: ['L21', 60, 45], c2: ['L4', 40, 55], c3: ['L22', 45, 55], c4: ['L3', 55, 55], effective: ['L24', 45, 50], less: ['L22', 30, 60], recovery: ['L21', 50, 45], branch: ['L2', 50, 50], complete: ['L21', 65, 50] },
 };
 
-export function plate(subject: MissionId, beat: Beat): Plate {
+/* ---------- scene states (Kandil 2026-11-30) ----------
+ * One painted classroom per subject (public/quest/art/scenes/<subject>/s0-*.jpg) and Gemini edits of it,
+ * one per story state (s1-alya-hand.jpg, …). The room, camera and other students are identical between
+ * states, so a beat change crossfades only the changed region (its mask, from tools/quest/scene-masks.mjs).
+ * A beat maps to one state, or to a short sequence (`at` = seconds into the beat). `focus` is the cast
+ * member the change is about: the camera, the glow and that person's speech bubble aim at the region.
+ * A beat with no state, or a state whose image isn't in the folder yet, falls back to the stand-in plate. */
+export type CastSlot = 'teacher' | 'A' | 'B' | 'C' | 'D';
+export interface SceneBeat { state: string; focus?: CastSlot; at?: number }
+export interface PlateState { id: string; mask: string | null; focus: [number, number, number, number] | null; iw: number; ih: number; who?: CastSlot }
+export interface Plate { src: string; x: number; y: number; standIn: boolean; state?: PlateState }
+
+type BeatKey = Beat | `${'c1' | 'c2' | 'c3' | 'c4'}:${'effective' | 'less' | 'recovery'}`;
+const SCENE_BEATS: Partial<Record<MissionId, Partial<Record<BeatKey, SceneBeat[]>>>> = {
+  math: {
+    intro: [{ state: 's0-base' }], c1: [{ state: 's0-base' }], c2: [{ state: 's0-base' }], c4: [{ state: 's0-base' }],
+    // the hero moment: x + 5 = 12 → 17. The class is still, then Alya's hand goes up.
+    c3: [{ state: 's0-base' }, { state: 's1-alya-hand', focus: 'A', at: 1.2 }],
+    'c3:less': [{ state: 's1-alya-hand', focus: 'A' }],
+    'c3:recovery': [{ state: 's1-alya-hand', focus: 'A' }],
+    effective: [{ state: 's0-base' }], less: [{ state: 's0-base' }], recovery: [{ state: 's0-base' }],
+    branch: [{ state: 's0-base' }], complete: [{ state: 's0-base' }],
+  },
+};
+/** All the states of a subject's scene share one framing, so a state change never moves the room. */
+const SCENE_FRAME = { x: 50, y: 46 };
+
+/** The state sequence of a beat (challenge-specific first), or undefined when the art isn't there. */
+export function sceneSteps(subject: MissionId, beat: Beat, ch?: 'c1' | 'c2' | 'c3' | 'c4'): SceneBeat[] | undefined {
+  const m = SCENE_BEATS[subject];
+  const folder = SCENE_STATES[subject];
+  if (!m || !folder) return undefined;
+  const steps = (ch && (beat === 'effective' || beat === 'less' || beat === 'recovery') ? m[`${ch}:${beat}` as BeatKey] : undefined) ?? m[beat];
+  return steps && steps.every((s) => folder.states[s.state]) ? steps : undefined;
+}
+
+export function plate(subject: MissionId, beat: Beat, ch?: 'c1' | 'c2' | 'c3' | 'c4', step = 0): Plate {
   if (PRODUCTION[subject]) return { src: BASE + 'quest/art/' + PROD[beat].replace('{s}', subject), x: 50, y: 50, standIn: false };
+  const steps = sceneSteps(subject, beat, ch);
+  if (steps) {
+    const s = steps[Math.min(step, steps.length - 1)];
+    const folder = SCENE_STATES[subject];
+    const info = folder.states[s.state];
+    return {
+      src: `${BASE}quest/art/scenes/${subject}/${s.state}.jpg`, x: SCENE_FRAME.x, y: SCENE_FRAME.y, standIn: true,
+      state: { id: s.state, mask: info.mask ? `${BASE}quest/art/scenes/${subject}/${info.mask}` : null, focus: info.focus, iw: folder.w, ih: folder.h, who: s.focus },
+    };
+  }
   const [scene, x, y] = STAND_IN[subject][beat];
   return { src: BASE + 'art/scenes/' + scene + '.jpg', x, y, standIn: true };
 }

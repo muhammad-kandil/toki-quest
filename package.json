@@ -14,7 +14,8 @@
     "e2e:teacher": "node tools/teacher/e2e.mjs",
     "test:quest": "vite-node tools/quest/engine.test.ts",
     "check:quest": "vite-node tools/quest/check-content.ts",
-    "ci:quest": "tsc --noEmit -p tsconfig.app.json && npm run check:quest && npm run test:quest",
+    "scenes:quest": "node tools/quest/scene-masks.mjs",
+    "ci:quest": "tsc --noEmit -p tsconfig.app.json && npm run check:quest && node tools/quest/scene-masks.mjs --check && npm run test:quest",
     "e2e:quest": "node tools/quest/e2e.mjs"
   },
   "dependencies": {
@@ -33,7 +34,9 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-legacy": "^8.2.4",
     "@vitejs/plugin-react": "^6.0.3",
+    "jpeg-js": "0.4.4",
     "oxlint": "^1.71.0",
+    "pngjs": "7.0.0",
     "terser": "^5.51.4",
     "typescript": "~6.0.2",
     "vite": "^8.1.1",
