@@ -15,11 +15,12 @@ import type { MissionId } from './data/types';
 import { mission } from './content';
 import { startRun, type RunState } from './engine/run';
 import { buy, claimPass, equip, finishRun, newSave, normalizeSave, runSeed, usePowerup, type QuestSave } from './engine/save';
-import { setReducedMotion } from './anim/motion';
+import { setReducedMotion } from './motion';
 import { Campus } from './screens/Campus';
 import { MissionScreen } from './screens/Mission';
 import { Notebook, Pass, Settings, Shop } from './screens/Meta';
 import { S } from './strings';
+import './theme.css';
 import './quest.css';
 
 const KEY = 'quest:v1';
@@ -122,7 +123,7 @@ export default function QuestApp() {
   else if (screen === 'mission' && active && activeMission) {
     body = (
       <MissionScreen key={runKey + ':' + active.seed} mission={activeMission} run={active} save={save} onRun={onRun} onFinish={onFinish}
-        onExit={exitMission} onReplay={() => play(active.mission)}
+        onExit={exitMission} onReplay={() => play(active.mission)} onNextRoom={(id) => play(id)}
         onPowerup={(id) => { const r = usePowerup(saveRef.current, id); if (r.ok) setSave(r.save); return r.ok; }} />
     );
   } else if (screen === 'notebook') body = <Notebook save={save} onBack={() => setScreen('campus')} />;

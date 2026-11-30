@@ -116,7 +116,45 @@ export const S = {
   stimulus: t('On the board', 'على السبورة'),
   devFixture: t('Prototype content: Mathematics from the source document', 'محتوى تجريبي: الرياضيات من الوثيقة المرجعية'),
   needsReview: t('Translation to be reviewed', 'الترجمة قيد المراجعة'),
+  // art-direction skin (docs/quest/art/STYLE_GUIDE.md)
+  kind: {
+    mcq: t('Multiple choice', 'اختيار من متعدد'), order: t('Order', 'ترتيب'), dropdown: t('Drop-downs', 'قوائم منسدلة'), match: t('Matching', 'مطابقة'),
+  } as Record<'mcq' | 'order' | 'dropdown' | 'match', Text>,
+  confirmKind: {
+    mcq: t('Confirm move', 'تأكيد الاختيار'), order: t('Lock the sequence', 'تثبيت الترتيب'), dropdown: t('Confirm the sentence', 'تأكيد الجملة'), match: t('Link all three groups', 'اربطي المجموعات الثلاث'),
+  } as Record<'mcq' | 'order' | 'dropdown' | 'match', Text>,
+  challengeShort: t('Challenge {n}/{of}', 'التحدي {n}/{of}'),
+  challengeN: t('Challenge {n}', 'التحدي {n}'),
+  minAbbr: t('min', 'دقيقة'),
+  orderHint: t('Drag a card, or use the arrows', 'اسحبي البطاقة أو استخدمي الأسهم'),
+  blankN: t('Blank {n}', 'الفراغ {n}'),
+  chooseResponse: t('Choose a response', 'اختاري استجابة'),
+  readinessShort: t('Readiness', 'الاستعداد'),
+  readinessAbout: t('Readiness is a simulated game mechanic, not a measure of real students. It starts at 40 and grows with each decision.', 'الاستعداد مؤشّر محاكاة في اللعبة، وليس قياسًا لتعلّم طلبة حقيقيين. يبدأ عند 40 ويزداد مع كل قرار.'),
+  nextMinute: t('Next: minute {m}', 'التالي: الدقيقة {m}'),
+  recoverMoment: t('Recover the moment', 'استدركي اللحظة'),
+  momentRecovered: t('Moment recovered', 'تم استدراك اللحظة'),
+  nextClassroom: t('Next classroom', 'الصف التالي'),
+  challengesXp: t('4 challenges · 100 XP', '٤ تحديات · ١٠٠ نقطة خبرة'),
+  xpOf: t('/ {n} XP', '/ {n} نقطة خبرة'),
+  campusTitle: t('Six classrooms. Ten minutes each.', 'ستة صفوف. عشر دقائق لكل صف.'),
+  campusSub: t('Choose a classroom. Every mission has four challenges and up to 100 XP.', 'اختاري صفًّا. لكل مهمة أربعة تحديات وحتى ١٠٠ نقطة خبرة.'),
+  enterRoom: t('Enter {t}’s classroom', 'ادخلي صف {t}'),
+  statusNew: t('New', 'جديد'),
+  continueOf: t('Continue · {n} of 4', 'متابعة · {n} من ٤'),
+  minuteOf: t('Minute {m} of 10', 'الدقيقة {m} من ١٠'),
+  standIn: t('Stand-in art', 'Stand-in art'),
+  close: t('Close', 'إغلاق'),
+  missionDone: t('Mission 01 complete', 'اكتملت المهمة 01'),
+  achievementUnlocked: t('Achievement unlocked', 'إنجاز جديد'),
+  gradeShort: t('G{n}', 'الصف {n}'),
 };
 
 /** Replace {name} placeholders. */
 export const fmt = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
+
+/** Arabic-Indic digits in Arabic UI strings (STYLE_GUIDE: HUD numerals via fmtNum). Content text is never touched. */
+const IND = '٠١٢٣٤٥٦٧٨٩';
+export const fmtNum = (lang: string, v: number | string) => (lang === 'ar' ? String(v).replace(/[0-9]/g, (d) => IND[Number(d)]) : String(v));
+/** Percent sign per language. */
+export const pct = (lang: string, v: number) => fmtNum(lang, v) + (lang === 'ar' ? '٪' : '%');

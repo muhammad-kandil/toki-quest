@@ -1,81 +1,111 @@
 /**
- * The doc's four interactions, made tactile (DIRECTION.md §2). Each gets display
- * items in their seeded order (no answer key) and returns an Answer of ids.
- * MCQ: cards dealt in, select, confirm. Order: lift/tilt/snap drag + up/down.
- * Drop-downs: a sentence that assembles itself. Match: tap-tap glowing lines + drag.
- * Recovery: `flagged` marks the parts that still need a look; `locked` greys out tried options.
+ * The doc's four interactions in Layla's skins (STYLE_GUIDE §6). Each gets display items
+ * in their seeded order (no answer key) and returns an Answer of ids.
+ *  - MCQ: paper cards dealt in, letter medallions assigned after the shuffle, select lifts.
+ *  - Order: four numbered wells holding the shuffled cards; drag (lift, tilt, spring, snap) or ▲▼.
+ *  - Drop-downs: a serif sentence with inline pills, a bottom-sheet picker, a hidden native <select>.
+ *  - Match: face-strip groups → responses with glowing lines (tap-tap or drag); stacked under 360 px.
+ * Recovery: `flagged` marks parts that still need a look; `locked` greys out tried options.
+ * Never: no ticks or crosses on cards. The outcome is told by the room.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPE } from 'react';
+import { createPortal } from 'react-dom';
 import { gsap } from 'gsap';
 import { useLocale } from '../../i18n/LocaleContext';
 import type { Option } from '../data/types';
 import type { Answer } from '../engine/run';
-import { isReduced, T } from '../anim/motion';
+import { dur, ease, isReduced } from '../motion';
 import { haptic } from '../../teacher/haptics';
-import { S, fmt } from '../strings';
+import { S, fmt, fmtNum } from '../strings';
+import { QIcon } from './icons';
 
 interface Common { flagged?: string[]; locked?: string[]; onSubmit: (a: Answer) => void; confirmLabel?: string }
 
+/** Card deal (§3.10): from y +60, ±3°, staggered 70 ms, 2 px overshoot. Reduced: fade and place. */
 function useDealIn(sel: string, deps: unknown[] = []) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!box.current || isReduced()) return;
+    if (!box.current) return;
     const els = box.current.querySelectorAll(sel);
-    gsap.fromTo(els, { y: 26, opacity: 0, rotation: (i: number) => (i % 2 ? 2 : -2) }, { y: 0, opacity: 1, rotation: 0, duration: T.deal, stagger: T.stagger, ease: 'back.out(1.4)', clearProps: 'transform,opacity' });
+    if (isReduced()) { gsap.fromTo(els, { opacity: 0 }, { opacity: 1, duration: 0.15, clearProps: 'opacity' }); return; }
+    gsap.fromTo(els, { y: 60, opacity: 0, rotation: (i: number) => (i % 2 ? 3 : -3) }, { y: 0, opacity: 1, rotation: 0, duration: dur.card, stagger: dur.stagger, ease: 'back.out(1.2)', clearProps: 'transform,opacity' });
   }, deps); // eslint-disable-line react-hooks/exhaustive-deps
   return box;
 }
 
-function Confirm({ disabled, onClick, label }: { disabled: boolean; onClick: () => void; label?: string }) {
-  const { tx } = useLocale();
-  return <button type="button" className="qs-btn qs-btn--primary qs-confirm" disabled={disabled} onClick={() => { haptic.decide(); onClick(); }}>{label ?? tx(S.confirm)}</button>;
+export function Confirm({ disabled, onClick, label }: { disabled: boolean; onClick: () => void; label: string }) {
+  return (
+    <button type="button" className={'qs-btn qs-confirm' + (disabled ? ' is-wait' : '')} disabled={disabled} onClick={() => { haptic.decide(); onClick(); }}>
+      <span>{label}</span>{!disabled && <span className="qs-chev"><QIcon name="next" size={17} /></span>}
+    </button>
+  );
 }
+
+const letters = (lang: string) => (lang === 'ar' ? ['أ', 'ب', 'ج', 'د', 'هـ'] : ['A', 'B', 'C', 'D', 'E']);
 
 /* ---------------- MCQ ---------------- */
 export function Mcq({ items, flagged = [], locked = [], onSubmit, confirmLabel }: Common & { items: Option[] }) {
-  const { tx } = useLocale();
+  const { tx, lang } = useLocale();
   const [sel, setSel] = useState<string | null>(null);
   const box = useDealIn('.qs-opt');
+  const L = letters(lang);
   return (
     <div className="qs-int qs-int--mcq">
-      <p className="qs-how">{tx(S.mcqHow)}</p>
-      <div className="qs-opts" role="radiogroup" ref={box}>
+      <div className={'qs-opts' + (sel ? ' has-sel' : '')} role="radiogroup" ref={box}>
         {items.map((o, i) => (
           <button key={o.id} type="button" role="radio" aria-checked={sel === o.id} disabled={locked.includes(o.id)} data-opt={o.id}
-            className={'qs-opt' + (sel === o.id ? ' is-on' : '') + (flagged.includes(o.id) ? ' is-flagged' : '')}
+            className={'qs-card qs-opt' + (sel === o.id ? ' is-sel' : '') + (flagged.includes(o.id) ? ' is-flagged' : '')}
             onClick={() => { haptic.tap(); setSel(o.id); }}>
-            <span className="qs-opt__key" aria-hidden="true">{String.fromCharCode(65 + i)}</span>
-            <span className="qs-opt__txt">{tx(o.text)}</span>
+            <span className="qs-opt__let" aria-hidden="true">{L[i]}</span>
+            <span className="qs-opt__tx">{tx(o.text)}</span>
           </button>
         ))}
       </div>
-      <Confirm disabled={!sel} label={confirmLabel} onClick={() => sel && onSubmit({ kind: 'mcq', choice: sel })} />
+      <Confirm disabled={!sel} label={confirmLabel ?? tx(S.confirmKind.mcq)} onClick={() => sel && onSubmit({ kind: 'mcq', choice: sel })} />
     </div>
   );
 }
 
 /* ---------------- Order ---------------- */
 export function Order({ items, flagged = [], onSubmit, confirmLabel }: Common & { items: Option[] }) {
-  const { tx } = useLocale();
+  const { tx, lang } = useLocale();
   const [order, setOrder] = useState(items.map((x) => x.id));
   const [drag, setDrag] = useState<string | null>(null);
-  const els = useRef<Record<string, HTMLLIElement | null>>({});
-  const st = useRef({ y0: 0, id: '' });
+  const els = useRef<Record<string, HTMLDivElement | null>>({});
+  const tops = useRef<Record<string, number>>({});
+  const st = useRef({ y0: 0, id: '', last: 0 });
   const box = useDealIn('.qs-card');
   const byId = (id: string) => items.find((x) => x.id === id)!;
+
+  // other cards slide out of the way (FLIP, 220 ms spring)
+  const remember = () => { for (const id of order) { const e = els.current[id]; if (e) tops.current[id] = e.parentElement!.getBoundingClientRect().top; } };
+  useLayoutEffect(() => {
+    for (const id of order) {
+      const e = els.current[id];
+      if (!e || id === st.current.id && drag) continue;
+      const was = tops.current[id];
+      if (was === undefined) continue;
+      const now = e.parentElement!.getBoundingClientRect().top;
+      if (Math.abs(was - now) > 1 && !isReduced()) gsap.fromTo(e, { y: was - now }, { y: 0, duration: dur.ui, ease: ease.spring, clearProps: 'transform' });
+    }
+    tops.current = {};
+  }, [order]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const move = (id: string, d: -1 | 1) => {
     const i = order.indexOf(id), j = i + d;
     if (j < 0 || j >= order.length) return;
     haptic.tap();
+    remember();
     const next = order.slice(); [next[i], next[j]] = [next[j], next[i]];
     setOrder(next);
   };
   const down = (e: RPE<HTMLElement>, id: string) => {
     if ((e.target as HTMLElement).closest('button')) return;
-    st.current = { y0: e.clientY, id };
+    st.current = { y0: e.clientY, id, last: e.clientY };
     setDrag(id);
     haptic.tap();
+    const el = els.current[id];
+    if (el && !isReduced()) gsap.to(el, { scale: 1.03, duration: 0.16, ease: ease.out });
     try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* ignore */ }
   };
   const moveP = (e: RPE<HTMLElement>) => {
@@ -84,16 +114,19 @@ export function Order({ items, flagged = [], onSubmit, confirmLabel }: Common & 
     const el = els.current[id];
     if (!el) return;
     const dy = e.clientY - st.current.y0;
-    el.style.transform = `translateY(${dy}px) rotate(${Math.max(-3, Math.min(3, dy / 30))}deg) scale(1.03)`;
+    const tilt = isReduced() ? 0 : Math.max(-1.5, Math.min(1.5, (e.clientY - st.current.last) / 4));
+    st.current.last = e.clientY;
+    gsap.set(el, { y: dy, rotation: tilt });
     const i = order.indexOf(id);
     const nb = dy > 0 ? order[i + 1] : order[i - 1];
     const ne = nb ? els.current[nb] : null;
     if (ne) {
-      const h = ne.getBoundingClientRect().height + 8;
+      const h = ne.parentElement!.getBoundingClientRect().height + 9;
       if (Math.abs(dy) > h / 2) {
+        remember();
         const next = order.slice(); const j = dy > 0 ? i + 1 : i - 1; [next[i], next[j]] = [next[j], next[i]];
         st.current.y0 += dy > 0 ? h : -h;
-        el.style.transform = `translateY(${e.clientY - st.current.y0}px) scale(1.03)`;
+        gsap.set(el, { y: e.clientY - st.current.y0 });
         haptic.tap();
         setOrder(next);
       }
@@ -101,31 +134,58 @@ export function Order({ items, flagged = [], onSubmit, confirmLabel }: Common & 
   };
   const up = () => {
     const el = els.current[st.current.id];
-    // snap: the card settles into its slot (CSS transition on .qs-card)
-    if (el) el.style.transform = '';
+    // snap: settles into its well with a 4 px overshoot
+    if (el) gsap.to(el, { y: 0, rotation: 0, scale: 1, duration: isReduced() ? 0.01 : 0.26, ease: ease.spring, clearProps: 'transform' });
     setDrag(null);
+    st.current.id = '';
   };
   return (
     <div className="qs-int qs-int--order" ref={box}>
-      <p className="qs-how">{tx(S.orderHow)}</p>
-      <ol className="qs-cards">
+      <ol className="qs-wells">
         {order.map((id, i) => (
-          <li key={id} ref={(el) => { els.current[id] = el; }} data-card={id}
-            className={'qs-card' + (drag === id ? ' is-drag' : '') + (flagged.includes(id) ? ' is-flagged' : '')}
-            onPointerDown={(e) => down(e, id)} onPointerMove={moveP} onPointerUp={up} onPointerCancel={up}>
-            <span className="qs-card__n" aria-hidden="true">{i + 1}</span>
-            <span className="qs-card__txt">{tx(byId(id).text)}</span>
-            <span className="qs-card__arrows">
-              <button type="button" className="qs-arrow" disabled={i === 0} aria-label={tx(S.moveUp) + ': ' + tx(byId(id).text)} onClick={() => move(id, -1)}>▲</button>
-              <button type="button" className="qs-arrow" disabled={i === order.length - 1} aria-label={tx(S.moveDown) + ': ' + tx(byId(id).text)} onClick={() => move(id, 1)}>▼</button>
-            </span>
-            <span className="qs-sr">{fmt(tx(S.positionN), { n: i + 1 })}</span>
+          <li key={id} className="qs-well">
+            <span className="qs-well__n" aria-hidden="true">{fmtNum(lang, i + 1)}</span>
+            <div ref={(el) => { els.current[id] = el; }} data-card={id}
+              className={'qs-card qs-oc' + (drag === id ? ' is-lift' : '') + (flagged.includes(id) ? ' is-flagged' : '')}
+              onPointerDown={(e) => down(e, id)} onPointerMove={moveP} onPointerUp={up} onPointerCancel={up}>
+              <span className="qs-oc__tx">{tx(byId(id).text)}</span>
+              <span className="qs-oc__ud">
+                <button type="button" className="qs-arrow" disabled={i === 0} aria-label={tx(S.moveUp) + ': ' + tx(byId(id).text)} onClick={() => move(id, -1)}><QIcon name="up" size={16} /></button>
+                <button type="button" className="qs-arrow" disabled={i === order.length - 1} aria-label={tx(S.moveDown) + ': ' + tx(byId(id).text)} onClick={() => move(id, 1)}><QIcon name="down" size={16} /></button>
+              </span>
+              <span className="qs-oc__hd" aria-hidden="true">⋮⋮</span>
+              <span className="qs-sr">{fmt(tx(S.positionN), { n: i + 1 })}</span>
+            </div>
           </li>
         ))}
       </ol>
-      <Confirm disabled={false} label={confirmLabel} onClick={() => onSubmit({ kind: 'order', order })} />
+      <p className="qs-how">{tx(S.orderHint)}</p>
+      <Confirm disabled={false} label={confirmLabel ?? tx(S.confirmKind.order)} onClick={() => onSubmit({ kind: 'order', order })} />
     </div>
   );
+}
+
+/* ---------------- Picker (bottom sheet) ---------------- */
+function Picker({ title, forKey, onClose, children }: { title: string; forKey: string; onClose: () => void; children: React.ReactNode }) {
+  const sheet = useRef<HTMLDivElement>(null);
+  const dim = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (isReduced()) return;
+    gsap.fromTo(sheet.current, { yPercent: 100 }, { yPercent: 0, duration: dur.card, ease: ease.out, clearProps: 'transform' });
+    gsap.fromTo(dim.current, { opacity: 0 }, { opacity: 1, duration: dur.ui });
+  }, [forKey]);
+  const host = typeof document !== 'undefined' ? document.querySelector('.quest-app') : null;
+  const ui = (
+    <>
+      <div className="qs-dimmer" ref={dim} onClick={onClose} aria-hidden="true" />
+      <div className="qs-picker qs-choices" role="listbox" aria-label={title} ref={sheet} data-for={forKey}>
+        <div className="qs-grab" aria-hidden="true" />
+        <p className="qs-eyebrow qs-eyebrow--muted">{title}</p>
+        {children}
+      </div>
+    </>
+  );
+  return host ? createPortal(ui, host) : ui;
 }
 
 /* ---------------- Drop-downs ---------------- */
@@ -134,9 +194,22 @@ const lowerFirst = (s: string) => (s.length > 1 && /[A-Z]/.test(s[0]) && !/[A-Z]
 export function Dropdown({ template, slots, flagged = [], onSubmit, confirmLabel }: Common & { template: string; slots: [Option[], Option[]] }) {
   const { tx, lang } = useLocale();
   const [picks, setPicks] = useState<[string | null, string | null]>([null, null]);
-  const [open, setOpen] = useState<0 | 1 | null>(0);
+  const [open, setOpen] = useState<0 | 1 | null>(null);
+  const pills = useRef<(HTMLButtonElement | null)[]>([]);
+  const widths = useRef<number[]>([]);
   const parts = template.split(/(\{1\}|\{2\})/);
-  const listRef = useDealIn('.qs-choice', [open]);
+
+  // sentence re-flow (§3.18): the pill grows from its old width, the words after it follow
+  useLayoutEffect(() => {
+    pills.current.forEach((p, k) => {
+      if (!p) return;
+      const was = widths.current[k];
+      const now = p.getBoundingClientRect().width;
+      if (was && Math.abs(was - now) > 2 && !isReduced() && now < (p.parentElement?.getBoundingClientRect().width ?? 9999) - 4) gsap.fromTo(p, { width: was }, { width: now, duration: 0.26, ease: ease.out, clearProps: 'width' });
+      widths.current[k] = now;
+    });
+  }, [picks]);
+
   const pick = (k: 0 | 1, id: string) => {
     haptic.tap();
     const next: [string | null, string | null] = [...picks] as [string | null, string | null];
@@ -144,67 +217,101 @@ export function Dropdown({ template, slots, flagged = [], onSubmit, confirmLabel
     setPicks(next);
     setOpen(k === 0 && !next[1] ? 1 : null);
   };
+  const shown = (k: 0 | 1, i: number) => {
+    const chosen = slots[k].find((x) => x.id === picks[k]);
+    if (!chosen) return null;
+    // EN: a filled option mid-sentence starts lowercase ("use targeted questioning"); acronyms and Arabic unchanged
+    const mid = parts.slice(0, i).join('').trim().length > 0;
+    return lang === 'en' && mid ? lowerFirst(tx(chosen.text)) : tx(chosen.text);
+  };
   return (
     <div className="qs-int qs-int--drop">
-      <p className="qs-how">{tx(S.dropHow)}</p>
-      <p className="qs-sentence">
+      <p className="qs-sent">
         {parts.map((p, i) => {
           if (p !== '{1}' && p !== '{2}') return <span key={i}>{p}</span>;
-          const k = p === '{1}' ? 0 : 1;
-          const chosen = slots[k].find((x) => x.id === picks[k]);
-          // EN: a filled option mid-sentence starts lowercase ("use targeted questioning"); acronyms and Arabic unchanged
-          const mid = parts.slice(0, i).join('').trim().length > 0;
-          const shown = chosen ? (lang === 'en' && mid ? lowerFirst(tx(chosen.text)) : tx(chosen.text)) : '';
+          const k = (p === '{1}' ? 0 : 1) as 0 | 1;
+          const txt = shown(k, i);
           return (
-            <button key={i} type="button" data-slot={k + 1} aria-expanded={open === k} aria-haspopup="listbox"
-              className={'qs-slot' + (chosen ? ' is-filled' : '') + (open === k ? ' is-open' : '') + (flagged.includes(String(k + 1)) ? ' is-flagged' : '')}
-              onClick={() => { haptic.tap(); setOpen(open === k ? null : (k as 0 | 1)); }}>
-              {chosen ? shown : tx(S.choose)}
-            </button>
+            <span key={i} className="qs-pillwrap">
+              <button type="button" data-slot={k + 1} aria-expanded={open === k} aria-haspopup="listbox" ref={(e) => { pills.current[k] = e; }}
+                className={'qs-slot' + (txt ? ' is-filled' : '') + (open === k ? ' is-open' : '') + (flagged.includes(String(k + 1)) ? ' is-flagged' : '')}
+                onClick={() => { haptic.tap(); setOpen(open === k ? null : k); }}>
+                <span>{txt ?? tx(S.choose)}</span><QIcon name="down" size={15} className="qs-slot__car" />
+              </button>
+              {/* the doc's "actual drop-down menus": a real <select> for screen readers and keyboards */}
+              <select className="qs-sr" tabIndex={-1} aria-label={fmt(tx(S.blankN), { n: k + 1 })} value={picks[k] ?? ''} onChange={(e) => e.target.value && pick(k, e.target.value)}>
+                <option value="">{tx(S.choose)}</option>
+                {slots[k].map((o) => <option key={o.id} value={o.id}>{tx(o.text)}</option>)}
+              </select>
+            </span>
           );
         })}
       </p>
       {open !== null && (
-        <div className="qs-choices" role="listbox" aria-label={tx(S.choose)} ref={listRef} data-for={open + 1}>
+        <Picker title={fmtNum(lang, fmt(tx(S.blankN), { n: open + 1 }))} forKey={String(open + 1)} onClose={() => setOpen(null)}>
           {slots[open].map((o) => (
             <button key={o.id} type="button" role="option" aria-selected={picks[open] === o.id} data-choice={o.id}
-              className={'qs-choice' + (picks[open] === o.id ? ' is-on' : '')} onClick={() => pick(open, o.id)}>{tx(o.text)}</button>
+              className={'qs-card qs-choice' + (picks[open] === o.id ? ' is-sel' : '')} onClick={() => pick(open, o.id)}>{tx(o.text)}</button>
           ))}
-        </div>
+        </Picker>
       )}
-      <Confirm disabled={!picks[0] || !picks[1]} label={confirmLabel} onClick={() => picks[0] && picks[1] && onSubmit({ kind: 'dropdown', picks: [picks[0], picks[1]] })} />
+      <Confirm disabled={!picks[0] || !picks[1]} label={confirmLabel ?? tx(S.confirmKind.dropdown)} onClick={() => picks[0] && picks[1] && onSubmit({ kind: 'dropdown', picks: [picks[0], picks[1]] })} />
     </div>
   );
 }
 
 /* ---------------- Match ---------------- */
-export function Match({ groups, responses, flagged = [], onSubmit, confirmLabel }: Common & { groups: Option[]; responses: Option[] }) {
-  const { tx, dir } = useLocale();
+const narrow = () => { try { return window.matchMedia('(max-width: 359px)').matches; } catch { return false; } };
+const chipOf = (s: string) => (/NCLE/.test(s) ? 'NCLE' : /Pathways/.test(s) ? 'Pathways' : /منصة ألف/.test(s) ? 'منصة ألف' : /مسارات/.test(s) ? 'مسارات ألف' : '');
+
+export function Match({ groups, responses, flagged = [], onSubmit, confirmLabel, faces = [], faceSrc }: Common & { groups: Option[]; responses: Option[]; faces?: [number, number][][]; faceSrc?: string }) {
+  const { tx, lang, dir } = useLocale();
   const [pairs, setPairs] = useState<Record<string, string>>({});
   const [sel, setSel] = useState<string | null>(null);
-  const [lines, setLines] = useState<{ g: string; x1: number; y1: number; x2: number; y2: number }[]>([]);
-  const [rubber, setRubber] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
+  const [stacked, setStacked] = useState(narrow);
+  const [lines, setLines] = useState<{ g: string; d: string }[]>([]);
+  const [rubber, setRubber] = useState<string | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
+  const drawn = useRef(new Set<string>());
   const dragFrom = useRef<string | null>(null);
   const dragStart = useRef({ x: 0, y: 0, moved: false });
 
-  const anchor = (el: Element, side: 'out' | 'in') => {
-    const w = wrap.current!.getBoundingClientRect();
-    const r = el.getBoundingClientRect();
-    const rightSide = (side === 'out') !== (dir === 'rtl');
-    return { x: (rightSide ? r.right : r.left) - w.left, y: r.top + r.height / 2 - w.top };
+  useEffect(() => { const f = () => setStacked(narrow()); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
+
+  const sock = (el: Element | null) => {
+    const s = el?.querySelector('.qs-sock');
+    if (!s || !wrap.current) return null;
+    const w = wrap.current.getBoundingClientRect(), r = s.getBoundingClientRect();
+    return { x: r.left + r.width / 2 - w.left, y: r.top + r.height / 2 - w.top };
   };
+  const curve = (a: { x: number; y: number }, b: { x: number; y: number }) => { const mx = (a.x + b.x) / 2; return `M${a.x.toFixed(1)} ${a.y.toFixed(1)} C${mx.toFixed(1)} ${a.y.toFixed(1)} ${mx.toFixed(1)} ${b.y.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`; };
   const layout = () => {
-    if (!wrap.current) return;
+    if (!wrap.current || stacked) { setLines([]); return; }
     setLines(Object.entries(pairs).flatMap(([g, r]) => {
-      const ge = wrap.current!.querySelector(`[data-group="${g}"]`), re = wrap.current!.querySelector(`[data-response="${r}"]`);
-      if (!ge || !re) return [];
-      const a = anchor(ge, 'out'), b = anchor(re, 'in');
-      return [{ g, x1: a.x, y1: a.y, x2: b.x, y2: b.y }];
+      const a = sock(wrap.current!.querySelector(`[data-group="${g}"]`)), b = sock(wrap.current!.querySelector(`[data-response="${r}"]`));
+      return a && b ? [{ g, d: curve(a, b) }] : [];
     }));
   };
-  useLayoutEffect(layout, [pairs, dir]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(layout, [pairs, dir, stacked]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const f = () => layout(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); });
+
+  // match line (§3.17): draws by stroke-dashoffset 280 ms; the end socket pops
+  useLayoutEffect(() => {
+    if (!wrap.current) return;
+    for (const l of lines) {
+      const key = l.g + '>' + pairs[l.g];
+      if (drawn.current.has(key)) continue;
+      drawn.current.add(key);
+      if (isReduced()) continue;
+      wrap.current.querySelectorAll<SVGPathElement>(`path[data-line="${l.g}"]`).forEach((p) => {
+        const len = p.getTotalLength ? p.getTotalLength() : 300;
+        gsap.fromTo(p, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: dur.line, ease: ease.out, clearProps: 'strokeDasharray,strokeDashoffset' });
+      });
+      const end = wrap.current.querySelector(`[data-response="${pairs[l.g]}"] .qs-sock`);
+      if (end) gsap.fromTo(end, { scale: 0 }, { scale: 1, duration: 0.3, ease: 'back.out(3)', clearProps: 'transform' });
+    }
+    for (const k of [...drawn.current]) if (!lines.some((l) => l.g + '>' + pairs[l.g] === k)) drawn.current.delete(k);
+  }, [lines]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const connect = (g: string, r: string) => {
     haptic.tap();
@@ -222,18 +329,18 @@ export function Match({ groups, responses, flagged = [], onSubmit, confirmLabel 
   };
   const tapResponse = (r: string) => { if (sel) connect(sel, r); };
   const gDown = (e: RPE<HTMLButtonElement>, g: string) => {
+    if (stacked) return;
     dragFrom.current = g;
     dragStart.current = { x: e.clientX, y: e.clientY, moved: false };
-    const a = anchor(e.currentTarget, 'out');
-    setRubber({ x1: a.x, y1: a.y, x2: a.x, y2: a.y });
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ }
   };
   const gMove = (e: RPE<HTMLButtonElement>) => {
-    if (!dragFrom.current || !rubber || !wrap.current) return;
-    const w = wrap.current.getBoundingClientRect();
+    const g = dragFrom.current;
+    if (!g || !wrap.current) return;
     if (Math.hypot(e.clientX - dragStart.current.x, e.clientY - dragStart.current.y) > 10) dragStart.current.moved = true;
     if (!dragStart.current.moved) return;
-    setRubber({ ...rubber, x2: e.clientX - w.left, y2: e.clientY - w.top });
+    const a = sock(e.currentTarget), w = wrap.current.getBoundingClientRect();
+    if (a) setRubber(curve(a, { x: e.clientX - w.left, y: e.clientY - w.top }));
   };
   const gUp = (e: RPE<HTMLButtonElement>) => {
     const g = dragFrom.current;
@@ -243,37 +350,65 @@ export function Match({ groups, responses, flagged = [], onSubmit, confirmLabel 
     const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-response]');
     if (hit) { e.preventDefault(); connect(g, hit.getAttribute('data-response')!); }
   };
+
   const used = new Set(Object.values(pairs));
+  const n = Object.keys(pairs).length;
   const all = groups.every((g) => pairs[g.id]);
-  const curve = (l: { x1: number; y1: number; x2: number; y2: number }) => { const mx = (l.x1 + l.x2) / 2; return `M${l.x1} ${l.y1} C${mx} ${l.y1} ${mx} ${l.y2} ${l.x2} ${l.y2}`; };
+  const label = confirmLabel ?? tx(S.confirmKind.match) + (all ? '' : ' · ' + fmtNum(lang, n) + '/' + fmtNum(lang, groups.length));
+  const face = ([cx, cy]: [number, number]) => {
+    const k = 28 / 110;
+    return { backgroundImage: faceSrc ? `url(${faceSrc})` : undefined, backgroundSize: `${Math.round(1200 * k)}px auto`, backgroundPosition: `${(-(cx - 55) * k).toFixed(1)}px ${(-(cy - 55) * k).toFixed(1)}px` };
+  };
+  const resp = (id: string) => responses.find((r) => r.id === id);
+  const groupCard = (g: Option, i: number) => (
+    <button key={g.id} type="button" data-group={g.id} aria-pressed={sel === g.id}
+      className={'qs-card qs-mg' + (sel === g.id ? ' is-sel' : '') + (pairs[g.id] ? ' is-paired' : '') + (flagged.includes(g.id) ? ' is-flagged' : '')}
+      onClick={() => tapGroup(g.id)} onPointerDown={(e) => gDown(e, g.id)} onPointerMove={gMove} onPointerUp={gUp}>
+      {!!faces[i] && <span className="qs-faces" aria-hidden="true">{faces[i].map((f, k) => <span key={k} style={face(f)} />)}</span>}
+      <span className="qs-mg__tx">{tx(g.text)}</span>
+      {stacked
+        ? <span className={'qs-mwell' + (pairs[g.id] ? ' is-linked' : '')}>{pairs[g.id] ? <><QIcon name="match" size={14} /> {tx(resp(pairs[g.id])!.text)}</> : tx(S.chooseResponse)}</span>
+        : <span className={'qs-sock' + (pairs[g.id] || sel === g.id ? ' is-on' : '')} />}
+    </button>
+  );
   return (
-    <div className="qs-int qs-int--match">
-      <p className="qs-how">{tx(S.matchHow)}</p>
-      <div className="qs-match" ref={wrap}>
-        <svg className="qs-match__lines" aria-hidden="true">
-          {lines.map((l) => <path key={l.g} className={'qs-line' + (flagged.includes(l.g) ? ' is-flagged' : '')} d={curve(l)} />)}
-          {rubber && <path className="qs-line qs-line--rubber" d={curve(rubber)} />}
-        </svg>
-        <div className="qs-match__col" role="group" aria-label={tx(S.groups)}>
-          {groups.map((g) => (
-            <button key={g.id} type="button" data-group={g.id} aria-pressed={sel === g.id}
-              className={'qs-mi qs-mi--g' + (sel === g.id ? ' is-on' : '') + (pairs[g.id] ? ' is-paired' : '') + (flagged.includes(g.id) ? ' is-flagged' : '')}
-              onClick={() => tapGroup(g.id)} onPointerDown={(e) => gDown(e, g.id)} onPointerMove={gMove} onPointerUp={gUp}>
-              {tx(g.text)}
-            </button>
-          ))}
-        </div>
-        <div className="qs-match__col" role="group" aria-label={tx(S.responses)}>
-          {responses.map((r) => (
-            <button key={r.id} type="button" data-response={r.id}
-              className={'qs-mi qs-mi--r' + (used.has(r.id) ? ' is-paired' : '') + (sel ? ' is-target' : '')} onClick={() => tapResponse(r.id)}>
-              {tx(r.text)}
-            </button>
-          ))}
-        </div>
+    <div className={'qs-int qs-int--match' + (stacked ? ' is-stacked' : '')}>
+      <div className="qs-mgrid" ref={wrap}>
+        {!stacked && (
+          <svg className="qs-lines" aria-hidden="true">
+            {lines.map((l) => (
+              <g key={l.g} className={flagged.includes(l.g) ? 'is-flagged' : ''}>
+                <path data-line={l.g} className="qs-line qs-line--glow" d={l.d} />
+                <path data-line={l.g} className="qs-line" d={l.d} />
+              </g>
+            ))}
+            {rubber && <path className="qs-line qs-line--rubber" d={rubber} />}
+          </svg>
+        )}
+        <div className="qs-mcol" role="group" aria-label={tx(S.groups)}>{groups.map(groupCard)}</div>
+        {!stacked && (
+          <div className="qs-mcol" role="group" aria-label={tx(S.responses)}>
+            {responses.map((r) => (
+              <button key={r.id} type="button" data-response={r.id}
+                className={'qs-card qs-mr' + (used.has(r.id) ? ' is-paired' : '') + (sel ? ' is-target' : '')} onClick={() => tapResponse(r.id)}>
+                {chipOf(r.text.en + r.text.ar) && <span className="qs-mr__chip">{chipOf(tx(r.text)) || chipOf(r.text.en)}</span>}
+                <span className="qs-mr__tx">{tx(r.text)}</span>
+                <span className={'qs-sock' + (used.has(r.id) ? ' is-on' : '')} />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
-      <p className="qs-how qs-how--small">{tx(S.unmatch)}</p>
-      <Confirm disabled={!all} label={confirmLabel} onClick={() => onSubmit({ kind: 'match', pairs })} />
+      {stacked && sel && (
+        <Picker title={tx(S.chooseResponse)} forKey={sel} onClose={() => setSel(null)}>
+          {responses.map((r) => (
+            <button key={r.id} type="button" role="option" aria-selected={pairs[sel] === r.id} data-response={r.id}
+              className={'qs-card qs-choice' + (used.has(r.id) ? ' is-used' : '')} onClick={() => tapResponse(r.id)}>{tx(r.text)}</button>
+          ))}
+        </Picker>
+      )}
+      <p className="qs-how">{tx(S.unmatch)}</p>
+      <Confirm disabled={!all} label={label} onClick={() => onSubmit({ kind: 'match', pairs })} />
     </div>
   );
 }

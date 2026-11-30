@@ -5,12 +5,13 @@ import { mission } from '../content';
 import { PASS_REWARDS, SHOP, type QuestSave } from '../engine/save';
 import { S, fmt } from '../strings';
 import { haptic } from '../../teacher/haptics';
+import { QIcon } from '../ui/icons';
 
 function Sub({ title, onBack, right }: { title: string; onBack: () => void; right?: React.ReactNode }) {
   const { tx } = useLocale();
   return (
     <header className="qs-sub">
-      <button type="button" className="qs-icon qs-back" aria-label={tx(S.back)} onClick={onBack}><span aria-hidden="true" className="qs-chev">‹</span></button>
+      <button type="button" className="qs-iconbtn qs-iconbtn--paper qs-back" aria-label={tx(S.back)} onClick={onBack}><QIcon name="back" /></button>
       <h1 className="qs-sub__title">{title}</h1>
       {right}
     </header>

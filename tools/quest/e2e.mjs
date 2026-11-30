@@ -90,10 +90,10 @@ async function answer(page, c, right, opts = {}) {
       if (opts.drag) await dragOrder(page);
       for (let i = 0; i < target.length; i++) {
         for (let g = 0; g < 6; g++) {
-          const cur = await page.locator('.qs-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-card')));
+          const cur = await page.locator('[data-card]').evaluateAll((els) => els.map((e) => e.getAttribute('data-card')));
           const at = cur.indexOf(target[i]);
           if (at <= i) break;
-          await page.locator(`.qs-card[data-card="${target[i]}"] .qs-arrow`).first().click();
+          await page.locator(`[data-card="${target[i]}"] .qs-arrow`).first().click();
         }
       }
       break;
@@ -122,14 +122,15 @@ async function answer(page, c, right, opts = {}) {
 }
 
 async function dragOrder(page) {
-  const first = page.locator('.qs-card').first();
+  const first = page.locator('[data-card]').first();
   const id = await first.getAttribute('data-card');
-  const b = await first.boundingBox();
-  await page.mouse.move(b.x + b.width / 2 - 40, b.y + b.height / 2);
+  // grab the card by its text (the ▲▼ buttons sit at the end edge, which is the left in RTL)
+  const b = await first.locator('.qs-oc__tx').boundingBox();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await page.mouse.down();
-  for (let k = 1; k <= 10; k++) await page.mouse.move(b.x + b.width / 2 - 40, b.y + b.height / 2 + k * 9);
+  for (let k = 1; k <= 10; k++) await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + k * 9);
   await page.mouse.up();
-  const after = await page.locator('.qs-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-card')));
+  const after = await page.locator('[data-card]').evaluateAll((els) => els.map((e) => e.getAttribute('data-card')));
   check(after[0] !== id, 'order: dragging a card down moves it (lift, tilt, snap)');
 }
 async function dragMatch(page, g, r) {
@@ -140,6 +141,12 @@ async function dragMatch(page, g, r) {
   for (let k = 1; k <= 8; k++) await page.mouse.move(a.x + a.width / 2 + ((b.x + b.width / 2) - (a.x + a.width / 2)) * k / 8, a.y + a.height / 2 + ((b.y + b.height / 2) - (a.y + a.height / 2)) * k / 8);
   await page.mouse.up();
   check(await count(page, `[data-group="${g}"].is-paired`) === 1 && await count(page, '.qs-line') >= 1, 'match: dragging a line from a group to a response pairs them');
+}
+
+/** Campus: tap the classroom's door sign, then "Enter <teacher>'s classroom". */
+async function enter(page, id) {
+  await page.click(`[data-room="${id}"]`);
+  await page.click(`.qs-enter[data-play="${id}"]`);
 }
 
 async function cont(page) { await page.waitForSelector('.qs-continue', { timeout: 15000 }); await page.click('.qs-continue'); }
@@ -163,7 +170,7 @@ async function playMission(page, m, plan, { tag, drag = false, shots = false, br
     await page.waitForSelector('.qs-consequence');
     const good = await page.locator('.qs-consequence').getAttribute('data-correct');
     check(good === (plan[i] ? '1' : '0'), `${tag}: C${i + 1} ${c.kind} graded ${plan[i] ? 'effective' : 'less effective'}`);
-    check(await page.locator('.qs-stage').getAttribute('data-light') === (plan[i] ? 'warm' : 'dim'), `${tag}: C${i + 1} consequence lighting (${plan[i] ? 'warm' : 'dim'})`);
+    check(await page.locator('.qs-stage').getAttribute('data-light') === (plan[i] ? 'warm' : 'cool'), `${tag}: C${i + 1} consequence lighting (${plan[i] ? 'warm' : 'cool'})`);
     if (shots) await page.screenshot({ path: join(SHOTS, `${tag}-c${i + 1}-consequence.png`.replace(/ /g, '_')) });
     await cont(page);
     if (!plan[i]) {
@@ -241,7 +248,7 @@ async function runMission(browser, m, w, h, lang) {
     const lc = await layoutOk(page);
     check(lc.noScroll && lc.small.length === 0, `${tag}: campus layout (no h-scroll, targets ≥44)` + (lc.small.length ? ' ' + lc.small.slice(0, 4).join(', ') : ''));
     if (wide) await page.screenshot({ path: join(SHOTS, `${m.id}-${w}-${lang}-campus.png`) });
-    await page.click(`[data-play="${m.id}"]`);
+    await enter(page, m.id);
     await playMission(page, m, [true, true, true, true], { tag: tag + ' effective', drag: wide, shots: wide });
     const r = await page.evaluate(() => ({ xp: document.querySelector('.qs-results').getAttribute('data-xp'), title: document.querySelector('.qs-results').getAttribute('data-title'), ready: document.querySelector('.qs-mission').getAttribute('data-readiness'), ach: document.querySelector('.qs-ach').getAttribute('data-achievement') }));
     check(r.xp === '100' && r.ready === '100' && r.title === 'purposeful' && r.ach === '1', `${tag}: effective path → 100 XP, readiness 100, Purposeful Launch, achievement (${JSON.stringify(r)})`);
@@ -278,7 +285,7 @@ async function runMission(browser, m, w, h, lang) {
   {
     const b = m.branches[0].id;
     const { page, ctx, errors } = await newPage(browser, w, h, lang, `&seed=12&branch=${b}&at=2`);
-    await page.click(`[data-play="${m.id}"]`);
+    await enter(page, m.id);
     await playMission(page, m, [false, false, false, false], { tag: tag + ' less effective', shots: wide, branch: b });
     const r = await page.evaluate(() => ({ xp: document.querySelector('.qs-results').getAttribute('data-xp'), title: document.querySelector('.qs-results').getAttribute('data-title'), ready: document.querySelector('.qs-mission').getAttribute('data-readiness') }));
     check(r.xp === '0' && r.ready === '52' && r.title === 'developing', `${tag}: less effective path → 0 XP, readiness 52, Developing Practice (${JSON.stringify(r)})`);
@@ -289,7 +296,7 @@ async function runMission(browser, m, w, h, lang) {
   /* ---- mixed path + resume (320 / 412) ---- */
   if (!wide) {
     const { page, ctx, errors, url } = await newPage(browser, w, h, lang, '&seed=13&branch=none');
-    await page.click(`[data-play="${m.id}"]`);
+    await enter(page, m.id);
     await page.waitForSelector('.qs-panel--intro');
     while (await count(page, '.qs-next')) await page.click('.qs-next');
     await page.click('.qs-start');
@@ -297,7 +304,7 @@ async function runMission(browser, m, w, h, lang) {
     await answer(page, m.challenges[0], true);
     await cont(page);
     await page.waitForSelector('.qs-mission[data-step="challenge1"] .qs-confirm');
-    const before = await page.locator('.qs-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-card')).join());
+    const before = await page.locator('[data-card]').evaluateAll((els) => els.map((e) => e.getAttribute('data-card')).join());
     const lc = await layoutOk(page);
     check(lc.noScroll && lc.small.length === 0, `${tag}: challenge layout (no h-scroll, targets ≥44)` + (lc.small.length ? ' ' + lc.small.slice(0, 4).join(', ') : ''));
     await page.waitForTimeout(600); // the save is debounced
@@ -305,7 +312,7 @@ async function runMission(browser, m, w, h, lang) {
     await page.waitForSelector('.qs-continue-run');
     await page.click('.qs-continue-run');
     await page.waitForSelector('.qs-mission[data-step="challenge1"] .qs-confirm');
-    const after = await page.locator('.qs-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-card')).join());
+    const after = await page.locator('[data-card]').evaluateAll((els) => els.map((e) => e.getAttribute('data-card')).join());
     check(before === after && (await page.locator('.qs-mission').getAttribute('data-xp')) === '25', `${tag}: resume at the same challenge, same card order, XP kept`);
     for (const [i, ok] of [[1, false], [2, true], [3, true]]) {
       await page.waitForSelector(`.qs-mission[data-step="challenge${i}"] .qs-confirm`);
@@ -333,7 +340,7 @@ async function shuffleAndMotion(browser, m) {
   const firsts = new Set();
   for (const seed of [21, 22, 23, 24, 25, 26]) {
     const { page, ctx } = await newPage(browser, 390, 844, 'en', `&seed=${seed}&branch=none`);
-    await page.click(`[data-play="${m.id}"]`);
+    await enter(page, m.id);
     await page.waitForSelector('.qs-panel--intro');
     while (await count(page, '.qs-next')) await page.click('.qs-next');
     await page.click('.qs-start');
@@ -347,7 +354,7 @@ async function shuffleAndMotion(browser, m) {
   await page.click('.qs-settings'); await page.click('.qs-motion');
   check(await page.evaluate(() => document.documentElement.classList.contains('qs-reduce')), 'reduced motion switches on');
   await page.click('.qs-back');
-  await page.click(`[data-play="${m.id}"]`);
+  await enter(page, m.id);
   await playMission(page, m, [true, false, true, true], { tag: 'reduced motion' });
   check(await page.locator('.qs-results').getAttribute('data-xp') === '75', 'reduced motion: the mission plays through with stills');
   await ctx.close();

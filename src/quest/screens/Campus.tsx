@@ -1,11 +1,19 @@
-/** Campus: six classrooms (one per subject) with progress and achievement, a Continue banner, and the meta doors. */
+/**
+ * Campus (STYLE_GUIDE §8, mock 01): the painted campus map full-bleed, a glass top bar
+ * (brand, XP, language, settings), six light-glass door signs (subject medallion, teacher,
+ * grade, status: new / Continue · n of 4 / Purposeful Launch / Developing Practice, the
+ * subject achievement), and a sheet: the Launch title, a Continue card for a saved run, the
+ * primary "Enter <teacher>'s classroom", and the Term Pass / thank-you notes / notebook doors.
+ */
+import { useState } from 'react';
 import { useLocale } from '../../i18n/LocaleContext';
 import type { MissionId } from '../data/types';
 import { mission } from '../content';
 import { SUBJECTS, type QuestSave } from '../engine/save';
-import { ROOMS, withOutfit } from '../art/manifest';
-import { Puppet } from '../anim/Puppet';
-import { S, fmt } from '../strings';
+import { ROOMS, campusPlate } from '../art/manifest';
+import { slotStart } from '../engine/run';
+import { QIcon } from '../ui/icons';
+import { S, fmt, fmtNum } from '../strings';
 import { haptic } from '../../teacher/haptics';
 
 interface Props {
@@ -16,55 +24,88 @@ interface Props {
   onLang: () => void;
 }
 
+const QA = (() => { try { return new URLSearchParams(window.location.search).get('qa') === '1'; } catch { return false; } })();
+
 export function Campus({ save, onPlay, onContinue, go, onLang }: Props) {
-  const { tx } = useLocale();
-  const active = save.active ? mission(save.active.mission) : undefined;
+  const { tx, lang } = useLocale();
+  const active = save.active && save.active.step.t !== 'results' ? save.active : undefined;
+  const activeM = active ? mission(active.mission) : undefined;
+  const firstNew = SUBJECTS.find((id) => mission(id) && !save.missions[id]?.runs);
+  const [pick, setPick] = useState<MissionId>(active?.mission ?? firstNew ?? 'math');
+  const pm = mission(pick);
+  const plate = campusPlate();
+  const totalXp = SUBJECTS.reduce((n, id) => n + (save.missions[id]?.best ?? 0), 0);
+  const doneN = active ? active.results.filter(Boolean).length : 0;
+  const activeMinute = active && activeM ? (active.step.t === 'intro' ? 0 : slotStart(activeM.challenges[Math.min(3, doneN)].slot)) : 0;
+
   return (
     <main className="qs-campus">
-      <header className="qs-top">
-        <div className="qs-brand"><b>{tx(S.appName)}</b><span>{tx(S.missionLine)}</span></div>
-        <button type="button" className="qs-pill qs-lang" onClick={onLang}>{tx(S.otherLang)}</button>
-        <button type="button" className="qs-icon qs-settings" aria-label={tx(S.settings)} onClick={() => go('settings')}><span aria-hidden="true">⚙</span></button>
+      <div className="qs-campus__plate" aria-hidden="true">
+        <img src={plate.src} alt="" style={{ objectPosition: `${plate.x}% ${plate.y}%` }} />
+        <div className="qs-tint" /><div className="qs-scrim" />
+      </div>
+      {QA && <span className="qs-standin">{tx(S.standIn)} · map</span>}
+      <header className="qs-topbar glass">
+        <span className="qs-topbar__logo" aria-hidden="true"><QIcon name="classroom" size={20} /></span>
+        <span className="qs-topbar__brand"><b>{tx(S.appName)}</b><small>{fmtNum(lang, tx(S.missionLine).split(/ – /)[0])} · {tx(S.launch)}</small></span>
+        <span className="qs-hud__xp t-num"><QIcon name="gstar" size={18} /><bdi>{fmtNum(lang, totalXp)}</bdi></span>
+        <button type="button" className="qs-iconbtn qs-lang" onClick={onLang} aria-label={tx(S.language)}>{lang === 'ar' ? 'EN' : 'ع'}</button>
+        <button type="button" className="qs-iconbtn qs-settings" aria-label={tx(S.settings)} onClick={() => go('settings')}><QIcon name="settings" size={20} /></button>
       </header>
-      <p className="qs-lede">{tx(S.campusIntro)}</p>
-      <nav className="qs-doors">
-        <button type="button" className="qs-door qs-door--pass" onClick={() => go('pass')}><b className="t-num">{save.pass.stage}/12</b><span>{tx(S.termPass)}</span></button>
-        <button type="button" className="qs-door qs-door--notes" onClick={() => go('shop')}><b className="t-num">{save.notes}</b><span>{tx(S.notes)}</span></button>
-        <button type="button" className="qs-door qs-door--book" onClick={() => go('notebook')}><b className="t-num">{save.notebook.length}</b><span>{tx(S.notebook)}</span></button>
-      </nav>
-      {active && save.active && (
-        <button type="button" className="qs-continue-run" onClick={() => { haptic.decide(); onContinue(); }} data-mission={active.id}>
-          <span><small>{tx(S.continueMission)}</small><b>{tx(active.title)}</b></span>
-          <em>{tx(S.continueRun)} ›</em>
-        </button>
-      )}
-      <ul className="qs-rooms">
-        {SUBJECTS.map((id) => {
+      <ul className="qs-doorsigns">
+        {SUBJECTS.map((id, i) => {
           const m = mission(id);
           const p = save.missions[id];
           const room = ROOMS[id];
+          const going = active?.mission === id;
+          const status = going ? 'go' : p?.runs ? (p.title === 'purposeful' ? 'done' : 'dev') : 'new';
+          const statusText = going ? fmt(tx(S.continueOf), { n: Math.min(4, doneN + 1) }) : status === 'done' ? tx(S.purposeful) : status === 'dev' ? tx(S.developing) : tx(S.statusNew);
           return (
-            <li key={id} className={'qs-room' + (m ? '' : ' is-locked')} data-room={id} style={{ ['--accent' as string]: room.accent }}>
-              <div className="qs-room__art" aria-hidden="true">
-                <svg viewBox="-40 -170 80 175"><Puppet id={'c-' + id} look={withOutfit(room.teacher, id === 'math' ? save.equipped.outfit : undefined)} scale={1} /></svg>
-              </div>
-              <div className="qs-room__body">
-                <span className="qs-room__subj">{tx(S.subject[id])}{m && <> · {fmt(tx(S.gradeN), { n: m.grade })}</>}</span>
-                <b className="qs-room__title">{m ? tx(m.title) : tx(S.beingWritten)}</b>
-                {m && <span className="qs-room__meta">{tx(m.teacher.name)} · {tx(m.topic)}</span>}
-                {m && (
-                  <span className="qs-room__prog">
-                    <span className="qs-bar"><i style={{ width: (p?.best ?? 0) + '%' }} /></span>
-                    <small className="t-num">{p?.runs ? fmt(tx(S.bestXp), { n: p.best }) : tx(S.notYet)}</small>
-                    {p?.achievement && <span className="qs-ach-mini" title={tx(m.achievement)} data-ach="1">★ {tx(m.achievement)}</span>}
+            <li key={id} className={'qs-doorsign-li' + (i % 2 ? ' is-odd' : '')}>
+              <button type="button" className={'qs-doorsign glass-l is-' + status + (pick === id ? ' is-picked' : '')} data-room={id} aria-pressed={pick === id} disabled={!m}
+                style={{ ['--accent' as string]: room.accent }} onClick={() => { haptic.tap(); setPick(id); }}>
+                <span className="qs-doorsign__head">
+                  <span className="qs-medallion" aria-hidden="true"><QIcon name={room.icon} size={17} /></span>
+                  <span className="qs-doorsign__id">
+                    <b>{tx(S.subject[id])}</b>
+                    <small>{m ? tx(m.teacher.name) : tx(S.beingWritten)}{m && <> · {fmtNum(lang, fmt(tx(S.gradeShort), { n: m.grade }))}</>}</small>
                   </span>
-                )}
-              </div>
-              {m && <button type="button" className="qs-btn qs-btn--primary qs-play" data-play={id} onClick={() => { haptic.decide(); onPlay(id); }}>{p?.runs ? tx(S.playAgain) : tx(S.play)}</button>}
+                </span>
+                <span className={'qs-doorsign__st is-' + status}>{status === 'done' && <QIcon name="good" size={15} />}{fmtNum(lang, statusText)}</span>
+                {p?.achievement && m && <span className="qs-doorsign__ach" data-ach="1" title={tx(m.achievement)}><QIcon name="insight" size={13} /> {tx(m.achievement)}</span>}
+              </button>
             </li>
           );
         })}
       </ul>
+      <section className="qs-sheet qs-campus__sheet">
+        <div className="qs-grab" aria-hidden="true" />
+        <p className="qs-eyebrow">{fmtNum(lang, tx(S.missionLine))} · {tx(S.launch)}</p>
+        <h1 className="qs-h1">{tx(S.campusTitle)}</h1>
+        <p className="qs-campus__sub">{fmtNum(lang, tx(S.campusSub))}</p>
+        {active && activeM && (
+          <button type="button" className="qs-card qs-continue-run" onClick={() => { haptic.decide(); onContinue(); }} data-mission={activeM.id}>
+            <span className="qs-medallion qs-medallion--lg" style={{ ['--accent' as string]: ROOMS[activeM.id].accent }} aria-hidden="true"><QIcon name={ROOMS[activeM.id].icon} size={20} /></span>
+            <span className="qs-continue-run__tx">
+              <b>{tx(S.continueRun)} · {tx(S.subject[activeM.id])}</b>
+              <span className="qs-pips qs-pips--ink">
+                {activeM.challenges.map((c, i) => { const r = active.results[i]; return <span key={c.id} className={'qs-pip' + (r ? (r.correct ? ' is-done' : ' is-ring') : i === doneN ? ' is-now' : '')} />; })}
+                <small>{fmtNum(lang, fmt(tx(S.minuteOf), { m: activeMinute }))}</small>
+              </span>
+            </span>
+          </button>
+        )}
+        {pm && (
+          <button type="button" className="qs-btn qs-btn--block qs-enter" data-play={pick} onClick={() => { haptic.decide(); onPlay(pick); }}>
+            <span>{fmt(tx(S.enterRoom), { t: tx(pm.teacher.name) })}</span><span className="qs-chev"><QIcon name="next" size={17} /></span>
+          </button>
+        )}
+        <nav className="qs-doors">
+          <button type="button" className="qs-door qs-door--pass" onClick={() => go('pass')}><QIcon name="pass" size={20} /><b className="t-num">{fmtNum(lang, save.pass.stage)}/{fmtNum(lang, 12)}</b><span>{tx(S.termPass)}</span></button>
+          <button type="button" className="qs-door qs-door--notes" onClick={() => go('shop')}><QIcon name="note" size={20} /><b className="t-num">{fmtNum(lang, save.notes)}</b><span>{tx(S.notes)}</span></button>
+          <button type="button" className="qs-door qs-door--book" onClick={() => go('notebook')}><QIcon name="notebook" size={20} /><b className="t-num">{fmtNum(lang, save.notebook.length)}</b><span>{tx(S.notebook)}</span></button>
+        </nav>
+      </section>
     </main>
   );
 }

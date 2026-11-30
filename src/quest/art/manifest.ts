@@ -1,40 +1,72 @@
 /**
- * Art manifest (data-driven; Layla's quest-art plugs in here). Each classroom
- * has a cast (teacher + five students) and optional painted layers under
- * public/quest/art/<subject>/. Missing paintings fall back to the SVG stand-in
- * (silhouette puppets on a painted-gradient classroom), never a broken image.
+ * Art manifest (data-driven; docs/quest/art/ART_BRIEF.md §8). Every painted asset is
+ * looked up here by subject and beat. Until a subject's production set lands under
+ * public/quest/art/ (plates/<subject>/P0-hero.jpg … P6-groups.jpg, frames/<subject>/
+ * F03e.jpg … F12.jpg, parts/<ID>/map.json), its beats use Layla's stand-in crops of
+ * the retired game's populated scenes (public/art/scenes/L*.jpg, no Toki), exactly as
+ * in her mocks. Flip `PRODUCTION[subject]` to true when the set is accepted.
  */
 import type { MissionId } from '../data/types';
 
+const BASE = import.meta.env.BASE_URL;
+
+/** A beat of the mission, each with its storyboard plate or frame. */
+export type Beat = 'intro' | 'c1' | 'c2' | 'c3' | 'c4' | 'effective' | 'less' | 'recovery' | 'branch' | 'complete';
+export interface Plate { src: string; x: number; y: number; standIn: boolean }
+
+/** Storyboard mapping (ART_BRIEF §3): beat → plate / frame id. */
+const PROD: Record<Beat, string> = {
+  intro: 'plates/{s}/P1-wide.jpg', c1: 'plates/{s}/P0-hero.jpg', c2: 'plates/{s}/P4-ots.jpg', c3: 'frames/{s}/F07.jpg', c4: 'plates/{s}/P6-groups.jpg',
+  effective: 'frames/{s}/F03e.jpg', less: 'frames/{s}/F03l.jpg', recovery: 'plates/{s}/P2-board.jpg', branch: 'frames/{s}/F06.jpg', complete: 'frames/{s}/F12.jpg',
+};
+const PRODUCTION: Record<MissionId, boolean> = { math: false, science: false, english: false, arabic: false, social: false, islamic: false };
+
+/** Stand-in crops: [scene, object-position x %, y %]. Maths follows Layla's mocks beat for beat. */
+type Crop = [string, number, number];
+const STAND_IN: Record<MissionId, Record<Beat, Crop>> = {
+  math: { intro: ['L1', 70, 50], c1: ['L5', 62, 50], c2: ['L23', 28, 50], c3: ['L1', 30, 50], c4: ['L3', 50, 50], effective: ['L1', 42, 50], less: ['L1', 24, 60], recovery: ['L5', 40, 45], branch: ['L24', 50, 50], complete: ['L5', 64, 50] },
+  science: { intro: ['L21', 60, 50], c1: ['L23', 55, 45], c2: ['L21', 30, 55], c3: ['L2', 40, 55], c4: ['L24', 50, 55], effective: ['L21', 45, 50], less: ['L2', 30, 60], recovery: ['L23', 50, 45], branch: ['L4', 50, 50], complete: ['L23', 60, 50] },
+  english: { intro: ['L4', 55, 50], c1: ['L5', 50, 45], c2: ['L22', 40, 55], c3: ['L1', 55, 55], c4: ['L2', 50, 55], effective: ['L4', 40, 50], less: ['L22', 60, 60], recovery: ['L5', 30, 45], branch: ['L3', 50, 50], complete: ['L4', 65, 50] },
+  arabic: { intro: ['L1', 60, 50], c1: ['L5', 55, 50], c2: ['L23', 40, 50], c3: ['L1', 30, 50], c4: ['L3', 45, 50], effective: ['L1', 42, 50], less: ['L1', 24, 60], recovery: ['L5', 40, 45], branch: ['L24', 50, 50], complete: ['L5', 64, 50] },
+  social: { intro: ['L22', 50, 50], c1: ['L23', 65, 45], c2: ['L22', 30, 55], c3: ['L24', 40, 55], c4: ['L2', 55, 55], effective: ['L22', 45, 50], less: ['L24', 30, 60], recovery: ['L23', 55, 45], branch: ['L3', 40, 50], complete: ['L23', 70, 50] },
+  islamic: { intro: ['L24', 55, 50], c1: ['L21', 60, 45], c2: ['L4', 40, 55], c3: ['L22', 45, 55], c4: ['L3', 55, 55], effective: ['L24', 45, 50], less: ['L22', 30, 60], recovery: ['L21', 50, 45], branch: ['L2', 50, 50], complete: ['L21', 65, 50] },
+};
+
+export function plate(subject: MissionId, beat: Beat): Plate {
+  if (PRODUCTION[subject]) return { src: BASE + 'quest/art/' + PROD[beat].replace('{s}', subject), x: 50, y: 50, standIn: false };
+  const [scene, x, y] = STAND_IN[subject][beat];
+  return { src: BASE + 'art/scenes/' + scene + '.jpg', x, y, standIn: true };
+}
+/** Face crops for the match group strips: the stand-in sheet until the student busts (parts/S-*-D) land. */
+export const FACE_SHEET = BASE + 'art/scenes/L1.jpg';
+export const campusPlate =(): Plate => ({ src: BASE + 'art/map/background.jpg', x: 50, y: 30, standIn: true });
+
+/** Rig parts (parts/<ID>/map.json) per cast member once sliced; empty = the SVG stand-in (?rigs=1 only). */
+export const RIG_MAPS: Partial<Record<string, string>> = {};
+
 export interface Look {
-  skin: string;
-  outfit: string;
-  outfitShade: string;
-  trousers?: string;
-  long?: boolean;
-  headwear: 'hijab' | 'ghutra' | 'hair-short' | 'hair-long';
-  headwearColour?: string;
-  hair?: string;
-  lanyard?: boolean;
-  prop?: 'tablet';
+  skin: string; outfit: string; outfitShade: string; trousers?: string; long?: boolean;
+  headwear: 'hijab' | 'ghutra' | 'hair-short' | 'hair-long'; headwearColour?: string; hair?: string; lanyard?: boolean; prop?: 'tablet';
 }
 
 export interface Classroom {
-  /** Painted plates (back wall → board → desks → foreground), each optional. */
-  layers?: { back?: string; mid?: string; front?: string };
-  /** Accent for this room (board glow, card edge). */
+  /** Subject accent (STYLE_GUIDE §2 subject medallions) and its icon. */
   accent: string;
-  wall: string;
-  floor: string;
+  icon: string;
+  /** Cast (CHARACTER_BIBLE): A = the voice, B = quiet right, C = reacher, D = listener. */
+  cast: { A: { en: string; ar: string }; B: { en: string; ar: string }; C: { en: string; ar: string }; D: { en: string; ar: string } };
+  /** C3 mini-whiteboards (verbatim from the doc, per CHARACTER_BIBLE), A then B. */
+  boards?: [string, string];
+  boardRims?: [string, string];
+  /** Face crops (stand-in plate L1, 1200×900 px) for the match group strips. */
+  faces: [number, number][][];
   teacher: Look;
   students: Look[];
-  /** What the board shows in the stand-in (a passage, an equation…). */
-  board: 'equation' | 'motion' | 'passage' | 'map' | 'values' | 'text';
 }
 
 const skin = ['#e9b98f', '#d9a47b', '#c98d63', '#f0c7a0', '#b8784f'];
-const boy = (i: number): Look => ({ skin: skin[i % 5], outfit: '#f7f5f0', outfitShade: '#e6e1d6', trousers: '#4a4a5a', headwear: 'hair-short', hair: '#2b1d16' });
-const girl = (i: number, scarf = '#3c2f5e'): Look => ({ skin: skin[(i + 2) % 5], outfit: '#3e3a5c', outfitShade: '#34304e', long: true, headwear: 'hijab', headwearColour: scarf });
+const boy = (i: number): Look => ({ skin: skin[i % 5], outfit: '#f7f5f0', outfitShade: '#e6e1d6', trousers: '#4a4a5a', headwear: 'ghutra', headwearColour: '#ffffff' });
+const girl = (i: number): Look => ({ skin: skin[(i + 2) % 5], outfit: '#5b5872', outfitShade: '#4a475f', long: true, headwear: 'hijab', headwearColour: '#ffffff' });
 const ms = (outfit: string, scarf: string): Look => ({ skin: '#e2ae86', outfit, outfitShade: shade(outfit), long: true, headwear: 'hijab', headwearColour: scarf, lanyard: true, prop: 'tablet' });
 const mr = (): Look => ({ skin: '#d29c74', outfit: '#fbfaf6', outfitShade: '#ebe7de', long: true, headwear: 'ghutra', headwearColour: '#ffffff', lanyard: true, prop: 'tablet' });
 function shade(hex: string) {
@@ -42,16 +74,18 @@ function shade(hex: string) {
   const f = (v: number) => Math.max(0, Math.round(v * 0.82));
   return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(f).map((v) => v.toString(16).padStart(2, '0')).join('');
 }
-
-const cast = (a: number) => [boy(a), girl(a + 1, '#f2eefa'), boy(a + 2), girl(a + 3), boy(a + 4)];
+const n = (en: string, ar: string) => ({ en, ar });
+const FACES: [number, number][][] = [[[520, 505], [275, 345]], [[575, 470], [420, 350]], [[1095, 480], [1040, 455]]];
+const girls = (a: number) => [girl(a), girl(a + 1), girl(a + 2), girl(a + 3)];
+const boys = (a: number) => [boy(a), boy(a + 1), boy(a + 2), boy(a + 3)];
 
 export const ROOMS: Record<MissionId, Classroom> = {
-  math: { accent: '#4b2e83', wall: '#efe9f6', floor: '#d9cbb4', teacher: ms('#4b2e83', '#2f1d55'), students: cast(0), board: 'equation' },
-  science: { accent: '#008c8a', wall: '#e6f2f1', floor: '#d4c6ae', teacher: mr(), students: cast(1), board: 'motion' },
-  english: { accent: '#3b6fc4', wall: '#e9f1fc', floor: '#d8c9b1', teacher: { skin: '#f0c7a0', outfit: '#3b6fc4', outfitShade: '#2f5aa0', long: true, headwear: 'hair-long', hair: '#6b4a2b', lanyard: true, prop: 'tablet' }, students: cast(2), board: 'passage' },
-  arabic: { accent: '#8b3d6b', wall: '#f6ecf2', floor: '#d6c6ad', teacher: ms('#5b2a4c', '#3a1a31'), students: cast(3), board: 'passage' },
-  social: { accent: '#b0702a', wall: '#f7efe3', floor: '#d3c2a6', teacher: mr(), students: cast(4), board: 'map' },
-  islamic: { accent: '#2f7d4f', wall: '#eaf4ec', floor: '#d5c5aa', teacher: mr(), students: cast(0), board: 'values' },
+  science: { accent: '#008c8a', icon: 'beaker', cast: { A: n('Saeed', 'سعيد'), B: n('Rashid', 'راشد'), C: n('Hamdan', 'حمدان'), D: n('Yousef', 'يوسف') }, faces: FACES, teacher: mr(), students: boys(0) },
+  english: { accent: '#3e6fb8', icon: 'books', cast: { A: n('Latifa', 'لطيفة'), B: n('Reem', 'ريم'), C: n('Maitha', 'ميثاء'), D: n('Shamma', 'شمّة') }, faces: FACES, teacher: { skin: '#f0c7a0', outfit: '#3e6fb8', outfitShade: '#335c99', long: true, headwear: 'hair-long', hair: '#6b4a2b', lanyard: true, prop: 'tablet' }, students: girls(1) },
+  math: { accent: '#4b2e83', icon: 'scale', cast: { A: n('Alya', 'علياء'), B: n('Dana', 'دانة'), C: n('Shaikha', 'شيخة'), D: n('Meera', 'ميرة') }, boards: ['x + 5 = 12\nx = 17', 'x + 5 = 12\nx = 7'], boardRims: ['#e8873a', '#3e6fb8'], faces: FACES, teacher: ms('#4b2e83', '#2f1d55'), students: girls(0) },
+  arabic: { accent: '#7a3e8e', icon: 'page', cast: { A: n('Moza', 'موزة'), B: n('Amna', 'آمنة'), C: n('Hind', 'هند'), D: n('Salama', 'سلامة') }, boards: ['الأشجار تنقّي الهواء', '…؟'], boardRims: ['#e8873a', '#3e6fb8'], faces: FACES, teacher: ms('#5b2a4c', '#3a1a31'), students: girls(3) },
+  social: { accent: '#b5832c', icon: 'map', cast: { A: n('Sultan', 'سلطان'), B: n('Obaid', 'عبيد'), C: n('Faisal', 'فيصل'), D: n('Humaid', 'حميد') }, faces: FACES, teacher: mr(), students: boys(2) },
+  islamic: { accent: '#2e7d5b', icon: 'star8', cast: { A: n('Majid', 'ماجد'), B: n('Ali', 'علي'), C: n('Hamad', 'حمد'), D: n('Abdulla', 'عبدالله') }, faces: FACES, teacher: mr(), students: boys(4) },
 };
 
 export const OUTFITS: Record<string, string> = { 'outfit-classic': '', 'outfit-teal': '#008c8a', 'outfit-lilac': '#8b6cc4', 'outfit-sand': '#b08a5a' };

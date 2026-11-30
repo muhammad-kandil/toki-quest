@@ -1,62 +1,84 @@
-/** Mission results: title stamp, XP count-up, simulated readiness, achievement, per-challenge summary, Replay, Next teaser. */
+/**
+ * Mission complete (STYLE_GUIDE §8, mock 08): the foil card rises over the F12 plate with a
+ * medal, the title (Purposeful Launch ≥ 75 XP, else Developing Practice), the XP total counting
+ * 0 → N, the four decisions (teal filled = effective +25, ring = recovered), simulated readiness
+ * 40 → N, the subject achievement, then Replay (ghost) and Next classroom, plus the Mission 02 teaser.
+ */
+import { useEffect } from 'react';
 import { useLocale } from '../../i18n/LocaleContext';
-import type { Mission } from '../data/types';
-import { achievementEarned, titleOf, type RunState } from '../engine/run';
-import type { RunGains } from '../engine/save';
+import type { Mission, MissionId } from '../data/types';
+import { achievementEarned, titleOf, READINESS_START, type RunState } from '../engine/run';
+import { SUBJECTS, type RunGains } from '../engine/save';
+import { isAvailable } from '../content';
 import { CountUp, Meter, Stamp } from '../anim/Reward';
-import { S, fmt } from '../strings';
+import { QIcon } from '../ui/icons';
+import { S, fmt, fmtNum, pct } from '../strings';
 import { haptic } from '../../teacher/haptics';
 
-export function Results({ mission: m, run, gains, onReplay, onExit }: { mission: Mission; run: RunState; gains?: RunGains; onReplay: () => void; onExit: () => void }) {
-  const { tx } = useLocale();
+interface Props { mission: Mission; run: RunState; gains?: RunGains; top: number; onReplay: () => void; onExit: () => void; onNextRoom?: (id: MissionId) => void }
+
+export function Results({ mission: m, run, gains, top, onReplay, onExit, onNextRoom }: Props) {
+  const { tx, lang } = useLocale();
   const title = titleOf(run.xp);
   const ach = achievementEarned(run.xp);
   const branch = run.branch ? m.branches.find((b) => b.id === run.branch!.id) : undefined;
+  const k = SUBJECTS.indexOf(m.id);
+  const nextRoom = [...SUBJECTS.slice(k + 1), ...SUBJECTS.slice(0, k)].find((id) => isAvailable(id));
+  useEffect(() => { haptic.success(); }, []);
   return (
-    <div className="qs-panel qs-results" data-title={title} data-xp={run.xp}>
-      <p className="qs-eyebrow">{tx(S.missionComplete)} · {tx(S.missionLine)}</p>
-      <Stamp className={'qs-title-stamp is-' + title}>{tx(title === 'purposeful' ? S.purposeful : S.developing)}</Stamp>
-      <div className="qs-res-stats">
-        <div className="qs-stat"><b><CountUp value={run.xp} /></b><span>{tx(S.xp)} / 100</span></div>
-        <div className="qs-stat qs-stat--meter">
-          <span>{tx(S.readiness)}</span>
-          <Meter value={run.readiness} label={tx(S.readiness)} />
-          <b className="t-num"><bdi>{run.readiness}%</bdi></b>
+    <div className="qs-complete qs-results" data-title={title} data-xp={run.xp} style={{ marginTop: top }}>
+      <div className="qs-foil">
+        <div className="qs-card qs-complete__card">
+          <Stamp className="qs-medal" rot={0} delay={0.5}><span className="qs-medal__in"><QIcon name="launch" size={28} /></span></Stamp>
+          <p className="qs-eyebrow">{fmtNum(lang, tx(S.missionDone))} · {tx(S.subject[m.id])}</p>
+          <h1 className={'qs-display qs-display--ink is-' + title}>{tx(title === 'purposeful' ? S.purposeful : S.developing)}</h1>
+          <p className="qs-total">
+            <QIcon name="gstar" size={22} />
+            <CountUp value={run.xp} from={0} className="qs-total__n" delay={0.4} />
+            <span className="qs-total__of">{fmtNum(lang, fmt(tx(S.xpOf), { n: 100 }))}</span>
+          </p>
+          <ol className="qs-summary">
+            {m.challenges.map((c, i) => {
+              const r = run.results[i];
+              return (
+                <li key={c.id} className={r?.correct ? 'is-good' : 'is-less'} data-ch={c.id}>
+                  <span className="qs-summary__mark" aria-hidden="true">{r?.correct && <QIcon name="check" size={15} />}</span>
+                  <span className="qs-summary__tx">{tx(c.title)}</span>
+                  <span className="qs-summary__xp t-num">{r?.correct ? fmtNum(lang, '+25') : r?.recovered ? <em>{tx(S.recoveredTag)}</em> : fmtNum(lang, 0)}</span>
+                </li>
+              );
+            })}
+          </ol>
+          <div className="qs-meter">
+            <span className="qs-meter__lb">{tx(S.readinessShort)}<small>{tx(S.simulated)}</small></span>
+            <Meter value={run.readiness} from={READINESS_START} start={READINESS_START} label={tx(S.readiness)} delay={1.2} />
+            <span className="qs-meter__v t-num"><bdi>{fmtNum(lang, READINESS_START)}{lang === 'ar' ? ' ← ' : ' → '}{pct(lang, run.readiness)}</bdi></span>
+          </div>
+          <div className={'qs-ach' + (ach ? ' is-earned' : '')} data-achievement={ach ? '1' : '0'}>
+            <span className="qs-ach__medal" aria-hidden="true"><span><QIcon name={ach ? 'insight' : 'lock'} size={20} /></span></span>
+            <span className="qs-ach__tx">
+              <span className="qs-eyebrow">{tx(ach ? S.achievementUnlocked : S.achievement)}</span>
+              <b>{tx(m.achievement)}</b>
+              {!ach && <em>{fmtNum(lang, tx(S.achievementLocked))}</em>}
+            </span>
+          </div>
+          <p className="qs-note">{tx(S.readinessNote)}</p>
+          {branch && <p className="qs-note"><b>{tx(S.event)}:</b> {tx(branch.text)}</p>}
+          {gains && (gains.notes > 0 || gains.passSteps > 0) && (
+            <p className="qs-gains">
+              {gains.notes > 0 && <span>{fmtNum(lang, fmt(tx(S.notesEarned), { n: gains.notes }))}</span>}
+              {gains.passSteps > 0 && <span>{fmtNum(lang, fmt(tx(S.passSteps), { n: gains.passSteps }))}</span>}
+            </p>
+          )}
         </div>
       </div>
-      <p className="qs-note">{tx(S.readinessNote)}</p>
-      <div className={'qs-ach' + (ach ? ' is-earned' : '')} data-achievement={ach ? '1' : '0'}>
-        {ach ? <Stamp className="qs-badge"><span aria-hidden="true">★</span></Stamp> : <span className="qs-badge is-locked" aria-hidden="true">☆</span>}
-        <span><small>{tx(S.achievement)}</small><b>{tx(m.achievement)}</b>{!ach && <em>{tx(S.achievementLocked)}</em>}</span>
+      <div className="qs-row2">
+        <button type="button" className="qs-btn qs-btn--ghost qs-replay" onClick={() => { haptic.tap(); onReplay(); }}><QIcon name="replay" size={17} /><span>{tx(S.replay)}</span></button>
+        <button type="button" className="qs-btn qs-nextroom" data-next={nextRoom ?? ''} onClick={() => { haptic.tap(); if (nextRoom && onNextRoom) onNextRoom(nextRoom); else onExit(); }}>
+          <span>{tx(S.nextClassroom)}</span><span className="qs-chev"><QIcon name="next" size={17} /></span>
+        </button>
       </div>
-      <h3 className="qs-h3">{tx(S.summary)}</h3>
-      <ol className="qs-summary">
-        {m.challenges.map((c, i) => {
-          const r = run.results[i];
-          return (
-            <li key={c.id} className={r?.correct ? 'is-good' : 'is-less'} data-ch={c.id}>
-              <span className="qs-summary__n">{i + 1}</span>
-              <span className="qs-summary__txt">
-                <b>{tx(c.title)}</b>
-                <small>{tx(r?.correct ? c.effective : c.lessEffective)}</small>
-              </span>
-              <span className="qs-summary__xp t-num">{r?.correct ? '+25' : '0'}{r && !r.correct && r.recovered && <em>{tx(S.recoveredTag)}</em>}</span>
-            </li>
-          );
-        })}
-      </ol>
-      {branch && <p className="qs-branchnote"><b>{tx(S.event)}:</b> {tx(branch.text)}</p>}
-      {gains && (gains.notes > 0 || gains.passSteps > 0) && (
-        <p className="qs-gains">
-          {gains.notes > 0 && <span>{fmt(tx(S.notesEarned), { n: gains.notes })}</span>}
-          {gains.passSteps > 0 && <span>{fmt(tx(S.passSteps), { n: gains.passSteps })}</span>}
-        </p>
-      )}
-      <div className="qs-row qs-row--end">
-        <button type="button" className="qs-btn qs-btn--ghost qs-replay" onClick={() => { haptic.tap(); onReplay(); }}>{tx(S.replay)}</button>
-        <button type="button" className="qs-btn qs-btn--primary qs-tocampus" onClick={() => { haptic.tap(); onExit(); }}>{tx(S.backToCampus)}</button>
-      </div>
-      <div className="qs-teaser" aria-disabled="true"><span>{tx(S.nextTeaser)}</span><em>{tx(S.comingSoon)}</em></div>
+      <p className="qs-teaser" aria-disabled="true"><span>{fmtNum(lang, tx(S.nextTeaser))}</span><em>{tx(S.comingSoon)}</em></p>
     </div>
   );
 }
