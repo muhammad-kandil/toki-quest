@@ -1,0 +1,218 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>Alef Classroom Quest · mocks</title>
+<link rel="stylesheet" href="quest.css">
+<script src="../../../design/premium/mocks/icons.js"></script>
+</head>
+<body>
+<!-- Data-driven mocks: quest.html?s=<screen>&lang=<en|ar>. Screens: campus intro c1 c2 c3 c4 consequence complete.
+     EN = Mathematics (Ms. Sara), AR = Arabic (Ms. Mariam). Challenge text is verbatim from docs/quest/source/.
+     Team-written lines (not in the docs) are marked with data-draft. Painted art = stand-in crops of the retired game's
+     scenes (no Toki), labelled STAND-IN ART; production plates come from ART_BRIEF.md. -->
+<script>
+(function () {
+var Q = new URLSearchParams(location.search), S = Q.get('s') || 'campus', AR = Q.get('lang') === 'ar';
+document.documentElement.lang = AR ? 'ar' : 'en'; document.documentElement.dir = AR ? 'rtl' : 'ltr';
+var ART = '../../../../public/art/';
+var FA = AR ? "'IBM Plex Sans Arabic'" : 'var(--q-sans)';
+var ind = function (s) { return AR ? String(s).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }) : String(s); };
+var ic = function (n, c) { return '<svg class="i ' + (c || '') + '"><use href="#i-' + n + '"/></svg>'; };
+// extra glyphs for the quest (same grid and stroke as Ink & Lamplight)
+document.body.insertAdjacentHTML('afterbegin', '<svg style="position:absolute;width:0;height:0"><symbol id="i-star8" viewBox="0 0 24 24"><path d="M12 3l2.6 3.3 4.1-.6-.6 4.1L21 12l-3.3 2.6.6 4.1-4.1-.6L12 21l-2.6-3.3-4.1.6.6-4.1L3 12l3.3-2.6-.6-4.1 4.1.6z"/><circle cx="12" cy="12" r="2.3" style="fill:var(--i-accent);stroke:none"/></symbol><symbol id="i-gstar" viewBox="0 0 24 24"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" style="fill:#e9b949;stroke:#fff3cf;stroke-width:1"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-mcq" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="4.5" rx="1.5"/><rect x="4" y="10" width="16" height="4.5" rx="1.5"/><rect x="4" y="16" width="16" height="4" rx="1.5"/><circle cx="7" cy="12.2" r="1.1" style="fill:var(--i-accent);stroke:none"/></symbol><symbol id="i-order" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5l1-1v4M3.6 11h2.2l-2 2.6h2.1M3.6 17h2.2l-1 1.2a1 1 0 1 1-1.2 1.6"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="3"/><path d="M14.5 11l2 2 2-2" style="stroke:var(--i-accent)"/><path d="M6.5 12h5"/></symbol><symbol id="i-match" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6c6 0 4 12 10 12M7 18c6 0 4-12 10-12" style="stroke:var(--i-accent)"/></symbol></svg>');
+
+// ---------------------------------------------------------------- content (verbatim from docs unless data-draft)
+var T = AR ? {
+  app: 'Alef Classroom Quest', mission: 'المهمّة ٠١ · الدقائق العشر الأولى', launch: 'الافتتاح',
+  subj: 'اللغة العربية', grade: 'الصف السابع', teacher: 'المعلمة مريم', title: 'ما وراء الكلمات', topic: 'تحديد الفكرة الرئيسة والتفاصيل الداعمة',
+  intro: 'تعلم المعلمة أن بعض الطلبة يواجهون صعوبة في التمييز بين الفكرة الرئيسة والتفاصيل الداعمة، بينما يمتلك آخرون مهارات قرائية متقدمة. أمامها عشر دقائق للكشف عن مستويات استعداد الطلبة وتهيئتهم للتعلّم.',
+  passage: 'تسهم الأشجار في تحسين جودة الحياة في المدن؛ فهي تنقّي الهواء، وتخفّف من ارتفاع درجات الحرارة، وتوفّر مساحات طبيعية تساعد الإنسان على الاسترخاء.',
+  start: 'بدء المهمّة', four: '٤ تحديات · ١٠٠ نقطة خبرة', kinds: ['اختيار من متعدد', 'ترتيب', 'قوائم منسدلة', 'مطابقة'],
+  ch: 'التحدي', min: 'الدقيقة', sim: 'محاكاة', of4: 'من ٤',
+  c1: { slot: '٠–٢', title: 'لحظة البداية', draftTitle: 1, prompt: 'كيف ينبغي للمعلمة مريم أن تبدأ الحصة؟', kind: 'اختيار من متعدد',
+    opts: ['مطالبة الطلبة بحفظ الفكرة الرئيسة للنص.', 'عرض هدف التعلّم ومعايير النجاح باستخدام وضع العرض، مع توضيح المهارة القرائية المستهدفة.', 'مطالبة الطلبة بقراءة النص كاملًا والإجابة عن الأسئلة بصورة مستقلة.', 'شرح معاني جميع المفردات الواردة في النص.'],
+    letters: ['أ', 'ب', 'ج', 'د'], sel: 1, confirm: 'تأكيد الاختيار', caption: 'يفتح الطلبة أجهزتهم. ما خطوتك الأولى؟', draftCaption: 1 },
+  c2: { slot: '٢–٥', title: 'بناء تسلسل التعلّم', prompt: 'رتّب الخطوات في التسلسل الأنسب.', kind: 'ترتيب',
+    cards: ['مناقشة العلاقة بين التفاصيل والفكرة الرئيسة.', 'عرض النص القصير.', 'منح الطلبة وقتًا للقراءة وتحديد التفاصيل المهمة.', 'مطالبة الطلبة بصياغة الفكرة الرئيسة.'],
+    confirm: 'تثبيت الترتيب', hint: 'اسحب البطاقة أو استخدم الأسهم' },
+  c3: { slot: '٥–٧', title: 'الكشف عن الفهم الخاطئ', kind: 'قوائم منسدلة', stim: 'يقول أحد الطلبة إن الفكرة الرئيسة للنص هي: «الأشجار تنقّي الهواء».',
+    pre: 'ينبغي للمعلمة استخدام ', a: 'الأسئلة الموجّهة', mid: ' لمساعدة الطالب على ', b: 'اختر…', post: '.',
+    sheetTitle: 'القائمة الثانية', opts: ['حفظ الجملة الأولى', 'التمييز بين الفكرة الرئيسة والتفاصيل الداعمة', 'تحديد أطول جملة في النص'],
+    boards: [['الأشجار تنقّي الهواء', 'موزة'], ['…؟', 'آمنة']] },
+  c4: { slot: '٧–١٠', title: 'كل طالب مهم', kind: 'مطابقة', prompt: 'طابق كل مجموعة من الطلبة مع الاستجابة الأنسب.',
+    groups: ['طلبة يواجهون صعوبة في تحديد المعلومات الصريحة', 'طلبة يمتلكون المهارات القرائية اللازمة', 'طلبة يظهرون تمكّنًا من المهارة'],
+    resp: ['متابعة النشاط المخطط له على منصة ألف', 'أنشطة إثرائية عبر مسارات ألف باستخدام نصوص أكثر تعقيدًا', 'أنشطة مستهدفة عبر مسارات ألف للقراءة باللغة العربية'],
+    chips: ['منصة ألف', 'مسارات ألف', 'مسارات ألف'], confirm: 'اربط المجموعات الثلاث' },
+  res: { eb: 'قرار فعّال', line: 'يعرف الطلبة ما سيتعلّمونه ومتى يكونون قد نجحوا.', ready: 'الاستعداد', next: 'التالي: الدقيقة ٢–٥', bubble: 'إذن سنبحث عن الفكرة التي تجمع كل التفاصيل؟', who: 'هند' },
+  done: { eb: 'اكتملت المهمّة ٠١ · اللغة العربية', title: 'إطلاق هادف', xp: 'نقطة خبرة', ach: 'ميسّر الفهم القرائي', achEb: 'إنجاز جديد',
+    rows: [['لحظة البداية', 1], ['بناء تسلسل التعلّم', 1], ['الكشف عن الفهم الخاطئ', 0], ['كل طالب مهم', 1]], eff: 'فعّال', less: 'تمت المعالجة',
+    note: 'الاستعداد مؤشّر محاكاة في اللعبة، وليس قياسًا لتعلّم طلبة حقيقيين.', replay: 'إعادة المهمّة', next: 'الصف التالي' },
+  campus: { title: 'ستة صفوف. عشر دقائق لكل صف.', sub: 'اختر صفًّا. لكل مهمّة أربعة تحديات وحتى ١٠٠ نقطة خبرة.', cont: 'متابعة', enter: 'ادخل صف المعلمة مريم', pass: 'البطاقة' },
+  subjects: [['العلوم', 'الصف الثامن', 'الأستاذ عمر', 'done', 'إطلاق هادف'], ['اللغة الإنجليزية', 'الصف السابع', 'المعلمة إيما', 'new', 'جديد'], ['الرياضيات', 'الصف السابع', 'المعلمة سارة', 'dev', 'ممارسة قيد التطوير'], ['اللغة العربية', 'الصف السابع', 'المعلمة مريم', 'go', 'متابعة · ١ من ٤'], ['الدراسات الاجتماعية', 'الصف السابع', 'الأستاذ خالد', 'new', 'جديد'], ['التربية الإسلامية', 'الصف السابع', 'المعلم أحمد', 'new', 'جديد']]
+} : {
+  app: 'Alef Classroom Quest', mission: 'Mission 01 · The First 10 Minutes', launch: 'Launch',
+  subj: 'Mathematics', grade: 'Grade 7', teacher: 'Ms. Sara', title: 'The Equation Challenge', topic: 'Solving One-Step Linear Equations',
+  intro: 'Ms. Sara knows some students struggle with inverse operations, others demonstrate expected prerequisite understanding, and others are ready for greater challenge. She has ten minutes to prepare them for meaningful learning.',
+  start: 'Start mission', four: '4 challenges · 100 XP', kinds: ['Multiple choice', 'Order', 'Drop-downs', 'Matching'],
+  ch: 'Challenge', min: 'Minute', sim: 'Simulated', of4: 'of 4',
+  c1: { slot: '0–2', title: 'The Bell Has Rung', prompt: 'How should Ms. Sara begin?', kind: 'Multiple choice',
+    opts: ['Begin explaining the steps for solving equations.', 'Communicate the learning intention and success criteria using Present Mode.', 'Ask students to log in and complete the assigned activity.', 'Ask students to open Pathways and practice independently.'],
+    letters: ['A', 'B', 'C', 'D'], sel: 1, confirm: 'Confirm move', caption: 'Students open their devices. What is your first move?' },
+  c2: { slot: '2–5', title: 'Build the Learning Sequence', prompt: "Ms. Sara wants to check students' understanding of inverse operations before introducing the new concept. Arrange the following cards in the most appropriate sequence.", kind: 'Order',
+    cards: ["Discuss students' reasoning and responses.", 'Present a prerequisite problem using Present Mode.', 'Identify gaps in prerequisite knowledge.', 'Give students time to think and respond.'],
+    confirm: 'Lock the sequence', hint: 'Drag a card, or use the arrows' },
+  c3: { slot: '5–7', title: 'Uncover the Misconception', kind: 'Drop-downs', stim: 'Several students provide incorrect answers; others answer correctly but cannot explain their reasoning.',
+    pre: 'Ms. Sara should use ', a: 'Targeted questioning', mid: ' to encourage students to ', b: 'choose…', post: '.',
+    sheetTitle: 'Second blank', opts: ['Memorize the correct answer', 'Complete more questions', 'Explain their mathematical reasoning'],
+    boards: [['x + 5 = 12<br>x = 17', 'Alya'], ['x + 5 = 12<br>x = 7', 'Dana']] },
+  c4: { slot: '7–10', title: 'Every Student Matters', kind: 'Matching', prompt: 'Ms. Sara identifies three groups of students. Match each group with the most appropriate instructional response.',
+    groups: ['Struggling with inverse operations', 'Expected prerequisite understanding', 'Ready for greater challenge'],
+    resp: ['Planned NCLE activity', 'Challenging enrichment activities through Alef Pathways', 'Targeted prerequisite practice through Alef Pathways'],
+    chips: ['NCLE', 'Pathways', 'Pathways'], confirm: 'Link all three groups' },
+  res: { eb: 'Effective decision', line: 'Students understand the learning purpose and success criteria.', ready: 'Readiness', next: 'Next: minute 2–5', bubble: "So today we're solving for x, and we'll know how?", who: 'Shaikha' },
+  done: { eb: 'Mission 01 complete · Mathematics', title: 'Purposeful Launch', xp: 'XP', ach: 'Mathematical Thinking Facilitator', achEb: 'Achievement unlocked',
+    rows: [['The Bell Has Rung', 1], ['Build the Learning Sequence', 1], ['Uncover the Misconception', 0], ['Every Student Matters', 1]], eff: 'Effective', less: 'Recovered',
+    note: 'Readiness is a simulated game mechanic, not a measure of real students.', replay: 'Replay', next: 'Next classroom' },
+  campus: { title: 'Six classrooms. Ten minutes each.', sub: 'Choose a classroom. Every mission has four challenges and up to 100 XP.', cont: 'Continue', enter: "Enter Ms. Sara's classroom", pass: 'Pass' },
+  subjects: [['Science', 'Grade 8', 'Mr. Omar', 'done', 'Purposeful Launch'], ['English', 'Grade 7', 'Ms. Emma', 'new', 'New'], ['Mathematics', 'Grade 7', 'Ms. Sara', 'go', 'Continue · 1 of 4'], ['Arabic', 'Grade 7', 'Ms. Mariam', 'new', 'New'], ['Social Studies', 'Grade 7', 'Mr. Khalid', 'dev', 'Developing Practice'], ['Islamic Education', 'Grade 7', 'Mr. Ahmed', 'new', 'New']]
+};
+var SUBJ_IC = ['beaker', 'books', 'scale', 'page', 'map', 'star8'], SUBJ_COL = ['#008c8a', '#3e6fb8', '#4b2e83', '#7a3e8e', '#b5832c', '#2e7d5b'];
+
+// ---------------------------------------------------------------- pieces
+function plate(img, h, posX, extra) { return '<div class="plate" style="height:' + h + 'px"><div class="img" style="background-image:url(' + ART + img + ');background-position:' + posX + '% 50%"></div><div class="tint"></div>' + (extra || '') + '</div><span class="standin" style="top:124px;' + (AR ? 'left' : 'right') + ':14px">Stand-in art</span>'; }
+function sb(dark) { return '<div class="sb' + (dark ? '' : ' ink') + '"><span>9:41</span><i></i></div>'; }
+function hud(o) {
+  var pips = '', i;
+  for (i = 0; i < 4; i++) pips += '<span class="pip ' + (o.pips[i] || '') + '"></span>';
+  var pos = function (m) { return (m * 10) + '%'; }, side = AR ? 'right' : 'left';
+  var ticks = [2, 5, 7, 10].map(function (m) { return '<span class="tick" style="' + side + ':' + pos(m) + '"></span>'; }).join('');
+  return '<div class="hud glass' + (o.dim ? ' dim' : '') + '"><div class="back">' + ic('back', 'flip') + '</div><div class="mid"><div class="pips">' + pips + '<span class="lab">' + T.ch + ' ' + ind(o.n) + '/' + ind(4) + '</span></div>' +
+    '<div class="arc"><span class="track"></span><span class="fill" style="' + side + ':0;width:' + pos(o.t) + '"></span>' + ticks + '<span class="clk" style="' + side + ':' + pos(o.t) + '">' + ic('clock') + '</span></div></div>' +
+    '<div class="xp"><svg class="star"><use href="#i-gstar"/></svg>' + ind(o.xp) + '</div>' +
+    '<div class="ready"><div class="row"><span style="font-size:11px;opacity:.85">' + (AR ? '' : '') + '</span><span>' + ind(o.r) + (AR ? '٪' : '%') + '</span></div><div class="bar"><b style="width:' + o.r + '%"></b></div><span class="sim">' + T.sim + '</span></div></div>';
+}
+function eyebrow(c, n) { return '<div class="eyebrow">' + T.ch + ' ' + ind(n) + ' · ' + c.slot + ' ' + (AR ? 'دقيقة' : 'min') + ' · ' + c.kind + '</div>'; }
+function face(cx, cy) { var span = 110, size = 28, k = size / span; return 'background-image:url(' + ART + 'scenes/L1.jpg);background-size:' + Math.round(1200 * k) + 'px auto;background-position:' + (-(cx - span / 2) * k).toFixed(1) + 'px ' + (-(cy - span / 2) * k).toFixed(1) + 'px'; }
+
+var H = '';
+// ---------------------------------------------------------------- screens
+if (S === 'campus') {
+  document.body.className = 'dark';
+  H += '<div class="plate" style="height:844px"><div class="img" style="background-image:url(' + ART + 'map/background.jpg);background-position:50% 30%"></div><div class="tint"></div><div class="scrim" style="height:150px"></div></div><span class="standin" style="top:120px;' + (AR ? 'left' : 'right') + ':12px">Stand-in art · map</span>';
+  H += '<div class="hud glass" style="height:58px"><div style="display:flex;align-items:center;flex:1;min-width:0;padding:0 6px"><span style="width:40px;height:40px;border-radius:20px;background:radial-gradient(circle at 35% 30%,#6a4ba8,#3a2368);display:flex;align-items:center;justify-content:center;margin-inline-end:10px;color:#fff;--i-accent:#5cc6c3">' + ic('classroom') + '</span><div><div class="serif" style="font-size:16px;line-height:1.15;font-weight:600;white-space:nowrap">' + T.app + '</div><div style="font:500 12px/1.3 ' + FA + ';opacity:.8">' + (AR ? 'المهمّة ٠١ · الافتتاح' : 'Mission 01 · Launch') + '</div></div></div>' +
+    '<div class="xp"><svg class="star"><use href="#i-gstar"/></svg>' + ind(100) + '</div><div class="back" style="margin-inline-start:4px">' + ic('settings') + '</div></div>';
+  var spots = [[16, 128], [206, 182], [16, 236], [206, 290], [16, 344], [206, 398]];
+  T.subjects.forEach(function (s, i) {
+    var p = spots[i], st = s[3];
+    var badge = st === 'done' ? '<span style="color:var(--q-teal-600);font-weight:600">' + ic('good', 'i-sm') + ' ' + s[4] + '</span>' : st === 'go' ? '<span style="color:var(--q-purple);font-weight:600">' + s[4] + '</span>' : st === 'dev' ? '<span style="color:var(--q-muted)">' + s[4] + '</span>' : '<span style="color:var(--q-sky-600)">' + s[4] + '</span>';
+    H += '<div class="glass-l" style="position:absolute;z-index:20;' + (AR ? 'right' : 'left') + ':' + p[0] + 'px;top:' + p[1] + 'px;width:168px;border-radius:18px;padding:10px 11px;' + (st === 'go' ? 'box-shadow:0 0 0 3px rgba(0,140,138,.55),0 14px 30px -10px rgba(36,22,63,.6)' : '') + '">' +
+      '<div style="display:flex;align-items:center"><span style="width:34px;height:34px;border-radius:17px;flex-shrink:0;background:radial-gradient(circle at 35% 30%,' + SUBJ_COL[i] + 'dd,' + SUBJ_COL[i] + ');color:#fff;display:flex;align-items:center;justify-content:center;margin-inline-end:9px;--i-accent:#fff">' + ic(SUBJ_IC[i], 'i-sm') + '</span>' +
+      '<div style="min-width:0"><div style="font:600 14px/1.25 ' + FA + '">' + s[0] + '</div><div style="font:500 11.5px/1.3 ' + FA + ';color:var(--q-muted);white-space:nowrap">' + s[2] + '<span style="opacity:.75"> · ' + (AR ? s[1].replace('الصف ', '') : s[1].replace('Grade ', 'G')) + '</span></div></div></div>' +
+      '<div style="font:500 11.5px/1.3 ' + FA + ';margin-top:6px">' + badge + '</div></div>';
+  });
+  var c = AR ? 3 : 2;
+  H += '<div class="sheet" style="padding-top:10px"><div class="grab"></div><div class="eyebrow">' + T.mission + ' · ' + T.launch + '</div><div class="h1" style="font-size:23px">' + T.campus.title + '</div><div style="font-size:14px;color:var(--q-muted)">' + T.campus.sub + '</div>' +
+    '<div class="card" style="display:flex;align-items:center;padding:10px 12px;margin-top:12px"><span style="width:40px;height:40px;border-radius:20px;background:radial-gradient(circle at 35% 30%,' + SUBJ_COL[c] + 'cc,' + SUBJ_COL[c] + ');color:#fff;display:flex;align-items:center;justify-content:center;margin-inline-end:10px;--i-accent:#fff">' + ic(SUBJ_IC[c]) + '</span><div style="flex:1"><div style="font-weight:600">' + T.campus.cont + ' · ' + T.subjects[c][0] + '</div><div class="pips" style="margin-top:6px"><span class="pip done"></span><span class="pip" style="background:#fff;box-shadow:0 0 0 2px var(--q-teal)"></span><span class="pip" style="background:var(--q-line-2)"></span><span class="pip" style="background:var(--q-line-2)"></span><span style="font-size:12px;color:var(--q-muted);margin-inline-start:4px">' + (AR ? 'الدقيقة ٢ من ١٠' : 'Minute 2 of 10') + '</span></div></div></div>' +
+    '<div class="btn">' + T.campus.enter + '<span class="chev">' + ic('next', 'flip i-sm') + '</span></div></div>';
+}
+if (S === 'intro') {
+  document.body.className = 'dark';
+  H += plate('scenes/L1.jpg', 844, 70, '<div class="scrim"></div><div class="film" style="height:' + (AR ? 720 : 640) + 'px"></div>');
+  H += hud({ pips: ['now', '', '', ''], n: 1, t: 0, xp: 0, r: 40, dim: true });
+  H += '<div style="position:absolute;z-index:50;left:22px;right:22px;bottom:34px">' +
+    '<div class="eyebrow" style="color:var(--q-teal-300)">' + T.mission + ' · ' + T.launch + '</div>' +
+    '<div class="serif" style="font-size:' + (AR ? 36 : 38) + 'px;line-height:' + (AR ? 1.45 : 1.04) + ';font-weight:600;margin:6px 0 4px;letter-spacing:-.015em">' + T.title + '</div>' +
+    '<div style="font:500 14px/1.4 ' + FA + ';color:rgba(255,255,255,.85)">' + T.subj + ' · ' + T.grade + ' · ' + T.teacher + '</div>' +
+    '<div style="font:500 13px/1.4 ' + FA + ';color:var(--q-purple-300);margin-top:2px">' + T.topic + '</div>' +
+    '<div class="glass" style="border-radius:16px;padding:12px 14px;margin-top:14px"><div class="serif" style="font-style:' + (AR ? 'normal' : 'italic') + ';font-size:' + (AR ? 16.5 : 17) + 'px;line-height:' + (AR ? 1.75 : 1.38) + '">' + T.intro + '</div></div>' +
+    '<div style="display:flex;margin-top:14px">' + ['mcq', 'order', 'drop', 'match'].map(function (k, i) { return '<div style="flex:1;margin-inline-end:' + (i < 3 ? 6 : 0) + 'px;border-radius:12px;padding:8px 4px;text-align:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);--i-accent:#5cc6c3"><svg class="i i-sm"><use href="#i-' + k + '"/></svg><div style="font:500 10.5px/1.25 ' + FA + ';margin-top:3px;opacity:.85">' + T.kinds[i] + '</div></div>'; }).join('') + '</div>' +
+    '<div class="btn paper" style="margin-top:16px">' + T.start + '<span class="chev" style="color:var(--q-teal)">' + ic('next', 'flip i-sm') + '</span></div>' +
+    '<div style="text-align:center;font:500 12px/1 ' + FA + ';margin-top:12px;opacity:.7">' + T.four + '</div></div>';
+}
+if (S === 'c1') {
+  var c1 = T.c1;
+  H += plate('scenes/L5.jpg', 400, 62, '<div class="scrim"></div><div class="handoff"></div>');
+  H += hud({ pips: ['now', '', '', ''], n: 1, t: 0, xp: 0, r: 40 });
+  H += '<div class="glass" style="position:absolute;z-index:40;top:132px;' + (AR ? 'right' : 'left') + ':16px;max-width:250px;border-radius:14px;padding:8px 12px;font:italic 400 15px/1.35 var(--q-serif)' + (AR ? ';font-style:normal;font-family:Noto Naskh Arabic;line-height:1.7' : '') + '"' + (c1.draftCaption ? ' data-draft' : '') + '>' + c1.caption + '</div>';
+  H += '<div class="sheet" style="top:300px">' + '<div class="grab"></div>' + eyebrow(c1, 1) + '<div class="h1"' + (c1.draftTitle ? ' data-draft' : '') + '>' + c1.title + '</div><div class="prompt">' + c1.prompt + '</div>';
+  c1.opts.forEach(function (o, i) { H += '<div class="card opt' + (i === c1.sel ? ' sel' : ' dim') + '"><span class="let">' + c1.letters[i] + '</span><span class="tx">' + o + '</span></div>'; });
+  H += '<div class="btn">' + c1.confirm + '<span class="chev">' + ic('next', 'flip i-sm') + '</span></div></div>';
+}
+if (S === 'c2') {
+  var c2 = T.c2;
+  H += plate('scenes/L23.jpg', 300, 28, '<div class="scrim"></div><div class="handoff"></div>');
+  H += hud({ pips: ['done', 'now', '', ''], n: 2, t: 2, xp: 25, r: 55 });
+  H += '<div class="sheet" style="top:206px"><div class="grab"></div>' + eyebrow(c2, 2) + '<div class="h1">' + c2.title + '</div><div class="prompt" style="font-size:' + (AR ? 16.5 : 15) + 'px;font-weight:' + (AR ? 600 : 500) + '">' + c2.prompt + '</div>';
+  var ud = '<span class="ud"><span>' + ic('up') + '</span><span>' + ic('down') + '</span></span><span class="hd">⋮⋮</span>';
+  [0, 1, 2, 3].forEach(function (i) {
+    if (i === 1) { H += '<div class="well empty"><span class="n">' + ind(2) + '</span><span class="slot">' + (AR ? 'أفلت هنا' : 'Drop here') + '</span><div class="card oc lift"><span class="tx">' + c2.cards[1] + '</span>' + ud + '</div></div>'; return; }
+    H += '<div class="well"><span class="n">' + ind(i + 1) + '</span><span class="slot"><span class="card oc"><span class="tx">' + c2.cards[i] + '</span>' + ud + '</span></span></div>';
+  });
+  H += '<div style="text-align:center;font:500 12.5px/1.3 ' + FA + ';color:var(--q-muted);margin-top:10px">' + c2.hint + '</div><div class="btn" style="margin-top:10px">' + c2.confirm + '<span class="chev">' + ic('next', 'flip i-sm') + '</span></div></div>';
+}
+if (S === 'c3') {
+  var c3 = T.c3;
+  H += plate('scenes/L1.jpg', 420, 30, '<div class="scrim"></div><div class="handoff"></div>');
+  H += hud({ pips: ['done', 'done', 'now', ''], n: 3, t: 5, xp: 50, r: 70 });
+  H += '<div class="mb" style="border-color:#e8873a;top:176px;' + (AR ? 'right' : 'left') + ':26px;' + (AR ? 'font-family:Noto Naskh Arabic;direction:rtl;text-align:right;font-size:16px;line-height:1.6' : '') + '">' + c3.boards[0][0] + '</div><span class="tag glass-l" style="top:' + (AR ? 232 : 236) + 'px;' + (AR ? 'right' : 'left') + ':34px">' + c3.boards[0][1] + '</span>';
+  H += '<div class="mb" style="border-color:#3e6fb8;top:196px;' + (AR ? 'left' : 'right') + ':30px;' + (AR ? 'font-family:Noto Naskh Arabic;direction:rtl;font-size:16px' : '') + '">' + c3.boards[1][0] + '</div><span class="tag glass-l" style="top:' + (AR ? 244 : 256) + 'px;' + (AR ? 'left' : 'right') + ':40px">' + c3.boards[1][1] + '</span>';
+  H += '<div class="sheet" style="top:332px"><div class="grab"></div>' + eyebrow(c3, 3) + '<div class="h1">' + c3.title + '</div><div class="stim">' + c3.stim + '</div>' +
+    '<div class="sent">' + c3.pre + '<span class="pill">' + c3.a + '<span class="car">' + ic('down', 'i-sm') + '</span></span>' + c3.mid + '<span class="pill open">' + c3.b + '<span class="car">' + ic('down', 'i-sm') + '</span></span>' + c3.post + '</div></div>';
+  H += '<div class="dimmer"></div><div class="picker"><div class="grab"></div><div class="eyebrow" style="color:var(--q-muted)">' + c3.sheetTitle + '</div>' +
+    c3.opts.map(function (o) { return '<div class="card opt"><span class="tx">' + o + '</span></div>'; }).join('') + '<div style="height:6px"></div></div>';
+}
+if (S === 'c4') {
+  var c4 = T.c4;
+  H += plate('scenes/L3.jpg', 250, 50, '<div class="scrim"></div><div class="handoff"></div>');
+  H += hud({ pips: ['done', 'done', 'ring', 'now'], n: 4, t: 7, xp: 50, r: 73 });
+  var faces = [[[520, 505], [275, 345]], [[575, 470], [420, 350]], [[1095, 480], [1040, 455]]];
+  H += '<div class="sheet" style="top:168px"><div class="grab"></div>' + eyebrow(c4, 4) + '<div class="h1">' + c4.title + '</div><div class="prompt" style="font-size:' + (AR ? 16.5 : 15) + 'px;font-weight:' + (AR ? 600 : 500) + '">' + c4.prompt + '</div><div class="mgrid" id="mg"><div class="mcol">';
+  c4.groups.forEach(function (g, i) { H += '<div class="card mg' + (i === 2 ? ' sel' : '') + '"><div class="faces">' + faces[i].map(function (f) { return '<span style="' + face(f[0], f[1]) + '"></span>'; }).join('') + '</div><span class="tx">' + g + '</span><span class="sock' + (i < 2 || i === 2 ? ' on' : '') + '"></span></div>'; });
+  H += '</div><div class="mcol">';
+  c4.resp.forEach(function (r, i) { H += '<div class="card mr"><span class="chip">' + c4.chips[i] + '</span><span class="tx">' + r + '</span><span class="sock' + (i !== 1 ? ' on' : '') + '"></span></div>'; });
+  H += '</div><svg class="lines" id="ln"></svg></div><div class="btn wait" style="margin-top:4px">' + c4.confirm + ' · ' + ind(2) + '/' + ind(3) + '</div></div>';
+}
+if (S === 'consequence') {
+  var r = T.res;
+  H += plate('scenes/L1.jpg', 540, 42, '<div class="warm"></div><div class="scrim"></div><div class="handoff"></div>');
+  H += hud({ pips: ['done', 'now', '', ''], n: 2, t: 2, xp: 25, r: 55 });
+  H += '<div class="bubble glass-l" style="top:196px;' + (AR ? 'right' : 'left') + ':120px"' + ' data-draft><span class="who">' + r.who + '</span>' + r.bubble + '</div>';
+  H += '<div style="position:absolute;z-index:50;left:14px;right:14px;top:452px"><div class="card res"><div class="eyebrow" style="display:flex;align-items:center;--i-accent:#008c8a">' + ic('good', 'i-sm') + '<span style="margin-inline-start:6px">' + r.eb + '</span></div><div class="line"' + (AR ? ' data-draft' : '') + '>' + r.line + '</div>' +
+    '<div class="stamp"><div><b>+' + ind(25) + '</b><span>' + (AR ? 'خبرة' : 'XP') + '</span></div></div>' +
+    '<div class="meter"><span class="lb">' + r.ready + '<small>' + T.sim + '</small></span><span class="bar"><b style="width:55%"></b><i style="' + (AR ? 'right' : 'left') + ':40%"></i></span><span class="v">' + ind(40) + (AR ? ' ← ' : ' → ') + ind(55) + (AR ? '٪' : '%') + '</span></div></div>' +
+    '<div class="btn" style="margin-top:12px">' + r.next + '<span class="chev">' + ic('next', 'flip i-sm') + '</span></div></div>';
+}
+if (S === 'complete') {
+  var d = T.done;
+  H += plate('scenes/L5.jpg', 330, 64, '<div class="warm"></div><div class="scrim"></div><div class="handoff"></div>');
+  H += '<div class="hud glass" style="height:52px;width:auto;padding:0 6px;' + (AR ? 'right:auto;left:12px' : 'left:auto;right:12px') + '"><div class="back">' + ic('close') + '</div></div>';
+  H += '<div style="position:absolute;z-index:50;left:14px;right:14px;top:200px"><div style="border-radius:24px;padding:1.5px;background:var(--q-foil);box-shadow:0 0 50px rgba(233,185,73,.35),0 30px 60px -30px rgba(36,22,63,.6)"><div class="card" style="border:0;border-radius:23px;padding:16px 16px 14px;text-align:center">' +
+    '<div style="width:64px;height:64px;margin:-46px auto 8px;border-radius:32px;padding:2px;background:var(--q-foil)"><div style="width:100%;height:100%;border-radius:30px;background:radial-gradient(circle at 35% 30%,#6a4ba8,#24163f);color:#fff;display:flex;align-items:center;justify-content:center;--i-accent:#e9b949">' + ic('launch', 'i-lg') + '</div></div>' +
+    '<div class="eyebrow">' + d.eb + '</div><div class="serif" style="font-size:' + (AR ? 32 : 34) + 'px;line-height:' + (AR ? 1.45 : 1.05) + ';font-weight:600;color:var(--q-purple);margin:4px 0 8px">' + d.title + '</div>' +
+    '<div style="display:flex;justify-content:center;align-items:baseline"><svg class="i" style="width:22px;height:22px;align-self:center"><use href="#i-gstar"/></svg><span style="font:600 30px/1 var(--q-sans);margin:0 6px;font-variant-numeric:tabular-nums">' + ind(75) + '</span><span style="color:var(--q-muted);font-size:14px">/ ' + ind(100) + ' ' + d.xp + '</span></div>' +
+    '<div style="margin-top:12px;text-align:start">' + d.rows.map(function (rw, i) { return '<div style="display:flex;align-items:center;padding:8px 2px;border-top:1px solid var(--q-line)"><span style="width:24px;height:24px;border-radius:12px;flex-shrink:0;margin-inline-end:10px;' + (rw[1] ? 'background:var(--q-teal);' : 'border:2px solid var(--q-teal);') + 'display:flex;align-items:center;justify-content:center;color:#fff">' + (rw[1] ? ic('check', 'i-sm') : '') + '</span><span style="flex:1;font:500 14px/1.3 ' + FA + '">' + rw[0] + '</span><span style="font:600 12px/1 ' + FA + ';color:' + (rw[1] ? 'var(--q-teal-600)' : 'var(--q-muted)') + '">' + (rw[1] ? '+' + ind(25) : d.less) + '</span></div>'; }).join('') + '</div>' +
+    '<div class="meter" style="margin-top:6px"><span class="lb">' + T.res.ready + '<small>' + T.sim + '</small></span><span class="bar"><b style="width:88%"></b><i style="' + (AR ? 'right' : 'left') + ':40%"></i></span><span class="v">' + ind(40) + (AR ? ' ← ' : ' → ') + ind(88) + (AR ? '٪' : '%') + '</span></div>' +
+    '<div style="display:flex;align-items:center;text-align:start;margin-top:10px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#f2eefa,#e9f1fc)"><span style="width:42px;height:42px;border-radius:21px;padding:1.5px;background:var(--q-foil);flex-shrink:0;margin-inline-end:10px"><span style="display:flex;width:100%;height:100%;border-radius:20px;background:radial-gradient(circle at 35% 30%,#1aa7a4,#00706e);color:#fff;align-items:center;justify-content:center;--i-accent:#fff">' + ic('insight') + '</span></span><span><span class="eyebrow" style="display:block">' + d.achEb + '</span><span style="font:600 14.5px/1.3 ' + FA + '">' + d.ach + '</span></span></div>' +
+    '<div style="font:500 11.5px/1.4 ' + FA + ';color:var(--q-muted);margin-top:8px">' + d.note + '</div></div></div>' +
+    '<div class="row2" style="margin-top:12px"><div class="btn ghost" style="margin-top:0">' + ic('replay', 'i-sm') + '<span style="margin-inline-start:6px">' + d.replay + '</span></div><div class="btn" style="margin-top:0">' + d.next + '<span class="chev">' + ic('next', 'flip i-sm') + '</span></div></div></div>';
+}
+H += sb(document.body.className === 'dark' || S !== 'complete') + '<div class="grain"></div>';
+document.body.insertAdjacentHTML('beforeend', H);
+
+// match lines: draw S-curves between connected sockets (2 linked, the third pending from the selected group)
+if (S === 'c4') {
+  var mg = document.getElementById('mg'), ln = document.getElementById('ln'), box = mg.getBoundingClientRect();
+  var gs = mg.querySelectorAll('.mg .sock'), rs = mg.querySelectorAll('.mr .sock');
+  var c = function (el) { var b = el.getBoundingClientRect(); return [b.left + b.width / 2 - box.left, b.top + b.height / 2 - box.top]; };
+  var pairs = [[0, 2], [1, 0]], svg = '<defs><filter id="gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></defs>';
+  pairs.forEach(function (p) { var a = c(gs[p[0]]), b = c(rs[p[1]]), mx = (a[0] + b[0]) / 2, d = 'M' + a[0] + ',' + a[1] + ' C' + mx + ',' + a[1] + ' ' + mx + ',' + b[1] + ' ' + b[0] + ',' + b[1];
+    svg += '<path d="' + d + '" stroke="#5cc6c3" stroke-width="6" fill="none" opacity=".6" filter="url(#gl)"/><path d="' + d + '" stroke="#008c8a" stroke-width="2.5" fill="none" stroke-linecap="round"/>'; });
+  var a = c(gs[2]); svg += '<path d="M' + a[0] + ',' + a[1] + ' l' + (AR ? -14 : 14) + ',0" stroke="#008c8a" stroke-width="2.5" stroke-dasharray="3 4" fill="none"/>';
+  ln.innerHTML = svg;
+}
+})();
+</script>
+</body>
+</html>
