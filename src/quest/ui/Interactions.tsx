@@ -49,14 +49,17 @@ export function Confirm({ disabled, onClick, label, hint }: { disabled: boolean;
 }
 
 /** After a pick, scroll so the chosen element sits fully above the sticky Confirm bar (and below the top). */
-export function revealAboveBar(el: Element | null) {
-  if (!el) return;
+export function revealAboveBar(el: Element | null, instant = false) {
+  if (!el || el.closest('.qs-confirm-bar, .qs-hud, .qs-picker, .qs-topbar')) return;
   const run = () => {
     const r = el.getBoundingClientRect();
     const bar = document.querySelector('.qs-confirm-bar');
+    const hud = document.querySelector('.qs-hud');
     const limit = window.innerHeight - (bar ? bar.getBoundingClientRect().height : 0) - 8;
-    if (r.bottom > limit) window.scrollBy({ top: r.bottom - limit, behavior: isReduced() ? 'auto' : 'smooth' });
-    else if (r.top < 8) window.scrollBy({ top: r.top - 8, behavior: isReduced() ? 'auto' : 'smooth' });
+    const top = (hud ? hud.getBoundingClientRect().bottom : 0) + 8;
+    const behavior = instant || isReduced() ? 'auto' : 'smooth';
+    if (r.bottom > limit) window.scrollBy({ top: r.bottom - limit, behavior });
+    else if (r.top < top) window.scrollBy({ top: r.top - top, behavior });
   };
   window.requestAnimationFrame(run);
 }

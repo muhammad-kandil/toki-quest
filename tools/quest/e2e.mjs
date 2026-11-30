@@ -84,6 +84,32 @@ const primaryInView = (page, sel = '.qs-confirm') => page.waitForTimeout(250).th
   const r = e.getBoundingClientRect();
   return { ok: r.top >= 0 && r.bottom <= window.innerHeight + 0.5, why: `${s} ${Math.round(r.top)}–${Math.round(r.bottom)} / ${window.innerHeight}` };
 }, sel));
+/** QA quest2 m-7: Tab through the sheet; no focused control is hidden under the sticky Confirm bar or the HUD. */
+async function tabFocusCheck(page, tag) {
+  await page.focus('.qs-leave');
+  const bad = [];
+  let seen = 0;
+  for (let k = 0; k < 40; k++) {
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(120);
+    const r = await page.evaluate(() => {
+      const a = document.activeElement;
+      if (!a || !a.closest('.qs-mission')) return { done: true };
+      if (a.closest('.qs-confirm-bar, .qs-hud, .qs-picker')) return { ok: true };
+      const b = a.getBoundingClientRect();
+      if (!b.width || !b.height) return { ok: true };
+      const bar = document.querySelector('.qs-confirm-bar')?.getBoundingClientRect();
+      const hud = document.querySelector('.qs-hud')?.getBoundingClientRect();
+      const ok = (!bar || b.bottom <= bar.top + 1) && (!hud || b.top >= hud.bottom - 1) && b.top >= 0 && b.bottom <= window.innerHeight;
+      return { ok, why: (a.getAttribute('data-card') || a.getAttribute('data-group') || a.getAttribute('data-response') || a.className).slice(0, 30) + ` ${Math.round(b.top)}–${Math.round(b.bottom)} bar ${bar ? Math.round(bar.top) : '-'}` };
+    });
+    if (r.done) break;
+    seen++;
+    if (!r.ok) bad.push(r.why);
+  }
+  check(seen > 2 && bad.length === 0, `${tag}: Tab focus is never hidden under the Confirm bar or the HUD (${seen} stops)` + (bad.length ? ': ' + bad.slice(0, 3).join(' | ') : ''));
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
 /** Q-02: match tiles never use crops of a shared scene. */
 const noSceneFaces = (page) => page.evaluate(() => [...document.querySelectorAll('.qs-mg .qs-faces span')].every((s) => !/art\/scenes\//.test(getComputedStyle(s).backgroundImage + (s.getAttribute('style') || ''))));
 
@@ -193,6 +219,7 @@ async function playMission(page, m, plan, { tag, drag = false, shots = false, br
     const iv = await primaryInView(page);
     check(iv.ok, `${tag}: C${i + 1} Confirm is on screen without scrolling (${iv.why})`);
     if (c.kind === 'match') check(await noSceneFaces(page), `${tag}: C4 group tiles use cast medallions, never scene crops`);
+    if ((page.viewportSize()?.width ?? 999) <= 360 && (c.kind === 'order' || c.kind === 'match')) await tabFocusCheck(page, `${tag} C${i + 1}`);
     if (c.kind === 'mcq') orders.push((await page.locator('.qs-opt').evaluateAll((els) => els.map((e) => e.getAttribute('data-opt')))).join(''));
     if (shots) await page.screenshot({ path: join(SHOTS, `${tag}-c${i + 1}-ask.png`.replace(/ /g, '_')) });
     check(await noKeyInDom(page), `${tag}: C${i + 1} no answer key in the DOM`);

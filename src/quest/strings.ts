@@ -17,7 +17,7 @@ export const S = {
     math: t('Mathematics', 'الرياضيات'), science: t('Science', 'العلوم'), english: t('English', 'اللغة الإنجليزية'),
     arabic: t('Arabic', 'اللغة العربية'), social: t('Social Studies', 'الدراسات الاجتماعية'), islamic: t('Islamic Education', 'التربية الإسلامية'),
   } as Record<MissionId, Text>,
-  gradeN: t('Grade {n}', 'الصف {n}'),
+  gradeN: t('Grade\u00A0{n}', 'الصف\u00A0{n}'),
   beingWritten: t('Being written', 'قيد الكتابة'),
   play: t('Play', 'اللعب'),
   playAgain: t('Play again', 'اللعب مجددًا'),
@@ -159,7 +159,7 @@ export const S = {
   pairedWith: t('{g}, matched with: {r}', '{g}، مطابَقة مع: {r}'),
   missionDone: t('Mission 01 complete', 'اكتملت المهمة 01'),
   achievementUnlocked: t('Achievement unlocked', 'إنجاز جديد'),
-  gradeShort: t('G{n}', 'الصف {n}'),
+  gradeShort: t('G{n}', 'الصف\u00A0{n}'),
 };
 
 /** Replace {name} placeholders. */

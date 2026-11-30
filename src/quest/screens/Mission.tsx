@@ -272,7 +272,8 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
     sheetTop = plateH - 70;
   } else if (frameKey === 'consequence' && vh <= 820) {
     plateH = Math.max(220, Math.round(vh * 0.42));
-    sheetTop = plateH - 110;
+    // quest2 q2-1: on short phones the result card starts below the scene so the student's line stays readable
+    sheetTop = vh <= 640 ? plateH - 8 : plateH - 110;
   }
   const plate = plateOf(m.id, beatId);
   const teacherLook = withOutfit(room.teacher, save.equipped.outfit);

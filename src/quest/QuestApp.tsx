@@ -19,6 +19,7 @@ import { setReducedMotion } from './motion';
 import { Campus } from './screens/Campus';
 import { MissionScreen } from './screens/Mission';
 import { Notebook, Pass, Settings, Shop } from './screens/Meta';
+import { revealAboveBar } from './ui/Interactions';
 import { S } from './strings';
 import './theme.css';
 import './quest.css';
@@ -146,7 +147,8 @@ export default function QuestApp() {
 
   return (
     <LocaleProvider lang={lang} onChange={setLang}>
-      <div className="quest-app" data-screen={screen} data-lang={lang}>{body}</div>
+      {/* QA quest2 m-7: a keyboard-focused control is never left under the sticky Confirm bar or the HUD */}
+      <div className="quest-app" data-screen={screen} data-lang={lang} onFocusCapture={(e) => revealAboveBar(e.target as Element, true)}>{body}</div>
     </LocaleProvider>
   );
 }

@@ -452,6 +452,11 @@ body { overflow-x: hidden; }
 /* q-1 / q-2: HUD label and campus title on narrow phones */
 @media (max-width: 389px) { html:not([dir='rtl']) .qs-pips__word { display: none; } }
 @media (max-width: 399px) { .qs-topbar__brand small { display: none; } .qs-topbar__brand b { white-space: normal; font-size: 14px; line-height: 1.15; } }
+/* quest2 q2-2: the HUD (pips, arc, XP, readiness) stays on screen when the sheet scrolls */
+.qs-hud { position: fixed; }
+/* quest2 m-7: keyboard scrolling keeps focus clear of the fixed HUD and the sticky Confirm bar
+   (the app also scrolls a focused control above the bar, as it does on tap) */
+html { scroll-padding-top: 96px; scroll-padding-bottom: 132px; }
 /* c-1: teacher · grade wraps instead of being cut (AR at 320/360) */
 .qs-doorsign__id small { white-space: normal; overflow: visible; }
 .qs-replace { margin: 0 0 8px; font: 600 13px/1.4 var(--q-sans); color: var(--q-rose-ink); text-align: center; }
