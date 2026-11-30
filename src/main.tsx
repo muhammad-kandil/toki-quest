@@ -41,6 +41,8 @@ const isMode = (m: string | null): m is Mode => m === 'coach' || m === 'teacher'
 function pickMode(): Mode {
   let q: string | null = null;
   try { q = new URLSearchParams(window.location.search).get('mode'); } catch { /* ignore */ }
+  // the static Quest preview build (npm run build:preview) opens the Quest unless ?mode= says otherwise
+  if (!isMode(q) && (window as Window & { __QUEST_PREVIEW?: boolean }).__QUEST_PREVIEW) return 'quest';
   try {
     // ?mode=quest is a dev route: it is never remembered, so the bare bot link can't open it (QA quest1 m-6)
     if (isMode(q)) { if (q !== 'quest') window.localStorage.setItem('toki:mode', q); return q; }

@@ -23,7 +23,7 @@
       (function () {
         try {
           var s = localStorage.getItem('toki:mode');
-          var m = (/[?&]mode=(teacher|coach|quest)(?:&|$)/.exec(location.search) || [])[1] || (s === 'quest' ? null : s);
+          var m = (/[?&]mode=(teacher|coach|quest)(?:&|$)/.exec(location.search) || [])[1] || (window.__QUEST_PREVIEW ? 'quest' : s === 'quest' ? null : s);
           if (m === 'quest') {
             document.title = 'Alef Classroom Quest';
             var q = document.getElementById('boot-title');

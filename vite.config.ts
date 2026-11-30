@@ -19,11 +19,24 @@ function stripCrossorigin(): Plugin {
   }
 }
 
+// `vite build --mode questpreview` (npm run build:preview): a static Quest preview
+// that runs from any folder/URL (relative base) and opens the Quest by default.
+function questPreviewFlag(): Plugin {
+  return {
+    name: 'quest-preview-flag',
+    transformIndexHtml: (html) => ({
+      html: html.replace(/<title>[^<]*<\/title>/, '<title>Alef Classroom Quest</title>'),
+      tags: [{ tag: 'script', children: 'window.__QUEST_PREVIEW=true;', injectTo: 'head-prepend' }],
+    }),
+  }
+}
+
 // base must match the GitHub repo name exactly: served from
 // https://muhammad-kandil.github.io/toki-quest/
-export default defineConfig({
-  base: '/toki-quest/',
+export default defineConfig(({ mode }) => ({
+  base: mode === 'questpreview' ? './' : '/toki-quest/',
   plugins: [
+    ...(mode === 'questpreview' ? [questPreviewFlag()] : []),
     react(),
     // Transpile + polyfill for older iOS Safari / Telegram's iOS webview,
     // which blank-screened on modern JS syntax (??= etc.) shipped by deps.
@@ -41,7 +54,7 @@ export default defineConfig({
     __TEACHER_CAMPUS_ART__: JSON.stringify(existsSync('public/art/campus.jpg')),
     __TEACHER_ART__: JSON.stringify(listFiles('public/teacher').map((f) => f.slice('public/'.length))),
   },
-})
+}))
 
 function listFiles(dir: string): string[] {
   if (!existsSync(dir)) return []

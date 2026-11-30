@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:preview": "vite build --mode questpreview --base ./ --outDir dist-preview",
     "lint": "oxlint",
     "preview": "vite preview",
     "test:teacher": "vite-node tools/teacher/engine.test.ts && vite-node tools/teacher/universe.test.ts && vite-node tools/teacher/storage.test.ts",
