@@ -1,0 +1,71 @@
+# Cast profiles and dialogue busts
+
+Direction (Kandil, 2026-11-30): characters appear as **cropped painted busts** that
+pop up, change expression and talk to each other, in the style of an animated
+visual-novel story. Each character has a fixed **profile** so every generation
+matches.
+
+## Production method (free, Gemini app on Kandil's laptop)
+1. **Style key first.** `public/quest/art/style/K1-classroom.jpg` (896×1200) sets
+   the look: soft painted gouache, warm window light, lilac and sky-blue walls,
+   no ink outlines.
+2. **Generate everything in one Gemini chat** after the style key, so the style
+   carries over. Use the **Everyday (Hydrogen)** model; Deeper analysis (Neon)
+   stalls on image sheets.
+3. **One expression sheet per character.** A single 16:9 image shows 6 busts in a
+   3×2 grid on flat light grey, all the same size and angle. Producing every
+   expression in one image keeps the face identical across them.
+4. **Pull and cut.** Extract the image from the page with a canvas toDataURL,
+   chunked at about 250 KB per call, and decode it with `tools/quest/grab-gemini.py`.
+   Then run `tools/quest/cut-sheet.py <sheet> <prefix> 3 2 <names>`. That script
+   uses rembg `isnet-general-use` to make transparent PNGs, trims each bust and
+   writes it to `public/quest/art/cast/<ID>/<expression>.png`.
+5. **Facing.** Teachers face slightly right (left side of the screen). Students
+   face slightly left (right side).
+
+Output is standard Nano Banana, 1376×768 per sheet, about 280×350 px per bust.
+That is enough for a bust about 60% of the phone's width. Switch to Nano Banana Pro
+(API, billing) later for 2K sheets.
+
+## Dialogue presentation (prototype: `docs/quest/art/cast/demo/index.html`)
+- The two speakers' busts slide up from the bottom: the teacher on the left,
+  the student on the right.
+- The speaker is at full colour, in front, with a gentle 2.6 s bob. The listener
+  is dimmed (brightness .6, saturation .75, slight blur), pushed back and
+  scaled to .94, and still changes expression to react.
+- Expressions swap with an 180 ms cross-fade.
+- The name pill sits on the speaker's side, in purple for the teacher and teal
+  for students.
+- Text types at about 35 characters per second; a tap completes the line, the
+  next tap advances.
+- Busts fade out at the bottom edge (mask 78%→99%).
+- Reduced motion: no bob and no drift, and lines appear whole.
+
+## Profiles
+
+### T3-SARA · Ms. Sara (Maths, Grade 7) ✅ done
+Prompt block:
+> Ms. Sara, an Emirati maths teacher around 30: soft oval face, light-olive skin,
+> dark brown almond eyes, small dimple on left cheek, black shayla with a thin
+> deep-purple underscarf edge at the forehead, black abaya with deep-purple
+> embroidery on the front, deep-purple lanyard.
+
+Expressions: neutral · smile · talk · think (hand to chin) · concern · proud.
+Sheet: `sheets/T3-SARA.png`.
+
+### S-MAT-A · Alya (Maths student) ✅ done
+Prompt block:
+> Alya, a 12-year-old Emirati schoolgirl in Grade 7: round face, medium-brown
+> skin, expressive dark eyebrows, dark brown eyes; white shayla fully covering
+> her hair, white long-sleeved blouse under a grey pinafore school dress.
+
+Expressions: neutral · smile · talk · confused (marker cap) · oops (hand to cheek) · proud.
+Sheet: `sheets/S-MAT-A.png`.
+
+### Next (same method)
+- **Maths students:** S-MAT-B Dana, S-MAT-C Shaikha, S-MAT-D Meera.
+- **Teachers:** T1 Mr. Omar, T2 Ms. Emma, T4 Ms. Mariam, T5 Mr. Khalid, T6 Mr. Ahmed.
+- **Students:** all 4 per class.
+
+Descriptor blocks are in CHARACTER_BIBLE.md §3. Use those exact blocks, and
+pending Alef's answers apply Layla's cultural defaults.
