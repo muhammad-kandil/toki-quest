@@ -12,7 +12,7 @@
  *  - layout review quest1: Confirm / Enter / Start on screen without scrolling on every challenge and
  *    recovery (also at 360×740 and 375×812), match tiles never crop a shared scene, the plate camera
  *    keeps moving through a beat (and is still under reduced motion).
- * Run: node tools/quest/e2e.mjs   (SKIP_BUILD=1 to reuse dist/, ONLY=math to limit missions)
+ * Run: node tools/quest/e2e.mjs   (SKIP_BUILD=1 to reuse dist/, ONLY=math to limit missions, VPS=390 to limit widths)
  * Screenshots: tools/quest/shots/ (git-ignored).
  */
 import { spawn, execSync } from 'node:child_process';
@@ -181,7 +181,13 @@ async function dragOrder(page) {
   check(after[0] !== id, 'order: dragging a card down moves it (lift, tilt, snap)');
 }
 async function dragMatch(page, g, r) {
-  const a = await page.locator(`[data-group="${g}"]`).boundingBox();
+  // bring both ends on screen first (the sheet starts lower under a scene room)
+  await page.evaluate(([g, r]) => {
+    const a = document.querySelector(`[data-group="${g}"]`).getBoundingClientRect(), b = document.querySelector(`[data-response="${r}"]`).getBoundingClientRect();
+    window.scrollBy(0, (Math.min(a.top, b.top) + Math.max(a.bottom, b.bottom)) / 2 - window.innerHeight * 0.45);
+  }, [g, r]);
+  await page.waitForTimeout(100);
+  const a =await page.locator(`[data-group="${g}"]`).boundingBox();
   const b = await page.locator(`[data-response="${r}"]`).boundingBox();
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
   await page.mouse.down();
@@ -224,11 +230,11 @@ async function playMission(page, m, plan, { tag, drag = false, shots = false, br
       const st = await page.evaluate(() => {
         const ps = document.querySelectorAll('.qs-layer--back .qs-plate');
         const p = ps[ps.length - 1];
-        return { state: p?.getAttribute('data-state') ?? '', src: p?.getAttribute('src') ?? '', glow: !!document.querySelector('.qs-glow'), masked: window.__qsMasked ?? 0 };
+        return { state: p?.getAttribute('data-state') ?? '', src: p?.getAttribute('src') ?? '', glow: !!document.querySelector('.qs-glow'), masked: window.__qsMasked ?? 0, board: document.querySelector('.qs-bd')?.getAttribute('data-board') ?? '' };
       });
       if (m.id === 'math') {
         if (i === 0) check(st.state === 's0-base' && /quest\/art\/scenes\/math\//.test(st.src), `${tag}: Maths C1 is the base scene state (${st.state})`);
-        else check(st.state === 's1-alya-hand' && st.glow && st.masked >= 1, `${tag}: Maths C3 hero: s0 → s1 (Alya's hand) by a masked crossfade, with a glow (${JSON.stringify(st)})`);
+        else check(st.state === 's4-alya-oops' && st.glow && st.masked >= 3 && st.board === 'equation', `${tag}: Maths C3 hero: s1 → s2 → s3 → s4 by masked crossfades, a glow, the equation live on the board (${JSON.stringify(st)})`);
       } else if (i === 0) check(/\/art\/scenes\/L\d+\.jpg/.test(st.src) && !st.state, `${tag}: no scene states yet: the stand-in plate is used`);
     }
     if ((page.viewportSize()?.width ?? 999) <= 360 && (c.kind === 'order' || c.kind === 'match')) await tabFocusCheck(page, `${tag} C${i + 1}`);
@@ -499,13 +505,16 @@ async function shuffleAndMotion(browser, m) {
   await ctx.close();
 }
 
+/** VPS=390 limits the viewport sweep to the listed widths (quick runs); unset runs them all. */
+const vps = (list) => (process.env.VPS ? list.filter(([w]) => process.env.VPS.split(',').includes(String(w))) : list);
+
 await waitUp();
 const browser = await chromium.launch();
 try {
   for (const m of KEYS) {
-    for (const [w, h] of [[390, 844], [320, 568], [412, 915]]) for (const lang of ['en', 'ar']) await runMission(browser, m, w, h, lang);
+    for (const [w, h] of vps([[390, 844], [320, 568], [412, 915]])) for (const lang of ['en', 'ar']) await runMission(browser, m, w, h, lang);
     // Q-01: the common Android / iPhone heights: every challenge and recovery keeps Confirm on screen
-    for (const [w, h] of [[360, 740], [375, 812]]) for (const lang of ['en', 'ar']) {
+    for (const [w, h] of vps([[360, 740], [375, 812]])) for (const lang of ['en', 'ar']) {
       const tag = `${m.id} ${w}x${h} ${lang}`;
       console.log(`\n[${tag} confirm on screen]`);
       const { page, ctx, errors } = await newPage(browser, w, h, lang, `&seed=14&branch=${m.branches[0].id}&at=1`);

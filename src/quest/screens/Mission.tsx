@@ -14,8 +14,8 @@ import {
   advance, branchOptions, chooseBranch, chooseRecovery, choiceOptions, hintLevel, mismatches, recoveryOf, slotEnd, slotStart, submit, submitRecovery, viewOf,
   READINESS_START, type Answer, type RunState,
 } from '../engine/run';
-import { Stage, type Board, type Bubble, type Cue, type Light, type Shot, type Who } from '../anim/Stage';
-import { ROOMS, bust, plate as plateOf, sceneSteps, withOutfit, type Beat } from '../art/manifest';
+import { Stage, type Board, type BoardContent, type Bubble, type Cue, type Light, type Shot, type Who } from '../anim/Stage';
+import { ROOMS, SCENE_BOARD, bust, hasScene, plate as plateOf, sceneAspect, sceneSteps, withOutfit, type Beat } from '../art/manifest';
 import { Meter, Stamp } from '../anim/Reward';
 import { Dropdown, Match, Mcq, Order, useDealIn, type CastFace } from '../ui/Interactions';
 import { Hud, type Pip } from '../ui/Hud';
@@ -62,6 +62,7 @@ function useVh() {
 export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, onReplay, onNextRoom, onPowerup, registerBack }: Props) {
   const { tx, lang, dir } = useLocale();
   const vh = useVh();
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 390;
   const room = ROOMS[m.id];
   const step = run.step;
   const stepI = (step as { i?: number }).i;
@@ -131,7 +132,8 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
   }, [m.id, lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ---------- the C3 mini-whiteboards (verbatim, CHARACTER_BIBLE) ---------- */
-  const c3Boards = (focus?: Who): Board[] => (room.boards
+  // (a painted scene has the real board: no stand-in mini-boards there)
+  const c3Boards = (focus?: Who): Board[] => (room.boards && !hasScene(m.id)
     ? (['A', 'B'] as const).filter((w) => !focus || w === focus).map((w, k) => ({ who: w, name: name(w), text: room.boards![w === 'A' ? 0 : 1], rim: room.boardRims![w === 'A' ? 0 : 1], side: (focus ? 'start' : k === 0 ? 'start' : 'end') as 'start' | 'end', focus: !!focus }))
     : []);
 
@@ -275,12 +277,25 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
     // quest2 q2-1: on short phones the result card starts below the scene so the student's line stays readable
     sheetTop = vh <= 640 ? plateH - 8 : plateH - 110;
   }
-  // scene states: a beat may be a short sequence of states of the one painted room (Maths C3: s0 → Alya's hand goes up)
+  // A painted scene (one portrait classroom, top-aligned) keeps the whole class in view: the sheet starts
+  // under the students' faces (image y ≈ .66), never over them. Short phones keep the Q-01 rule.
+  const sceneRoom = hasScene(m.id);
+  const imgH = sceneRoom ? Math.round(vw * 1.04 * sceneAspect(m.id)) : 0;
+  if (sceneRoom && vh > 820) {
+    if (step.t === 'intro') plateH = imgH;
+    else if (frameKey === 'consequence') { plateH = Math.max(plateH, Math.round(imgH * 0.86)); sheetTop = Math.max(sheetTop, Math.round(imgH * 0.66)); }
+    else { sheetTop = Math.round(imgH * 0.66); plateH = sheetTop + 44; }
+  }
+  // scene states: a beat may be a short sequence of states of the one painted room (Maths C3: Alya's hand → Ms. Sara asks → unsure → oops)
   const chKey = ch ? (['c1', 'c2', 'c3', 'c4'] as const)[(step as { i: number }).i] : undefined;
-  const steps = sceneSteps(m.id, beatId, chKey);
-  const sceneKey = beatId + (chKey ?? '') + (steps ? steps.map((s) => s.state).join() : '');
+  const recovered = step.t === 'recovery' && sub === 'done';
+  const steps = sceneSteps(m.id, beatId, chKey, recovered);
+  const sceneKey = beatId + (chKey ?? '') + (recovered ? ':r' : '') + (steps ? steps.map((s) => s.state).join() : '');
   const [scene, setScene] = useState<{ k: string; i: number }>({ k: '', i: 0 });
-  const sceneStep = scene.k === sceneKey ? scene.i : 0;
+  // the intro follows its lines (the bell, then the learning intention); challenges follow the clock (`at`)
+  const sceneStep = step.t === 'intro' && steps
+    ? steps.reduce((k, s, i) => ((s.beat ?? 0) <= beat ? i : k), 0)
+    : scene.k === sceneKey ? scene.i : 0;
   useEffect(() => {
     setScene({ k: sceneKey, i: 0 });
     if (!steps) return;
@@ -288,7 +303,22 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
     steps.forEach((s, i) => { if (i && s.at !== undefined) void wait(s.at).then(() => { if (live) setScene((c) => (c.k === sceneKey && c.i < i ? { k: sceneKey, i } : c)); }); });
     return () => { live = false; };
   }, [sceneKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  const plate = plateOf(m.id, beatId, chKey, sceneStep);
+  const plate = plateOf(m.id, beatId, chKey, sceneStep, recovered);
+
+  /* ---------- live board content (the painted screen is blank: the game writes on it) ---------- */
+  const boardDef = SCENE_BOARD[m.id];
+  const board: BoardContent | null = (() => {
+    if (!boardDef || !plate.state?.board) return null;
+    const s5 = plate.state.id === 's5-board';
+    const solved = chKey === 'c3' && (beatId === 'effective' || recovered);
+    // an equation stays left-to-right with Arabic-Indic digits: LRM marks stop bidi reordering "٥ = ١٢"
+    const ltrEq = (s: string) => (lang === 'ar' ? '‎' + fmtNum(lang, s).split(' ').join('‎ ‎') + '‎' : s);
+    const eq = ltrEq(boardDef.content.equation);
+    if (s5 && solved) return { key: 'solution', lines: [eq, ltrEq(boardDef.content.solution + ' ✓')], essential: 1, tone: 'teal', ltr: true };
+    if (s5) return { key: 'intention', lines: [tx(boardDef.content.intention)], ticks: 3, essential: 1, tone: 'white' };
+    if (chKey === 'c2' || chKey === 'c3' || chKey === 'c4') return { key: 'equation', lines: [eq], essential: 1, tone: 'white', ltr: true };
+    return null;
+  })();
   const teacherLook = withOutfit(room.teacher, save.equipped.outfit);
 
   /* ---------- HUD ---------- */
@@ -488,7 +518,7 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
   return (
     <main className={'qs-mission qs-subj--' + m.id + (step.t === 'intro' ? ' is-intro' : '')} data-step={step.t + (stepI ?? '')} data-sub={sub} data-xp={run.xp} data-readiness={run.readiness}
       data-branch={run.branch ? `${run.branch.id}@${run.branch.after}` : ''} style={{ ['--accent' as string]: room.accent, minHeight: vh }}>
-      <Stage plate={plate} height={plateH} shot={shot} light={light} handoff={step.t === 'intro' ? 'film' : 'sheet'} filmHeight={vh < 760 ? vh : Math.round(vh * (lang === 'ar' ? 0.85 : 0.76))}
+      <Stage plate={plate} height={plateH} shot={shot} light={light} handoff={step.t === 'intro' ? 'film' : 'sheet'} filmHeight={sceneRoom && vh > 820 ? Math.round(imgH * 0.42) : vh < 760 ? vh : Math.round(vh * (lang === 'ar' ? 0.85 : 0.76))} board={board} scene={sceneRoom}
         bubbles={bubbles} boards={boards} caption={caption} cue={cue} rigs={RIGS ? { teacher: teacherLook, students: room.students } : null}
         label={tx(m.title)} standInLabel={QA ? tx(S.standIn) : undefined} topSafe={12} dir={dir} />
       {step.t !== 'results'

@@ -17,18 +17,82 @@ export const SCENE_STATES: Record<string, SceneFolder> = {
       "s1-alya-hand": {
         "mask": "s1-alya-hand.mask.png",
         "box": [
-          0.3058,
-          0.4167,
-          0.4464,
-          0.2492
+          0.0882,
+          0.4175,
+          0.6942,
+          0.2458
         ],
         "focus": [
-          0.442,
-          0.4717,
-          0.1629,
-          0.1542
+          0.4487,
+          0.4667,
+          0.1563,
+          0.16
         ],
-        "changed": 0.472
+        "changed": 0.425
+      },
+      "s2-sara-asks": {
+        "mask": "s2-sara-asks.mask.png",
+        "box": [
+          0.0882,
+          0.4025,
+          0.769,
+          0.4092
+        ],
+        "focus": [
+          0.2422,
+          0.4083,
+          0.2388,
+          0.2367
+        ],
+        "changed": 1.574
+      },
+      "s3-alya-unsure": {
+        "mask": "s3-alya-unsure.mask.png",
+        "box": [
+          0.0625,
+          0.4025,
+          0.923,
+          0.4825
+        ],
+        "focus": [
+          0.4085,
+          0.5133,
+          0.231,
+          0.21
+        ],
+        "changed": 2.747
+      },
+      "s4-alya-oops": {
+        "mask": "s4-alya-oops.mask.png",
+        "box": [
+          0,
+          0.1408,
+          1,
+          0.7567
+        ],
+        "focus": [
+          0.1786,
+          0.3933,
+          0.5134,
+          0.43
+        ],
+        "changed": 3.102
+      },
+      "s5-board": {
+        "mask": "s5-board.mask.png",
+        "box": [
+          0,
+          0.1292,
+          1,
+          0.7933
+        ],
+        "focus": [
+          0,
+          0.3933,
+          1,
+          0.5108
+        ],
+        "changed": 7.542
       }
     }
   }

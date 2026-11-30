@@ -468,6 +468,24 @@ body { overflow-x: hidden; }
 .qs-bubble.is-anchored.is-below { -webkit-transform-origin: 20% 0; transform-origin: 20% 0; }
 .qs-bubble.is-anchored.is-below:after { bottom: auto; top: -7px; -webkit-transform: rotate(225deg); transform: rotate(225deg); }
 
+/* live board content: a screen glow that sits IN the painting (screen blend, soft bloom) */
+.qs-bd { position: absolute; z-index: 3; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; -webkit-justify-content: center; justify-content: center; -webkit-align-items: center; align-items: center; text-align: center; overflow: hidden; pointer-events: none; mix-blend-mode: screen; font-family: var(--q-sans); font-weight: 600; line-height: 1.22; letter-spacing: 0.01em; }
+[dir='rtl'] .qs-bd { font-family: var(--q-ar-sans); }
+.qs-bd.is-white { color: #fbfdff; text-shadow: 0 0 3px rgba(220, 245, 255, 0.9), 0 0 10px rgba(160, 230, 255, 0.55); }
+.qs-bd.is-teal { color: #8ff5ea; text-shadow: 0 0 3px rgba(120, 240, 225, 0.95), 0 0 12px rgba(0, 200, 190, 0.6); }
+.qs-bd__line { display: block; max-width: 100%; }
+.qs-bd__line + .qs-bd__line { margin-top: 0.12em; }
+.qs-bd__rest { visibility: hidden; }
+.qs-bd__ticks { display: block; margin-top: 0.25em; font-size: 0.8em; -webkit-transition: opacity 300ms; transition: opacity 300ms; }
+.qs-bd__ticks i { display: inline-block; width: 1.35em; height: 1.35em; margin: 0 0.18em; border-radius: 50%; border: 1.5px solid currentColor; font-style: normal; line-height: 1.2em; text-align: center; }
+/* an anchored bubble's tail sits over its speaker, in either direction */
+.qs-bubble.is-anchored:after, [dir='rtl'] .qs-bubble.is-anchored:after { left: var(--tail-x, 26px); right: auto; }
+/* a bubble lifted above the board reaches its speaker with a stem */
+.qs-bubble__stem { position: absolute; top: 100%; width: 2px; margin-left: -1px; background: linear-gradient(180deg, rgba(251, 249, 254, 0.95), rgba(251, 249, 254, 0.6)); box-shadow: 0 0 4px rgba(36, 22, 63, 0.35); -webkit-animation: qs-fade 400ms 300ms both; animation: qs-fade 400ms 300ms both; }
+.qs-bubble__stem:after { content: ""; position: absolute; left: -3px; bottom: -4px; width: 8px; height: 8px; border-radius: 4px; background: #fbf9fe; box-shadow: 0 0 6px rgba(36, 22, 63, 0.35); }
+.qs-stage.is-scene .qs-handoff { height: 56px; }
+.qs-stage.is-scene .qs-scrim { height: 120px; }
+
 /* quest2 q2-2: the HUD (pips, arc, XP, readiness) stays on screen when the sheet scrolls */
 .qs-hud { position: fixed; }
 /* quest2 m-7: keyboard scrolling keeps focus clear of the fixed HUD and the sticky Confirm bar

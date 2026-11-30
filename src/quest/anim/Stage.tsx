@@ -61,6 +61,10 @@ interface Props {
   standInLabel?: string;
   topSafe: number;
   dir: 'ltr' | 'rtl';
+  /** Live content for the painted board (scene states only). */
+  board?: BoardContent | null;
+  /** The plate is a painted scene (portrait, top-aligned): a short handoff so faces stay clear. */
+  scene?: boolean;
 }
 
 const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v));
@@ -78,8 +82,58 @@ function mapBox(b: [number, number, number, number], p: Plate, W: number, H: num
   return { left: ox + b[0] * dw, top: oy + b[1] * dh, width: b[2] * dw, height: b[3] * dh, imgX: ox + 0.02 * W, imgY: oy + 0.02 * H };
 }
 
+/** Live content on the painted screen (manifest SCENE_BOARD): typed on, glowing, blended into the paint. */
+export interface BoardContent { key: string; lines: string[]; ticks?: number; essential: number; tone: 'white' | 'teal'; ltr?: boolean }
+type Rect = { left: number; top: number; width: number; height: number };
+/** Largest font (18 → 11 px) at which the lines (wrapping) and the tick row fit the rect; else the essentials only, at 11 px. */
+function fitBoard(c: BoardContent, r: Rect): { fs: number; lines: string[]; ticks: number } {
+  const em = 0.6; // Inter / Plex 600 average advance per character (em), a little generous
+  /** Rows a line takes when wrapped by words at font size f (a word wider than the box breaks it: no fit). */
+  const rowsOf = (l: string, f: number) => {
+    const words = l.split(' ');
+    let rows = 1, w = 0;
+    for (const word of words) {
+      const ww = word.length * em * f, sp = w ? em * f : 0;
+      if (ww > r.width) return Infinity;
+      if (w + sp + ww > r.width) { rows++; w = ww; } else w += sp + ww;
+    }
+    return rows;
+  };
+  const tryFit = (lines: string[], ticks: number) => {
+    for (let f = 18; f >= 11; f -= 0.5) {
+      const rows = lines.reduce((n, l) => n + rowsOf(l, f), 0) + (ticks ? 1.1 : 0);
+      if (rows * 1.25 * f <= r.height) return f;
+    }
+    return 0;
+  };
+  const f1 = tryFit(c.lines, c.ticks ?? 0);
+  if (f1) return { fs: f1, lines: c.lines, ticks: c.ticks ?? 0 };
+  const ess = c.lines.slice(Math.max(0, c.lines.length - c.essential));
+  const f2 = tryFit(ess, 0);
+  return { fs: f2 || 11, lines: ess, ticks: 0 };
+}
+function BoardText({ c, r }: { c: BoardContent; r: Rect }) {
+  const fit = fitBoard(c, r);
+  const total = fit.lines.join('').length;
+  const [n, setN] = useState(() => (isReduced() ? total : 0));
+  useEffect(() => {
+    if (isReduced()) { setN(total); return; }
+    const o = { v: 0 };
+    setN(0);
+    const tw = gsap.to(o, { v: total, duration: Math.max(0.5, total / 28), delay: 0.35, ease: 'none', onUpdate: () => setN(Math.round(o.v)) });
+    return () => { tw.kill(); };
+  }, [c.key, total]); // eslint-disable-line react-hooks/exhaustive-deps
+  let left = n;
+  return (
+    <div className={'qs-bd is-' + c.tone} data-board={c.key} dir={c.ltr ? 'ltr' : undefined} style={{ left: r.left, top: r.top, width: r.width, height: r.height, fontSize: fit.fs }} aria-label={fit.lines.join(' · ')}>
+      {fit.lines.map((l, i) => { const shown = l.slice(0, Math.max(0, left)).replace(/-/g, '\u2011'); left -= l.length; return <span key={i} className="qs-bd__line" aria-hidden="true">{shown}<span className="qs-bd__rest">{l.slice(shown.length)}</span></span>; })}
+      {!!fit.ticks && <span className="qs-bd__ticks" aria-hidden="true" style={{ opacity: n >= total ? 1 : 0 }}>{Array.from({ length: fit.ticks }, (_, i) => <i key={i}>✓</i>)}</span>}
+    </div>
+  );
+}
+
 /** A glass speech bubble: pops in (scale .9 → 1, spring 360 ms) and types its line at 38 cps. */
-function SpeechBubble({ b, top, anchor, maxW }: { b: Bubble; top: number; anchor?: { left: number; top: number; below: boolean; pinned?: boolean }; maxW?: number }) {
+function SpeechBubble({ b, top, anchor, maxW }: { b: Bubble; top: number; anchor?: { left: number; top: number; below: boolean; pinned?: boolean; stem?: number; stemX?: number }; maxW?: number }) {
   const el = useRef<HTMLDivElement>(null);
   const [n, setN] = useState(() => (isReduced() ? b.text.length : 0));
   useEffect(() => {
@@ -91,16 +145,16 @@ function SpeechBubble({ b, top, anchor, maxW }: { b: Bubble; top: number; anchor
     return () => { tl.kill(); };
   }, [b.text]);
   const body = (
-    <div ref={el} className={'qs-bubble glass-l' + (anchor ? ' is-anchored' + (anchor.below ? ' is-below' : '') : ' qs-bubble--' + (b.side ?? 'start'))} style={anchor ? { maxWidth: maxW } : { top }} data-who={b.who} aria-label={b.name + ': ' + b.text}>
+    <div ref={el} className={'qs-bubble glass-l' + (anchor ? ' is-anchored' + (anchor.below ? ' is-below' : '') : ' qs-bubble--' + (b.side ?? 'start'))} style={anchor ? { maxWidth: maxW, ['--tail-x' as string]: Math.round((anchor.stemX ?? 33) - 7) + 'px' } : { top }} data-who={b.who} aria-label={b.name + ': ' + b.text}>
       <span className="qs-bubble__who" aria-hidden="true">{b.name}</span>
       <span aria-hidden="true">{b.text.slice(0, n)}</span><span className="qs-bubble__rest" aria-hidden="true">{b.text.slice(n)}</span>
     </div>
   );
   // anchored to the changed region's top (or under it when there's no room above): a wrapper positions it
-  return anchor ? <div className={'qs-bubble-anchor' + (anchor.below ? ' is-below' : '') + (anchor.pinned ? ' is-pinned' : '')} style={{ left: anchor.left, top: anchor.top }}>{body}</div> : body;
+  return anchor ? <div className={'qs-bubble-anchor' + (anchor.below ? ' is-below' : '') + (anchor.pinned ? ' is-pinned' : '')} style={{ left: anchor.left, top: anchor.top }}>{body}{!!anchor.stem && <span className="qs-bubble__stem" aria-hidden="true" style={{ left: anchor.stemX, height: anchor.stem }} />}</div> : body;
 }
 
-export function Stage({ plate, height, shot, light, handoff, filmHeight, bubbles = [], boards = [], caption, cue, rigs, label, standInLabel, topSafe, dir }: Props) {
+export function Stage({ plate, height, shot, light, handoff, filmHeight, bubbles = [], boards = [], caption, cue, rigs, label, standInLabel, topSafe, dir, board, scene }: Props) {
   const layers = useRef<Record<string, HTMLDivElement | null>>({});
   const cam = useRef<Cam>({ z: 1, px: 0, py: 0 });
   const drift = useRef({ z: 0, x: 0 });
@@ -110,7 +164,8 @@ export function Stage({ plate, height, shot, light, handoff, filmHeight, bubbles
   const puppets = useRef<Partial<Record<Who, PuppetLike | null>>>({});
   const boardsRef = useRef<HTMLDivElement>(null);
   const lastSrc = useRef(plate.src);
-  const [imgs, setImgs] = useState<{ key: number; p: Plate; masks: string[] | null }[]>([{ key: 0, p: plate, masks: null }]);
+  // anim: how the plate entered (a full fade, a masked region, or settled: no animation to replay on re-render)
+  const [imgs, setImgs] = useState<{ key: number; p: Plate; masks: string[] | null; anim: 'fade' | 'mask' | 'none' }[]>([{ key: 0, p: plate, masks: null, anim: 'none' }]);
   const imgKey = useRef(0);
   const sign = dir === 'rtl' ? -1 : 1;
 
@@ -173,9 +228,9 @@ export function Stage({ plate, height, shot, light, handoff, filmHeight, bubbles
     const masks = sameScene(last.src, plate) ? [last.state?.mask, plate.state?.mask].filter((x): x is string => !!x) : [];
     const masked = masks.length ? masks : null;
     const ms = masked ? (isReduced() ? 150 : 400) : isReduced() ? 200 : 600;
-    setImgs((l) => [...l.slice(-1), { key, p: plate, masks: masked }]);
+    setImgs((l) => [...l.slice(-1), { key, p: plate, masks: masked, anim: masked ? 'mask' : 'fade' }]);
     // once the region has crossed, the new state takes over the whole frame (outside the mask the two are the same picture)
-    const t = window.setTimeout(() => setImgs((l) => l.filter((x) => x.key === key).map((x) => ({ ...x, masks: null }))), ms + 50);
+    const t = window.setTimeout(() => setImgs((l) => l.filter((x) => x.key === key).map((x) => ({ ...x, masks: null, anim: x.anim === 'mask' ? 'none' : x.anim }))), ms + 50);
     return () => window.clearTimeout(t);
   }, [plate.src, plate.x]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -225,9 +280,9 @@ export function Stage({ plate, height, shot, light, handoff, filmHeight, bubbles
   // a bubble from the person the scene state is about is anchored to their region
   const anchored = (b: Bubble) => !!focusBox && !!plate.state?.who && b.who === plate.state.who;
   return (
-    <div className={'qs-stage' + (height ? '' : ' is-full')} role="img" aria-label={label} data-light={light} data-shot={shot} style={height ? { height } : undefined}>
+    <div className={'qs-stage' + (height ? '' : ' is-full') + (scene && plate.state ? ' is-scene' : '')} role="img" aria-label={label} data-light={light} data-shot={shot} style={height ? { height } : undefined}>
       <div className="qs-layer qs-layer--back" ref={(e) => { layers.current.back = e; }}>
-        {imgs.map(({ key, p, masks }, i) => {
+        {imgs.map(({ key, p, masks, anim }, i) => {
           const pos = `${p.x}% ${p.y}%`;
           const box = masks && p.state?.focus ? mapBox(p.state.focus, p, dims.W, dims.H) : null;
           const maskStyle: CSSProperties = masks ? {
@@ -238,12 +293,13 @@ export function Stage({ plate, height, shot, light, handoff, filmHeight, bubbles
             transformOrigin: box ? `${Math.round(box.left - box.imgX + 0.02 * dims.W + box.width / 2)}px ${Math.round(box.top - box.imgY + 0.02 * dims.H + box.height / 2)}px` : undefined,
           } : {};
           return (
-            <img key={key} className={'qs-plate' + (i === imgs.length - 1 ? (masks ? ' is-masked' : ' is-in') : ' is-out')} src={p.src} alt="" draggable={false}
+            <img key={key} className={'qs-plate' + (i === imgs.length - 1 ? (anim === 'mask' && masks ? ' is-masked' : anim === 'fade' ? ' is-in' : '') : ' is-out')} src={p.src} alt="" draggable={false}
               data-state={p.state?.id ?? ''} style={{ objectPosition: pos, ...maskStyle }} />
           );
         })}
         {/* a soft glow on the character the beat is about */}
         {focusBox && <div className="qs-glow" key={plate.state!.id} aria-hidden="true" style={{ left: focusBox.left - focusBox.width * 0.2, top: focusBox.top - focusBox.height * 0.2, width: focusBox.width * 1.4, height: focusBox.height * 1.4 }} />}
+        {board && plate.state?.board && <BoardText key={board.key} c={board} r={mapBox(plate.state.board.safe, plate, dims.W, dims.H)} />}
       </div>
       <div className="qs-layer qs-layer--actors" ref={(e) => { layers.current.actors = e; }}>
         {import.meta.env.DEV && rigs && (
@@ -293,8 +349,13 @@ export function Stage({ plate, height, shot, light, handoff, filmHeight, bubbles
           const left = Math.max(a, Math.min(z - maxW, focusBox.left + focusBox.width / 2 - 40));
           // vertically: above the region's top; when that would run under the HUD, pinned just below it
           const hud = topSafe + 76, est = 74;
-          const above = focusBox.top - 10 - est >= hud;
-          return <SpeechBubble key={b.who + b.text} b={b} top={0} maxW={maxW} anchor={{ left, top: above ? focusBox.top - 10 : hud, below: false, pinned: !above }} />;
+          let above = focusBox.top - 10 - est >= hud;
+          let top = above ? focusBox.top - 10 : hud;
+          let stem = 0;
+          // never over the painted board's live content: rise above the board and reach down with a stem
+          const bd = plate.state?.board && board ? mapBox(plate.state.board.screen, plate, dims.W, dims.H) : null;
+          if (bd && top - est < bd.top + bd.height && top > bd.top - 4 && left < bd.left + bd.width && left + maxW > bd.left && bd.top - 6 - est >= hud) { stem = Math.max(0, focusBox.top - (bd.top - 6)); top = bd.top - 6; above = true; }
+          return <SpeechBubble key={b.who + b.text} b={b} top={0} maxW={maxW} anchor={{ left, top, below: false, pinned: !above, stem, stemX: Math.max(14, Math.min(maxW - 14, focusBox.left + focusBox.width / 2 - left)) }} />;
         })}
       </div>
       {standInLabel && plate.standIn && <span className="qs-standin">{standInLabel}</span>}

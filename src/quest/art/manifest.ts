@@ -40,44 +40,93 @@ const STAND_IN: Record<MissionId, Record<Beat, Crop>> = {
  * member the change is about: the camera, the glow and that person's speech bubble aim at the region.
  * A beat with no state, or a state whose image isn't in the folder yet, falls back to the stand-in plate. */
 export type CastSlot = 'teacher' | 'A' | 'B' | 'C' | 'D';
-export interface SceneBeat { state: string; focus?: CastSlot; at?: number }
-export interface PlateState { id: string; mask: string | null; focus: [number, number, number, number] | null; iw: number; ih: number; who?: CastSlot }
+/** `beat` (intro only): the state applies from that intro line on. `at`: seconds into a challenge's show beat. */
+export interface SceneBeat { state: string; focus?: CastSlot; at?: number; beat?: number }
+type Box = [number, number, number, number];
+export interface PlateState { id: string; mask: string | null; focus: Box | null; iw: number; ih: number; who?: CastSlot; board?: { screen: Box; safe: Box } }
 export interface Plate { src: string; x: number; y: number; standIn: boolean; state?: PlateState }
 
-type BeatKey = Beat | `${'c1' | 'c2' | 'c3' | 'c4'}:${'effective' | 'less' | 'recovery'}`;
+type Ch = 'c1' | 'c2' | 'c3' | 'c4';
+type BeatKey = Beat | 'recovered' | `${Ch}:${'effective' | 'less' | 'recovery' | 'recovered'}`;
+/**
+ * Maths, Ms. Sara (Kandil 2026-11-30): one class journey on six states of one painted room.
+ *  s0-base the class · s1-alya-hand Alya raises her hand · s2-sara-asks Ms. Sara turns to Alya, open palm ·
+ *  s3-alya-unsure Alya bites her marker, Ms. Sara listens · s4-alya-oops Alya realises · s5-board Ms. Sara
+ *  points at the glowing board, the class attentive, Alya proud.
+ */
 const SCENE_BEATS: Partial<Record<MissionId, Partial<Record<BeatKey, SceneBeat[]>>>> = {
   math: {
-    intro: [{ state: 's0-base' }], c1: [{ state: 's0-base' }], c2: [{ state: 's0-base' }], c4: [{ state: 's0-base' }],
-    // the hero moment: x + 5 = 12 → 17. The class is still, then Alya's hand goes up.
-    c3: [{ state: 's0-base' }, { state: 's1-alya-hand', focus: 'A', at: 1.2 }],
-    'c3:less': [{ state: 's1-alya-hand', focus: 'A' }],
-    'c3:recovery': [{ state: 's1-alya-hand', focus: 'A' }],
-    effective: [{ state: 's0-base' }], less: [{ state: 's0-base' }], recovery: [{ state: 's0-base' }],
-    branch: [{ state: 's0-base' }], complete: [{ state: 's0-base' }],
+    // the bell, then the learning intention on the board
+    intro: [{ state: 's0-base' }, { state: 's5-board', focus: 'teacher', beat: 1 }],
+    c1: [{ state: 's0-base', focus: 'teacher' }],
+    // the prerequisite problem on the board; students respond
+    c2: [{ state: 's5-board', focus: 'teacher' }, { state: 's1-alya-hand', focus: 'A', at: 1.0 }, { state: 's2-sara-asks', focus: 'teacher', at: 2.1 }],
+    // the hero moment: x + 5 = 12 → 17. Alya's hand goes up, Ms. Sara asks, Alya is unsure, then realises
+    c3: [{ state: 's1-alya-hand', focus: 'A' }, { state: 's2-sara-asks', focus: 'teacher', at: 0.9 }, { state: 's3-alya-unsure', focus: 'A', at: 1.8 }, { state: 's4-alya-oops', focus: 'A', at: 2.7 }],
+    c4: [{ state: 's0-base', focus: 'teacher' }],
+    effective: [{ state: 's5-board', focus: 'teacher' }],
+    less: [{ state: 's3-alya-unsure', focus: 'A' }],
+    recovery: [{ state: 's3-alya-unsure', focus: 'A' }],
+    recovered: [{ state: 's5-board', focus: 'A' }],
+    'c3:less': [{ state: 's4-alya-oops', focus: 'A' }],
+    branch: [{ state: 's1-alya-hand', focus: 'A' }],
+    complete: [{ state: 's5-board', focus: 'teacher' }],
+  },
+};
+/** Where each person is in a state (image fractions), when the generated focus (largest changed blob) isn't them. */
+const PEOPLE: Partial<Record<MissionId, Record<string, Partial<Record<CastSlot, Box>>>>> = {
+  math: {
+    's0-base': { teacher: [0.265, 0.405, 0.16, 0.235], A: [0.445, 0.515, 0.17, 0.17] },
+    's1-alya-hand': { teacher: [0.265, 0.405, 0.16, 0.235], A: [0.4487, 0.4667, 0.1563, 0.16] },
+    's2-sara-asks': { teacher: [0.27, 0.405, 0.22, 0.235], A: [0.445, 0.515, 0.17, 0.17] },
+    's3-alya-unsure': { teacher: [0.265, 0.405, 0.16, 0.235], A: [0.43, 0.515, 0.19, 0.18] },
+    's4-alya-oops': { teacher: [0.265, 0.405, 0.16, 0.235], A: [0.45, 0.5, 0.17, 0.17] },
+    's5-board': { teacher: [0.255, 0.4, 0.21, 0.21], A: [0.45, 0.5, 0.17, 0.19] },
+  },
+};
+/**
+ * The painted screen's rect (image fractions) for live board content (AI-drawn text garbles, so the game
+ * renders it): `screen` is the whole board; `safe` per state keeps text clear of hands and heads.
+ */
+export interface SceneBoard { screen: Box; safe: Record<string, Box>; content: { intention: { en: string; ar: string }; equation: string; solution: string } }
+export const SCENE_BOARD: Partial<Record<MissionId, SceneBoard>> = {
+  math: {
+    screen: [0.374, 0.425, 0.32, 0.133],
+    // s5: Ms. Sara's pointing hand covers the left edge; elsewhere heads overlap the bottom edge from y ≈ .525
+    safe: { 's5-board': [0.463, 0.429, 0.223, 0.092], default: [0.392, 0.432, 0.284, 0.088] },
+    content: { intention: { en: 'Solve one-step equations', ar: 'حلّ معادلات بخطوة واحدة' }, equation: 'x + 5 = 12', solution: 'x = 7' },
   },
 };
 /** All the states of a subject's scene share one framing, so a state change never moves the room. */
-const SCENE_FRAME = { x: 50, y: 46 };
+const SCENE_FRAME = { x: 50, y: 0 };
 
 /** The state sequence of a beat (challenge-specific first), or undefined when the art isn't there. */
-export function sceneSteps(subject: MissionId, beat: Beat, ch?: 'c1' | 'c2' | 'c3' | 'c4'): SceneBeat[] | undefined {
+export function sceneSteps(subject: MissionId, beat: Beat, ch?: Ch, recovered = false): SceneBeat[] | undefined {
   const m = SCENE_BEATS[subject];
   const folder = SCENE_STATES[subject];
   if (!m || !folder) return undefined;
-  const steps = (ch && (beat === 'effective' || beat === 'less' || beat === 'recovery') ? m[`${ch}:${beat}` as BeatKey] : undefined) ?? m[beat];
+  const k = recovered ? 'recovered' : beat;
+  const steps = (ch && (k === 'effective' || k === 'less' || k === 'recovery' || k === 'recovered') ? m[`${ch}:${k}` as BeatKey] : undefined) ?? m[k as BeatKey];
   return steps && steps.every((s) => folder.states[s.state]) ? steps : undefined;
 }
+export const hasScene = (subject: MissionId) => !!SCENE_STATES[subject] && !!SCENE_BEATS[subject];
+export const sceneAspect = (subject: MissionId) => { const f = SCENE_STATES[subject]; return f ? f.h / f.w : 0; };
 
-export function plate(subject: MissionId, beat: Beat, ch?: 'c1' | 'c2' | 'c3' | 'c4', step = 0): Plate {
+export function plate(subject: MissionId, beat: Beat, ch?: Ch, step = 0, recovered = false): Plate {
   if (PRODUCTION[subject]) return { src: BASE + 'quest/art/' + PROD[beat].replace('{s}', subject), x: 50, y: 50, standIn: false };
-  const steps = sceneSteps(subject, beat, ch);
+  const steps = sceneSteps(subject, beat, ch, recovered);
   if (steps) {
     const s = steps[Math.min(step, steps.length - 1)];
     const folder = SCENE_STATES[subject];
     const info = folder.states[s.state];
+    const person = s.focus ? PEOPLE[subject]?.[s.state]?.[s.focus] : undefined;
+    const b = SCENE_BOARD[subject];
     return {
       src: `${BASE}quest/art/scenes/${subject}/${s.state}.jpg`, x: SCENE_FRAME.x, y: SCENE_FRAME.y, standIn: true,
-      state: { id: s.state, mask: info.mask ? `${BASE}quest/art/scenes/${subject}/${info.mask}` : null, focus: info.focus, iw: folder.w, ih: folder.h, who: s.focus },
+      state: {
+        id: s.state, mask: info.mask ? `${BASE}quest/art/scenes/${subject}/${info.mask}` : null, focus: person ?? info.focus, iw: folder.w, ih: folder.h, who: s.focus,
+        board: b ? { screen: b.screen, safe: b.safe[s.state] ?? b.safe.default } : undefined,
+      },
     };
   }
   const [scene, x, y] = STAND_IN[subject][beat];
