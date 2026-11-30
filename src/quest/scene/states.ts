@@ -31,8 +31,8 @@ export interface Room {
   w: number;
   h: number;
   states: Record<string, SceneState>;
-  /** Camera presets [x, y, zoom]: a point of the painting to centre, and how far to push in. */
-  cams: Record<string, [number, number, number]>;
+  /** Camera presets [x, y, zoom, anchor?]: a point of the painting, how far to push in, where it lands vertically. */
+  cams: Record<string, CamPoint>;
   /** Push-in per character (the camera aims just below the head). */
   zoom: Partial<Record<Who, number>>;
 }
@@ -77,14 +77,18 @@ export const ROOMS: Partial<Record<MissionId, Room>> = {
       's11-sara-helps-meera': st('s11-sara-helps-meera', h([398, 620], [512, 695], [222, 715], [85, 685], [665, 705]), { board: [462, 535, 150, 60] }),
     },
     cams: {
-      wide: [455, 640, 1],
-      class: [455, 660, 1.15],
+      // wide = the class row (heads ≈ y 680) high in the frame, the ceiling cropped
+      // (the floor clamp holds the heads at ≈ 46% of a 390×844 screen; lower on taller ones)
+      wide: [445, 680, 1.25, 0.38],
+      class: [445, 680, 1.25, 0.38],
       board: [470, 600, 1.55],
-      // the decision frame: the class sits in the top half, above the choices
-      decide: [410, 640, 1.3],
-      top: [440, 640, 1.3],
+      // Ms. Sara at the board: her and the whole board in one frame
+      teach: [420, 600, 1.35],
+      // the decision frame: the class and Ms. Sara's ring in the top part, above the choices
+      decide: [410, 650, 1.3, 0.3],
+      top: [445, 680, 1.25, 0.38],
     },
-    zoom: { sara: 1.75, alya: 1.9, dana: 1.45, shaikha: 1.6, meera: 1.5 },
+    zoom: { sara: 1.55, alya: 1.55, dana: 1.45, shaikha: 1.55, meera: 1.45 },
   },
 };
 
@@ -102,13 +106,27 @@ export function srcOf(room: Room, s: SceneState): string {
   return embedded?.[key] ?? `${import.meta.env.BASE_URL}${key}`;
 }
 
-/** A camera target: a preset name, a character (aims just below the head), or [x, y, zoom]. */
-export type Cam = string | [number, number, number];
-export function camPoint(room: Room, s: SceneState, cam: Cam): [number, number, number] {
-  if (Array.isArray(cam)) return cam;
-  if (room.cams[cam]) return room.cams[cam];
+/** [x, y, zoom, anchor?] in image px; anchor = where the point lands (fraction of the screen height). */
+export type CamPoint = [number, number, number, number?];
+/** Push-in cap: 896 px art goes soft beyond this, and the class is lost. */
+export const MAX_ZOOM = 1.55;
+
+/**
+ * A camera target: a preset name, a character ("alya": aims just below the head), a two-shot of two
+ * characters who interact ("sara+alya", "dana+meera": both heads in frame), or [x, y, zoom].
+ */
+export type Cam = string | CamPoint;
+export function camPoint(room: Room, s: SceneState, cam: Cam): CamPoint {
+  const cap = (p: CamPoint): CamPoint => [p[0], p[1], Math.min(MAX_ZOOM, p[2]), p[3]];
+  if (Array.isArray(cam)) return cap(cam);
+  if (room.cams[cam]) return cap(room.cams[cam]);
+  const pair = cam.split('+') as Who[];
+  if (pair.length === 2) {
+    const a = s.heads[pair[0]], b = s.heads[pair[1]];
+    if (a && b) return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 40, 1.35];
+  }
   const h = s.heads[cam as Who];
-  if (h) return [h[0], h[1] + 28, room.zoom[cam as Who] ?? 1.6];
+  if (h) return cap([h[0], h[1] + 28, room.zoom[cam as Who] ?? MAX_ZOOM]);
   return room.cams.wide;
 }
 
@@ -116,11 +134,11 @@ export function camPoint(room: Room, s: SceneState, cam: Cam): [number, number, 
  * Cover-fit + push-in, clamped so the painting always covers the screen (rule 2).
  * `anchor` is where the point lands vertically (fraction of the viewport height).
  */
-export function camTransform(room: Room, p: [number, number, number], vw: number, vh: number, anchor = 0.42) {
+export function camTransform(room: Room, p: CamPoint, vw: number, vh: number, anchor = 0.42) {
   const s = Math.max(vw / room.w, vh / room.h);
   const S = s * p[2];
   let tx = vw / 2 - p[0] * S;
-  let ty = vh * anchor - p[1] * S;
+  let ty = vh * (p[3] ?? anchor) - p[1] * S;
   tx = Math.min(0, Math.max(vw - room.w * S, tx));
   ty = Math.min(0, Math.max(vh - room.h * S, ty));
   return { tx, ty, S };

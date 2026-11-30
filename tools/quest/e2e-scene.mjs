@@ -86,6 +86,16 @@ async function newPage(browser, w, h, lang, q) {
         if (r.bottom > ay + 12) log.faults.push(`bubble over the face of ${bub.getAttribute('data-who')} (${Math.round(r.bottom)} > ${Math.round(ay)})`);
       }
       if (document.documentElement.scrollWidth > innerWidth + 1) log.faults.push('horizontal scroll');
+      // never a partial board: at every sample, any board text that shows at all is >= 85% on screen
+      const mode = document.querySelector('.sf-app')?.getAttribute('data-mode');
+      {
+        document.querySelectorAll('.sf-board').forEach((e) => {
+          if (Number(getComputedStyle(e).opacity) < 0.05) return;
+          const r = e.getBoundingClientRect();
+          const iw = Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)), ih = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0));
+          if (iw * ih < 0.85 * r.width * r.height) log.faults.push('partial board ' + (e.getAttribute('data-board') ?? e.getAttribute('data-mini')) + ' in ' + document.querySelector('.sf-room')?.getAttribute('data-state') + ' ' + document.querySelector('.sf-stage')?.getAttribute('data-cam') + ' ' + mode);
+        });
+      }
     }, 60);
   });
   const page = await ctx.newPage();
@@ -167,10 +177,11 @@ async function decisionLayout(page, tag) {
     const el = document.querySelector('.sf-decide');
     const ring = document.querySelector('.sf-ring')?.getBoundingClientRect();
     const head = document.querySelector('.sf-head')?.textContent ?? '';
-    return { fits: el.scrollHeight <= el.clientHeight + 1, top: Math.round(d.top), ringTop: ring ? Math.round(ring.top) : null, head };
+    return { fits: el.scrollHeight <= el.clientHeight + 1, top: Math.round(d.top), ringTop: ring ? Math.round(ring.top) : null, head, vh: innerHeight };
   });
   check(r.head.length > 5 && r.fits, `${tag}: the prompt is the headline and the choices fit without scrolling (panel top ${r.top})`);
-  check(r.ringTop !== null && r.ringTop < r.top, `${tag}: the decider's ring is up and clear of the choices (ring ${r.ringTop} < ${r.top})`);
+  check(r.ringTop !== null && r.ringTop >= 0 && r.ringTop < r.top, `${tag}: the decider's ring is up and clear of the choices (ring ${r.ringTop} < ${r.top})`);
+  if (r.vh >= 800) check(r.top >= r.vh * 0.4, `${tag}: the top 40% of the scene stays visible above the panel (panel top ${r.top} / ${r.vh})`);
 }
 
 /**
@@ -185,7 +196,11 @@ async function playRun(page, m, plan, tag, opts = {}) {
   for (let guard = 0; guard < 4000; guard++) {
     const s = await root(page);
     if (SHOOT && s.sig !== lastSig && s.typed) {
-      await page.waitForTimeout(s.mode === 'play' ? 1300 : 600);
+      // shoot once the camera has settled (and the board has had its moment to appear)
+      const cam = () => page.evaluate(() => getComputedStyle(document.querySelector('.sf-stage')).transform + document.querySelectorAll('.sf-board.is-on').length);
+      let a = await cam();
+      for (let k = 0; k < 14; k++) { await page.waitForTimeout(150); const b = await cam(); if (b === a && k > 1) break; a = b; }
+      await page.waitForTimeout(250);
       const s2 = await root(page);
       if (s2.sig === s.sig) { lastSig = s.sig; await page.screenshot({ path: join(SHOTS, `scene-${tag}-${String(++shotN).padStart(2, '0')}-${s.step}-${s.mode}.png`.replace(/ /g, '_')) }); }
       continue;
@@ -226,7 +241,13 @@ async function playRun(page, m, plan, tag, opts = {}) {
     await page.waitForTimeout(SHOOT ? 150 : 60);
   }
   await page.waitForSelector('.sf-end', { timeout: 20000 });
-  if (SHOOT) { await page.waitForTimeout(800); await page.screenshot({ path: join(SHOTS, `scene-${tag}-${String(++shotN).padStart(2, '0')}-results.png`.replace(/ /g, '_')) }); }
+  await page.waitForTimeout(SHOOT ? 1800 : 600);
+  const covered = await page.evaluate(() => {
+    const b = document.querySelector('.sf-board:not(.sf-mini)')?.getBoundingClientRect(), c = document.querySelector('.sf-end')?.getBoundingClientRect();
+    return b && c ? { ok: b.bottom <= c.top && b.top >= 0, why: `board ${Math.round(b.top)}-${Math.round(b.bottom)}, card top ${Math.round(c.top)}` } : { ok: false, why: 'no board' };
+  });
+  check(covered.ok, `${tag}: the results card sits over the floor and leaves the board answer in view (${covered.why})`);
+  if (SHOOT) { await page.screenshot({ path: join(SHOTS, `scene-${tag}-${String(++shotN).padStart(2, '0')}-results.png`.replace(/ /g, '_')) }); }
   const log = await page.evaluate(() => window.__sf);
   // the room's log restarts on a reload: join the two halves
   if (opts.before) for (const k of ['states', 'boards', 'speakers', 'faults', 'paint']) log[k] = [...opts.before[k], ...log[k]];

@@ -83,7 +83,7 @@ export function mathScript(m: Mission): SceneScript {
   const [c1, c2, c3] = m.challenges;
   const say = (who: Who, line: L, thought = false): Beat => ({ say: { who, line, thought } });
   const solved = (): Beat[] => [
-    { state: 's5-board', cam: 'board', board: 'solution', warm: true, wait: 1.6 },
+    { state: 's5-board', cam: 'board', board: 'solution', warm: true, wait: 2.2 },
   ];
   /** C2 played right: think time, boards up with the answers, then Ms. Sara joins the talk. */
   const thinkDiscuss = (): Beat[] => [
@@ -107,22 +107,23 @@ export function mathScript(m: Mission): SceneScript {
     ],
     show: (i) => {
       if (i === 0) return [{ state: 's0-base', cam: 'sara', board: null, wait: 1.0 }];
-      if (i === 1) return [{ state: 's0-base', cam: 'board', board: 'equation', wait: 1.1 }, { cam: 'sara' }, say('sara', LINE.warmUp)];
+      // Ms. Sara at the board: she and the whole board in one frame
+      if (i === 1) return [{ state: 's0-base', cam: 'teach', board: 'equation', wait: 1.8 }, say('sara', LINE.warmUp)];
       if (i === 2) return [
         { state: 's0-base', cam: 'class', board: 'equation', wait: 1.0 },
-        { state: 's1-alya-hand', cam: 'alya' }, say('alya', LINE.alya17),
-        { cam: 'dana' }, say('dana', LINE.dana7, true),
+        { state: 's1-alya-hand', cam: 'sara+alya' }, say('alya', LINE.alya17),
+        { cam: 'dana+meera' }, say('dana', LINE.dana7, true),
       ];
       return [{ state: 's0-base', cam: 'class', board: 'solution', wait: 1.0 }, { cam: 'sara' }, say('sara', LINE.groups, true)];
     },
     effective: (i) => {
-      if (i === 0) return [{ state: 's5-board', cam: 'board', board: 'intention', warm: true, wait: 1.4 }, { cam: 'sara' }, say('sara', LINE.goal)];
+      if (i === 0) return [{ state: 's5-board', cam: 'teach', board: 'intention', warm: true, wait: 2.0 }, say('sara', LINE.goal)];
       if (i === 1) return thinkDiscuss();
       if (i === 2) return [
-        { state: 's2-sara-asks', cam: 'sara' }, say('sara', LINE.howDid),
-        { state: 's3-alya-unsure', cam: 'alya' }, say('alya', LINE.together),
-        { cam: 'sara', wait: 0.8 }, say('sara', LINE.check),
-        { state: 's4-alya-oops', cam: 'alya' }, say('alya', oops()),
+        { state: 's2-sara-asks', cam: 'sara+alya' }, say('sara', LINE.howDid),
+        { state: 's3-alya-unsure', wait: 0.6 }, say('alya', LINE.together),
+        say('sara', LINE.check),
+        { state: 's4-alya-oops', cam: 'alya', wait: 0.8 }, say('alya', oops()),
         ...solved(),
         { cam: 'wide' }, say('sara', LINE.thinking),
       ];
@@ -140,7 +141,7 @@ export function mathScript(m: Mission): SceneScript {
         const picks = a.kind === 'dropdown' ? a.picks : ['', ''];
         const tell = quote(c3.recovery.choice!.options.find((o) => !o.effective)!.text);
         const line = picks[0] === 'dc' && tell ? tell : picks[1] === 'mem' ? LINE.remember : LINE.moreQs;
-        return [{ state: 's0-base', cam: 'sara' }, say('sara', line), { state: 's3-alya-unsure', cam: 'alya' }, say('alya', LINE.why17, true)];
+        return [{ state: 's0-base', cam: 'sara+alya' }, say('sara', line), { state: 's3-alya-unsure', wait: 0.6 }, say('alya', LINE.why17, true)];
       }
       return [{ state: 's3-alya-unsure', cam: 'alya', board: 'solution' }, say('alya', LINE.tooHard, true)];
     },
@@ -150,8 +151,8 @@ export function mathScript(m: Mission): SceneScript {
         // C3 variant A: Alya names the operation mix-up; B: Dana is right but can't say why
         const line = quote(rec.scene[0]);
         return run.variant === 'B'
-          ? [{ state: 's0-base', cam: 'dana', board: 'equation' }, ...(line ? [say('dana', line)] : [{ cap: rec.scene[0] }])]
-          : [{ state: 's4-alya-oops', cam: 'alya', board: 'equation' }, ...(line ? [say('alya', line)] : [{ cap: rec.scene[0] }])];
+          ? [{ state: 's0-base', cam: 'dana+meera', board: 'equation' }, ...(line ? [say('dana', line)] : [{ cap: rec.scene[0] }])]
+          : [{ state: 's4-alya-oops', cam: 'sara+alya', board: 'equation' }, ...(line ? [say('alya', line)] : [{ cap: rec.scene[0] }])];
       }
       if (i === 0) return [{ state: 's7-class-lost', cam: 'class', cap: rec.scene[1] ?? rec.scene[0], wait: 1.0 }];
       if (i === 1) return [{ state: 's9-boards-up', cam: 'class', board: null, cap: rec.scene[1] ?? rec.scene[0], wait: 1.0 }];
@@ -159,19 +160,19 @@ export function mathScript(m: Mission): SceneScript {
     },
     recoveryOutcome: (i, run, effective, optionText) => {
       const spoken = optionText ? quote(optionText) : undefined;
-      const ask: Beat[] = spoken ? [{ state: 's2-sara-asks', cam: 'sara' }, say('sara', spoken)] : [];
+      const ask: Beat[] = spoken ? [{ state: 's2-sara-asks', cam: 'sara+alya' }, say('sara', spoken)] : [];
       if (!effective) {
         if (i === 0) return [...ask, { state: 's7-class-lost', cam: 'alya' }, say('alya', LINE.lost, true)];
         // the sequence still doesn't give clear evidence: answers arrive all at once again
         if (i === 1) return [{ state: 's9-boards-up', cam: 'class', board: null, wait: 1.6 }];
         if (i === 3) return [{ state: 's3-alya-unsure', cam: 'alya', board: 'solution' }, say('alya', LINE.tooHard, true)];
         return run.variant === 'B'
-          ? [...ask, { state: 's0-base', cam: 'dana' }, say('dana', LINE.whySeven, true)]
-          : [...ask, { state: 's3-alya-unsure', cam: 'alya' }, say('alya', LINE.why17, true)];
+          ? [...ask, { state: 's0-base', cam: 'dana+meera' }, say('dana', LINE.whySeven, true)]
+          : [...ask, { state: 's3-alya-unsure', cam: 'sara+alya' }, say('alya', LINE.why17, true)];
       }
-      if (i === 0) return [...ask, { state: 's5-board', cam: 'board', board: 'intention', warm: true, wait: 1.4 }, { cam: 'sara' }, say('sara', LINE.goal)];
+      if (i === 0) return [...ask, { state: 's5-board', cam: 'teach', board: 'intention', warm: true, wait: 2.0 }, say('sara', LINE.goal)];
       if (i === 1) return thinkDiscuss();
-      if (i === 2) return [...ask, ...(run.variant === 'B' ? [] : [{ state: 's4-alya-oops', cam: 'alya' } as Beat, say('alya', LINE.undo)]), ...solved()];
+      if (i === 2) return [...ask, ...(run.variant === 'B' ? [] : [{ state: 's4-alya-oops', cam: 'sara+alya' } as Beat, say('alya', LINE.undo)]), ...solved()];
       return support();
     },
     branch: (b) => {
@@ -180,8 +181,8 @@ export function mathScript(m: Mission): SceneScript {
       return [{ state: 's0-base', cam: who ?? 'class', board: 'equation', wait: 1.0 }, ...(line && who ? [say(who, line)] : [{ cap: b.scene[0] } as Beat])];
     },
     branchOutcome: (effective) => [{ state: effective ? 's5-board' : 's3-alya-unsure', cam: 'class', board: effective ? 'solution' : 'equation', warm: effective, wait: 1.0 }],
-    // the class in the top half, above the results card
-    results: (purposeful) => [{ state: 's5-board', cam: 'top', board: 'solution', warm: purposeful, wait: 0.6 }],
+    // the class and the solved board high in the frame; the results card sits over the floor
+    results: (purposeful) => [{ state: 's5-board', cam: 'wide', board: 'solution', warm: purposeful, wait: 0.6 }],
     decide: (i) => ({ state: 's0-base', board: i === 0 ? null : i === 3 ? 'solution' : 'equation' }),
   };
 }

@@ -77,6 +77,22 @@ export function SceneRoom({ room, state, cam, anchor = 0.42, board, warm, dim, r
   };
 
   /* ---- board text, fitted to the state's board rect (image px) ---- */
+  // never a partial board: text whose rect is less than 85% on screen in the camera's framing is hidden.
+  // The camera's translate and scale move every edge linearly, so a board in frame before and after a move
+  // stays in frame all the way and stays shown; any other board is hidden until the camera has arrived.
+  const camKey = `${p.join()}|${vp.w}x${vp.h}|${anchor}`;
+  // the framing the camera is moving FROM: a board in frame there and at the target is in frame all the way
+  const from = useRef(t);
+  const fromKey = useRef(camKey);
+  const prevT = useRef(t);
+  if (fromKey.current !== camKey) { from.current = prevT.current; fromKey.current = camKey; }
+  prevT.current = t;
+  const onScreen = ([x, y, w, h]: [number, number, number, number], f = t) => {
+    const l = f.tx + x * f.S, tp = f.ty + y * f.S, r = l + w * f.S, b = tp + h * f.S;
+    // measured against the screen less an 8 px margin (the idle drift moves the painting a few px)
+    const iw = Math.max(0, Math.min(r, vp.w - 8) - Math.max(l, 8)), ih = Math.max(0, Math.min(b, vp.h - 8) - Math.max(tp, 8));
+    return (iw * ih) / ((r - l) * (b - tp)) >= 0.85;
+  };
   let boardEl: React.ReactNode = null;
   if (board && s.board) {
     const [bx, by, bw, bh] = s.board;
@@ -84,11 +100,12 @@ export function SceneRoom({ room, state, cam, anchor = 0.42, board, warm, dim, r
     const longest = Math.max(...board.lines.map((l) => Array.from(l.replace(/\u200E/g, '')).length));
     const fs = Math.max(10, Math.min(25, (bh / n) / 1.18, bw / (longest * 0.56)));
     boardEl = (
-      <div className={'sf-board' + (s.lit ? ' is-lit' : '') + (board.tone === 'ok' ? ' is-ok' : '')} key={board.key} data-board={board.key}
+      <BoardFade key={board.key + s.state} visible={onScreen(s.board)} visibleFrom={onScreen(s.board, from.current)} cam={camKey} ms={camMs} data-board={board.key}
+        className={'sf-board' + (s.lit ? ' is-lit' : '') + (board.tone === 'ok' ? ' is-ok' : '')}
         style={{ left: bx, top: by, width: bw, height: bh, fontSize: fs }} dir={board.ltr ? 'ltr' : undefined}>
         {board.lines.map((l, i) => <span key={i} className="sf-board__l">{l}</span>)}
         {board.ticks ? <span className="sf-board__ticks" aria-hidden="true">{'✓ ✓ ✓'.slice(0, board.ticks * 2 - 1)}</span> : null}
-      </div>
+      </BoardFade>
     );
   }
 
@@ -105,8 +122,8 @@ export function SceneRoom({ room, state, cam, anchor = 0.42, board, warm, dim, r
           {s.minis?.map((mb, i) => {
             const [x, y, w, hh] = mb.rect;
             const tx = num(mb.text);
-            return <div key={s.state + i} className="sf-board sf-mini is-lit" dir="ltr" data-mini={mb.who ?? i}
-              style={{ left: x, top: y, width: w, height: hh, fontSize: Math.min(hh * 0.62, w / (Array.from(mb.text).length * 0.62)) }}>{tx}</div>;
+            return <BoardFade key={s.state + i} visible={onScreen(mb.rect)} visibleFrom={onScreen(mb.rect, from.current)} cam={camKey} ms={camMs} className="sf-board sf-mini is-lit" dir="ltr" data-mini={String(mb.who ?? i)}
+              style={{ left: x, top: y, width: w, height: hh, fontSize: Math.min(hh * 0.62, w / (Array.from(mb.text).length * 0.62)) }}>{tx}</BoardFade>;
           })}
         </div>
       </div>
@@ -117,6 +134,25 @@ export function SceneRoom({ room, state, cam, anchor = 0.42, board, warm, dim, r
       {caption && <p className="sf-caption" key={caption}>{caption}</p>}
     </div>
   );
+}
+
+/**
+ * Board text that is only ever shown whole: hidden at once when the camera's next framing cuts it, shown
+ * once the camera has arrived; kept on through a move when it is in frame before and after.
+ */
+function BoardFade({ visible, visibleFrom, cam, ms, className, children, ...rest }: { visible: boolean; visibleFrom: boolean; cam: string; ms: number; className: string; children: React.ReactNode; style: React.CSSProperties; dir?: string; 'data-board'?: string; 'data-mini'?: string }) {
+  const [on, setOn] = useState(false);
+  const shown = useRef(false);
+  useEffect(() => {
+    if (!visible) { shown.current = false; setOn(false); return; }
+    if (shown.current) return;
+    // in frame where the camera starts and where it ends: show it now (the edges move linearly in between)
+    if (visibleFrom) { shown.current = true; setOn(true); return; }
+    setOn(false);
+    const t = window.setTimeout(() => { shown.current = true; setOn(true); }, ms + 60);
+    return () => window.clearTimeout(t);
+  }, [visible, visibleFrom, cam, ms]);
+  return <div className={className + (on ? ' is-on' : '')} {...rest}>{children}</div>;
 }
 
 /** A named bubble above the speaker's head; it types on (whole under reduced motion). */

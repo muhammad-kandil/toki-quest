@@ -164,6 +164,7 @@ export const S = {
   tryAnother: t('Try another move', 'تجربة خطوة أخرى'),
   tryAgain: t('Try again', 'المحاولة مجددًا'),
   tapSkip: t('Tap to skip', 'النقر للتخطّي'),
+  readMore: t('Read more', 'قراءة المزيد'),
   outOf: t('{n} / {of} XP', '{n} / {of} نقطة خبرة'),
 };
 

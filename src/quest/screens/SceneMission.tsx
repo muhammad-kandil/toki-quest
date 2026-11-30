@@ -8,7 +8,7 @@
  * The run engine (flow, first-submission scoring, readiness, seeded views, recovery, branch,
  * save) is the same as the sheet mission's; only the presentation is new.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from '../../i18n/LocaleContext';
 import type { Challenge, L, Mission, MissionId } from '../data/types';
 import {
@@ -93,8 +93,7 @@ export function SceneMission({ mission: m, run, onRun, onFinish, onExit, onRepla
         setView((v) => ({
           ...v,
           ...(b.state ? { state: b.state } : {}),
-          // 'decide' and 'top' frame the class in the top half, above a decision or a card
-          ...(b.cam ? { cam: b.cam, anchor: b.cam === 'decide' || b.cam === 'top' ? 0.3 : 0.42 } : {}),
+          ...(b.cam ? { cam: b.cam, anchor: 0.42 } : {}),
           ...(b.board !== undefined ? { board: b.board } : {}),
           ...(b.warm !== undefined ? { warm: b.warm } : {}),
         }));
@@ -330,7 +329,7 @@ export function SceneMission({ mission: m, run, onRun, onFinish, onExit, onRepla
     }
     decide = (
       <section className={'sf-decide is-' + kind} data-kind={kind} aria-label={head}>
-        <h2 className={'sf-head' + (head.length > 90 ? ' is-long' : '')}>{head}</h2>
+        <Prompt key={stepKey + kind} text={head} more={tx(S.readMore)} />
         {sub && <p className="sf-sub">{sub}</p>}
         {body}
       </section>
@@ -421,6 +420,20 @@ export function SceneMission({ mission: m, run, onRun, onFinish, onExit, onRepla
         </div>
       )}
     </main>
+  );
+}
+
+/** The doc prompt as the headline: verbatim, three lines, a "Read more" tap opens the rest. */
+function Prompt({ text, more }: { text: string; more: string }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const [open, setOpen] = useState(false);
+  const [cut, setCut] = useState(false);
+  useLayoutEffect(() => { const e = ref.current; if (e && !open) setCut(e.scrollHeight > e.clientHeight + 1); }, [text, open]);
+  return (
+    <>
+      <h2 ref={ref} className={'sf-head' + (open ? '' : ' is-clamped')}>{text}</h2>
+      {cut && !open && <button type="button" className="sf-more" onClick={(e) => { e.stopPropagation(); setOpen(true); }}>{more}</button>}
+    </>
   );
 }
 
