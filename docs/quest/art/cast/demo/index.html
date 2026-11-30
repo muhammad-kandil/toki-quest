@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dialogue Scene Test</title>
+<style>
+:root{--purple:#4b2e83;--teal:#008c8a;--lilac:#f2eefa;--ink:#1f1640}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#1b1233;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.phone{position:relative;width:min(100vw,420px);height:min(100vh,860px);margin:0 auto;overflow:hidden;background:#000}
+.bg{position:absolute;inset:-6%;background:url(bg.jpg) center 30%/cover;animation:drift 18s ease-in-out infinite alternate;filter:saturate(.95)}
+@keyframes drift{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.1) translate(-2%,-1%)}}
+.shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(20,10,45,.85) 0,rgba(20,10,45,.25) 45%,transparent 70%)}
+.char{position:absolute;bottom:208px;width:62%;transition:transform .55s cubic-bezier(.2,.9,.25,1.15),filter .35s,opacity .35s;transform:translateY(120%);will-change:transform}
+.char img{width:100%;display:block;-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent 99%);mask-image:linear-gradient(to bottom,#000 78%,transparent 99%);filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+.char .face{position:absolute;inset:0;width:100%;opacity:0;transition:opacity .18s}
+.char .face.on{opacity:1}
+.char.l{left:-6%}.char.r{right:-6%}
+.char.in{transform:translateY(0)}
+.char.speak{filter:none;z-index:3}
+.char.speak .wrap{animation:bob 2.6s ease-in-out infinite}
+.char.listen{filter:brightness(.6) saturate(.75) blur(.4px);z-index:2;transform:translateY(14px) scale(.94)}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-.6deg)}}
+.wrap{position:relative}
+.box{position:absolute;left:12px;right:12px;bottom:18px;min-height:176px;background:rgba(242,238,250,.96);border-radius:22px;padding:18px 18px 52px;box-shadow:0 12px 40px rgba(0,0,0,.35);border:2px solid rgba(75,46,131,.25)}
+.name{position:absolute;top:-16px;left:18px;background:var(--purple);color:#fff;font-weight:700;padding:6px 14px;border-radius:999px;font-size:15px;letter-spacing:.2px;transition:left .3s}
+.box.right .name{left:auto;right:18px;background:var(--teal)}
+.text{font-size:18px;line-height:1.45;color:var(--ink);min-height:78px}
+.board{position:absolute;top:14%;left:50%;transform:translateX(-50%) scale(.9);background:#fff;border:5px solid #f08c2b;border-radius:14px;padding:10px 18px;font:700 26px/1.25 ui-monospace,Menlo,monospace;color:#222;opacity:0;transition:.4s;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:4;text-align:center;white-space:nowrap}
+.board.on{opacity:1;transform:translateX(-50%) scale(1)}
+.board .x{color:#c0392b}
+.next{position:absolute;right:16px;bottom:12px;background:var(--purple);color:#fff;border:0;border-radius:999px;padding:12px 20px;min-height:44px;font-weight:700;font-size:15px;cursor:pointer}
+.hint{position:absolute;left:18px;bottom:22px;font-size:12px;color:#6b5a99}
+.title{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;color:#fff;font-weight:700;font-size:13px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.pill{background:rgba(255,255,255,.18);backdrop-filter:blur(8px);padding:6px 12px;border-radius:999px}
+@media (prefers-reduced-motion:reduce){.bg,.char.speak .wrap{animation:none}.char{transition:opacity .2s}}
+</style></head><body>
+<div class="phone">
+  <div class="bg"></div><div class="shade"></div>
+  <div class="title"><span class="pill">Mission 01 · Challenge 3</span><span class="pill">5–7 min</span></div>
+  <div class="board" id="board">x + 5 = 12<br><span class="x">x = 17</span></div>
+  <div class="char l" id="sara"><div class="wrap"></div></div>
+  <div class="char r" id="alya"><div class="wrap"></div></div>
+  <div class="box" id="box"><div class="name" id="name"></div><div class="text" id="text"></div><span class="hint">Tap to continue</span><button class="next" id="next">Next ›</button></div>
+</div>
+<script>
+const SETS={sara:['neutral','smile','talk','think','concern','proud'],alya:['neutral','smile','talk','confused','oops','proud']};
+for(const [who,faces] of Object.entries(SETS)){const w=document.querySelector('#'+who+' .wrap');
+  faces.forEach((f,i)=>{const im=new Image();im.src=`${who}-${f}.png`;im.className=i?'face':'face on';im.dataset.f=f;if(!i){im.style.position='relative'}w.appendChild(im)})}
+const NAMES={sara:'Ms. Sara',alya:'Alya'};
+const SCRIPT=[
+ {who:'alya',face:'talk',board:true,t:'Miss! x + 5 = 12, so x is 17!'},
+ {who:'sara',face:'think',t:'Interesting. Can you tell me how you got 17?'},
+ {who:'alya',face:'confused',t:'Umm… I took the 5 and the 12 and… put them together?'},
+ {who:'sara',face:'smile',t:'Let\'s check it. If x were 17, what would 17 + 5 be?'},
+ {who:'alya',face:'oops',t:'22… not 12! I added 5 instead of subtracting 5.'},
+ {who:'sara',face:'proud',t:'That\'s exactly the thinking we needed to see. Well spotted!'},
+ {who:'alya',face:'proud',t:'So x = 7. Subtract 5 from both sides!'}
+];
+let i=-1,typing=null;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setFace(who,f){document.querySelectorAll('#'+who+' .face').forEach(im=>im.classList.toggle('on',im.dataset.f===f))}
+function step(){
+  if(typing){clearInterval(typing);typing=null;document.getElementById('text').textContent=SCRIPT[i].t;return}
+  i=(i+1)%SCRIPT.length;const s=SCRIPT[i],other=s.who==='sara'?'alya':'sara';
+  document.getElementById('sara').classList.add('in');document.getElementById('alya').classList.add('in');
+  document.getElementById(s.who).classList.add('speak');document.getElementById(s.who).classList.remove('listen');
+  document.getElementById(other).classList.add('listen');document.getElementById(other).classList.remove('speak');
+  setFace(s.who,s.face);
+  if(i===4)setFace('sara','smile');if(i===0){setFace('sara','neutral')}
+  document.getElementById('board').classList.toggle('on',i<5);
+  if(i>=6)document.getElementById('board').innerHTML='x + 5 = 12<br><span style="color:#008c8a">x = 7 ✓</span>',document.getElementById('board').classList.add('on');
+  else document.getElementById('board').innerHTML='x + 5 = 12<br><span class="x">x = 17</span>';
+  const box=document.getElementById('box');box.classList.toggle('right',s.who==='alya');
+  document.getElementById('name').textContent=NAMES[s.who];
+  const el=document.getElementById('text');
+  if(reduce){el.textContent=s.t;return}
+  el.textContent='';let k=0;typing=setInterval(()=>{el.textContent=s.t.slice(0,++k);if(k>=s.t.length){clearInterval(typing);typing=null}},28);
+}
+document.getElementById('box').onclick=step;
+setTimeout(step,400);
+</script></body></html>
