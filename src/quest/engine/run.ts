@@ -39,6 +39,8 @@ export interface ChallengeResult {
   /** Recovery attempts made, and whether one succeeded. */
   attempts: number;
   recovered: boolean;
+  /** The last recovery reattempt, so a reload (or the next try) shows the player's own arrangement and its flags. */
+  last?: Answer;
 }
 
 export interface BranchState {
@@ -179,7 +181,7 @@ export function submitRecovery(r: RunState, m: Mission, a: Answer): { run: RunSt
   const correct = grade(c, a);
   const results = r.results.slice();
   const prev = results[s.i]!;
-  results[s.i] = { ...prev, attempts: prev.attempts + 1, recovered: prev.recovered || correct };
+  results[s.i] = { ...prev, attempts: prev.attempts + 1, recovered: prev.recovered || correct, last: a };
   return { run: { ...r, results }, correct, wrong: correct ? [] : mismatches(c, a) };
 }
 

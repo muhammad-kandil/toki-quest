@@ -42,9 +42,10 @@ function pickMode(): Mode {
   let q: string | null = null;
   try { q = new URLSearchParams(window.location.search).get('mode'); } catch { /* ignore */ }
   try {
-    if (isMode(q)) { window.localStorage.setItem('toki:mode', q); return q; }
+    // ?mode=quest is a dev route: it is never remembered, so the bare bot link can't open it (QA quest1 m-6)
+    if (isMode(q)) { if (q !== 'quest') window.localStorage.setItem('toki:mode', q); return q; }
     const saved = window.localStorage.getItem('toki:mode');
-    return isMode(saved) ? saved : DEFAULT_MODE;
+    return isMode(saved) && saved !== 'quest' ? saved : DEFAULT_MODE;
   } catch {
     return isMode(q) ? q : DEFAULT_MODE;
   }

@@ -42,7 +42,7 @@ export function Hud({ pips, n, minute, xp, readiness, dim, onBack, backLabel }: 
         <span ref={(e) => { star.current = e?.querySelector('svg') ?? null; }} className="qs-star"><QIcon name="gstar" size={18} /></span>
         <CountUp value={xp} onDone={pop} />
       </div>
-      <button type="button" className="qs-hud__ready" aria-expanded={about} aria-label={tx(S.readiness)} onClick={() => setAbout(!about)}>
+      <button type="button" className="qs-hud__ready" aria-expanded={about} aria-label={fmt(tx(S.readinessAria), { v: pct(lang, readiness) })} onClick={() => setAbout(!about)}>
         <span className="qs-hud__pct t-num">{pct(lang, readiness)}</span>
         <span className="qs-hbar"><b style={{ width: readiness + '%' }} /></span>
         <span className="qs-sim">{tx(S.simulated)}</span>

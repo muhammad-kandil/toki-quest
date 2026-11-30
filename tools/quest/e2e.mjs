@@ -98,7 +98,7 @@ async function answer(page, c, right, opts = {}) {
       break;
     }
     case 'order': {
-      const target = right ? c.correct : [...c.correct].reverse();
+      const target = opts.target ?? (right ? c.correct : [...c.correct].reverse());
       if (opts.drag) await dragOrder(page);
       for (let i = 0; i < target.length; i++) {
         for (let g = 0; g < 6; g++) {
@@ -112,6 +112,15 @@ async function answer(page, c, right, opts = {}) {
     }
     case 'dropdown': {
       const picks = right ? c.correct : [c.all[0].find((x) => x !== c.correct[0]), c.correct[1]];
+      if (opts.drag) {
+        // QA m-3: focus moves into the picker and Escape closes it
+        await page.click('.qs-slot[data-slot="1"]');
+        await page.waitForSelector('.qs-choices[data-for="1"]');
+        const inside = await page.evaluate(() => !!document.activeElement?.closest('.qs-picker'));
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(100);
+        check(inside && (await count(page, '.qs-picker')) === 0, 'drop-down picker: focus moves in on open, Escape closes it');
+      }
       for (const k of [0, 1]) {
         if (!(await count(page, `.qs-choices[data-for="${k + 1}"]`))) await page.click(`.qs-slot[data-slot="${k + 1}"]`);
         await page.click(`.qs-choices[data-for="${k + 1}"] .qs-choice[data-choice="${picks[k]}"]`);
@@ -187,7 +196,8 @@ async function playMission(page, m, plan, { tag, drag = false, shots = false, br
     if (c.kind === 'mcq') orders.push((await page.locator('.qs-opt').evaluateAll((els) => els.map((e) => e.getAttribute('data-opt')))).join(''));
     if (shots) await page.screenshot({ path: join(SHOTS, `${tag}-c${i + 1}-ask.png`.replace(/ /g, '_')) });
     check(await noKeyInDom(page), `${tag}: C${i + 1} no answer key in the DOM`);
-    await answer(page, c, plan[i], { drag: drag && (c.kind === 'order' || c.kind === 'match') });
+    // at 390: drag the order cards and a match line; on the drop-downs, the picker's keyboard behaviour
+    await answer(page, c, plan[i], { drag: drag && c.kind !== 'mcq' });
     await page.waitForSelector('.qs-consequence');
     const good = await page.locator('.qs-consequence').getAttribute('data-correct');
     check(good === (plan[i] ? '1' : '0'), `${tag}: C${i + 1} ${c.kind} graded ${plan[i] ? 'effective' : 'less effective'}`);
@@ -212,7 +222,16 @@ async function playMission(page, m, plan, { tag, drag = false, shots = false, br
         await page.waitForSelector('.qs-confirm', { timeout: 15000 });
         const rv = await primaryInView(page);
         check(rv.ok, `${tag}: C${i + 1} recovery Confirm is on screen (${rv.why})`);
-        await answer(page, c, false);
+        if (c.kind === 'order') {
+          // QA M-1: a near miss (last two swapped) stays on screen with exactly those two cards flagged
+          const near = [...c.correct.slice(0, -2), c.correct[c.correct.length - 1], c.correct[c.correct.length - 2]];
+          await answer(page, c, false, { target: near });
+          await page.waitForSelector('.qs-nudge[data-hint="nudge"]');
+          const shown = await page.locator('[data-card]').evaluateAll((els) => els.map((e) => e.getAttribute('data-card')));
+          const flagged = await page.locator('[data-card].is-flagged').evaluateAll((els) => els.map((e) => e.getAttribute('data-card')));
+          check(shown.join() === near.join() && flagged.sort().join() === near.slice(-2).sort().join(),
+            `${tag}: C${i + 1} near miss: the submitted order stays and only the misplaced cards are flagged (${flagged.join(',')})`);
+        } else await answer(page, c, false);
         await page.waitForSelector('.qs-nudge[data-hint="nudge"]');
         const rv2 = await primaryInView(page);
         check(rv2.ok, `${tag}: C${i + 1} recovery Confirm stays on screen after the nudge (${rv2.why})`);
@@ -327,6 +346,10 @@ async function runMission(browser, m, w, h, lang) {
     while (await count(page, '.qs-next')) await page.click('.qs-next');
     await page.click('.qs-start');
     await page.waitForSelector('.qs-mission[data-step="challenge0"]');
+    // QA m-2: browser / Android / Telegram Back asks first, like the HUD ‹
+    await page.evaluate(() => window.history.back());
+    await page.waitForSelector('.qs-toast', { timeout: 5000 }).catch(() => {});
+    check(await count(page, '.qs-toast') === 1 && await count(page, '.qs-mission') === 1, `${tag}: Back in a mission asks first (two-tap), it doesn't leave at once`);
     await answer(page, m.challenges[0], true);
     await cont(page);
     await page.waitForSelector('.qs-mission[data-step="challenge1"] .qs-confirm');
@@ -334,9 +357,18 @@ async function runMission(browser, m, w, h, lang) {
     const lc = await layoutOk(page);
     check(lc.noScroll && lc.small.length === 0, `${tag}: challenge layout (no h-scroll, targets ≥44)` + (lc.small.length ? ' ' + lc.small.slice(0, 4).join(', ') : ''));
     await page.waitForTimeout(600); // the save is debounced
-    await page.goto(url.replace(/&seed=\d+/, ''), { waitUntil: 'networkidle' });
+    const bare = url.replace(/&seed=\d+/, '');
+    await page.goto(bare, { waitUntil: 'networkidle' });
     await page.waitForSelector('.qs-continue-run');
-    await page.click('.qs-continue-run');
+    check(await page.evaluate(() => window.localStorage.getItem('toki:mode')) !== 'quest', `${tag}: the quest mode is never remembered (the bare bot link stays coach)`);
+    // QA M-2: another room over a saved run asks first; the saved run's room says Continue and resumes it
+    const other = ['science', 'english', 'math', 'arabic', 'social', 'islamic'].find((id) => id !== m.id);
+    await page.click(`[data-room="${other}"]`);
+    await page.click(`.qs-enter[data-play="${other}"]`);
+    check(await count(page, '.qs-campus') === 1 && await count(page, '.qs-enter.is-armed') === 1, `${tag}: starting another room over a saved run needs a second tap`);
+    await page.click(`[data-room="${m.id}"]`);
+    check(await count(page, `.qs-enter[data-continue="${m.id}"]`) === 1, `${tag}: the saved run's room primary is Continue`);
+    await page.click(`.qs-enter[data-continue="${m.id}"]`);
     await page.waitForSelector('.qs-mission[data-step="challenge1"] .qs-confirm');
     const after = await page.locator('[data-card]').evaluateAll((els) => els.map((e) => e.getAttribute('data-card')).join());
     check(before === after && (await page.locator('.qs-mission').getAttribute('data-xp')) === '25', `${tag}: resume at the same challenge, same card order, XP kept`);
@@ -347,6 +379,19 @@ async function runMission(browser, m, w, h, lang) {
       if (!ok) {
         await page.waitForSelector('.qs-panel--recovery');
         while (await count(page, '.qs-panel--recovery .qs-next')) await page.click('.qs-panel--recovery .qs-next');
+        if (await page.locator('.qs-panel--recovery').getAttribute('data-task') === 'reattempt') {
+          // QA m-1: one miss, reload, Continue → back at the task with the nudge, the same arrangement and its flags
+          await answer(page, m.challenges[i], false);
+          await page.waitForSelector('.qs-nudge[data-hint="nudge"]');
+          const missed = await page.locator('[data-card]').evaluateAll((els) => els.map((e) => e.getAttribute('data-card')).join());
+          await page.waitForTimeout(600);
+          await page.goto(bare, { waitUntil: 'networkidle' });
+          await page.click('.qs-continue-run');
+          await page.waitForSelector('.qs-panel--recovery[data-sub="task"] .qs-confirm');
+          const kept = await page.locator('[data-card]').evaluateAll((els) => els.map((e) => e.getAttribute('data-card')).join());
+          check(await count(page, '.qs-nudge[data-hint="nudge"]') === 1 && kept === missed && await count(page, '.is-flagged') >= 1,
+            `${tag}: after a reload mid-recovery the help level, the arrangement and its flags come back`);
+        }
         await answer(page, m.challenges[i], true);
         await cont(page);
       }

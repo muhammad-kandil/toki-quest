@@ -31,7 +31,9 @@ export function Campus({ save, onPlay, onContinue, go, onLang }: Props) {
   const active = save.active && save.active.step.t !== 'results' ? save.active : undefined;
   const activeM = active ? mission(active.mission) : undefined;
   const firstNew = SUBJECTS.find((id) => mission(id) && !save.missions[id]?.runs);
-  const [pick, setPick] = useState<MissionId>(active?.mission ?? firstNew ?? 'math');
+  const [pick, setPickState] = useState<MissionId>(active?.mission ?? firstNew ?? 'math');
+  const [armed, setArmed] = useState<MissionId | null>(null);
+  const setPick = (id: MissionId) => { setPickState(id); setArmed(null); };
   const pm = mission(pick);
   const plate = campusPlate();
   const totalXp = SUBJECTS.reduce((n, id) => n + (save.missions[id]?.best ?? 0), 0);
@@ -97,9 +99,22 @@ export function Campus({ save, onPlay, onContinue, go, onLang }: Props) {
         )}
         {pm && (
           <div className="qs-confirm-bar">
-            <button type="button" className="qs-btn qs-btn--block qs-enter" data-play={pick} onClick={() => { haptic.decide(); onPlay(pick); }}>
-              <span>{fmt(tx(S.enterRoom), { t: tx(pm.teacher.name) })}</span><span className="qs-chev"><QIcon name="next" size={17} /></span>
-            </button>
+            {/* QA M-2: the saved run's room continues it; starting another room over a saved run asks first */}
+            {active && activeM && pick === active.mission ? (
+              <button type="button" className="qs-btn qs-btn--block qs-enter" data-continue={pick} onClick={() => { haptic.decide(); onContinue(); }}>
+                <span>{tx(S.continueRun)} · {tx(S.subject[pick])}</span><span className="qs-chev"><QIcon name="next" size={17} /></span>
+              </button>
+            ) : (
+              <>
+                {armed === pick && active && activeM && <p className="qs-replace" role="status">{fmt(tx(S.replaceRun), { s: tx(S.subject[activeM.id]) })}</p>}
+                <button type="button" className={'qs-btn qs-btn--block qs-enter' + (armed === pick ? ' is-armed' : '')} data-play={pick} onClick={() => {
+                  if (active && armed !== pick) { haptic.tap(); setArmed(pick); return; }
+                  haptic.decide(); onPlay(pick);
+                }}>
+                  <span>{armed === pick ? tx(S.startNewRun) : fmt(tx(S.enterRoom), { t: tx(pm.teacher.name) })}</span><span className="qs-chev"><QIcon name="next" size={17} /></span>
+                </button>
+              </>
+            )}
           </div>
         )}
         <nav className="qs-doors">

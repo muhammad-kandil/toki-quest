@@ -22,7 +22,8 @@
       // picked the same way as src/main.tsx (?mode=, then the remembered mode).
       (function () {
         try {
-          var m = (/[?&]mode=(teacher|coach|quest)(?:&|$)/.exec(location.search) || [])[1] || localStorage.getItem('toki:mode');
+          var s = localStorage.getItem('toki:mode');
+          var m = (/[?&]mode=(teacher|coach|quest)(?:&|$)/.exec(location.search) || [])[1] || (s === 'quest' ? null : s);
           if (m === 'quest') {
             document.title = 'Alef Classroom Quest';
             var q = document.getElementById('boot-title');

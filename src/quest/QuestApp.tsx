@@ -69,7 +69,12 @@ export default function QuestApp() {
   useEffect(() => { try { document.title = lang === 'ar' ? S.appName.ar : S.appName.en; } catch { /* ignore */ } }, [lang]);
 
   /* ---------- back (Telegram + browser) ---------- */
-  const goBack = useCallback(() => { if (screenRef.current !== 'campus') setScreen('campus'); }, []);
+  // In a mission, browser / Android / Telegram Back follows the HUD ‹: two taps (QA quest1 m-2, teacher-game rule)
+  const missionBack = useRef<(() => void) | null>(null);
+  const goBack = useCallback(() => {
+    if (screenRef.current === 'mission' && missionBack.current) { missionBack.current(); return; }
+    if (screenRef.current !== 'campus') setScreen('campus');
+  }, []);
   useEffect(() => {
     try { window.history.pushState({ quest: 1 }, ''); } catch { /* ignore */ }
     const onPop = () => { goBack(); try { window.history.pushState({ quest: 1 }, ''); } catch { /* ignore */ } };
@@ -123,7 +128,7 @@ export default function QuestApp() {
   else if (screen === 'mission' && active && activeMission) {
     body = (
       <MissionScreen key={runKey + ':' + active.seed} mission={activeMission} run={active} save={save} onRun={onRun} onFinish={onFinish}
-        onExit={exitMission} onReplay={() => play(active.mission)} onNextRoom={(id) => play(id)}
+        onExit={exitMission} onReplay={() => play(active.mission)} onNextRoom={(id) => play(id)} registerBack={(fn) => { missionBack.current = fn; }}
         onPowerup={(id) => { const r = usePowerup(saveRef.current, id); if (r.ok) setSave(r.save); return r.ok; }} />
     );
   } else if (screen === 'notebook') body = <Notebook save={save} onBack={() => setScreen('campus')} />;

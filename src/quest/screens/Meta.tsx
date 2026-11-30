@@ -109,6 +109,8 @@ export function Settings({ save, onBack, onLang, onMotion, onReset }: { save: Qu
       <Sub title={tx(S.settings)} onBack={onBack} />
       <div className="qs-setrow"><span>{tx(S.language)}</span><button type="button" className="qs-btn qs-btn--ghost qs-lang2" onClick={onLang}>{tx(S.otherLang)}</button></div>
       <div className="qs-setrow"><span>{tx(S.reducedMotion)}</span><button type="button" className="qs-btn qs-btn--ghost qs-motion" aria-pressed={!!save.settings.reducedMotion} onClick={onMotion}>{save.settings.reducedMotion ? tx(S.on) : tx(S.off)}</button></div>
+      {/* QA quest1 m-6: the quest is a dev route; a coach who lands here can always get back */}
+      <div className="qs-setrow"><span /><a className="qs-btn qs-btn--ghost qs-tocoach" href={(() => { try { return window.location.pathname + '?mode=coach'; } catch { return '?mode=coach'; } })()}>{tx(S.toCoach)}</a></div>
       <div className="qs-setrow"><span /><button type="button" className={'qs-btn qs-btn--ghost qs-reset' + (armed ? ' is-armed' : '')} onClick={() => { if (armed) onReset(); else { setArmed(true); window.setTimeout(() => setArmed(false), 3000); } }}>{armed ? tx(S.resetConfirm) : tx(S.reset)}</button></div>
     </main>
   );

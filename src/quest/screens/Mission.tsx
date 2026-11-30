@@ -11,7 +11,7 @@ import { gsap } from 'gsap';
 import { useLocale } from '../../i18n/LocaleContext';
 import type { BranchEvent, Challenge, Mission, MissionId } from '../data/types';
 import {
-  advance, branchOptions, chooseBranch, chooseRecovery, choiceOptions, hintLevel, recoveryOf, slotEnd, slotStart, submit, submitRecovery, viewOf,
+  advance, branchOptions, chooseBranch, chooseRecovery, choiceOptions, hintLevel, mismatches, recoveryOf, slotEnd, slotStart, submit, submitRecovery, viewOf,
   READINESS_START, type Answer, type RunState,
 } from '../engine/run';
 import { Stage, type Board, type Bubble, type Cue, type Light, type Shot, type Who } from '../anim/Stage';
@@ -38,6 +38,8 @@ interface Props {
   onReplay: () => void;
   onNextRoom?: (id: MissionId) => void;
   onPowerup: (id: string) => boolean;
+  /** In a mission, the app's Back (browser, Android, Telegram) calls the same two-tap leave as the HUD ‹. */
+  registerBack?: (fn: (() => void) | null) => void;
 }
 
 const QS = (() => { try { return new URLSearchParams(window.location.search); } catch { return new URLSearchParams(); } })();
@@ -57,7 +59,7 @@ function useVh() {
   return vh;
 }
 
-export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, onReplay, onNextRoom, onPowerup }: Props) {
+export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, onReplay, onNextRoom, onPowerup, registerBack }: Props) {
   const { tx, lang, dir } = useLocale();
   const vh = useVh();
   const room = ROOMS[m.id];
@@ -65,7 +67,8 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
   const stepI = (step as { i?: number }).i;
   const initialSub = (): Sub => {
     if (step.t === 'challenge') return run.results[step.i] ? 'consequence' : 'show';
-    if (step.t === 'recovery') return run.results[step.i]?.recovered ? 'done' : 'scene';
+    // after a reload mid-recovery, an attempt already made goes straight back to the task (QA m-1)
+    if (step.t === 'recovery') return run.results[step.i]?.recovered ? 'done' : (run.results[step.i]?.attempts ?? 0) > 0 ? 'task' : 'scene';
     if (step.t === 'branch') return run.branch?.done ? 'feedback' : 'scene';
     return 'show';
   };
@@ -91,8 +94,6 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
   const [boards, setBoards] = useState<Board[]>([]);
   const [fresh, setFresh] = useState(false);
-  const [wrong, setWrong] = useState<string[]>([]);
-  const [tries, setTries] = useState(0);
   const [pinned, setPinned] = useState(false);
   const [leave, setLeave] = useState(false);
   const [gains, setGains] = useState<RunGains | undefined>();
@@ -110,6 +111,12 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
   const view = useMemo(() => (ch ? viewOf(run, ch) : undefined), [ch, run.seed]); // eslint-disable-line react-hooks/exhaustive-deps
   const branch: BranchEvent | undefined = run.branch ? m.branches.find((b) => b.id === run.branch!.id) : undefined;
   const res = step.t === 'challenge' ? run.results[step.i] : undefined;
+  // Recovery help comes from the saved run (survives a reload): attempts → hint level; the last reattempt stays
+  // on screen with its own misplaced parts flagged, so the highlights always match what the player sees (QA M-1, m-1).
+  const recRes = step.t === 'recovery' ? run.results[step.i] : undefined;
+  const tries = recRes?.attempts ?? 0;
+  const lastTry = recRes && !recRes.recovered ? recRes.last : undefined;
+  const wrong = ch && lastTry ? mismatches(ch, lastTry) : [];
 
   // story clock (minutes into the Launch): glides to the slot's end after each consequence
   const minute = step.t === 'intro' ? 0 : step.t === 'results' ? 10 : ch ? (sub === 'consequence' || step.t === 'recovery' ? slotEnd(ch.slot) : slotStart(ch.slot)) : slotEnd(m.challenges[run.branch?.after ?? 1].slot);
@@ -130,7 +137,7 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
 
   /* ---------- choreography per step ---------- */
   useEffect(() => {
-    setBubbles([]); setBoards([]); setWrong([]); setTries(0); setPinned(false); setRecFeedback(null); setLockedOpts([]); setFresh(false);
+    setBubbles([]); setBoards([]); setPinned(false); setRecFeedback(null); setLockedOpts([]); setFresh(false);
     if (step.t === 'intro') {
       setShot('enter'); setLight('neutral'); setBeat(0);
       const t = window.setTimeout(() => setShot('intro'), 60);
@@ -221,16 +228,14 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
     haptic.decide();
     const r = chooseRecovery(run, m, id);
     onRun(r.run);
-    setTries((n) => n + 1);
     setRecFeedback(r.feedback ? { text: tx(r.feedback), effective: r.effective } : null);
     if (r.effective) recoveryDone(); else { setLockedOpts((l) => [...l, id]); play([{ who: voice(ch), action: 'confused' }]); }
   };
   const commitRecovery = (a: Answer) => {
     const r = submitRecovery(run, m, a);
     onRun(r.run);
-    setTries((n) => n + 1);
     if (r.correct) recoveryDone();
-    else { setWrong(r.wrong); play([{ who: voice(ch), action: 'confused' }]); }
+    else play([{ who: voice(ch), action: 'confused' }]);
   };
 
   const next = () => {
@@ -245,6 +250,8 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
   }, [step.t]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const leaveTap = () => { if (leave || step.t === 'results') onExit(); else { haptic.tap(); setLeave(true); window.setTimeout(() => setLeave(false), 3000); } };
+  useEffect(() => { registerBack?.(leaveTap); });
+  useEffect(() => () => registerBack?.(null), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ---------- frame: plate beat, plate height, sheet top ---------- */
   let frameKey: string = 'recovery';
@@ -410,7 +417,7 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
             ) : (
               <>
                 <p className="qs-prompt">{tx(S.recoveryTry)}</p>
-                <Interaction key={tries} c={ch} view={view} flagged={wrong} onSubmit={commitRecovery} cast={groupCast} accent={room.accent} />
+                <Interaction key={tries} c={ch} view={view} flagged={wrong} initial={lastTry} onSubmit={commitRecovery} cast={groupCast} accent={room.accent} />
               </>
             )}
             {tries >= 2 && <button type="button" className="qs-link qs-moveon" onClick={next}>{tx(S.moveOn)}</button>}
@@ -479,13 +486,14 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
   );
 }
 
-function Interaction({ c, view, onSubmit, flagged, locked, cast, accent }: { c: Challenge; view: ReturnType<typeof viewOf>; onSubmit: (a: Answer) => void; flagged?: string[]; locked?: string[]; cast?: Record<string, CastFace[]>; accent?: string }) {
+/** `initial`: the player's last reattempt, shown as they left it (with `flagged` computed from that same answer). */
+function Interaction({ c, view, onSubmit, flagged, locked, cast, accent, initial }: { c: Challenge; view: ReturnType<typeof viewOf>; onSubmit: (a: Answer) => void; flagged?: string[]; locked?: string[]; cast?: Record<string, CastFace[]>; accent?: string; initial?: Answer }) {
   const { tx } = useLocale();
   switch (c.kind) {
-    case 'mcq': return <Mcq items={view.mcq!} onSubmit={onSubmit} flagged={flagged} locked={locked} />;
-    case 'order': return <Order items={view.order!} onSubmit={onSubmit} flagged={flagged} />;
-    case 'dropdown': return <Dropdown template={tx(c.template)} slots={view.dropdown!} onSubmit={onSubmit} flagged={flagged} />;
-    case 'match': return <Match groups={view.match!.groups} responses={view.match!.responses} onSubmit={onSubmit} flagged={flagged} cast={cast} accent={accent} />;
+    case 'mcq': return <Mcq items={view.mcq!} onSubmit={onSubmit} flagged={flagged} locked={locked} initial={initial?.kind === 'mcq' ? initial.choice : undefined} />;
+    case 'order': return <Order items={view.order!} onSubmit={onSubmit} flagged={flagged} initial={initial?.kind === 'order' ? initial.order : undefined} />;
+    case 'dropdown': return <Dropdown template={tx(c.template)} slots={view.dropdown!} onSubmit={onSubmit} flagged={flagged} initial={initial?.kind === 'dropdown' ? initial.picks : undefined} />;
+    case 'match': return <Match groups={view.match!.groups} responses={view.match!.responses} onSubmit={onSubmit} flagged={flagged} cast={cast} accent={accent} initial={initial?.kind === 'match' ? initial.pairs : undefined} />;
   }
 }
 

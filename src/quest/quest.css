@@ -451,5 +451,10 @@ body { overflow-x: hidden; }
 .qs-chip--foot { display: table; margin: 14px 0 0; }
 /* q-1 / q-2: HUD label and campus title on narrow phones */
 @media (max-width: 389px) { html:not([dir='rtl']) .qs-pips__word { display: none; } }
-@media (max-width: 399px) { .qs-topbar__brand small { display: none; } }
+@media (max-width: 399px) { .qs-topbar__brand small { display: none; } .qs-topbar__brand b { white-space: normal; font-size: 14px; line-height: 1.15; } }
+/* c-1: teacher · grade wraps instead of being cut (AR at 320/360) */
+.qs-doorsign__id small { white-space: normal; overflow: visible; }
+.qs-replace { margin: 0 0 8px; font: 600 13px/1.4 var(--q-sans); color: var(--q-rose-ink); text-align: center; }
+[dir='rtl'] .qs-replace { font: 600 13.5px/1.6 var(--q-ar-sans); }
+.quest-app .qs-enter.is-armed { background: linear-gradient(180deg, #c9566c, #9b3349); }
 .qs-reduce .qs-stage, .qs-reduce .qs-sheet, .qs-reduce .qs-reswrap { -webkit-transition: none !important; transition: none !important; }

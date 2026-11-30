@@ -67,9 +67,9 @@ export interface CastFace { who: string; name: string; initial: string; src?: st
 const letters = (lang: string) => (lang === 'ar' ? ['أ', 'ب', 'ج', 'د', 'هـ'] : ['A', 'B', 'C', 'D', 'E']);
 
 /* ---------------- MCQ ---------------- */
-export function Mcq({ items, flagged = [], locked = [], onSubmit, confirmLabel }: Common & { items: Option[] }) {
+export function Mcq({ items, flagged = [], locked = [], onSubmit, confirmLabel, initial }: Common & { items: Option[]; initial?: string }) {
   const { tx, lang } = useLocale();
-  const [sel, setSel] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(initial ?? null);
   const box = useDealIn('.qs-opt');
   const L = letters(lang);
   return (
@@ -90,9 +90,9 @@ export function Mcq({ items, flagged = [], locked = [], onSubmit, confirmLabel }
 }
 
 /* ---------------- Order ---------------- */
-export function Order({ items, flagged = [], onSubmit, confirmLabel }: Common & { items: Option[] }) {
+export function Order({ items, flagged = [], onSubmit, confirmLabel, initial }: Common & { items: Option[]; initial?: string[] }) {
   const { tx, lang } = useLocale();
-  const [order, setOrder] = useState(items.map((x) => x.id));
+  const [order, setOrder] = useState(() => (initial && initial.length === items.length && items.every((x) => initial.includes(x.id)) ? initial.slice() : items.map((x) => x.id)));
   const [drag, setDrag] = useState<string | null>(null);
   const els = useRef<Record<string, HTMLDivElement | null>>({});
   const tops = useRef<Record<string, number>>({});
@@ -196,6 +196,15 @@ function Picker({ title, forKey, onClose, children }: { title: string; forKey: s
     gsap.fromTo(sheet.current, { yPercent: 100 }, { yPercent: 0, duration: dur.card, ease: ease.out, clearProps: 'transform' });
     gsap.fromTo(dim.current, { opacity: 0 }, { opacity: 1, duration: dur.ui });
   }, [forKey]);
+  // QA m-3: focus moves into the sheet on open, Escape closes it, focus returns to what opened it
+  useEffect(() => {
+    const back = document.activeElement as HTMLElement | null;
+    const first = sheet.current?.querySelector<HTMLElement>('[aria-selected="true"], button');
+    try { first?.focus({ preventScroll: true }); } catch { first?.focus(); }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); onClose(); } };
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('keydown', onKey); try { back?.focus({ preventScroll: true }); } catch { /* ignore */ } };
+  }, [forKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const host = typeof document !== 'undefined' ? document.querySelector('.quest-app') : null;
   const ui = (
     <>
@@ -213,9 +222,9 @@ function Picker({ title, forKey, onClose, children }: { title: string; forKey: s
 /* ---------------- Drop-downs ---------------- */
 const lowerFirst = (s: string) => (s.length > 1 && /[A-Z]/.test(s[0]) && !/[A-Z]/.test(s[1]) ? s[0].toLowerCase() + s.slice(1) : s);
 
-export function Dropdown({ template, slots, flagged = [], onSubmit, confirmLabel }: Common & { template: string; slots: [Option[], Option[]] }) {
+export function Dropdown({ template, slots, flagged = [], onSubmit, confirmLabel, initial }: Common & { template: string; slots: [Option[], Option[]]; initial?: [string, string] }) {
   const { tx, lang } = useLocale();
-  const [picks, setPicks] = useState<[string | null, string | null]>([null, null]);
+  const [picks, setPicks] = useState<[string | null, string | null]>(initial ? [initial[0], initial[1]] : [null, null]);
   const [open, setOpen] = useState<0 | 1 | null>(null);
   const pills = useRef<(HTMLButtonElement | null)[]>([]);
   const widths = useRef<number[]>([]);
@@ -287,10 +296,11 @@ export function Dropdown({ template, slots, flagged = [], onSubmit, confirmLabel
 const narrow = () => { try { return window.matchMedia('(max-width: 359px)').matches; } catch { return false; } };
 const chipOf = (s: string) => (/NCLE/.test(s) ? 'NCLE' : /Pathways/.test(s) ? 'Pathways' : /منصة ألف/.test(s) ? 'منصة ألف' : /مسارات/.test(s) ? 'مسارات ألف' : '');
 
-export function Match({ groups, responses, flagged = [], onSubmit, confirmLabel, cast = {}, accent = '#4b2e83' }: Common & { groups: Option[]; responses: Option[]; cast?: Record<string, CastFace[]>; accent?: string }) {
+export function Match({ groups, responses, flagged = [], onSubmit, confirmLabel, cast = {}, accent = '#4b2e83', initial }: Common & { groups: Option[]; responses: Option[]; cast?: Record<string, CastFace[]>; accent?: string; initial?: Record<string, string> }) {
   const { tx, lang, dir } = useLocale();
-  const [pairs, setPairs] = useState<Record<string, string>>({});
+  const [pairs, setPairs] = useState<Record<string, string>>(() => ({ ...(initial ?? {}) }));
   const [sel, setSel] = useState<string | null>(null);
+  const [say, setSay] = useState('');
   const [stacked, setStacked] = useState(narrow);
   const [lines, setLines] = useState<{ g: string; d: string }[]>([]);
   const [rubber, setRubber] = useState<string | null>(null);
@@ -343,12 +353,19 @@ export function Match({ groups, responses, flagged = [], onSubmit, confirmLabel,
     next[g] = r;
     setPairs(next);
     setSel(null);
+    const gt = groups.find((x) => x.id === g), rt = responses.find((x) => x.id === r);
+    if (gt && rt) setSay(fmt(tx(S.matchedAria), { g: tx(gt.text), r: tx(rt.text) }));
     revealAboveBar(wrap.current?.querySelector(`[data-group="${g}"]`) ?? null);
   };
   const tapGroup = (g: string) => {
     if (dragStart.current.moved) { dragStart.current.moved = false; return; }
     haptic.tap();
-    if (pairs[g]) { const next = { ...pairs }; delete next[g]; setPairs(next); setSel(g); return; }
+    if (pairs[g]) {
+      const next = { ...pairs }; delete next[g]; setPairs(next); setSel(g);
+      const gt = groups.find((x) => x.id === g);
+      if (gt) setSay(fmt(tx(S.unmatchedAria), { g: tx(gt.text) }));
+      return;
+    }
     setSel(sel === g ? null : g);
   };
   const tapResponse = (r: string) => { if (sel) connect(sel, r); };
@@ -386,6 +403,7 @@ export function Match({ groups, responses, flagged = [], onSubmit, confirmLabel,
   const resp = (id: string) => responses.find((r) => r.id === id);
   const groupCard = (g: Option) => (
     <button key={g.id} type="button" data-group={g.id} aria-pressed={sel === g.id}
+      aria-label={pairs[g.id] ? fmt(tx(S.pairedWith), { g: tx(g.text), r: tx(resp(pairs[g.id])!.text) }) : undefined}
       className={'qs-card qs-mg' + (sel === g.id ? ' is-sel' : '') + (pairs[g.id] ? ' is-paired' : '') + (flagged.includes(g.id) ? ' is-flagged' : '')}
       onClick={() => tapGroup(g.id)} onPointerDown={(e) => gDown(e, g.id)} onPointerMove={gMove} onPointerUp={gUp}>
       {!!cast[g.id]?.length && <span className="qs-faces" aria-hidden="true">{cast[g.id].map(face)}</span>}
@@ -413,7 +431,7 @@ export function Match({ groups, responses, flagged = [], onSubmit, confirmLabel,
         {!stacked && (
           <div className="qs-mcol" role="group" aria-label={tx(S.responses)}>
             {responses.map((r) => (
-              <button key={r.id} type="button" data-response={r.id}
+              <button key={r.id} type="button" data-response={r.id} aria-pressed={used.has(r.id)}
                 className={'qs-card qs-mr' + (used.has(r.id) ? ' is-paired' : '') + (sel ? ' is-target' : '')} onClick={() => tapResponse(r.id)}>
                 {chipOf(r.text.en + r.text.ar) && <span className="qs-mr__chip">{chipOf(tx(r.text)) || chipOf(r.text.en)}</span>}
                 <span className="qs-mr__tx">{tx(r.text)}</span>
@@ -431,6 +449,7 @@ export function Match({ groups, responses, flagged = [], onSubmit, confirmLabel,
           ))}
         </Picker>
       )}
+      <p className="qs-sr" aria-live="polite">{say}</p>
       <Confirm disabled={!all} hint={tx(S.unmatch)} label={label} onClick={() => onSubmit({ kind: 'match', pairs })} />
     </div>
   );
