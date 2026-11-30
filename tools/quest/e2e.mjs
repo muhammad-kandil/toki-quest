@@ -1,0 +1,357 @@
+/**
+ * Alef Classroom Quest e2e (Playwright, the pre-installed browsers).
+ * Every available mission × EN/AR × 320/390/412:
+ *  - an effective path (all four right: 100 XP, readiness 100, Purposeful Launch, achievement),
+ *  - a less effective path (all four wrong first: every recovery played, one wrong recovery try first;
+ *    0 XP, readiness 52, Developing Practice), with a forced classroom moment (branch event),
+ *  - a mixed path at 320/412 (3 right: 75 XP → Purposeful Launch),
+ *  - resume: reload mid-mission and Continue at the same step, same option order,
+ *  - drag paths (order cards, match lines) at 390,
+ *  - layout: no horizontal scroll, targets ≥ 44 px, no Toki anywhere, no answer key in the DOM,
+ *  - meta: notebook, Term Pass claims, shop buy + equip, reduced motion.
+ * Run: node tools/quest/e2e.mjs   (SKIP_BUILD=1 to reuse dist/, ONLY=math to limit missions)
+ * Screenshots: tools/quest/shots/ (git-ignored).
+ */
+import { spawn, execSync } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const SHOTS = join(ROOT, 'tools/quest/shots');
+mkdirSync(SHOTS, { recursive: true });
+
+async function freePort() {
+  const { createServer } = await import('node:net');
+  return new Promise((resolve, reject) => {
+    const srv = createServer();
+    srv.once('error', reject);
+    srv.listen(0, '127.0.0.1', () => { const p = srv.address().port; srv.close(() => resolve(p)); });
+  });
+}
+const PORT = Number(process.env.PORT) || (await freePort());
+const BASE = `http://127.0.0.1:${PORT}/toki-quest/`;
+if (!process.env.SKIP_BUILD) execSync('npx vite build', { cwd: ROOT, stdio: 'inherit' });
+const KEYS = JSON.parse(/KEYS(.*)/.exec(execSync('npx vite-node tools/quest/dump-keys.ts', { cwd: ROOT, encoding: 'utf8' }))[1])
+  .filter((m) => !process.env.ONLY || process.env.ONLY.split(',').includes(m.id));
+const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { cwd: ROOT, stdio: 'pipe', detached: true });
+let serverOut = '';
+server.stdout.on('data', (d) => { serverOut += d; });
+server.stderr.on('data', (d) => { serverOut += d; });
+const stop = () => { try { process.kill(-server.pid, 'SIGTERM'); } catch { try { server.kill('SIGTERM'); } catch { /* ignore */ } } };
+process.on('exit', stop);
+async function waitUp() {
+  for (let i = 0; i < 60; i++) {
+    if (server.exitCode !== null) throw new Error('preview exited: ' + serverOut);
+    if (/Local:/.test(serverOut)) { try { const r = await fetch(BASE); if (r.ok) return; } catch { /* not yet */ } }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error('preview did not start: ' + serverOut);
+}
+
+let failures = 0, passes = 0, lastPage = null;
+const check = (ok, msg) => { if (ok) { passes++; console.log('  ok   ' + msg); } else { failures++; console.log('  FAIL ' + msg); } };
+const count = (page, sel) => page.locator(sel).count();
+
+/* ---------------- page-level checks ---------------- */
+const noToki = (page) => page.evaluate(() => {
+  const urls = [...document.images].map((i) => i.getAttribute('src') || '');
+  return !/toki|توكي/i.test(document.body.innerText + ' ' + document.title) && urls.every((u) => !/toki(?!-quest)/i.test(u));
+});
+/** The answer key never reaches the DOM: no correctness attributes or words on options. */
+const noKeyInDom = (page) => page.evaluate(() => {
+  const html = document.querySelector('.qs-mission')?.outerHTML ?? '';
+  return !/data-(correct|answer|key|right)=|correctOrder|"pairs"/.test(html);
+});
+const layoutOk = (page) => page.evaluate(() => {
+  const noScroll = document.documentElement.scrollWidth <= window.innerWidth + 1;
+  const small = [...document.querySelectorAll('.quest-app button, .quest-app [role="option"]')].filter((e) => {
+    const r = e.getBoundingClientRect(); if (!r.width || !e.offsetParent) return false;
+    return r.height < 43.5 || r.width < 43.5;
+  }).map((e) => e.className + ':' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height));
+  return { noScroll, small };
+});
+
+/* ---------------- drivers ---------------- */
+async function answer(page, c, right, opts = {}) {
+  await page.waitForSelector('.qs-confirm', { timeout: 15000 });
+  switch (c.kind) {
+    case 'mcq': {
+      const enabled = await page.locator('.qs-int--mcq .qs-opt:not([disabled])').evaluateAll((els) => els.map((e) => e.getAttribute('data-opt')));
+      const id = right ? c.correct : enabled.find((x) => x !== c.correct);
+      await page.click(`.qs-int--mcq .qs-opt[data-opt="${id}"]`);
+      break;
+    }
+    case 'order': {
+      const target = right ? c.correct : [...c.correct].reverse();
+      if (opts.drag) await dragOrder(page);
+      for (let i = 0; i < target.length; i++) {
+        for (let g = 0; g < 6; g++) {
+          const cur = await page.locator('.qs-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-card')));
+          const at = cur.indexOf(target[i]);
+          if (at <= i) break;
+          await page.locator(`.qs-card[data-card="${target[i]}"] .qs-arrow`).first().click();
+        }
+      }
+      break;
+    }
+    case 'dropdown': {
+      const picks = right ? c.correct : [c.all[0].find((x) => x !== c.correct[0]), c.correct[1]];
+      for (const k of [0, 1]) {
+        if (!(await count(page, `.qs-choices[data-for="${k + 1}"]`))) await page.click(`.qs-slot[data-slot="${k + 1}"]`);
+        await page.click(`.qs-choices[data-for="${k + 1}"] .qs-choice[data-choice="${picks[k]}"]`);
+      }
+      break;
+    }
+    case 'match': {
+      const pairs = { ...c.correct };
+      if (!right) { const g = Object.keys(pairs); [pairs[g[0]], pairs[g[1]]] = [pairs[g[1]], pairs[g[0]]]; }
+      const entries = Object.entries(pairs);
+      for (let k = 0; k < entries.length; k++) {
+        const [g, r] = entries[k];
+        if (opts.drag && k === 0) await dragMatch(page, g, r);
+        else { await page.click(`[data-group="${g}"]`); await page.click(`[data-response="${r}"]`); }
+      }
+      break;
+    }
+  }
+  await page.click('.qs-confirm');
+}
+
+async function dragOrder(page) {
+  const first = page.locator('.qs-card').first();
+  const id = await first.getAttribute('data-card');
+  const b = await first.boundingBox();
+  await page.mouse.move(b.x + b.width / 2 - 40, b.y + b.height / 2);
+  await page.mouse.down();
+  for (let k = 1; k <= 10; k++) await page.mouse.move(b.x + b.width / 2 - 40, b.y + b.height / 2 + k * 9);
+  await page.mouse.up();
+  const after = await page.locator('.qs-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-card')));
+  check(after[0] !== id, 'order: dragging a card down moves it (lift, tilt, snap)');
+}
+async function dragMatch(page, g, r) {
+  const a = await page.locator(`[data-group="${g}"]`).boundingBox();
+  const b = await page.locator(`[data-response="${r}"]`).boundingBox();
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+  await page.mouse.down();
+  for (let k = 1; k <= 8; k++) await page.mouse.move(a.x + a.width / 2 + ((b.x + b.width / 2) - (a.x + a.width / 2)) * k / 8, a.y + a.height / 2 + ((b.y + b.height / 2) - (a.y + a.height / 2)) * k / 8);
+  await page.mouse.up();
+  check(await count(page, `[data-group="${g}"].is-paired`) === 1 && await count(page, '.qs-line') >= 1, 'match: dragging a line from a group to a response pairs them');
+}
+
+async function cont(page) { await page.waitForSelector('.qs-continue', { timeout: 15000 }); await page.click('.qs-continue'); }
+
+/** From the intro to the results along a plan: plan[i] = true (right first) | false (wrong first). */
+async function playMission(page, m, plan, { tag, drag = false, shots = false, branch } = {}) {
+  await page.waitForSelector('.qs-panel--intro');
+  check(await count(page, '.qs-stage .qs-layer') >= 4, `${tag}: the scene has depth layers (camera + parallax)`);
+  while (await count(page, '.qs-next')) await page.click('.qs-next');
+  await page.click('.qs-start');
+  let branchSeen = false;
+  const orders = [];
+  for (let i = 0; i < 4; i++) {
+    const c = m.challenges[i];
+    await page.waitForSelector(`.qs-mission[data-step="challenge${i}"]`);
+    await page.waitForSelector('.qs-confirm', { timeout: 15000 });
+    if (c.kind === 'mcq') orders.push((await page.locator('.qs-opt').evaluateAll((els) => els.map((e) => e.getAttribute('data-opt')))).join(''));
+    if (shots) await page.screenshot({ path: join(SHOTS, `${tag}-c${i + 1}-ask.png`.replace(/ /g, '_')) });
+    check(await noKeyInDom(page), `${tag}: C${i + 1} no answer key in the DOM`);
+    await answer(page, c, plan[i], { drag: drag && (c.kind === 'order' || c.kind === 'match') });
+    await page.waitForSelector('.qs-consequence');
+    const good = await page.locator('.qs-consequence').getAttribute('data-correct');
+    check(good === (plan[i] ? '1' : '0'), `${tag}: C${i + 1} ${c.kind} graded ${plan[i] ? 'effective' : 'less effective'}`);
+    check(await page.locator('.qs-stage').getAttribute('data-light') === (plan[i] ? 'warm' : 'dim'), `${tag}: C${i + 1} consequence lighting (${plan[i] ? 'warm' : 'dim'})`);
+    if (shots) await page.screenshot({ path: join(SHOTS, `${tag}-c${i + 1}-consequence.png`.replace(/ /g, '_')) });
+    await cont(page);
+    if (!plan[i]) {
+      await page.waitForSelector('.qs-panel--recovery');
+      check(await count(page, '.qs-bubble') >= 1, `${tag}: C${i + 1} recovery opens on a student voicing the confusion`);
+      while (await count(page, '.qs-panel--recovery .qs-next')) await page.click('.qs-panel--recovery .qs-next');
+      const xpBefore = await page.locator('.qs-mission').getAttribute('data-xp');
+      // one wrong try first (a mismatch is flagged, never the answer), then the right one
+      await answer(page, c, false, { avoid: [] });
+      await page.waitForSelector('.qs-nudge');
+      check(await count(page, '.is-flagged') >= 1 || c.kind === 'mcq', `${tag}: C${i + 1} recovery flags what still needs a look`);
+      await answer(page, c, true);
+      await page.waitForSelector('[data-recovered="1"]');
+      check(await page.locator('.qs-mission').getAttribute('data-xp') === xpBefore, `${tag}: C${i + 1} recovery adds no XP`);
+      if (shots && i === 0) await page.screenshot({ path: join(SHOTS, `${tag}-recovered.png`.replace(/ /g, '_')) });
+      await cont(page);
+    }
+    if (await count(page, '.qs-panel--branch')) {
+      branchSeen = true;
+      check(i === 1 || i === 2, `${tag}: the classroom moment plays between C2 and C4 (after C${i + 1})`);
+      if (shots) await page.screenshot({ path: join(SHOTS, `${tag}-branch.png`.replace(/ /g, '_')) });
+      while (await count(page, '.qs-panel--branch .qs-next')) await page.click('.qs-panel--branch .qs-next');
+      if (await count(page, '.qs-panel--branch .qs-opt')) await page.locator('.qs-panel--branch .qs-opt').first().click();
+      await cont(page);
+    }
+  }
+  await page.waitForSelector('.qs-results');
+  if (branch) check(branchSeen, `${tag}: forced classroom moment ${branch} played`);
+  return { branchSeen, orders };
+}
+
+async function newPage(browser, w, h, lang, q = '') {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, locale: lang === 'ar' ? 'ar-AE' : 'en-US' });
+  await ctx.addInitScript(() => { window.__tokiHaptics = []; });
+  const page = await ctx.newPage();
+  lastPage = page;
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  const url = BASE + '?mode=quest&motion=fast' + q;
+  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.evaluate(() => { try { localStorage.clear(); } catch { /* ignore */ } });
+  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.qs-campus');
+  if (await page.evaluate(() => document.documentElement.lang) !== lang) await page.click('.qs-lang');
+  await page.waitForTimeout(150);
+  return { page, ctx, errors, url };
+}
+
+async function runMission(browser, m, w, h, lang) {
+  const tag = `${m.id} ${w} ${lang}`;
+  console.log(`\n[${tag}]`);
+  const wide = w === 390;
+  /* ---- effective path ---- */
+  {
+    const { page, ctx, errors } = await newPage(browser, w, h, lang, '&seed=11&branch=none');
+    const [hl, dir] = await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir]);
+    check(hl === lang && dir === (lang === 'ar' ? 'rtl' : 'ltr'), `${tag}: html lang/dir ${hl}/${dir}`);
+    check(await noToki(page), `${tag}: campus has no Toki`);
+    const lc = await layoutOk(page);
+    check(lc.noScroll && lc.small.length === 0, `${tag}: campus layout (no h-scroll, targets ≥44)` + (lc.small.length ? ' ' + lc.small.slice(0, 4).join(', ') : ''));
+    if (wide) await page.screenshot({ path: join(SHOTS, `${m.id}-${w}-${lang}-campus.png`) });
+    await page.click(`[data-play="${m.id}"]`);
+    await playMission(page, m, [true, true, true, true], { tag: tag + ' effective', drag: wide, shots: wide });
+    const r = await page.evaluate(() => ({ xp: document.querySelector('.qs-results').getAttribute('data-xp'), title: document.querySelector('.qs-results').getAttribute('data-title'), ready: document.querySelector('.qs-mission').getAttribute('data-readiness'), ach: document.querySelector('.qs-ach').getAttribute('data-achievement') }));
+    check(r.xp === '100' && r.ready === '100' && r.title === 'purposeful' && r.ach === '1', `${tag}: effective path → 100 XP, readiness 100, Purposeful Launch, achievement (${JSON.stringify(r)})`);
+    check(await count(page, '.qs-summary li.is-good') === 4, `${tag}: per-challenge summary (4 effective)`);
+    check(await count(page, '.qs-replay') === 1 && await count(page, '.qs-teaser') === 1, `${tag}: Replay + Next teaser`);
+    const hp = await page.evaluate(() => window.__tokiHaptics.slice());
+    check(hp.includes('decide') && hp.includes('success'), `${tag}: Telegram haptics on commits and rewards`);
+    const rl = await layoutOk(page);
+    check(rl.noScroll && rl.small.length === 0, `${tag}: results layout` + (rl.small.length ? ' ' + rl.small.slice(0, 4).join(', ') : ''));
+    check(await noToki(page), `${tag}: mission has no Toki`);
+    if (wide) await page.screenshot({ path: join(SHOTS, `${m.id}-${w}-${lang}-results.png`), fullPage: true });
+    await page.click('.qs-tocampus');
+    await page.waitForSelector('.qs-campus');
+    check(await count(page, `[data-room="${m.id}"] [data-ach="1"]`) === 1, `${tag}: campus shows the subject achievement and progress`);
+    // meta: notebook, pass, shop
+    await page.click('.qs-door--book'); await page.waitForSelector('.qs-notebook');
+    check(await count(page, `.qs-run[data-run="${m.id}"]`) === 1, `${tag}: the run is in the notebook`);
+    await page.click('.qs-back'); await page.click('.qs-door--pass'); await page.waitForSelector('.qs-pass');
+    const reached = await count(page, '.qs-stage-row.is-reached');
+    check(reached >= 2, `${tag}: Term Pass moved on firsts (${reached} stages)`);
+    await page.locator('.qs-claim').first().click();
+    check(await count(page, '.qs-stage-row .qs-chip') >= 1, `${tag}: a pass stage is claimed`);
+    if (wide && lang === 'en') {
+      await page.click('.qs-back'); await page.click('.qs-door--notes'); await page.waitForSelector('.qs-shop');
+      await page.locator('[data-item="pu-replay"] .qs-buy').click();
+      await page.locator('[data-item="decor-plant"] .qs-buy').click();
+      await page.locator('[data-item="decor-plant"] .qs-equip').click();
+      check(await count(page, '[data-item="decor-plant"] .qs-chip') === 1, `${tag}: shop: buy and use decor with thank-you notes`);
+    }
+    check(errors.length === 0, `${tag}: no console/page errors` + (errors.length ? ': ' + errors.slice(0, 2).join(' | ') : ''));
+    await ctx.close();
+  }
+  /* ---- less effective path: every recovery, forced classroom moment ---- */
+  {
+    const b = m.branches[0].id;
+    const { page, ctx, errors } = await newPage(browser, w, h, lang, `&seed=12&branch=${b}&at=2`);
+    await page.click(`[data-play="${m.id}"]`);
+    await playMission(page, m, [false, false, false, false], { tag: tag + ' less effective', shots: wide, branch: b });
+    const r = await page.evaluate(() => ({ xp: document.querySelector('.qs-results').getAttribute('data-xp'), title: document.querySelector('.qs-results').getAttribute('data-title'), ready: document.querySelector('.qs-mission').getAttribute('data-readiness') }));
+    check(r.xp === '0' && r.ready === '52' && r.title === 'developing', `${tag}: less effective path → 0 XP, readiness 52, Developing Practice (${JSON.stringify(r)})`);
+    check(await count(page, '.qs-summary__xp em') === 4, `${tag}: summary marks the four recoveries`);
+    check(errors.length === 0, `${tag}: no errors (less effective)` + (errors.length ? ': ' + errors.slice(0, 2).join(' | ') : ''));
+    await ctx.close();
+  }
+  /* ---- mixed path + resume (320 / 412) ---- */
+  if (!wide) {
+    const { page, ctx, errors, url } = await newPage(browser, w, h, lang, '&seed=13&branch=none');
+    await page.click(`[data-play="${m.id}"]`);
+    await page.waitForSelector('.qs-panel--intro');
+    while (await count(page, '.qs-next')) await page.click('.qs-next');
+    await page.click('.qs-start');
+    await page.waitForSelector('.qs-mission[data-step="challenge0"]');
+    await answer(page, m.challenges[0], true);
+    await cont(page);
+    await page.waitForSelector('.qs-mission[data-step="challenge1"] .qs-confirm');
+    const before = await page.locator('.qs-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-card')).join());
+    const lc = await layoutOk(page);
+    check(lc.noScroll && lc.small.length === 0, `${tag}: challenge layout (no h-scroll, targets ≥44)` + (lc.small.length ? ' ' + lc.small.slice(0, 4).join(', ') : ''));
+    await page.waitForTimeout(600); // the save is debounced
+    await page.goto(url.replace(/&seed=\d+/, ''), { waitUntil: 'networkidle' });
+    await page.waitForSelector('.qs-continue-run');
+    await page.click('.qs-continue-run');
+    await page.waitForSelector('.qs-mission[data-step="challenge1"] .qs-confirm');
+    const after = await page.locator('.qs-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-card')).join());
+    check(before === after && (await page.locator('.qs-mission').getAttribute('data-xp')) === '25', `${tag}: resume at the same challenge, same card order, XP kept`);
+    for (const [i, ok] of [[1, false], [2, true], [3, true]]) {
+      await page.waitForSelector(`.qs-mission[data-step="challenge${i}"] .qs-confirm`);
+      await answer(page, m.challenges[i], ok);
+      await cont(page);
+      if (!ok) {
+        await page.waitForSelector('.qs-panel--recovery');
+        while (await count(page, '.qs-panel--recovery .qs-next')) await page.click('.qs-panel--recovery .qs-next');
+        await answer(page, m.challenges[i], true);
+        await cont(page);
+      }
+    }
+    await page.waitForSelector('.qs-results');
+    const r = await page.evaluate(() => ({ xp: document.querySelector('.qs-results').getAttribute('data-xp'), title: document.querySelector('.qs-results').getAttribute('data-title'), ready: document.querySelector('.qs-mission').getAttribute('data-readiness') }));
+    check(r.xp === '75' && r.ready === String(40 + 45 + 3) && r.title === 'purposeful', `${tag}: 3 of 4 → 75 XP is a Purposeful Launch (${JSON.stringify(r)})`);
+    if (lang === 'ar') await page.screenshot({ path: join(SHOTS, `${m.id}-${w}-ar-results.png`), fullPage: true });
+    check(errors.length === 0, `${tag}: no errors (mixed + resume)` + (errors.length ? ': ' + errors.slice(0, 2).join(' | ') : ''));
+    await ctx.close();
+  }
+}
+
+/** Seeded shuffle across runs: the right option is not always in one place; reduced motion works. */
+async function shuffleAndMotion(browser, m) {
+  console.log(`\n[${m.id} shuffle + reduced motion]`);
+  const firsts = new Set();
+  for (const seed of [21, 22, 23, 24, 25, 26]) {
+    const { page, ctx } = await newPage(browser, 390, 844, 'en', `&seed=${seed}&branch=none`);
+    await page.click(`[data-play="${m.id}"]`);
+    await page.waitForSelector('.qs-panel--intro');
+    while (await count(page, '.qs-next')) await page.click('.qs-next');
+    await page.click('.qs-start');
+    await page.waitForSelector('.qs-opt');
+    const ids = await page.locator('.qs-opt').evaluateAll((els) => els.map((e) => e.getAttribute('data-opt')));
+    firsts.add(ids.indexOf(m.challenges[0].correct));
+    await ctx.close();
+  }
+  check(firsts.size >= 2, `options are shuffled per run (right option seen at positions ${[...firsts].join(', ')})`);
+  const { page, ctx } = await newPage(browser, 390, 844, 'en', '&seed=31&branch=none');
+  await page.click('.qs-settings'); await page.click('.qs-motion');
+  check(await page.evaluate(() => document.documentElement.classList.contains('qs-reduce')), 'reduced motion switches on');
+  await page.click('.qs-back');
+  await page.click(`[data-play="${m.id}"]`);
+  await playMission(page, m, [true, false, true, true], { tag: 'reduced motion' });
+  check(await page.locator('.qs-results').getAttribute('data-xp') === '75', 'reduced motion: the mission plays through with stills');
+  await ctx.close();
+}
+
+await waitUp();
+const browser = await chromium.launch();
+try {
+  for (const m of KEYS) {
+    for (const [w, h] of [[390, 844], [320, 568], [412, 915]]) for (const lang of ['en', 'ar']) await runMission(browser, m, w, h, lang);
+  }
+  if (KEYS.length) await shuffleAndMotion(browser, KEYS[0]);
+} catch (e) {
+  failures++;
+  console.error(e);
+  try { await lastPage?.screenshot({ path: join(SHOTS, 'failure.png') }); } catch { /* ignore */ }
+} finally {
+  await browser.close();
+  stop();
+}
+console.log(`\nquest e2e: ${failures ? failures + ' failure(s)' : 'all passed'} (${passes} checks, ${KEYS.length} mission(s))`);
+process.exit(failures ? 1 : 0);

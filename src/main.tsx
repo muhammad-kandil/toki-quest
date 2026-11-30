@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 
 // Self-hosted fonts (bundled, no external CDN dependency — matters
@@ -36,20 +36,25 @@ import TeacherApp from './teacher/TeacherApp.tsx';
  * and add `?mode=coach` to the DLIS bot link.
  */
 const DEFAULT_MODE: 'coach' | 'teacher' = 'coach';
-function pickMode(): 'coach' | 'teacher' {
+type Mode = 'coach' | 'teacher' | 'quest';
+const isMode = (m: string | null): m is Mode => m === 'coach' || m === 'teacher' || m === 'quest';
+function pickMode(): Mode {
   let q: string | null = null;
   try { q = new URLSearchParams(window.location.search).get('mode'); } catch { /* ignore */ }
   try {
-    if (q === 'coach' || q === 'teacher') { window.localStorage.setItem('toki:mode', q); return q; }
+    if (isMode(q)) { window.localStorage.setItem('toki:mode', q); return q; }
     const saved = window.localStorage.getItem('toki:mode');
-    return saved === 'coach' || saved === 'teacher' ? saved : DEFAULT_MODE;
+    return isMode(saved) ? saved : DEFAULT_MODE;
   } catch {
-    return q === 'coach' || q === 'teacher' ? q : DEFAULT_MODE;
+    return isMode(q) ? q : DEFAULT_MODE;
   }
 }
+/** Alef Classroom Quest (?mode=quest): its own chunk, so the other games don't load it. */
+const QuestApp = lazy(() => import('./quest/QuestApp'));
+const mode = pickMode();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {pickMode() === 'coach' ? <App /> : <TeacherApp />}
+    {mode === 'coach' ? <App /> : mode === 'quest' ? <Suspense fallback={null}><QuestApp /></Suspense> : <TeacherApp />}
   </StrictMode>,
 );
