@@ -95,7 +95,11 @@ Recovery never adds XP. That is engine behaviour, not data.
 
 Style choices:
 - English follows the docs' American spelling (memorize, behavior, practice).
-- Arabic addresses the player with the standard masculine UI imperative (رتّب، طابِق، اعرض), as the Arabic doc does.
+- **Arabic addressing the player is gender-neutral** (team decision; male and female teachers both play). Instructions, prompts and hints use verbal nouns: «ترتيب البطاقات…», «مطابقة كل مجموعة…», «عرض النص، ثم تحديد القرائن…», «توضيح هدف التعلّم…».
+  - There is no unvoweled "you" (لديك), because read-aloud would have to voice it as masculine or feminine. Math C2/C4 consequences use the passive: «جُمعت الآن أدلة…», «اكتملت الآن خطة…».
+  - In-story dialogue inside «…» (a teacher speaking to a student) and narration about a named teacher are unchanged.
+  - The validator rejects gendered imperatives and لديك/عليك outside «…».
+  - UI strings follow the same rule. Tap-to-confirm toasts read «النقر مرة أخرى لـ…».
 - Arabic uses "الطلبة" for students, as the docs do.
 - Teacher names in Arabic: المعلم عمر، المعلمة إيما، المعلمة سارة، المعلم خالد. These follow the docs' "المعلمة مريم / المعلم أحمد".
 

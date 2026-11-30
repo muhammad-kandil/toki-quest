@@ -98,7 +98,7 @@ export const islamic: Mission = {
       title: draft('Build the Learning Sequence', 'ابنِ تسلسل التعلّم'),
       prompt: draft(
         'Mr. Ahmed wants to uncover how students understand trustworthiness. Arrange the cards in the most appropriate sequence.',
-        'يريد المعلم أحمد الكشف عن فهم الطلبة لقيمة الأمانة. رتّب البطاقات في التسلسل الأنسب.',
+        'يريد المعلم أحمد الكشف عن فهم الطلبة لقيمة الأمانة. ترتيب البطاقات في التسلسل الأنسب.',
       ),
       cards: [
         { id: 'link', text: tr("Link students' justifications to the value of trustworthiness.", 'ربط تبريرات الطلبة بقيمة الأمانة.') },
@@ -123,7 +123,7 @@ export const islamic: Mission = {
         ),
         hint: draft(
           'Present the situation, give thinking time, discuss options, then link to the value.',
-          'اعرض الموقف، ثم امنح وقتًا للتفكير، ثم ناقش الخيارات، ثم اربط بالقيمة.',
+          'عرض الموقف، ثم منح الطلبة وقتًا للتفكير، ثم مناقشة الخيارات، ثم الربط بالقيمة.',
         ),
       },
     },
@@ -271,7 +271,7 @@ export const islamic: Mission = {
       title: draft('Every Student Matters', 'كل طالب مهم'),
       prompt: draft(
         'Based on the discussion, Mr. Ahmed identifies three groups of students. Match each group with the most appropriate response.',
-        'بناءً على النقاش، يحدّد المعلم أحمد ثلاث مجموعات من الطلبة. طابِق كل مجموعة مع الاستجابة الأنسب.',
+        'بناءً على النقاش، يحدّد المعلم أحمد ثلاث مجموعات من الطلبة. مطابقة كل مجموعة مع الاستجابة الأنسب.',
       ),
       groups: [
         { id: 'concept', text: tr('Students who struggle to understand the concept of trustworthiness', 'طلبة يواجهون صعوبة في فهم مفهوم الأمانة') },
@@ -312,7 +312,7 @@ export const islamic: Mission = {
         ),
         hint: draft(
           'Match teacher-led support, core learning and enrichment to the readiness each group showed.',
-          'طابِق الدعم الذي يقوده المعلم والتعلّم الأساسي والإثراء مع مستوى الاستعداد الذي أظهرته كل مجموعة.',
+          'مطابقة الدعم الذي يقوده المعلم والتعلّم الأساسي والإثراء مع مستوى الاستعداد الذي أظهرته كل مجموعة.',
         ),
       },
     },

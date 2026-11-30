@@ -47,7 +47,7 @@ export const math: Mission = {
           ['A student asks: “What are we expected to learn today?”', 'يسأل أحد الطلبة: «ما الذي يُتوقع منا أن نتعلمه اليوم؟»'],
           ['Ms. Sara needs to refocus the class before Challenge 2.', 'تحتاج المعلمة سارة إلى إعادة تركيز الصف قبل التحدي الثاني.'],
         ),
-        hint: tr('Clarify the learning intention before continuing.', 'وضّح هدف التعلّم قبل المتابعة.'),
+        hint: tr('Clarify the learning intention before continuing.', 'توضيح هدف التعلّم قبل المتابعة.'),
         choice: choice(
           ['How does Ms. Sara refocus the class?', 'كيف تعيد المعلمة سارة تركيز الصف؟'],
           [
@@ -80,7 +80,7 @@ export const math: Mission = {
       title: tr('Build the Learning Sequence', 'ابنِ تسلسل التعلّم'),
       prompt: tr(
         "Ms. Sara wants to check students' understanding of inverse operations before introducing the new concept. Arrange the following cards in the most appropriate sequence.",
-        'تريد المعلمة سارة التحقق من فهم الطلبة للعمليات العكسية قبل تقديم المفهوم الجديد. رتّب البطاقات الآتية في التسلسل الأنسب.',
+        'تريد المعلمة سارة التحقق من فهم الطلبة للعمليات العكسية قبل تقديم المفهوم الجديد. ترتيب البطاقات الآتية في التسلسل الأنسب.',
       ),
       cards: [
         { id: 'discuss', text: tr("Discuss students' reasoning and responses.", 'مناقشة تفكير الطلبة وإجاباتهم.') },
@@ -91,7 +91,7 @@ export const math: Mission = {
       correctOrder: ['present', 'think', 'discuss', 'gaps'],
       effective: tr(
         'You have collected useful evidence of prerequisite understanding.',
-        'لديك الآن أدلة مفيدة على فهم الطلبة للمتطلبات السابقة.',
+        'جُمعت الآن أدلة مفيدة على فهم الطلبة للمتطلبات السابقة.',
       ),
       lessEffective: tr(
         "The sequence may make it harder to interpret students' understanding.",
@@ -103,7 +103,7 @@ export const math: Mission = {
           ["Answers arrive all at once. Some students haven't had time to think.", 'تصل الإجابات دفعة واحدة، ولم يحظَ بعض الطلبة بوقت للتفكير.'],
           ['The evidence is incomplete and hard to read.', 'الأدلة ناقصة ويصعب تفسيرها.'],
         ),
-        hint: tr('Present, think and respond, discuss, then identify gaps.', 'اعرض، ثم امنح وقتًا للتفكير والإجابة، ثم ناقش، ثم حدّد الفجوات.'),
+        hint: tr('Present, think and respond, discuss, then identify gaps.', 'العرض، ثم منح الطلبة وقتًا للتفكير والإجابة، ثم المناقشة، ثم تحديد الفجوات.'),
       },
     },
     {
@@ -143,7 +143,7 @@ export const math: Mission = {
       recovery: {
         task: 'choose',
         scene: lines(['The student who said 17 looks down. The one who said 7 shrugs.', 'يُطرق الطالب الذي قال 17 رأسه، ويهز الطالب الذي قال 7 كتفيه.']),
-        hint: tr('Ask students to explain the reasoning behind their answers.', 'اطلب من الطلبة تفسير طريقة التفكير وراء إجاباتهم.'),
+        hint: tr('Ask students to explain the reasoning behind their answers.', 'مطالبة الطلبة بتفسير طريقة التفكير وراء إجاباتهم.'),
         choice: choice(
           ['What does Ms. Sara ask?', 'ماذا تسأل المعلمة سارة؟'],
           [
@@ -173,7 +173,7 @@ export const math: Mission = {
             when: 'Storyboard variant A: a student adds rather than subtracts 5 (operation misconception).',
             scene: [tr('“I added 5 instead of subtracting 5.”', '«أضفتُ 5 بدلًا من أن أطرح 5».')],
             choice: choice(
-              ['Use targeted questioning to uncover the misconception. What does Ms. Sara ask?', 'استخدم الأسئلة الموجّهة لكشف المفهوم الخاطئ. ماذا تسأل المعلمة سارة؟'],
+              ['Use targeted questioning to uncover the misconception. What does Ms. Sara ask?', 'استخدام الأسئلة الموجّهة لكشف المفهوم الخاطئ: ماذا تسأل المعلمة سارة؟'],
               [
                 [
                   'a1',
@@ -234,7 +234,7 @@ export const math: Mission = {
       title: tr('Every Student Matters', 'كل طالب مهم'),
       prompt: tr(
         'Based on the classroom discussion, Ms. Sara identifies three groups of students. Match each group with the most appropriate instructional response.',
-        'بناءً على النقاش الصفي، تحدّد المعلمة سارة ثلاث مجموعات من الطلبة. طابِق كل مجموعة مع الاستجابة التعليمية الأنسب.',
+        'بناءً على النقاش الصفي، تحدّد المعلمة سارة ثلاث مجموعات من الطلبة. مطابقة كل مجموعة مع الاستجابة التعليمية الأنسب.',
       ),
       groups: [
         { id: 'inverse', text: tr('Struggling with inverse operations', 'طلبة يواجهون صعوبة في العمليات العكسية') },
@@ -249,7 +249,7 @@ export const math: Mission = {
       pairs: { inverse: 'pw-prereq', core: 'ncle', stretch: 'pw-enrich' },
       effective: tr(
         'You have planned support, core learning, and enrichment based on readiness.',
-        'لديك الآن خطة للدعم والتعلّم الأساسي والإثراء وفق مستوى الاستعداد.',
+        'اكتملت الآن خطة للدعم والتعلّم الأساسي والإثراء وفق مستوى الاستعداد.',
       ),
       lessEffective: tr(
         'The planned response may not fully address different learning needs.',
@@ -263,7 +263,7 @@ export const math: Mission = {
         ),
         hint: tr(
           "Match prerequisite support, core learning, and enrichment to students' demonstrated readiness while maintaining the intended learning outcome.",
-          'طابِق دعم المتطلبات السابقة والتعلّم الأساسي والإثراء مع مستوى الاستعداد الذي أظهره الطلبة، مع الحفاظ على نتاج التعلّم المقصود.',
+          'مطابقة دعم المتطلبات السابقة والتعلّم الأساسي والإثراء مع مستوى الاستعداد الذي أظهره الطلبة، مع الحفاظ على نتاج التعلّم المقصود.',
         ),
       },
     },

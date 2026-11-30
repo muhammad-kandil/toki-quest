@@ -87,7 +87,7 @@ export const social: Mission = {
       title: draft('Build the Learning Sequence', 'ابنِ تسلسل التعلّم'),
       prompt: draft(
         'Mr. Khalid wants to uncover what students already think. Arrange the cards in the most appropriate sequence.',
-        'يريد المعلم خالد الكشف عمّا يفكر فيه الطلبة مسبقًا. رتّب البطاقات في التسلسل الأنسب.',
+        'يريد المعلم خالد الكشف عمّا يفكر فيه الطلبة مسبقًا. ترتيب البطاقات في التسلسل الأنسب.',
       ),
       cards: [
         {
@@ -113,7 +113,7 @@ export const social: Mission = {
           ['Students name factors without looking closely at the images.', 'يذكر الطلبة عوامل دون التمعّن في الصور.'],
           ['The evidence is thin. Mr. Khalid rethinks the steps.', 'الأدلة قليلة؛ فيعيد المعلم خالد التفكير في الخطوات.'],
         ),
-        hint: draft('Display, observe, compare, then discuss factors.', 'اعرض، ثم لاحِظ، ثم قارِن، ثم ناقِش العوامل.'),
+        hint: draft('Display, observe, compare, then discuss factors.', 'العرض، ثم الملاحظة، ثم المقارنة، ثم مناقشة العوامل.'),
       },
     },
     {
@@ -254,7 +254,7 @@ export const social: Mission = {
       title: draft('Every Student Matters', 'كل طالب مهم'),
       prompt: draft(
         'Based on the discussion, Mr. Khalid identifies three groups of students. Match each group with the most appropriate response.',
-        'بناءً على النقاش، يحدّد المعلم خالد ثلاث مجموعات من الطلبة. طابِق كل مجموعة مع الاستجابة الأنسب.',
+        'بناءً على النقاش، يحدّد المعلم خالد ثلاث مجموعات من الطلبة. مطابقة كل مجموعة مع الاستجابة الأنسب.',
       ),
       groups: [
         {
@@ -298,7 +298,7 @@ export const social: Mission = {
         ),
         hint: draft(
           'Match teacher-led support, core learning and enrichment to the readiness each group showed.',
-          'طابِق الدعم الذي يقوده المعلم والتعلّم الأساسي والإثراء مع مستوى الاستعداد الذي أظهرته كل مجموعة.',
+          'مطابقة الدعم الذي يقوده المعلم والتعلّم الأساسي والإثراء مع مستوى الاستعداد الذي أظهرته كل مجموعة.',
         ),
       },
     },

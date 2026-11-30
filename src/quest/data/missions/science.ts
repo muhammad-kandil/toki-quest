@@ -89,7 +89,7 @@ export const science: Mission = {
       title: draft('Build the Learning Sequence', 'ابنِ تسلسل التعلّم'),
       prompt: tr(
         'Mr. Omar will push the toy car and suddenly stop it. Arrange the actions.',
-        'سيدفع المعلم عمر السيارة اللعبة ثم يوقفها فجأة. رتّب الإجراءات.',
+        'سيدفع المعلم عمر السيارة اللعبة ثم يوقفها فجأة. ترتيب الإجراءات.',
       ),
       cards: [
         { id: 'explain', text: tr('Ask students to explain what happened.', 'مطالبة الطلبة بتفسير ما حدث.') },
@@ -259,7 +259,7 @@ export const science: Mission = {
       title: draft('Every Student Matters', 'كل طالب مهم'),
       prompt: draft(
         'Based on the discussion, Mr. Omar identifies three groups of students. Match each group with the most appropriate response.',
-        'بناءً على النقاش، يحدّد المعلم عمر ثلاث مجموعات من الطلبة. طابِق كل مجموعة مع الاستجابة الأنسب.',
+        'بناءً على النقاش، يحدّد المعلم عمر ثلاث مجموعات من الطلبة. مطابقة كل مجموعة مع الاستجابة الأنسب.',
       ),
       groups: [
         { id: 'support', text: tr('Struggling with basic force and motion concepts', 'طلبة يواجهون صعوبة في المفاهيم الأساسية للقوة والحركة') },
@@ -294,7 +294,7 @@ export const science: Mission = {
         ),
         hint: draft(
           'Match prerequisite support, core learning and enrichment to the readiness each group showed.',
-          'طابِق دعم المتطلبات السابقة والتعلّم الأساسي والإثراء مع مستوى الاستعداد الذي أظهرته كل مجموعة.',
+          'مطابقة دعم المتطلبات السابقة والتعلّم الأساسي والإثراء مع مستوى الاستعداد الذي أظهرته كل مجموعة.',
         ),
       },
     },

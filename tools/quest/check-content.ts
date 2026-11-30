@@ -51,7 +51,15 @@ const CORPUS = norm([SIX, BOARD, DIRECTION].join('\n'));
 const ARABIC = /[؀-ۿ]/;
 const PATHWAYS = /pathways|مسارات/i;
 const KEY_LEAK = /\((correct|صحيح)\)|correct answer\s*:|correct position|الإجابة الصحيحة\s*:|الترتيب الصحيح/i;
-const ALLOWED_PATHWAYS: MissionId[] = ['math', 'science', 'english', 'arabic'];
+/**
+ * Gender-neutral Arabic (team decision): text addressing the player uses
+ * verbal nouns («ترتيب البطاقات»), never a gendered imperative or an unvoweled
+ * "you" (لديك، عليك) that read-aloud must voice as masculine or feminine.
+ * In-story dialogue inside «…» (a teacher speaking to a student) is exempt.
+ */
+const PLAYER_GENDERED =
+  /(^|[\s،؛:(])(رتّب|رتب|طابِق|طابق|اعرض|امنح|ناقِش|ناقش|حدّد|استنتج|برّر|اطلب|وضّح|استخدم|لاحِظ|لاحظ|قارِن|قارن|اربط|اختر|اختاري|انقر|اضغط|المس|حاول|لديك|عليك)(?=$|[\s،.؛:!؟])(?!\s+(الطلبة|الطالب|الطالبة|المعلم|المعلمة|أحد))/; // a verb followed by its subject is narration (past tense)
+const ALLOWED_PATHWAYS: MissionId[] =['math', 'science', 'english', 'arabic'];
 const MAX_INTRO = 140;
 const MAX_FEEDBACK = 180;
 
@@ -213,6 +221,8 @@ for (const m of MISSIONS) {
     if (!l.en?.trim()) err(path, 'missing en');
     if (!l.ar?.trim()) err(path, 'missing ar');
     if (l.ar && !ARABIC.test(l.ar)) err(path, 'ar has no Arabic script');
+    if (l.ar && PLAYER_GENDERED.test(l.ar.replace(/«[^»]*»/g, '')))
+      err(path, `ar addresses the player with a gendered form (use a verbal noun): "${l.ar}"`);
     if (l.en && ARABIC.test(l.en)) err(path, 'en contains Arabic script');
     for (const lang of ['en', 'ar'] as const) {
       const t = l[lang] ?? '';

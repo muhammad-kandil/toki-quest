@@ -96,7 +96,7 @@ export const arabic: Mission = {
       title: draft('Build the Learning Sequence', 'ابنِ تسلسل التعلّم'),
       prompt: draft(
         'Ms. Mariam wants to see how well students identify the main idea. Arrange the cards in the most appropriate sequence.',
-        'تريد المعلمة مريم الكشف عن قدرة الطلبة على تحديد الفكرة الرئيسة. رتّب البطاقات في التسلسل الأنسب.',
+        'تريد المعلمة مريم الكشف عن قدرة الطلبة على تحديد الفكرة الرئيسة. ترتيب البطاقات في التسلسل الأنسب.',
       ),
       cards: [
         { id: 'relation', text: tr('Discuss the relationship between the details and the main idea.', 'مناقشة العلاقة بين التفاصيل والفكرة الرئيسة.') },
@@ -121,7 +121,7 @@ export const arabic: Mission = {
         ),
         hint: draft(
           'Present the text, give reading time, ask for the main idea, then discuss the relationship.',
-          'اعرض النص، ثم امنح وقتًا للقراءة، ثم اطلب صياغة الفكرة، ثم ناقش العلاقة.',
+          'عرض النص، ثم منح الطلبة وقتًا للقراءة، ثم طلب صياغة الفكرة الرئيسة، ثم مناقشة العلاقة.',
         ),
       },
     },
@@ -257,7 +257,7 @@ export const arabic: Mission = {
       title: draft('Every Student Matters', 'كل طالب مهم'),
       prompt: draft(
         'Based on the discussion, Ms. Mariam identifies three groups of students. Match each group with the most appropriate response.',
-        'بناءً على النقاش، تحدّد المعلمة مريم ثلاث مجموعات من الطلبة. طابِق كل مجموعة مع الاستجابة الأنسب.',
+        'بناءً على النقاش، تحدّد المعلمة مريم ثلاث مجموعات من الطلبة. مطابقة كل مجموعة مع الاستجابة الأنسب.',
       ),
       groups: [
         { id: 'explicit', text: tr('Students who struggle to identify explicit information', 'طلبة يواجهون صعوبة في تحديد المعلومات الصريحة') },
@@ -289,7 +289,7 @@ export const arabic: Mission = {
         ),
         hint: draft(
           'Match prerequisite support, core learning and enrichment to the readiness each group showed.',
-          'طابِق دعم المتطلبات السابقة والتعلّم الأساسي والإثراء مع مستوى الاستعداد الذي أظهرته كل مجموعة.',
+          'مطابقة دعم المتطلبات السابقة والتعلّم الأساسي والإثراء مع مستوى الاستعداد الذي أظهرته كل مجموعة.',
         ),
       },
     },

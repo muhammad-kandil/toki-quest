@@ -90,7 +90,7 @@ export const english: Mission = {
       title: draft('Build the Learning Sequence', 'ابنِ تسلسل التعلّم'),
       prompt: draft(
         'Ms. Emma wants to see how students build inferences. Arrange the cards in the most appropriate sequence.',
-        'تريد المعلمة إيما أن ترى كيف يبني الطلبة استنتاجاتهم. رتّب البطاقات في التسلسل الأنسب.',
+        'تريد المعلمة إيما أن ترى كيف يبني الطلبة استنتاجاتهم. ترتيب البطاقات في التسلسل الأنسب.',
       ),
       cards: [
         { id: 'justify', text: tr('Ask students to justify their inferences with textual evidence.', 'مطالبة الطلبة بتبرير استنتاجاتهم بالأدلة النصية.') },
@@ -113,7 +113,7 @@ export const english: Mission = {
           ['Hands go up with answers, but nobody points to the text.', 'تُرفع الأيدي بالإجابات، لكن لا أحد يشير إلى النص.'],
           ['The evidence is unclear. Ms. Emma rethinks the steps.', 'الأدلة غير واضحة؛ فتعيد المعلمة إيما التفكير في الخطوات.'],
         ),
-        hint: draft('Present the text, find clues, infer, then justify.', 'اعرض النص، ثم حدّد القرائن، ثم استنتج، ثم برّر.'),
+        hint: draft('Present the text, find clues, infer, then justify.', 'عرض النص، ثم تحديد القرائن، ثم الاستنتاج، ثم التبرير.'),
       },
     },
     {
@@ -248,7 +248,7 @@ export const english: Mission = {
       title: draft('Every Student Matters', 'كل طالب مهم'),
       prompt: draft(
         'Based on the discussion, Ms. Emma identifies three groups of students. Match each group with the most appropriate response.',
-        'بناءً على النقاش، تحدّد المعلمة إيما ثلاث مجموعات من الطلبة. طابِق كل مجموعة مع الاستجابة الأنسب.',
+        'بناءً على النقاش، تحدّد المعلمة إيما ثلاث مجموعات من الطلبة. مطابقة كل مجموعة مع الاستجابة الأنسب.',
       ),
       groups: [
         { id: 'explicit', text: tr('Struggling to identify explicit information', 'طلبة يواجهون صعوبة في تحديد المعلومات الصريحة') },
@@ -289,7 +289,7 @@ export const english: Mission = {
         ),
         hint: draft(
           'Match prerequisite support, core learning and enrichment to the readiness each group showed.',
-          'طابِق دعم المتطلبات السابقة والتعلّم الأساسي والإثراء مع مستوى الاستعداد الذي أظهرته كل مجموعة.',
+          'مطابقة دعم المتطلبات السابقة والتعلّم الأساسي والإثراء مع مستوى الاستعداد الذي أظهرته كل مجموعة.',
         ),
       },
     },
