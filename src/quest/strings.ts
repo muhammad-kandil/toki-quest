@@ -160,6 +160,11 @@ export const S = {
   missionDone: t('Mission 01 complete', 'اكتملت المهمة 01'),
   achievementUnlocked: t('Achievement unlocked', 'إنجاز جديد'),
   gradeShort: t('G{n}', 'الصف\u00A0{n}'),
+  // scene-first play (docs/quest/mock/SCENE_FIRST.md)
+  tryAnother: t('Try another move', 'تجربة خطوة أخرى'),
+  tryAgain: t('Try again', 'المحاولة مجددًا'),
+  tapSkip: t('Tap to skip', 'النقر للتخطّي'),
+  outOf: t('{n} / {of} XP', '{n} / {of} نقطة خبرة'),
 };
 
 /** Replace {name} placeholders. */

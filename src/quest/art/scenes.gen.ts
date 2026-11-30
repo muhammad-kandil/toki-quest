@@ -93,6 +93,102 @@ export const SCENE_STATES: Record<string, SceneFolder> = {
           0.5108
         ],
         "changed": 7.542
+      },
+      "s6-bell-chatter": {
+        "mask": "s6-bell-chatter.mask.png",
+        "box": [
+          0,
+          0.1125,
+          1,
+          0.8875
+        ],
+        "focus": [
+          0,
+          0.3617,
+          1,
+          0.595
+        ],
+        "changed": 6.357
+      },
+      "s7-class-lost": {
+        "mask": "s7-class-lost.mask.png",
+        "box": [
+          0,
+          0.1133,
+          1,
+          0.8867
+        ],
+        "focus": [
+          0,
+          0.3483,
+          1,
+          0.6192
+        ],
+        "changed": 10.916
+      },
+      "s8-think-time": {
+        "mask": "s8-think-time.mask.png",
+        "box": [
+          0,
+          0.1125,
+          1,
+          0.8875
+        ],
+        "focus": [
+          0,
+          0.3358,
+          1,
+          0.6642
+        ],
+        "changed": 16.537
+      },
+      "s9-boards-up": {
+        "mask": "s9-boards-up.mask.png",
+        "box": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "focus": [
+          0,
+          0.1992,
+          1,
+          0.8008
+        ],
+        "changed": 24.644
+      },
+      "s10-pair-talk": {
+        "mask": "s10-pair-talk.mask.png",
+        "box": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "focus": [
+          0,
+          0.1992,
+          1,
+          0.8008
+        ],
+        "changed": 31.358
+      },
+      "s11-sara-helps-meera": {
+        "mask": "s11-sara-helps-meera.mask.png",
+        "box": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "focus": [
+          0,
+          0.1892,
+          1,
+          0.8108
+        ],
+        "changed": 36.3
       }
     }
   }

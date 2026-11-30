@@ -4,9 +4,11 @@
  *   npx vite-node tools/quest/dump-keys.ts
  */
 import { missions } from '../../src/quest/content';
+import { hasSceneFirst } from '../../src/quest/scene/states';
 
 const out = missions().map((m) => ({
   id: m.id,
+  sceneFirst: hasSceneFirst(m.id),
   title: m.title,
   achievement: m.achievement,
   branches: m.branches.map((b) => ({ id: b.id, options: b.choice?.options.map((o) => ({ id: o.id, effective: o.effective })) ?? [] })),

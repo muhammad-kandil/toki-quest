@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:preview": "vite build --mode questpreview --base ./ --outDir dist-preview",
+    "build:preview-single": "vite build -c vite.single.config.ts && node tools/quest/inline-single.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "test:teacher": "vite-node tools/teacher/engine.test.ts && vite-node tools/teacher/universe.test.ts && vite-node tools/teacher/storage.test.ts",

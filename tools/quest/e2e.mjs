@@ -39,7 +39,8 @@ const PORT = Number(process.env.PORT) || (await freePort());
 const BASE = `http://127.0.0.1:${PORT}/toki-quest/`;
 if (!process.env.SKIP_BUILD) execSync('npx vite build', { cwd: ROOT, stdio: 'inherit' });
 const KEYS = JSON.parse(/KEYS(.*)/.exec(execSync('npx vite-node tools/quest/dump-keys.ts', { cwd: ROOT, encoding: 'utf8' }))[1])
-  .filter((m) => !process.env.ONLY || process.env.ONLY.split(',').includes(m.id));
+  // scene-first missions play in the room (tools/quest/e2e-scene.mjs); this suite drives the sheet missions
+  .filter((m) => !m.sceneFirst && (!process.env.ONLY || process.env.ONLY.split(',').includes(m.id)));
 const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { cwd: ROOT, stdio: 'pipe', detached: true });
 let serverOut = '';
 server.stdout.on('data', (d) => { serverOut += d; });

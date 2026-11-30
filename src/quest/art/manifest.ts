@@ -139,7 +139,9 @@ export function plate(subject: MissionId, beat: Beat, ch?: Ch, step = 0, recover
 const SUBJ_CODE: Record<MissionId, string> = { science: 'SCI', english: 'ENG', math: 'MAT', arabic: 'ARA', social: 'SOC', islamic: 'ISL' };
 export const bust = (subject: MissionId, who: 'A' | 'B' | 'C' | 'D' | 'teacher'): string | undefined =>
   PRODUCTION[subject] && who !== 'teacher' ? `${BASE}quest/art/parts/S-${SUBJ_CODE[subject]}-${who}/bust.png` : undefined;
-export const campusPlate =(): Plate => ({ src: BASE + 'art/map/background.jpg', x: 50, y: 30, standIn: true });
+/** The single-file preview embeds its pictures as data URIs (tools/quest/inline-single.mjs). */
+const embedded = (p: string) => (window as unknown as { __QUEST_ART?: Record<string, string> }).__QUEST_ART?.[p] ?? BASE + p;
+export const campusPlate = (): Plate => ({ src: embedded('art/map/background.jpg'), x: 50, y: 30, standIn: true });
 
 /** Rig parts (parts/<ID>/map.json) per cast member once sliced; empty = the SVG stand-in (?rigs=1 only). */
 export const RIG_MAPS: Partial<Record<string, string>> = {};

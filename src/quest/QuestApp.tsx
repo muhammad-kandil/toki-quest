@@ -18,6 +18,8 @@ import { buy, claimPass, equip, finishRun, newSave, normalizeSave, runSeed, useP
 import { setReducedMotion } from './motion';
 import { Campus } from './screens/Campus';
 import { MissionScreen } from './screens/Mission';
+import { SceneMission } from './screens/SceneMission';
+import { hasSceneFirst } from './scene/states';
 import { Notebook, Pass, Settings, Shop } from './screens/Meta';
 import { revealAboveBar } from './ui/Interactions';
 import { S } from './strings';
@@ -127,8 +129,10 @@ export default function QuestApp() {
   let body: React.ReactNode;
   if (!loaded) body = <main className="qs-loading" aria-busy="true"><span>{lang === 'ar' ? S.appName.ar : S.appName.en}</span></main>;
   else if (screen === 'mission' && active && activeMission) {
+    // a subject with a scene-first room plays in it (docs/quest/mock/SCENE_FIRST.md); the others keep the sheet
+    const Screen = hasSceneFirst(activeMission.id) ? SceneMission : MissionScreen;
     body = (
-      <MissionScreen key={runKey + ':' + active.seed} mission={activeMission} run={active} save={save} onRun={onRun} onFinish={onFinish}
+      <Screen key={runKey + ':' + active.seed} mission={activeMission} run={active} save={save} onRun={onRun} onFinish={onFinish}
         onExit={exitMission} onReplay={() => play(active.mission)} onNextRoom={(id) => play(id)} registerBack={(fn) => { missionBack.current = fn; }}
         onPowerup={(id) => { const r = usePowerup(saveRef.current, id); if (r.ok) setSave(r.save); return r.ok; }} />
     );

@@ -31,7 +31,8 @@ export function Campus({ save, onPlay, onContinue, go, onLang }: Props) {
   const active = save.active && save.active.step.t !== 'results' ? save.active : undefined;
   const activeM = active ? mission(active.mission) : undefined;
   const firstNew = SUBJECTS.find((id) => mission(id) && !save.missions[id]?.runs);
-  const [pick, setPickState] = useState<MissionId>(active?.mission ?? firstNew ?? 'math');
+  const PREVIEW_ONLY: MissionId | null = (window as unknown as { __QUEST_PREVIEW?: boolean }).__QUEST_PREVIEW ? 'math' : null;
+  const [pick, setPickState] = useState<MissionId>(PREVIEW_ONLY ?? active?.mission ?? firstNew ?? 'math');
   const [armed, setArmed] = useState<MissionId | null>(null);
   const setPick = (id: MissionId) => { setPickState(id); setArmed(null); };
   const pm = mission(pick);
@@ -60,12 +61,13 @@ export function Campus({ save, onPlay, onContinue, go, onLang }: Props) {
           const p = save.missions[id];
           const room = ROOMS[id];
           const going = active?.mission === id;
-          const status = going ? 'go' : p?.runs ? (p.title === 'purposeful' ? 'done' : 'dev') : 'new';
-          const statusText = going ? fmt(tx(S.continueOf), { n: Math.min(4, doneN + 1) }) : status === 'done' ? tx(S.purposeful) : status === 'dev' ? tx(S.developing) : tx(S.statusNew);
+          const soon = !!PREVIEW_ONLY && id !== PREVIEW_ONLY;
+          const status = soon ? 'new' : going ? 'go' : p?.runs ? (p.title === 'purposeful' ? 'done' : 'dev') : 'new';
+          const statusText = soon ? (lang === 'ar' ? 'قريبًا' : 'Coming soon') : going ? fmt(tx(S.continueOf), { n: Math.min(4, doneN + 1) }) : status === 'done' ? tx(S.purposeful) : status === 'dev' ? tx(S.developing) : tx(S.statusNew);
           return (
             <li key={id} className={'qs-doorsign-li' + (i % 2 ? ' is-odd' : '')}>
-              <button type="button" className={'qs-doorsign glass-l is-' + status + (pick === id ? ' is-picked' : '')} data-room={id} aria-pressed={pick === id} disabled={!m}
-                style={{ ['--accent' as string]: room.accent }} onClick={() => { haptic.tap(); setPick(id); }}>
+              <button type="button" className={'qs-doorsign glass-l is-' + status + (pick === id ? ' is-picked' : '')} data-room={id} aria-pressed={pick === id} disabled={!m || soon}
+                style={{ ['--accent' as string]: room.accent, ...(soon ? { opacity: 0.45 } : {}) }} onClick={() => { haptic.tap(); setPick(id); }}>
                 <span className="qs-doorsign__head">
                   <span className="qs-medallion" aria-hidden="true"><QIcon name={room.icon} size={17} /></span>
                   <span className="qs-doorsign__id">
