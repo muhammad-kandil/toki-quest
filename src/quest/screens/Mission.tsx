@@ -15,9 +15,9 @@ import {
   READINESS_START, type Answer, type RunState,
 } from '../engine/run';
 import { Stage, type Board, type Bubble, type Cue, type Light, type Shot, type Who } from '../anim/Stage';
-import { FACE_SHEET, ROOMS, plate as plateOf, withOutfit, type Beat } from '../art/manifest';
+import { ROOMS, bust, plate as plateOf, withOutfit, type Beat } from '../art/manifest';
 import { Meter, Stamp } from '../anim/Reward';
-import { Dropdown, Match, Mcq, Order } from '../ui/Interactions';
+import { Dropdown, Match, Mcq, Order, useDealIn, type CastFace } from '../ui/Interactions';
 import { Hud, type Pip } from '../ui/Hud';
 import { QIcon } from '../ui/icons';
 import { haptic } from '../../teacher/haptics';
@@ -42,12 +42,13 @@ interface Props {
 
 const QS = (() => { try { return new URLSearchParams(window.location.search); } catch { return new URLSearchParams(); } })();
 const QA = QS.get('qa') === '1';
-const RIGS = QS.get('rigs') === '1';
-const KIND_SHOT: Record<Challenge['kind'], Shot> = { mcq: 'hero', order: 'class', dropdown: 'studentA', match: 'group' };
+// Flat stand-in rigs are a dev harness only (npm run dev + ?rigs=1); a production build never renders them.
+const RIGS = import.meta.env.DEV && QS.get('rigs') === '1';
+const KIND_SHOT: Record<Challenge['kind'], Shot> = { mcq: 'show', order: 'show', dropdown: 'studentA', match: 'group' };
 /** Plate height and sheet top as fractions of the viewport (from Layla's 390×844 mocks). */
 const FRAME: Record<string, [number, number]> = {
   mcq: [0.47, 0.355], order: [0.36, 0.245], dropdown: [0.5, 0.39], match: [0.3, 0.2],
-  consequence: [0.64, 0.535], recovery: [0.42, 0.3], branch: [0.42, 0.3], results: [0.39, 0.237],
+  show: [0.66, 0.53], consequence: [0.64, 0.535], recovery: [0.42, 0.3], branch: [0.42, 0.3], results: [0.39, 0.237],
 };
 
 function useVh() {
@@ -57,7 +58,7 @@ function useVh() {
 }
 
 export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, onReplay, onNextRoom, onPowerup }: Props) {
-  const { tx, lang } = useLocale();
+  const { tx, lang, dir } = useLocale();
   const vh = useVh();
   const room = ROOMS[m.id];
   const step = run.step;
@@ -84,7 +85,7 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
     });
   };
   const [beat, setBeat] = useState(0);
-  const [shot, setShot] = useState<Shot>(step.t === 'intro' ? 'enter' : 'wide');
+  const [shot, setShot] = useState<Shot>(step.t === 'intro' ? 'enter' : 'show');
   const [light, setLight] = useState<Light>('neutral');
   const [cue, setCue] = useState<Cue | undefined>();
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
@@ -113,6 +114,15 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
   // story clock (minutes into the Launch): glides to the slot's end after each consequence
   const minute = step.t === 'intro' ? 0 : step.t === 'results' ? 10 : ch ? (sub === 'consequence' || step.t === 'recovery' ? slotEnd(ch.slot) : slotStart(ch.slot)) : slotEnd(m.challenges[run.branch?.after ?? 1].slot);
 
+  /* ---------- C4 group tiles: two cast members per group (bible §3: 1 = A + D, 2 = B + D, 3 = C + D) ---------- */
+  const groupCast = useMemo(() => {
+    const who: Who[][] = [['A', 'D'], ['B', 'D'], ['C', 'D']];
+    return Object.fromEntries(m.challenges[3].groups.map((g, i) => [g.id, (who[i] ?? ['D']).map((w): CastFace => {
+      const nm = name(w);
+      return { who: w, name: nm, initial: Array.from(nm)[0] ?? '', src: bust(m.id, w) };
+    })]));
+  }, [m.id, lang]); // eslint-disable-line react-hooks/exhaustive-deps
+
   /* ---------- the C3 mini-whiteboards (verbatim, CHARACTER_BIBLE) ---------- */
   const c3Boards = (focus?: Who): Board[] => (room.boards
     ? (['A', 'B'] as const).filter((w) => !focus || w === focus).map((w, k) => ({ who: w, name: name(w), text: room.boards![w === 'A' ? 0 : 1], rim: room.boardRims![w === 'A' ? 0 : 1], side: (focus ? 'start' : k === 0 ? 'start' : 'end') as 'start' | 'end', focus: !!focus }))
@@ -123,7 +133,7 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
     setBubbles([]); setBoards([]); setWrong([]); setTries(0); setPinned(false); setRecFeedback(null); setLockedOpts([]); setFresh(false);
     if (step.t === 'intro') {
       setShot('enter'); setLight('neutral'); setBeat(0);
-      const t = window.setTimeout(() => setShot('wide'), 60);
+      const t = window.setTimeout(() => setShot('intro'), 60);
       return () => window.clearTimeout(t);
     }
     if (step.t === 'challenge') {
@@ -169,7 +179,11 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
     }
     void wait(dur.beat).then(() => setSub((s) => (s === 'show' ? 'ask' : s)));
   }
-  const skipShow = () => { haptic.tap(); setSub('ask'); if (ch?.kind === 'match') setShot('group'); };
+  const skipShow = () => { haptic.tap(); setSub('ask'); };
+  // every new beat starts at the top of the page (a pick may have scrolled the last one)
+  useEffect(() => { try { window.scrollTo(0, 0); } catch { /* ignore */ } }, [stepKey, sub === 'consequence', sub === 'done', sub === 'task', sub === 'feedback']); // eslint-disable-line react-hooks/exhaustive-deps
+  // ask: the camera eases in on the focus point (1.05 → 1.08)
+  useEffect(() => { if (step.t === 'challenge' && sub === 'ask') setShot('ask'); }, [stepKey, sub === 'ask']); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the sheet rises at each new beat (dur.card, expo.out)
   useEffect(() => {
@@ -237,13 +251,22 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
   let beatId: Beat = 'intro';
   if (step.t === 'intro') beatId = 'intro';
   else if (step.t === 'challenge' && ch) {
-    if (sub === 'consequence') { frameKey = 'consequence'; beatId = res?.correct ? 'effective' : 'less'; } else { frameKey = ch.kind; beatId = (['c1', 'c2', 'c3', 'c4'] as const)[step.i]; }
-  } else if (step.t === 'recovery') beatId = sub === 'scene' ? 'less' : 'recovery';
-  else if (step.t === 'branch') { frameKey = 'branch'; beatId = 'branch'; }
+    if (sub === 'consequence') { frameKey = 'consequence'; beatId = res?.correct ? 'effective' : 'less'; } else { frameKey = sub === 'show' ? 'show' : ch.kind; beatId = (['c1', 'c2', 'c3', 'c4'] as const)[step.i]; }
+  } else if (step.t === 'recovery') { frameKey = sub === 'scene' ? 'show' : sub === 'done' ? 'consequence' : 'recovery'; beatId = sub === 'scene' ? 'less' : 'recovery'; }
+  else if (step.t === 'branch') { frameKey = sub === 'scene' ? 'show' : 'branch'; beatId = 'branch'; }
   else if (step.t === 'results') { frameKey = 'results'; beatId = 'complete'; }
   const [pf, sf] = FRAME[frameKey] ?? FRAME.recovery;
-  const sheetTop = Math.max(118, Math.round(vh * sf));
-  const plateH = step.t === 'intro' ? 0 : Math.max(sheetTop + 90, Math.round(vh * pf));
+  let sheetTop = Math.max(118, Math.round(vh * sf));
+  let plateH = step.t === 'intro' ? 0 : Math.max(sheetTop + 90, Math.round(vh * pf));
+  // Q-01: on short phones the plate gives way first, so the question and its Confirm fit (STYLE_GUIDE §4)
+  const ASKING = frameKey === 'mcq' || frameKey === 'order' || frameKey === 'dropdown' || frameKey === 'match' || frameKey === 'recovery' || frameKey === 'branch';
+  if (ASKING && vh <= 820) {
+    plateH = vh <= 640 ? 200 : Math.max(200, Math.round(vh * 0.3));
+    sheetTop = plateH - 70;
+  } else if (frameKey === 'consequence' && vh <= 820) {
+    plateH = Math.max(220, Math.round(vh * 0.42));
+    sheetTop = plateH - 110;
+  }
   const plate = plateOf(m.id, beatId);
   const teacherLook = withOutfit(room.teacher, save.equipped.outfit);
 
@@ -275,6 +298,7 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
         <div className="qs-kinds">
           {m.challenges.map((c) => <span key={c.id} className="qs-kinds__k"><QIcon name={c.kind} size={17} /><small>{tx(S.kind[c.kind])}</small></span>)}
         </div>
+        <div className="qs-confirm-bar qs-confirm-bar--film">
         {!last
           ? (
             <div className="qs-row2">
@@ -284,6 +308,7 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
           )
           : <button type="button" className="qs-btn qs-btn--paper qs-btn--block qs-start" onClick={() => { haptic.decide(); onRun(advance(run, m)); }}>{tx(S.start)}<span className="qs-chev"><QIcon name="next" size={17} /></span></button>}
         <p className="qs-intro__foot">{tx(S.challengesXp)}</p>
+        </div>
       </div>
     );
   } else if (step.t === 'challenge' && ch && view && sub !== 'consequence') {
@@ -300,7 +325,7 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
           <>
             <PowerRow save={save} onUse={(id) => { if (!onPowerup(id)) return; if (id === 'pu-replay') { setSub('show'); setShot(KIND_SHOT[ch.kind]); showBeat(ch); } else setPinned(true); }} />
             {pinned && (m.stimulus || m.intro[0]) && <p className="qs-pin"><b>{tx(S.evidence)}:</b> {tx(m.stimulus ?? m.intro[0])}</p>}
-            <Interaction c={ch} view={view} onSubmit={commit} faces={room.faces} faceSrc={FACE_SHEET} />
+            <Interaction c={ch} view={view} onSubmit={commit} cast={groupCast} accent={room.accent} />
           </>
         )}
       </div>
@@ -351,13 +376,12 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
       <div className="qs-sheet qs-panel qs-panel--recovery" data-kind={ch.kind} data-sub={sub} data-task={choose ? 'choose' : 'reattempt'} data-variant={ch.recovery.variants ? run.variant ?? '' : ''} ref={sheet} style={{ marginTop: sheetTop }}>
         <div className="qs-grab" aria-hidden="true" />
         <p className="qs-eyebrow qs-eyebrow--rose">{tx(S.recovery)} · {tx(ch.title)}</p>
-        <span className="qs-chip">{tx(S.noXpRecovery)}</span>
         {sub === 'scene' && (
           <>
             <p className="qs-storyline" key={beat}>{tx(scene[Math.min(beat, scene.length - 1)])}<Draft l={scene[Math.min(beat, scene.length - 1)]} /></p>
             <button type="button" className="qs-btn qs-btn--block qs-next" onClick={() => {
               haptic.tap();
-              if (beat + 1 < scene.length) { setBeat(beat + 1); setBubbles([]); play([{ who: 'teacher', action: 'point' }]); } else { setSub('task'); setShot('board'); setLight('neutral'); play([{ who: 'teacher', action: 'talk', opts: { text: tx(choose && rec.choice ? rec.choice.prompt : S.recoveryTry) } }]); }
+              if (beat + 1 < scene.length) { setBeat(beat + 1); setBubbles([]); play([{ who: 'teacher', action: 'point' }]); } else { setSub('task'); setShot('board'); setBubbles([]); setLight('neutral'); play([{ who: 'teacher', action: 'talk', opts: { text: tx(choose && rec.choice ? rec.choice.prompt : S.recoveryTry) } }]); }
             }}>{tx(S.next)}<span className="qs-chev"><QIcon name="next" size={17} /></span></button>
           </>
         )}
@@ -374,24 +398,25 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
             {choose && rec.choice ? (
               <>
                 <p className="qs-prompt">{tx(rec.choice.prompt)}<Draft l={rec.choice.prompt} /></p>
-                <div className="qs-opts qs-int--recovery" role="radiogroup">
+                <Dealt className="qs-opts qs-int--recovery">
                   {choiceOptions(run, rec.choice, `${ch.id}:recovery:${run.variant ?? ''}`).map((o, i) => (
                     <button key={o.id} type="button" role="radio" aria-checked={false} className={'qs-card qs-opt' + (lockedOpts.includes(o.id) ? ' is-flagged' : '')} data-opt={o.id}
                       disabled={lockedOpts.includes(o.id)} onClick={() => pickRecovery(o.id)}>
                       <span className="qs-opt__let" aria-hidden="true">{L[i]}</span><span className="qs-opt__tx">{tx(o.text)}</span>
                     </button>
                   ))}
-                </div>
+                </Dealt>
               </>
             ) : (
               <>
                 <p className="qs-prompt">{tx(S.recoveryTry)}</p>
-                <Interaction key={tries} c={ch} view={view} flagged={wrong} onSubmit={commitRecovery} faces={room.faces} faceSrc={FACE_SHEET} />
+                <Interaction key={tries} c={ch} view={view} flagged={wrong} onSubmit={commitRecovery} cast={groupCast} accent={room.accent} />
               </>
             )}
             {tries >= 2 && <button type="button" className="qs-link qs-moveon" onClick={next}>{tx(S.moveOn)}</button>}
           </>
         )}
+        <span className="qs-chip qs-chip--foot">{tx(S.noXpRecovery)}</span>
       </div>
     );
   } else if (step.t === 'branch' && branch) {
@@ -402,7 +427,6 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
       <div className="qs-sheet qs-panel qs-panel--branch" data-branch={branch.id} data-sub={sub} ref={sheet} style={{ marginTop: sheetTop }}>
         <div className="qs-grab" aria-hidden="true" />
         <p className="qs-eyebrow">{tx(S.event)}</p>
-        <span className="qs-chip">{tx(S.noXpEvent)}</span>
         <h2 className="qs-h1 qs-h1--sm">{tx(branch.text)}<Draft l={branch} /></h2>
         {sub === 'scene' && (
           <>
@@ -413,7 +437,7 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
         {sub === 'choice' && branch.choice && (
           <>
             <p className="qs-prompt">{tx(branch.choice.prompt)}</p>
-            <div className="qs-opts" role="radiogroup">
+            <Dealt className="qs-opts">
               {opts.map((o, i) => (
                 <button key={o.id} type="button" className="qs-card qs-opt" data-opt={o.id} onClick={() => {
                   haptic.decide();
@@ -423,9 +447,10 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
                   if (o.effective) { setLight('warm'); play([{ who: 'students', action: 'smile' }, { who: 'C', action: 'nod' }]); } else { setLight('cool'); play([{ who: 'C', action: 'confused' }]); }
                 }}><span className="qs-opt__let" aria-hidden="true">{L[i]}</span><span className="qs-opt__tx">{tx(o.text)}</span></button>
               ))}
-            </div>
+            </Dealt>
           </>
         )}
+        {sub !== 'feedback' && <span className="qs-chip qs-chip--foot">{tx(S.noXpEvent)}</span>}
         {sub === 'feedback' && (
           <div className={'qs-card qs-res qs-res--inline ' + (chosen?.effective === false ? 'is-less' : 'is-good')}>
             {chosen && <p className="qs-res__line">{tx(chosen.feedback)}</p>}
@@ -444,7 +469,7 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
       data-branch={run.branch ? `${run.branch.id}@${run.branch.after}` : ''} style={{ ['--accent' as string]: room.accent, minHeight: vh }}>
       <Stage plate={plate} height={plateH} shot={shot} light={light} handoff={step.t === 'intro' ? 'film' : 'sheet'} filmHeight={vh < 760 ? vh : Math.round(vh * (lang === 'ar' ? 0.85 : 0.76))}
         bubbles={bubbles} boards={boards} caption={caption} cue={cue} rigs={RIGS ? { teacher: teacherLook, students: room.students } : null}
-        label={tx(m.title)} standInLabel={QA ? tx(S.standIn) : undefined} topSafe={12} />
+        label={tx(m.title)} standInLabel={QA ? tx(S.standIn) : undefined} topSafe={12} dir={dir} />
       {step.t !== 'results'
         ? <Hud pips={pips} n={nShown} minute={minute} xp={run.xp} readiness={run.readiness} dim={step.t === 'intro'} onBack={leaveTap} backLabel={tx(S.back)} />
         : <button type="button" className="qs-closeglass glass qs-tocampus" aria-label={tx(S.backToCampus)} onClick={() => { haptic.tap(); onExit(); }}><QIcon name="close" /></button>}
@@ -454,13 +479,13 @@ export function MissionScreen({ mission: m, run, save, onRun, onFinish, onExit, 
   );
 }
 
-function Interaction({ c, view, onSubmit, flagged, locked, faces, faceSrc }: { c: Challenge; view: ReturnType<typeof viewOf>; onSubmit: (a: Answer) => void; flagged?: string[]; locked?: string[]; faces?: [number, number][][]; faceSrc?: string }) {
+function Interaction({ c, view, onSubmit, flagged, locked, cast, accent }: { c: Challenge; view: ReturnType<typeof viewOf>; onSubmit: (a: Answer) => void; flagged?: string[]; locked?: string[]; cast?: Record<string, CastFace[]>; accent?: string }) {
   const { tx } = useLocale();
   switch (c.kind) {
     case 'mcq': return <Mcq items={view.mcq!} onSubmit={onSubmit} flagged={flagged} locked={locked} />;
     case 'order': return <Order items={view.order!} onSubmit={onSubmit} flagged={flagged} />;
     case 'dropdown': return <Dropdown template={tx(c.template)} slots={view.dropdown!} onSubmit={onSubmit} flagged={flagged} />;
-    case 'match': return <Match groups={view.match!.groups} responses={view.match!.responses} onSubmit={onSubmit} flagged={flagged} faces={faces} faceSrc={faceSrc} />;
+    case 'match': return <Match groups={view.match!.groups} responses={view.match!.responses} onSubmit={onSubmit} flagged={flagged} cast={cast} accent={accent} />;
   }
 }
 
@@ -480,4 +505,10 @@ function Draft({ l }: { l?: { draft?: boolean } }) {
   const { tx } = useLocale();
   if (!QA || !l?.draft) return null;
   return <span className="qs-draftmark">{tx(S.draftMark)}</span>;
+}
+
+/** Choice cards that deal in one by one (MOTION_SPEC §3.10); fade and place under reduced motion. */
+function Dealt({ className, children }: { className: string; children: React.ReactNode }) {
+  const box = useDealIn('.qs-opt');
+  return <div className={className} role="radiogroup" ref={box}>{children}</div>;
 }

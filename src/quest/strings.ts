@@ -56,7 +56,7 @@ export const S = {
   moveDown: t('Move down', 'تحريك لأسفل'),
   positionN: t('Position {n}', 'الموضع {n}'),
   dropHow: t('Complete the sentence.', 'أكملي الجملة.'),
-  choose: t('Choose…', 'اختاري…'),
+  choose: t('Choose…', 'اختيار…'),
   matchHow: t('Tap a group, then its response. Or drag a line.', 'اضغطي مجموعة ثم استجابتها، أو اسحبي خطًّا.'),
   groups: t('Student groups', 'مجموعات الطلبة'),
   responses: t('Instructional responses', 'الاستجابات التعليمية'),

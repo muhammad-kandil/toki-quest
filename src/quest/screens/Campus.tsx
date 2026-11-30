@@ -96,9 +96,11 @@ export function Campus({ save, onPlay, onContinue, go, onLang }: Props) {
           </button>
         )}
         {pm && (
-          <button type="button" className="qs-btn qs-btn--block qs-enter" data-play={pick} onClick={() => { haptic.decide(); onPlay(pick); }}>
-            <span>{fmt(tx(S.enterRoom), { t: tx(pm.teacher.name) })}</span><span className="qs-chev"><QIcon name="next" size={17} /></span>
-          </button>
+          <div className="qs-confirm-bar">
+            <button type="button" className="qs-btn qs-btn--block qs-enter" data-play={pick} onClick={() => { haptic.decide(); onPlay(pick); }}>
+              <span>{fmt(tx(S.enterRoom), { t: tx(pm.teacher.name) })}</span><span className="qs-chev"><QIcon name="next" size={17} /></span>
+            </button>
+          </div>
         )}
         <nav className="qs-doors">
           <button type="button" className="qs-door qs-door--pass" onClick={() => go('pass')}><QIcon name="pass" size={20} /><b className="t-num">{fmtNum(lang, save.pass.stage)}/{fmtNum(lang, 12)}</b><span>{tx(S.termPass)}</span></button>

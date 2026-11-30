@@ -37,8 +37,13 @@ export function plate(subject: MissionId, beat: Beat): Plate {
   const [scene, x, y] = STAND_IN[subject][beat];
   return { src: BASE + 'art/scenes/' + scene + '.jpg', x, y, standIn: true };
 }
-/** Face crops for the match group strips: the stand-in sheet until the student busts (parts/S-*-D) land. */
-export const FACE_SHEET = BASE + 'art/scenes/L1.jpg';
+/**
+ * Match group tiles: the cast member's painted bust (parts/<S-ID>/bust.png) once the subject's set is
+ * accepted; until then null, and the UI draws a class-colour initial disc. Never a crop from a shared scene.
+ */
+const SUBJ_CODE: Record<MissionId, string> = { science: 'SCI', english: 'ENG', math: 'MAT', arabic: 'ARA', social: 'SOC', islamic: 'ISL' };
+export const bust = (subject: MissionId, who: 'A' | 'B' | 'C' | 'D' | 'teacher'): string | undefined =>
+  PRODUCTION[subject] && who !== 'teacher' ? `${BASE}quest/art/parts/S-${SUBJ_CODE[subject]}-${who}/bust.png` : undefined;
 export const campusPlate =(): Plate => ({ src: BASE + 'art/map/background.jpg', x: 50, y: 30, standIn: true });
 
 /** Rig parts (parts/<ID>/map.json) per cast member once sliced; empty = the SVG stand-in (?rigs=1 only). */
@@ -58,8 +63,6 @@ export interface Classroom {
   /** C3 mini-whiteboards (verbatim from the doc, per CHARACTER_BIBLE), A then B. */
   boards?: [string, string];
   boardRims?: [string, string];
-  /** Face crops (stand-in plate L1, 1200×900 px) for the match group strips. */
-  faces: [number, number][][];
   teacher: Look;
   students: Look[];
 }
@@ -75,17 +78,16 @@ function shade(hex: string) {
   return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(f).map((v) => v.toString(16).padStart(2, '0')).join('');
 }
 const n = (en: string, ar: string) => ({ en, ar });
-const FACES: [number, number][][] = [[[520, 505], [275, 345]], [[575, 470], [420, 350]], [[1095, 480], [1040, 455]]];
 const girls = (a: number) => [girl(a), girl(a + 1), girl(a + 2), girl(a + 3)];
 const boys = (a: number) => [boy(a), boy(a + 1), boy(a + 2), boy(a + 3)];
 
 export const ROOMS: Record<MissionId, Classroom> = {
-  science: { accent: '#008c8a', icon: 'beaker', cast: { A: n('Saeed', 'سعيد'), B: n('Rashid', 'راشد'), C: n('Hamdan', 'حمدان'), D: n('Yousef', 'يوسف') }, faces: FACES, teacher: mr(), students: boys(0) },
-  english: { accent: '#3e6fb8', icon: 'books', cast: { A: n('Latifa', 'لطيفة'), B: n('Reem', 'ريم'), C: n('Maitha', 'ميثاء'), D: n('Shamma', 'شمّة') }, faces: FACES, teacher: { skin: '#f0c7a0', outfit: '#3e6fb8', outfitShade: '#335c99', long: true, headwear: 'hair-long', hair: '#6b4a2b', lanyard: true, prop: 'tablet' }, students: girls(1) },
-  math: { accent: '#4b2e83', icon: 'scale', cast: { A: n('Alya', 'علياء'), B: n('Dana', 'دانة'), C: n('Shaikha', 'شيخة'), D: n('Meera', 'ميرة') }, boards: ['x + 5 = 12\nx = 17', 'x + 5 = 12\nx = 7'], boardRims: ['#e8873a', '#3e6fb8'], faces: FACES, teacher: ms('#4b2e83', '#2f1d55'), students: girls(0) },
-  arabic: { accent: '#7a3e8e', icon: 'page', cast: { A: n('Moza', 'موزة'), B: n('Amna', 'آمنة'), C: n('Hind', 'هند'), D: n('Salama', 'سلامة') }, boards: ['الأشجار تنقّي الهواء', '…؟'], boardRims: ['#e8873a', '#3e6fb8'], faces: FACES, teacher: ms('#5b2a4c', '#3a1a31'), students: girls(3) },
-  social: { accent: '#b5832c', icon: 'map', cast: { A: n('Sultan', 'سلطان'), B: n('Obaid', 'عبيد'), C: n('Faisal', 'فيصل'), D: n('Humaid', 'حميد') }, faces: FACES, teacher: mr(), students: boys(2) },
-  islamic: { accent: '#2e7d5b', icon: 'star8', cast: { A: n('Majid', 'ماجد'), B: n('Ali', 'علي'), C: n('Hamad', 'حمد'), D: n('Abdulla', 'عبدالله') }, faces: FACES, teacher: mr(), students: boys(4) },
+  science: { accent: '#008c8a', icon: 'beaker', cast: { A: n('Saeed', 'سعيد'), B: n('Rashid', 'راشد'), C: n('Hamdan', 'حمدان'), D: n('Yousef', 'يوسف') }, teacher: mr(), students: boys(0) },
+  english: { accent: '#3e6fb8', icon: 'books', cast: { A: n('Latifa', 'لطيفة'), B: n('Reem', 'ريم'), C: n('Maitha', 'ميثاء'), D: n('Shamma', 'شمّة') }, teacher: { skin: '#f0c7a0', outfit: '#3e6fb8', outfitShade: '#335c99', long: true, headwear: 'hair-long', hair: '#6b4a2b', lanyard: true, prop: 'tablet' }, students: girls(1) },
+  math: { accent: '#4b2e83', icon: 'scale', cast: { A: n('Alya', 'علياء'), B: n('Dana', 'دانة'), C: n('Shaikha', 'شيخة'), D: n('Meera', 'ميرة') }, boards: ['x + 5 = 12\nx = 17', 'x + 5 = 12\nx = 7'], boardRims: ['#e8873a', '#3e6fb8'], teacher: ms('#4b2e83', '#2f1d55'), students: girls(0) },
+  arabic: { accent: '#7a3e8e', icon: 'page', cast: { A: n('Moza', 'موزة'), B: n('Amna', 'آمنة'), C: n('Hind', 'هند'), D: n('Salama', 'سلامة') }, boards: ['الأشجار تنقّي الهواء', '…؟'], boardRims: ['#e8873a', '#3e6fb8'], teacher: ms('#5b2a4c', '#3a1a31'), students: girls(3) },
+  social: { accent: '#b5832c', icon: 'map', cast: { A: n('Sultan', 'سلطان'), B: n('Obaid', 'عبيد'), C: n('Faisal', 'فيصل'), D: n('Humaid', 'حميد') }, teacher: mr(), students: boys(2) },
+  islamic: { accent: '#2e7d5b', icon: 'star8', cast: { A: n('Majid', 'ماجد'), B: n('Ali', 'علي'), C: n('Hamad', 'حمد'), D: n('Abdulla', 'عبدالله') }, teacher: mr(), students: boys(4) },
 };
 
 export const OUTFITS: Record<string, string> = { 'outfit-classic': '', 'outfit-teal': '#008c8a', 'outfit-lilac': '#8b6cc4', 'outfit-sand': '#b08a5a' };

@@ -8,7 +8,10 @@
  *  - resume: reload mid-mission and Continue at the same step, same option order,
  *  - drag paths (order cards, match lines) at 390,
  *  - layout: no horizontal scroll, targets ≥ 44 px, no Toki anywhere, no answer key in the DOM,
- *  - meta: notebook, Term Pass claims, shop buy + equip, reduced motion.
+ *  - meta: notebook, Term Pass claims, shop buy + equip, reduced motion,
+ *  - layout review quest1: Confirm / Enter / Start on screen without scrolling on every challenge and
+ *    recovery (also at 360×740 and 375×812), match tiles never crop a shared scene, the plate camera
+ *    keeps moving through a beat (and is still under reduced motion).
  * Run: node tools/quest/e2e.mjs   (SKIP_BUILD=1 to reuse dist/, ONLY=math to limit missions)
  * Screenshots: tools/quest/shots/ (git-ignored).
  */
@@ -74,6 +77,15 @@ const layoutOk = (page) => page.evaluate(() => {
   }).map((e) => e.className + ':' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height));
   return { noScroll, small };
 });
+/** Q-01 (layout review quest1): the primary is inside the viewport without scrolling (sticky Confirm bar). */
+const primaryInView = (page, sel = '.qs-confirm') => page.waitForTimeout(250).then(() => page.evaluate((s) => {
+  const e = document.querySelector(s);
+  if (!e) return { ok: true, why: 'none' };
+  const r = e.getBoundingClientRect();
+  return { ok: r.top >= 0 && r.bottom <= window.innerHeight + 0.5, why: `${s} ${Math.round(r.top)}–${Math.round(r.bottom)} / ${window.innerHeight}` };
+}, sel));
+/** Q-02: match tiles never use crops of a shared scene. */
+const noSceneFaces = (page) => page.evaluate(() => [...document.querySelectorAll('.qs-mg .qs-faces span')].every((s) => !/art\/scenes\//.test(getComputedStyle(s).backgroundImage + (s.getAttribute('style') || ''))));
 
 /* ---------------- drivers ---------------- */
 async function answer(page, c, right, opts = {}) {
@@ -146,6 +158,8 @@ async function dragMatch(page, g, r) {
 /** Campus: tap the classroom's door sign, then "Enter <teacher>'s classroom". */
 async function enter(page, id) {
   await page.click(`[data-room="${id}"]`);
+  const iv = await primaryInView(page, '.qs-enter');
+  check(iv.ok, `campus: "Enter … classroom" is on screen (${iv.why})`);
   await page.click(`.qs-enter[data-play="${id}"]`);
 }
 
@@ -155,7 +169,11 @@ async function cont(page) { await page.waitForSelector('.qs-continue', { timeout
 async function playMission(page, m, plan, { tag, drag = false, shots = false, branch } = {}) {
   await page.waitForSelector('.qs-panel--intro');
   check(await count(page, '.qs-stage .qs-layer') >= 4, `${tag}: the scene has depth layers (camera + parallax)`);
+  const iv0 = await primaryInView(page, '.qs-panel--intro .qs-next');
+  check(iv0.ok, `${tag}: intro Next is on screen (${iv0.why})`);
   while (await count(page, '.qs-next')) await page.click('.qs-next');
+  const iv1 = await primaryInView(page, '.qs-start');
+  check(iv1.ok, `${tag}: intro Start mission is on screen (${iv1.why})`);
   await page.click('.qs-start');
   let branchSeen = false;
   const orders = [];
@@ -163,6 +181,9 @@ async function playMission(page, m, plan, { tag, drag = false, shots = false, br
     const c = m.challenges[i];
     await page.waitForSelector(`.qs-mission[data-step="challenge${i}"]`);
     await page.waitForSelector('.qs-confirm', { timeout: 15000 });
+    const iv = await primaryInView(page);
+    check(iv.ok, `${tag}: C${i + 1} Confirm is on screen without scrolling (${iv.why})`);
+    if (c.kind === 'match') check(await noSceneFaces(page), `${tag}: C4 group tiles use cast medallions, never scene crops`);
     if (c.kind === 'mcq') orders.push((await page.locator('.qs-opt').evaluateAll((els) => els.map((e) => e.getAttribute('data-opt')))).join(''));
     if (shots) await page.screenshot({ path: join(SHOTS, `${tag}-c${i + 1}-ask.png`.replace(/ /g, '_')) });
     check(await noKeyInDom(page), `${tag}: C${i + 1} no answer key in the DOM`);
@@ -188,8 +209,13 @@ async function playMission(page, m, plan, { tag, drag = false, shots = false, br
         check(await count(page, '.qs-hint[data-hint="full"]') === 0, `${tag}: C${i + 1} recovery decision: a nudge first, no spelled-out hint yet`);
         await page.click(`.qs-int--recovery .qs-opt[data-opt="${k.good}"]`);
       } else {
+        await page.waitForSelector('.qs-confirm', { timeout: 15000 });
+        const rv = await primaryInView(page);
+        check(rv.ok, `${tag}: C${i + 1} recovery Confirm is on screen (${rv.why})`);
         await answer(page, c, false);
         await page.waitForSelector('.qs-nudge[data-hint="nudge"]');
+        const rv2 = await primaryInView(page);
+        check(rv2.ok, `${tag}: C${i + 1} recovery Confirm stays on screen after the nudge (${rv2.why})`);
         check((await count(page, '.is-flagged')) >= 1 && (await count(page, '.qs-hint[data-hint="full"]')) === 0, `${tag}: C${i + 1} recovery flags what still needs a look (nudge, no full hint yet)`);
         if (i === 1) {
           await answer(page, c, false);
@@ -350,6 +376,23 @@ async function shuffleAndMotion(browser, m) {
     await ctx.close();
   }
   check(firsts.size >= 2, `options are shuffled per run (right option seen at positions ${[...firsts].join(', ')})`);
+  // Q-03: the room never freezes (camera push / drift on the plate) and is still under reduced motion
+  const sample = (p) => p.evaluate(() => document.querySelector('.qs-layer--back')?.getAttribute('style') ?? '');
+  for (const reduced of [false, true]) {
+    const { page, ctx } = await newPage(browser, 390, 844, 'en', '&seed=32&branch=none');
+    if (reduced) { await page.click('.qs-settings'); await page.click('.qs-motion'); await page.click('.qs-back'); }
+    await enter(page, m.id);
+    await page.waitForSelector('.qs-panel--intro');
+    while (await count(page, '.qs-next')) await page.click('.qs-next');
+    await page.click('.qs-start');
+    await page.waitForSelector('.qs-confirm');
+    await page.waitForTimeout(400);
+    const frames = [];
+    for (let k = 0; k < 4; k++) { frames.push(await sample(page)); await page.waitForTimeout(300); }
+    const moving = frames.every((f, k) => k === 0 || f !== frames[k - 1]);
+    check(reduced ? new Set(frames).size === 1 : moving, reduced ? 'reduced motion: the plate camera is still' : 'the plate camera keeps moving through the beat (no frozen stretch)');
+    await ctx.close();
+  }
   const { page, ctx } = await newPage(browser, 390, 844, 'en', '&seed=31&branch=none');
   await page.click('.qs-settings'); await page.click('.qs-motion');
   check(await page.evaluate(() => document.documentElement.classList.contains('qs-reduce')), 'reduced motion switches on');
@@ -365,6 +408,17 @@ const browser = await chromium.launch();
 try {
   for (const m of KEYS) {
     for (const [w, h] of [[390, 844], [320, 568], [412, 915]]) for (const lang of ['en', 'ar']) await runMission(browser, m, w, h, lang);
+    // Q-01: the common Android / iPhone heights: every challenge and recovery keeps Confirm on screen
+    for (const [w, h] of [[360, 740], [375, 812]]) for (const lang of ['en', 'ar']) {
+      const tag = `${m.id} ${w}x${h} ${lang}`;
+      console.log(`\n[${tag} confirm on screen]`);
+      const { page, ctx, errors } = await newPage(browser, w, h, lang, `&seed=14&branch=${m.branches[0].id}&at=1`);
+      await enter(page, m.id);
+      await playMission(page, m, [false, false, false, false], { tag });
+      const lc = await layoutOk(page);
+      check(lc.noScroll && errors.length === 0, `${tag}: no h-scroll, no errors` + (errors.length ? ': ' + errors[0] : ''));
+      await ctx.close();
+    }
   }
   if (KEYS.length) await shuffleAndMotion(browser, KEYS[0]);
 } catch (e) {

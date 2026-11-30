@@ -28,7 +28,8 @@ export function Hud({ pips, n, minute, xp, readiness, dim, onBack, backLabel }: 
       <div className="qs-hud__mid">
         <div className="qs-pips" aria-label={fmt(tx(S.challengeShort), { n, of: 4 })}>
           {pips.map((p, i) => <span key={i} className={'qs-pip' + (p ? ' is-' + p : '')} />)}
-          <span className="qs-pips__lab">{fmtNum(lang, fmt(tx(S.challengeShort), { n, of: 4 }))}</span>
+          {/* under 390 px (LTR) only the number shows: "2/4" */}
+          <span className="qs-pips__lab"><span className="qs-pips__word">{tx(S.challengeN).replace(/\s*\{n\}\s*/, '')} </span>{fmtNum(lang, n + '/' + 4)}</span>
         </div>
         <div className="qs-arc" title={tx(S.storyClock)} data-minute={minute}>
           <span className="qs-arc__track" />

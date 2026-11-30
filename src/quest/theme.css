@@ -32,7 +32,7 @@
   --q-dur-tap: 120ms; --q-dur-ui: 220ms; --q-dur-card: 420ms; --q-dur-reveal: 640ms; --q-dur-light: 700ms; --q-dur-glide: 900ms;
   --i-accent: #008c8a;
 
-  position: relative; min-height: 100vh; overflow-x: hidden; background: var(--q-lilac); color: var(--q-ink);
+  position: relative; min-height: 100vh; background: var(--q-lilac); color: var(--q-ink);
   font: 400 15px/1.5 var(--q-sans); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
 }
 [dir='rtl'] .quest-app { font-family: var(--q-ar-sans); font-size: 16px; line-height: 1.7; }

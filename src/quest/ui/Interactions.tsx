@@ -22,7 +22,7 @@ import { QIcon } from './icons';
 interface Common { flagged?: string[]; locked?: string[]; onSubmit: (a: Answer) => void; confirmLabel?: string }
 
 /** Card deal (§3.10): from y +60, ±3°, staggered 70 ms, 2 px overshoot. Reduced: fade and place. */
-function useDealIn(sel: string, deps: unknown[] = []) {
+export function useDealIn(sel: string, deps: unknown[] = []) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!box.current) return;
@@ -33,13 +33,36 @@ function useDealIn(sel: string, deps: unknown[] = []) {
   return box;
 }
 
-export function Confirm({ disabled, onClick, label }: { disabled: boolean; onClick: () => void; label: string }) {
+/**
+ * Q-01: Confirm rides a sticky bar at the bottom edge whenever the sheet is taller than the screen
+ * (STYLE_GUIDE §4 "Confirm is always visible"). An optional hint line sits in the bar above it.
+ */
+export function Confirm({ disabled, onClick, label, hint }: { disabled: boolean; onClick: () => void; label: string; hint?: string }) {
   return (
-    <button type="button" className={'qs-btn qs-confirm' + (disabled ? ' is-wait' : '')} disabled={disabled} onClick={() => { haptic.decide(); onClick(); }}>
-      <span>{label}</span>{!disabled && <span className="qs-chev"><QIcon name="next" size={17} /></span>}
-    </button>
+    <div className="qs-confirm-bar">
+      {hint && <p className="qs-how">{hint}</p>}
+      <button type="button" className={'qs-btn qs-confirm' + (disabled ? ' is-wait' : '')} disabled={disabled} onClick={() => { haptic.decide(); onClick(); }}>
+        <span>{label}</span>{!disabled && <span className="qs-chev"><QIcon name="next" size={17} /></span>}
+      </button>
+    </div>
   );
 }
+
+/** After a pick, scroll so the chosen element sits fully above the sticky Confirm bar (and below the top). */
+export function revealAboveBar(el: Element | null) {
+  if (!el) return;
+  const run = () => {
+    const r = el.getBoundingClientRect();
+    const bar = document.querySelector('.qs-confirm-bar');
+    const limit = window.innerHeight - (bar ? bar.getBoundingClientRect().height : 0) - 8;
+    if (r.bottom > limit) window.scrollBy({ top: r.bottom - limit, behavior: isReduced() ? 'auto' : 'smooth' });
+    else if (r.top < 8) window.scrollBy({ top: r.top - 8, behavior: isReduced() ? 'auto' : 'smooth' });
+  };
+  window.requestAnimationFrame(run);
+}
+
+/** A cast member on a match group tile: the painted bust when it exists, else a class-colour initial disc. */
+export interface CastFace { who: string; name: string; initial: string; src?: string }
 
 const letters = (lang: string) => (lang === 'ar' ? ['أ', 'ب', 'ج', 'د', 'هـ'] : ['A', 'B', 'C', 'D', 'E']);
 
@@ -55,7 +78,7 @@ export function Mcq({ items, flagged = [], locked = [], onSubmit, confirmLabel }
         {items.map((o, i) => (
           <button key={o.id} type="button" role="radio" aria-checked={sel === o.id} disabled={locked.includes(o.id)} data-opt={o.id}
             className={'qs-card qs-opt' + (sel === o.id ? ' is-sel' : '') + (flagged.includes(o.id) ? ' is-flagged' : '')}
-            onClick={() => { haptic.tap(); setSel(o.id); }}>
+            onClick={(e) => { haptic.tap(); setSel(o.id); revealAboveBar(e.currentTarget); }}>
             <span className="qs-opt__let" aria-hidden="true">{L[i]}</span>
             <span className="qs-opt__tx">{tx(o.text)}</span>
           </button>
@@ -159,8 +182,7 @@ export function Order({ items, flagged = [], onSubmit, confirmLabel }: Common & 
           </li>
         ))}
       </ol>
-      <p className="qs-how">{tx(S.orderHint)}</p>
-      <Confirm disabled={false} label={confirmLabel ?? tx(S.confirmKind.order)} onClick={() => onSubmit({ kind: 'order', order })} />
+      <Confirm disabled={false} hint={tx(S.orderHint)} label={confirmLabel ?? tx(S.confirmKind.order)} onClick={() => onSubmit({ kind: 'order', order })} />
     </div>
   );
 }
@@ -216,6 +238,7 @@ export function Dropdown({ template, slots, flagged = [], onSubmit, confirmLabel
     next[k] = id;
     setPicks(next);
     setOpen(k === 0 && !next[1] ? 1 : null);
+    if (next[0] && next[1]) revealAboveBar(pills.current[1]?.closest('.qs-sent') ?? null);
   };
   const shown = (k: 0 | 1, i: number) => {
     const chosen = slots[k].find((x) => x.id === picks[k]);
@@ -264,7 +287,7 @@ export function Dropdown({ template, slots, flagged = [], onSubmit, confirmLabel
 const narrow = () => { try { return window.matchMedia('(max-width: 359px)').matches; } catch { return false; } };
 const chipOf = (s: string) => (/NCLE/.test(s) ? 'NCLE' : /Pathways/.test(s) ? 'Pathways' : /منصة ألف/.test(s) ? 'منصة ألف' : /مسارات/.test(s) ? 'مسارات ألف' : '');
 
-export function Match({ groups, responses, flagged = [], onSubmit, confirmLabel, faces = [], faceSrc }: Common & { groups: Option[]; responses: Option[]; faces?: [number, number][][]; faceSrc?: string }) {
+export function Match({ groups, responses, flagged = [], onSubmit, confirmLabel, cast = {}, accent = '#4b2e83' }: Common & { groups: Option[]; responses: Option[]; cast?: Record<string, CastFace[]>; accent?: string }) {
   const { tx, lang, dir } = useLocale();
   const [pairs, setPairs] = useState<Record<string, string>>({});
   const [sel, setSel] = useState<string | null>(null);
@@ -320,6 +343,7 @@ export function Match({ groups, responses, flagged = [], onSubmit, confirmLabel,
     next[g] = r;
     setPairs(next);
     setSel(null);
+    revealAboveBar(wrap.current?.querySelector(`[data-group="${g}"]`) ?? null);
   };
   const tapGroup = (g: string) => {
     if (dragStart.current.moved) { dragStart.current.moved = false; return; }
@@ -355,16 +379,16 @@ export function Match({ groups, responses, flagged = [], onSubmit, confirmLabel,
   const n = Object.keys(pairs).length;
   const all = groups.every((g) => pairs[g.id]);
   const label = confirmLabel ?? tx(S.confirmKind.match) + (all ? '' : ' · ' + fmtNum(lang, n) + '/' + fmtNum(lang, groups.length));
-  const face = ([cx, cy]: [number, number]) => {
-    const k = 28 / 110;
-    return { backgroundImage: faceSrc ? `url(${faceSrc})` : undefined, backgroundSize: `${Math.round(1200 * k)}px auto`, backgroundPosition: `${(-(cx - 55) * k).toFixed(1)}px ${(-(cy - 55) * k).toFixed(1)}px` };
-  };
+  // Q-02: never a crop from a shared scene. Painted bust if the cast's parts exist, else an initial disc in the class colour.
+  const face = (f: CastFace) => (f.src
+    ? <span key={f.who} className="qs-face qs-face--bust" title={f.name} style={{ backgroundImage: `url(${f.src})` }} />
+    : <span key={f.who} className="qs-face" title={f.name} style={{ backgroundColor: accent }}>{f.initial}</span>);
   const resp = (id: string) => responses.find((r) => r.id === id);
-  const groupCard = (g: Option, i: number) => (
+  const groupCard = (g: Option) => (
     <button key={g.id} type="button" data-group={g.id} aria-pressed={sel === g.id}
       className={'qs-card qs-mg' + (sel === g.id ? ' is-sel' : '') + (pairs[g.id] ? ' is-paired' : '') + (flagged.includes(g.id) ? ' is-flagged' : '')}
       onClick={() => tapGroup(g.id)} onPointerDown={(e) => gDown(e, g.id)} onPointerMove={gMove} onPointerUp={gUp}>
-      {!!faces[i] && <span className="qs-faces" aria-hidden="true">{faces[i].map((f, k) => <span key={k} style={face(f)} />)}</span>}
+      {!!cast[g.id]?.length && <span className="qs-faces" aria-hidden="true">{cast[g.id].map(face)}</span>}
       <span className="qs-mg__tx">{tx(g.text)}</span>
       {stacked
         ? <span className={'qs-mwell' + (pairs[g.id] ? ' is-linked' : '')}>{pairs[g.id] ? <><QIcon name="match" size={14} /> {tx(resp(pairs[g.id])!.text)}</> : tx(S.chooseResponse)}</span>
@@ -407,8 +431,7 @@ export function Match({ groups, responses, flagged = [], onSubmit, confirmLabel,
           ))}
         </Picker>
       )}
-      <p className="qs-how">{tx(S.unmatch)}</p>
-      <Confirm disabled={!all} label={label} onClick={() => onSubmit({ kind: 'match', pairs })} />
+      <Confirm disabled={!all} hint={tx(S.unmatch)} label={label} onClick={() => onSubmit({ kind: 'match', pairs })} />
     </div>
   );
 }
