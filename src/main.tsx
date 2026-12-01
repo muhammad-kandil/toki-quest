@@ -43,6 +43,12 @@ function pickMode(): Mode {
   try { q = new URLSearchParams(window.location.search).get('mode'); } catch { /* ignore */ }
   // the static Quest preview build (npm run build:preview) opens the Quest unless ?mode= says otherwise
   if (!isMode(q) && (window as Window & { __QUEST_PREVIEW?: boolean }).__QUEST_PREVIEW) return 'quest';
+  // Telegram test link: t.me/<bot>?startapp=quest (or /app?startapp=quest) opens the Quest without remembering it
+  try {
+    const sp = (window as Window & { Telegram?: { WebApp?: { initDataUnsafe?: { start_param?: string } } } }).Telegram?.WebApp?.initDataUnsafe?.start_param
+      ?? new URLSearchParams(window.location.search).get('tgWebAppStartParam');
+    if (!isMode(q) && sp === 'quest') return 'quest';
+  } catch { /* ignore */ }
   try {
     // ?mode=quest is a dev route: it is never remembered, so the bare bot link can't open it (QA quest1 m-6)
     if (isMode(q)) { if (q !== 'quest') window.localStorage.setItem('toki:mode', q); return q; }

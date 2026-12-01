@@ -31,7 +31,8 @@ export function Campus({ save, onPlay, onContinue, go, onLang }: Props) {
   const active = save.active && save.active.step.t !== 'results' ? save.active : undefined;
   const activeM = active ? mission(active.mission) : undefined;
   const firstNew = SUBJECTS.find((id) => mission(id) && !save.missions[id]?.runs);
-  const PREVIEW_ONLY: MissionId | null = (window as unknown as { __QUEST_PREVIEW?: boolean }).__QUEST_PREVIEW ? 'math' : null;
+  // Only Maths has its painted class so far: the other rooms stay "Coming soon" everywhere until their art lands.
+  const PREVIEW_ONLY: MissionId | null = 'math';
   const [pick, setPickState] = useState<MissionId>(PREVIEW_ONLY ?? active?.mission ?? firstNew ?? 'math');
   const [armed, setArmed] = useState<MissionId | null>(null);
   const setPick = (id: MissionId) => { setPickState(id); setArmed(null); };
