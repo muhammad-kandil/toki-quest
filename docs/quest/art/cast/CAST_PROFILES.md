@@ -87,3 +87,15 @@ Painted on Gemini "Deeper analysis" (Neon), about 40 s each, no stall this time.
   (Alya beams, Shaikha's hand up).
 - Known gap: between s14 and s15 she travels from the wall to mid-room in one frame. Cover it with a camera
   move and a slower cross-fade, or paint one more halfway frame.
+
+## v2 style: Venba-inspired bold graphic (2026-12-06)
+Kandil chose this over five tested styles. Recipe that worked on Gemini:
+- **Style block:** bold graphic illustration, confident flat shapes with no outlines, saturated warm palette (turmeric, coral, terracotta, deep teal, plum, lilac walls), simplified faces with big eyes and strong eyebrows, hard-edged window light, subtle grain.
+- **New composition needs a new picture.** "Edit" keeps the old camera. Attach a style reference and say "create a completely NEW picture".
+- **Hair:** say "a snug white under-cap covers the forehead down to just above the eyebrows; no hair visible; eyebrows stay visible". Without it a dark arc appears.
+- **Never write "olive" for skin** (it paints green). Use "light warm beige-tan". Restate every girl's skin tone in every wide edit, or tones drift.
+- **Say Ms. Sara's shayla is black** whenever the prompt mentions white shaylas, or hers turns white.
+- **Uniform:** restate "dark grey pinafore over the white blouse" in close-up edits, or it vanishes.
+- **Nothing at a child's mouth.** A marker near the lips reads as a cigarette at phone size.
+- **Pairs:** paint "before", fix it, then make "after" by editing that exact image ("same head position and size, change only expression and hands").
+- Every shot goes to the art director before it is pushed.
