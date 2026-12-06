@@ -27,21 +27,18 @@ const HEADS = {
 const BOARD = [436, 552, 178, 58];
 const BOARDS = { 5: { r: [428, 522, 186, 92], lit: 1 }, 9: { r: null }, 10: { r: [478, 530, 136, 60] }, 11: { r: [462, 535, 150, 60] } };
 const MINIS = [[447, 557, 78, 57, '17'], [66, 582, 62, 54, '7'], [585, 609, 60, 40, 'x = 7'], [767, 610, 52, 36, '7']];
-/* geometry of the new poses (s12 walks, s13 writes, s14 kneels): measured when the paintings land; until then the stand-in's */
-const NEW_GEO = (window.STAND_IN && STAND_IN[12] != null) ? {} : {
-  12: { h: { sara: [345, 535], alya: [495, 675], dana: [215, 710], shaikha: [695, 690] }, b: { r: BOARD } },
-  13: { h: { sara: [325, 550], alya: [490, 675] }, b: { r: BOARD } }, 14: { h: { sara: [345, 545], alya: [485, 695] }, b: { r: BOARD } },
-  15: { h: { sara: [365, 680], alya: [475, 690], shaikha: [680, 695] }, b: { r: BOARD } },
-  16: { h: { sara: [365, 685], alya: [480, 695], shaikha: [675, 700] }, b: { r: BOARD } } };
-const geo = n => (window.STAND_IN && STAND_IN[n] != null) ? STAND_IN[n] : n;
-const headsOf = n => Object.assign({}, B0, NEW_GEO[n] ? NEW_GEO[n].h : HEADS[geo(n)]);
-const boardOf = n => NEW_GEO[n] ? NEW_GEO[n].b : (BOARDS[geo(n)] || { r: BOARD });
+/* frames are data: STATES (content.js, found by build.py) names every painting; MOTION (motion.js) gives the new frames'
+   heads and the list of frames per motion */
+const FID = {}; Object.keys(STATES).forEach(n => FID[STATES[n]] = +n);
+const fid = x => typeof x === 'number' ? x : FID[x];
+const headsOf = n => Object.assign({}, B0, HEADS[n], MOTION.frames[STATES[n]]);
+const boardOf = n => BOARDS[n] || { r: BOARD };
 const NAMES = { sara: { en: 'Ms. Sara', ar: 'المعلمة سارة' }, alya: { en: 'Alya', ar: 'علياء' }, dana: { en: 'Dana', ar: 'دانة' }, meera: { en: 'Meera', ar: 'ميرة' }, shaikha: { en: 'Shaikha', ar: 'شيخة' } };
 const CAST = Object.keys(B0);
 
 /* ---------- the room: s0 + one masked overlay per pose ---------- */
 const base = new Image(); base.src = 'img/s0.jpg';
-const OV = {}; for (let n = 1; n <= 16; n++) { OV[n] = new Image(); OV[n].src = 'ov/s' + n + '.webp'; }
+const OV = {}; Object.keys(STATES).forEach(n => { if (+n) { OV[n] = new Image(); OV[n].src = 'ov/s' + n + '.webp'; } });
 const ready = Promise.all([base].concat(Object.values(OV)).map(im => im.decode ? im.decode().catch(() => { }) : new Promise(r => { im.onload = im.onerror = r; })));
 const comp = document.createElement('canvas'); comp.width = W; comp.height = H; const cctx = comp.getContext('2d');
 const R = { cur: 0, prev: 0, mix: 1, ox: 0, oy: 0, dirty: true };
@@ -54,11 +51,17 @@ function compose() {
 }
 /** Change pose: a masked cross-fade; `from` slides the incoming pose in from an offset (small poses only). */
 function pose(n, o) {
-  o = o || {}; if (n === R.cur) return Promise.resolve();
+  o = o || {}; n = fid(n); if (n == null || n === R.cur) return Promise.resolve();
   R.prev = R.cur; R.cur = n; R.ox = (o.from && o.from[0]) || 0; R.oy = (o.from && o.from[1]) || 0; layBoard();
   const dur = REDUCE ? 0 : (o.dur == null ? .5 : o.dur);
   if (!dur) { R.mix = 1; R.dirty = true; return Promise.resolve(); }
   R.mix = 0; return new Promise(r => gsap.to(R, { mix: 1, duration: dur, ease: o.ease || 'power1.inOut', overwrite: true, onComplete: r, onInterrupt: r }));
+}
+/** Play a motion from MOTION.moves: each step is a frame (cross-fade), optional footsteps, camera move and hold. */
+async function play(name) {
+  for (const st of (MOTION.moves[name] || [])) { if (fid(st.f) == null) continue;
+    if (st.cam) cam(st.cam, st.camDur || 1.3); if (st.steps) walkBob(st.steps);
+    await pose(st.f, { dur: st.dur == null ? .5 : st.dur, from: st.from }); if (st.hold) await wait(st.hold); }
 }
 function headNow(c) { const a = headsOf(R.prev)[c], b = headsOf(R.cur)[c], t = sm(0, 1, R.mix); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
 
@@ -79,8 +82,12 @@ function drawPatch(c, t) {
   ctx.save(); ctx.translate(sx + PW / 2 + a.dx, sy + py + dy); ctx.rotate(rot); ctx.scale(1, 1 + (br * .009 + .009) * k); ctx.drawImage(pc, -PW / 2, -py); ctx.restore();
 }
 /** A visible gesture: hop (got it!), shake (confused), tilt (thinking), nod. */
+const SIG = { alya: 'hop', dana: 'slow', shaikha: 'lean', meera: 'shy', sara: 'nod' };   // one signature reaction per girl
 function gesture(c, kind) {
-  if (REDUCE) return; const a = LIFE[c];
+  if (REDUCE) return; const a = LIFE[c]; if (kind === 'sig') kind = SIG[c];
+  if (kind === 'slow') return gsap.timeline().to(a, { hop: -5, duration: .45, ease: 'sine.inOut' }).to(a, { hop: 0, duration: .6, ease: 'sine.inOut' });
+  if (kind === 'lean') return gsap.timeline().to(a, { tilt: -4.2, hop: 3, duration: .3, ease: 'back.out(2)' }).to(a, { tilt: 0, hop: 0, duration: .8, ease: 'power1.inOut' }, '+=.8');
+  if (kind === 'shy') return gsap.timeline().to(a, { tilt: 2, hop: -3, duration: .4, ease: 'sine.out' }).to(a, { tilt: 0, hop: 0, duration: .7, ease: 'sine.inOut' }, '+=.5');
   if (kind === 'hop') gsap.timeline().to(a, { hop: 11, duration: .16, ease: 'power2.out' }).to(a, { hop: 0, duration: .5, ease: 'bounce.out' });
   else if (kind === 'shake') gsap.timeline().to(a, { dx: -3.5, duration: .08 }).to(a, { dx: 3.5, duration: .12, repeat: 3, yoyo: true }).to(a, { dx: 0, duration: .1 });
   else if (kind === 'tilt') gsap.timeline().to(a, { tilt: 2.6, duration: .35, ease: 'power2.out' }).to(a, { tilt: 0, duration: .9, ease: 'power1.inOut' }, '+=.7');
@@ -122,7 +129,7 @@ addEventListener('resize', () => cam(camReq, 0));
 
 /* ---------- followers: bubble, ring, marks, board visibility ---------- */
 const F = { bub: null, ring: null, marks: [], hooks: [] };
-const bubEl = $('bub'), ringEl = $('ring'), boardEl = $('board');
+const bubEl = $('bub'), boardEl = $('board');
 gsap.set(bubEl, { xPercent: -50, yPercent: -100 });
 function frame(t, dtms) {
   const dt = Math.min(.05, dtms / 1000);
@@ -141,7 +148,7 @@ function frame(t, dtms) {
   if (F.bub) { const h = headNow(F.bub.who), [x, y] = scr(h[0] + F.bub.dx, h[1] - 50), w = F.bub.w, hh = F.bub.h;
     const bx = Math.min(vw - w / 2 - 8, Math.max(w / 2 + 8, x)), by = Math.max(hh + 58, y);
     gsap.set(bubEl, { x: bx, y: by }); bubEl.style.setProperty('--tail', Math.min(88, Math.max(12, 50 + (x - bx) / w * 100)) + '%'); bubRect = [bx - w / 2, by - hh, w, hh]; }
-  if (F.ring) { const p = F.ring.who ? headNow(F.ring.who) : F.ring.pt, [x, y] = scr(p[0], p[1] + (F.ring.who ? 18 : 0)), d = (F.ring.d || 118) * S; gsap.set(ringEl, { x: x - d / 2, y: y - d / 2, width: d, height: d }); }
+  drawFocus();
   for (const m of F.marks) { const h = headNow(m.who), [x, y] = scr(h[0] + 36, h[1] - 54); gsap.set(m.el, { x, y }); }
   const b = boardOf(R.cur).r;
   if (b) { const [x, y] = scr(b[0], b[1]), w = b[2] * S, hh = b[3] * S;
@@ -158,7 +165,7 @@ function layBoard() {
   const b = boardOf(R.cur);
   if (!b.r) { boardEl.style.display = 'none'; } else { boardEl.style.display = ''; Object.assign(boardEl.style, { left: b.r[0] + 'px', top: b.r[1] + 'px', width: b.r[2] + 'px', height: b.r[3] + 'px' }); boardEl.classList.toggle('lit', !!b.lit); }
   if (boardSpec && boardSpec.text && !writing) drawBoard(false);
-  document.querySelectorAll('.mini').forEach(m => { if (geo(R.cur) !== 9) gsap.to(m, { opacity: 0, duration: .2 }); });
+  document.querySelectorAll('.mini').forEach(m => { if (R.cur !== 9) gsap.to(m, { opacity: 0, duration: .2 }); });
 }
 /** spec: null | {eq:'x + 5 = 12', ok} | {text:L, ticks}. write: the text is written on, left to right, with the marker. */
 function board(spec, write) { boardSpec = spec; return drawBoard(write); }
@@ -170,7 +177,7 @@ function drawBoard(write) {
   gsap.killTweensOf(boardEl); gsap.set(boardEl, { opacity: 1, clipPath: 'none' });
   if (!write || REDUCE) return gsap.fromTo(boardEl, { opacity: 0 }, { opacity: 1, duration: .35 }).then(() => { });
   const rtl = !s.eq && lang === 'ar', dur = Math.max(.8, boardEl.textContent.length * .06);
-  if (R.cur === 13) gsap.delayedCall(dur * .45, () => { if (R.cur === 13) pose(14, { dur: .5 }); });
+  if (s.motion) gsap.delayedCall(dur * .45, () => play(s.motion));
   sfx('squeak', .5); if (dur > 1.4) setTimeout(() => sfx('squeak', .4, 1.1), 900 / SPEED);
   writing = true;
   return new Promise(r => { const done = () => { writing = false; r(); }; gsap.fromTo(boardEl, { clipPath: rtl ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0%)', duration: dur, ease: 'none', onComplete: done, onInterrupt: done }); });
@@ -183,6 +190,7 @@ function minis() { gsap.fromTo('.mini', { opacity: 0, scale: .5 }, { opacity: 1,
 let skipFn = null;
 const wait = ms => new Promise(r => { const done = () => { clearTimeout(t); if (skipFn === done) skipFn = null; r(); }; const t = setTimeout(done, (REDUCE ? Math.min(ms, 350) : ms) / SPEED); skipFn = done; });
 app.addEventListener('click', e => { if (e.target.closest('button')) return; skipFn && skipFn(); });
+const VOICE = { alya: 1.5, dana: 1, meera: 1.19, shaikha: 1.335 };
 async function say(who, l, kind, dx) {
   const text = T(l), L = $('line'), thought = kind === 'thought', hs = headsOf(R.cur);
   if (!REDUCE) { CAST.forEach(c => { if (c !== who) gsap.to(LIFE[c], { look: thought ? 0 : Math.sign(hs[who][0] - hs[c][0]) * 1.6, duration: .5, ease: 'power2.out' }); });
@@ -190,7 +198,8 @@ async function say(who, l, kind, dx) {
   bubEl.className = 'bubble ' + (who === 'sara' ? 't' : 's') + (thought ? ' thought' : ''); $('who').textContent = T(NAMES[who]);
   L.textContent = text; F.bub = { who, dx: dx || 0, w: bubEl.offsetWidth, h: bubEl.offsetHeight }; L.textContent = '';
   gsap.fromTo(bubEl, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .32, ease: 'back.out(2)', transformOrigin: '50% 100%' });
-  sfx('pen', .25); if (!thought) gsap.to(LIFE[who], { talk: 1, duration: .2 });
+  if (who === 'sara') { sfx('saraNote', .16, 1); setTimeout(() => sfx('saraNote', .12, 1.25), 170 / SPEED); } else sfx('classNote', .2, VOICE[who] || 1);
+  if (!thought) gsap.to(LIFE[who], { talk: 1, duration: .2 });
   if (REDUCE || SPEED > 1) L.textContent = text;
   else await new Promise(r => { let i = 0; const iv = setInterval(() => { L.textContent = text.slice(0, ++i); if (i >= text.length) { clearInterval(iv); if (skipFn === fin) skipFn = null; r(); } }, 26); const fin = () => { clearInterval(iv); L.textContent = text; r(); }; skipFn = fin; });
   gsap.to(LIFE[who], { talk: 0, duration: .4 });
@@ -199,16 +208,28 @@ async function say(who, l, kind, dx) {
   await gsap.to(bubEl, { opacity: 0, scale: .9, duration: .18 }); F.bub = null;
 }
 function react(who, mark, kind) {
-  gesture(who, kind || (mark === '?' ? 'shake' : 'hop')); if (!mark) return;
+  gesture(who, kind || (mark === '?' ? 'shake' : 'sig')); if (!mark) return;
   const el = document.createElement('div'); el.className = 'mark'; el.textContent = mark; $('marks').appendChild(el); const m = { who, el }; F.marks.push(m);
   gsap.timeline({ onComplete: () => { el.remove(); F.marks.splice(F.marks.indexOf(m), 1); } })
     .fromTo(el, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .3, ease: 'back.out(3)' }).to(el, { opacity: 0, yPercent: -40, duration: .35 }, '+=1');
 }
 const capEl = $('cap');
 function cap(l) { if (!l) return gsap.to(capEl, { opacity: 0, duration: .3 }); capEl.textContent = T(l); gsap.fromTo(capEl, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .45 }); }
-function ring(target, d) { if (!target) { F.ring = null; gsap.killTweensOf(ringEl); gsap.to(ringEl, { opacity: 0, duration: .25 }); return; }
-  F.ring = typeof target === 'string' ? { who: target, d } : { pt: target, d }; gsap.killTweensOf(ringEl);
-  gsap.fromTo(ringEl, { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: .4, ease: 'power2.out' }); if (!REDUCE) gsap.to(ringEl, { scale: 1.09, duration: .8, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: .4 }); }
+/** Focus: the room blurs and darkens and only the decider stays sharp (replaces the old ring). Reduced motion: a cut. */
+const fcv = $('focus'), fctx = fcv.getContext('2d'), ftmp = document.createElement('canvas'); ftmp.width = 112; ftmp.height = 150; const ftx = ftmp.getContext('2d');
+const FO = { a: 0 };
+function ring(target, d) { gsap.killTweensOf(FO);
+  if (!target) { F.ring = null; return REDUCE ? (FO.a = 0) : gsap.to(FO, { a: 0, duration: .35 }); }
+  F.ring = typeof target === 'string' ? { who: target, d } : { pt: target, d };
+  if (REDUCE) FO.a = 1; else { gsap.to(FO, { a: 1, duration: .6, ease: 'power2.out' }); gsap.to(C, { push: 1, duration: .9, ease: 'sine.out', overwrite: 'auto' }); } }
+function drawFocus() {
+  fcv.style.opacity = FO.a; if (FO.a <= 0 || !F.ring) return;
+  const p = F.ring.who ? headNow(F.ring.who) : F.ring.pt, body = !!F.ring.who, rx = (F.ring.d || (body ? 230 : 120)) / 4, ry = body ? rx * 1.9 : rx, cx = p[0] / 2, cy = (p[1] + (body ? 95 : 0)) / 2;
+  ftx.drawImage(cv, 0, 0, 112, 150); fctx.globalCompositeOperation = 'source-over'; fctx.imageSmoothingQuality = 'high'; fctx.drawImage(ftmp, 0, 0, 448, 600);
+  fctx.fillStyle = 'rgba(22,12,48,.42)'; fctx.fillRect(0, 0, 448, 600);
+  fctx.globalCompositeOperation = 'destination-out'; fctx.save(); fctx.translate(cx, cy); fctx.scale(1, ry / rx);
+  const g = fctx.createRadialGradient(0, 0, rx * .55, 0, 0, rx * 1.25); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); fctx.fillStyle = g; fctx.fillRect(-rx * 1.3, -rx * 1.3, rx * 2.6, rx * 2.6); fctx.restore();
+}
 /** Ms. Sara walks: the camera follows with a step bob and the footsteps play. */
 function walkBob(steps) { if (REDUCE) return; sfx('steps', .55); gsap.to(C, { bob: -4, duration: .17, yoyo: true, repeat: steps * 2 - 1, ease: 'sine.inOut', onComplete: () => { C.bob = 0; } }); }
 

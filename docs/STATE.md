@@ -37,6 +37,7 @@ Then: mock → Kandil approves → build → playtest ≥ 8/10 → QA → Kandil
 - The first mock (`docs/quest/mock/m1/`) was not approved; Kandil asked for a full one.
 - Full mock: `docs/quest/mock/full/` (intro, C1 to C4, classroom moment, results; EN/AR; real repo sounds; uses the new frames
   s12 to s16). Details, test hooks and honest limits: `docs/quest/M1_VISION.md`, last section.
+- Third pass: approved frames s12 to s17 as final Maths art, frames as data (`motion.js`), all eight recon recommendations applied.
 - CEO score 8/10. Not done: playtest-lead score, hearing the sound, a real phone. Nothing is built in `src/quest` yet.
 - Kandil's standing instruction: launch things right away, do not wait for permission.
 
