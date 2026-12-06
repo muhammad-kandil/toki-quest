@@ -350,3 +350,11 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .rfb{font:500 14.5px/1.4 var(--serif);padding:10px 12px;border-radius:6px;color:var(--paper)}
 .rfb.ok{background:var(--teal)}.rfb.less{background:var(--terra)}
 @media (max-height:700px){.rchoice{padding-top:14px;gap:7px}.rchoice .rq{font-size:16px}.ropt{padding:9px 11px;font-size:13.5px}.rfb{font-size:13px;padding:8px 10px}}
+
+/* C4: the girls at the tables */
+.seat{position:absolute;border-radius:50%;background-repeat:no-repeat;box-shadow:0 0 0 6px #FBF3E4,7px 9px 0 6px rgba(23,59,58,.55)}
+.seat.empty{background:#B9A3D6;box-shadow:0 0 0 6px #FBF3E4,7px 9px 0 6px rgba(23,59,58,.55)}
+/* ending: the whole w6-end picture sits on top; the card begins below the faces */
+.end{background:linear-gradient(rgba(36,18,42,0) var(--pb,50%),#24122a var(--pb,50%));padding-top:calc(var(--pb,50%) + 14px)}
+.end .sp{min-height:0}
+#stage:has(~ #overlay .end){background:#24122a}

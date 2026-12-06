@@ -194,6 +194,7 @@
       api.fit = fit;
       return Stage.cut(st.taskFrame, st.taskCam, fit ? { fit: fit } : { push: 1.03, drift: 10, dur: 30 }).then(function () {
         if (st.taskWrite) Stage.write(st.taskWrite, { instant: true });
+        if (st.seats) Stage.seats(st.seats);
         return Tasks[ch.kind](ch, st, api);
       }).then(function (a) {
         var ok = grade(ch, a);
@@ -294,11 +295,13 @@
   function playAll(i) { if (i >= M.challenges.length) return ending(); return challenge(i).then(function () { return playAll(i + 1); }); }
 
   /* ---- ending ---- */
+  /* the whole end picture, as large as fits above the card */
+  function endFit() { var vh = Stage.vh(), vw = Stage.vw(), s = Math.min(vw / 896, Math.max(0.12, (vh - (vh < 700 ? 520 : 600)) / 1200)); document.documentElement.style.setProperty('--pb', Math.round(1200 * s) + 'px'); return { s: s, top: 0 }; }
   function ending() {
     hud(false); hideCaption(); clearHands(); run.i = 99;
     var good = run.xp >= 75, warm = Math.max(0, (run.ready - 40) / 60);
     var seen = M.challenges.filter(function (c) { return SAVE.seen[c.id]; }).length;
-    Stage.cut('w6-end', [448, 520, 1.1, 0.12], { push: 1.04, drift: 16, dur: 18 }).then(function () {
+    Stage.cut('w6-end', null, { fit: endFit() }).then(function () {
       $('grade').className = 'warm'; gsap.to('#grade', { opacity: warm * 0.9, duration: 1.2 });
       Snd.sfx('done'); Snd.room(run.ready);
       var lines = STAGING.map(function (s) { return L(s.tomorrow); });

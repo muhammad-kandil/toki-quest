@@ -21,7 +21,7 @@
   var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="896" height="1200" viewBox="0 0 896 1200"><rect width="896" height="1200" fill="#1F4F4D"/><path d="M-80 0h330l-260 1200h-330z" fill="#27605d"/><path d="M420 0h150l-260 1200h-150z" fill="#245957"/>' +
     TB.map(function (t, i) {
       var c = ['#F2B441', '#B9A3D6', '#EE7B5A'][i], y = t[1] + t[3] / 2;
-      return [[-62, -45], [-62, 45], [t[2] + 62, -45], [t[2] + 62, 45]].map(function (p) { return '<circle cx="' + (t[0] + p[0]) + '" cy="' + (y + p[1]) + '" r="40" fill="' + c + '"/>'; }).join('') +
+      return [-70, t[2] + 70].map(function (dx) { return '<circle cx="' + (t[0] + dx) + '" cy="' + (y + 6) + '" r="66" fill="' + c + '"/>'; }).join('') +
         '<rect x="' + (t[0] + 10) + '" y="' + (t[1] + 14) + '" width="' + t[2] + '" height="' + t[3] + '" rx="22" fill="#173b3a"/><rect x="' + t[0] + '" y="' + t[1] + '" width="' + t[2] + '" height="' + t[3] + '" rx="22" fill="#B8553A"/><rect x="' + t[0] + '" y="' + t[1] + '" width="' + t[2] + '" height="26" rx="13" fill="#c9684a"/>';
     }).join('') + '</svg>';
   var TABLES = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -86,6 +86,15 @@
       before: face('k4-before'), after: face('k4-after'), badFace: face('k4-before'),
       line: d('Shaikha finished early. Two desks away, someone is still stuck on the first step.', 'أنهت شيخة مبكرًا، وعلى بُعد مقعدين ما زالت زميلة لها عالقة في الخطوة الأولى.'),
       taskFrame: TABLES, tables: TB,
+      /* her class at the tables: circle crops of the approved close-ups; the two back-row girls stay faceless */
+      seats: [
+        { x: TB[0][0] - 70, y: TB[0][1] + 106, art: 'k3-after', c: [470, 470, 440] },
+        { x: TB[0][0] + TB[0][2] + 70, y: TB[0][1] + 106, art: 'k2-after', c: [480, 440, 420] },
+        { x: TB[1][0] - 70, y: TB[1][1] + 106, art: 'k1-after', c: [505, 450, 420] },
+        { x: TB[1][0] + TB[1][2] + 70, y: TB[1][1] + 106 },
+        { x: TB[2][0] - 70, y: TB[2][1] + 106, art: 'k4-after', c: [480, 440, 420] },
+        { x: TB[2][0] + TB[2][2] + 70, y: TB[2][1] + 106 }
+      ],
       tomorrow: d('After the check, plan three next steps: support, core and stretch, matched to what students showed.', 'بعد التحقق: التخطيط لثلاث خطوات تالية، دعم وتعلّم أساسي وإثراء، وفق ما أظهره الطلبة.'),
       good: [
         { frame: 'w4-explain', cam: CAM.two, dur: 2.2, sfx: 'paper', write: 'w4right', drift: 12 },

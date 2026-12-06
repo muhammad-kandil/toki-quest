@@ -82,15 +82,11 @@
     });
   }
   /* inside the room: the next painted moment dissolves in fast (people move, the room does not) */
-  function frame(name, dur) {
+  function frame(name) {
     return ensure(name).then(function (u) {
       if (!u || u === current) return;
-      current = u;
-      var on = top === 'A' ? imgB : imgA, off = top === 'A' ? imgA : imgB;
-      top = top === 'A' ? 'B' : 'A';
-      on.src = u; on.style.zIndex = 2; off.style.zIndex = 1;
-      gsap.killTweensOf([on, off]);
-      gsap.fromTo(on, { opacity: 0 }, { opacity: 1, duration: dur == null ? 0.34 : dur, ease: 'power1.out', onComplete: function () { off.style.opacity = 0; } });
+      show(u);
+      if (!RM) gsap.fromTo('#stage', { scale: 1.025 }, { scale: 1, duration: 0.26, ease: 'power3.out', overwrite: true });
     });
   }
   function closeup(f, opt) {
@@ -150,6 +146,16 @@
     if (RM) gsap.fromTo(host.children, { opacity: 0 }, { opacity: 1, duration: 0.15 });
     return new Promise(function (ok) { if (!wrote) return ok(); tl.add(ok, t); });
   }
+  function seats(list) {
+    var host = $('boardtext');
+    list.forEach(function (s, i) {
+      var D = 116, e = document.createElement('i'); e.className = 'seat' + (s.art ? '' : ' empty');
+      e.style.cssText = 'left:' + (s.x - D / 2) + 'px;top:' + (s.y - D / 2) + 'px;width:' + D + 'px;height:' + D + 'px';
+      if (s.art) { var k = D / s.c[2]; e.style.backgroundImage = 'url(' + url(s.art) + ')'; e.style.backgroundSize = (W * k) + 'px ' + (H * k) + 'px'; e.style.backgroundPosition = (-(s.c[0] - s.c[2] / 2) * k) + 'px ' + (-(s.c[1] - s.c[2] / 2) * k) + 'px'; }
+      host.appendChild(e);
+      if (!RM) gsap.from(e, { scale: 0.6, opacity: 0, duration: 0.4, ease: 'back.out(1.8)', delay: 0.1 + i * 0.06 });
+    });
+  }
   /* colour of the light: warm for a pay-off, cool when it goes wrong */
   function grade(kind) {
     var g = $('grade'); g.className = kind || ''; $('light').className = kind || '';
@@ -163,5 +169,5 @@
     plate = $('plate'); imgA = $('imgA'); imgB = $('imgB');
     size(); addEventListener('resize', size);
   }
-  window.Stage = { has: has, pop: pop, init: init, ensure: ensure, cut: cut, frame: frame, closeup: closeup, camTo: camTo, hold: hold, setCam: setCam, write: write, clearBoard: clearBoard, grade: grade, flash: flash, toScreen: toScreen, probeCloseup: probeCloseup, get RM() { return RM; }, vw: function () { return vw; }, vh: function () { return vh; }, url: url };
+  window.Stage = { has: has, pop: pop, init: init, ensure: ensure, cut: cut, frame: frame, closeup: closeup, camTo: camTo, hold: hold, setCam: setCam, write: write, seats: seats, clearBoard: clearBoard, grade: grade, flash: flash, toScreen: toScreen, probeCloseup: probeCloseup, get RM() { return RM; }, vw: function () { return vw; }, vh: function () { return vh; }, url: url };
 })();
