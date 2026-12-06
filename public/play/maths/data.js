@@ -55,7 +55,7 @@
       stumble: { frame: 'w2-lost', cam: CAM.wide, dur: 2.2, sfx: 'whisper' },
       recover: { frame: 'w2-lost', cam: CAM.right }
     },
-    { /* C3: k3-before / k3-after and w4-explain are still being repainted; placeholders are crops of the wides */
+    { /* C3: Alya. Placeholder crops are only a fallback if a painting is missing */
       who: d('Alya', 'علياء'),
       before: face('k3-before', 'w3-boards', [535, 590, 2.2, 0.42], true),
       after: face('k3-after', 'w6-end', [520, 560, 2.2, 0.42]),

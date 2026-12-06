@@ -20,7 +20,7 @@ The build lists the folder in `content.js`; a painting that is not there yet fal
 |---|---|---|
 | C1 | Dana, `k1-before` / `k1-after` | `room`, `w1-goal` (effective), `w2-lost` (less effective, recovery) |
 | C2 | Meera, `k2-before` / `k2-after` | `room` + board text, `w1-goal`, `w3-boards` with answers written on; `w2-lost` for the stumble |
-| C3 | Alya, `k3-before` / `k3-after` **pending**: placeholder crops of `w3-boards` and `w6-end` | `room`, `w4-explain` **pending** (falls back to `w1-goal`), `w2-lost` |
+| C3 | Alya, `k3-before` / `k3-after` | `room`, `w1-goal`, `w4-explain` (two-shot), `w2-lost` |
 | C4 | Shaikha, `k4-before` / `k4-after` | `k4-tables` is the play surface (top, middle, bottom table = Alef's three groups in order) |
 | Ending | | `w6-end` |
 
