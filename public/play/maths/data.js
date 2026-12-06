@@ -13,7 +13,7 @@
     goal: [448, 480, 1.0, 0.4], goalBoard: [650, 430, 1.12, 0.36], goalSara: [270, 440, 1.4, 0.36],
     lost: [448, 480, 1.0, 0.4], lostL: [430, 380, 1.15, 0.36], lostR: [470, 500, 1.3, 0.42],
     /* w3-boards: only the top of the picture is used; faces and boards sit above the captions */
-    boardsL: [200, 640, 1.25, 0.4], boardsR: [700, 640, 1.25, 0.4], alyaBoard: [448, 640, 1.4, 0.4],
+    boardsL: [200, 640, 1.25, 0.4], boardsR: [700, 640, 1.25, 0.4], danaTalk: [700, 560, 1.25, 0.4], alyaBoard: [448, 640, 1.4, 0.4],
     two: [480, 580, 1.05, 0.42], twoBoard: [575, 650, 1.45, 0.42], alyaWork: [560, 680, 1.7, 0.5], tablet: [405, 1062, 1.3, 0.62], desks: [448, 700, 1.12, 0.5]
   };
   /* C4 group tables: flat shapes in the palette, drawn here (no painting). Each group: a row of faces above,
@@ -37,7 +37,7 @@
     { /* C1: Dana */
       who: d('Dana', 'دانة'), nudge: d('Before anyone starts, what do the students need to know about today?', 'قبل أن يبدأ أحد: ماذا يحتاج الطلبة أن يعرفوا عن حصة اليوم؟'),
       before: face('k1-before'), after: face('k1-after'), badFace: face('k1-before'),
-      line: d('Dana’s device is open. She is waiting to find out what today is for.', 'جهاز دانة مفتوح، وهي تنتظر أن تعرف غاية حصة اليوم.'),
+      line: d('Dana is ready. She is waiting to find out what today is for.', 'دانة مستعدة، وهي تنتظر أن تعرف غاية حصة اليوم.', true),
       taskFrame: 'w1-goal', taskCam: [448, 480, 1.0, 0.3],
       tomorrow: d('Before any task, show the learning intention and success criteria, and give the class a moment to read them.', 'قبل أي نشاط: عرض هدف التعلّم ومعايير النجاح، وترك لحظة للصف لقراءتها.'),
       good: [
@@ -90,7 +90,7 @@
         { frame: 'w2-lost', cam: CAM.lostR, dur: 2.4, sfx: 'whisper' }
       ],
       recover: { frame: 'w3-boards', cam: CAM.alyaBoard, write: 'minis' },
-      recoverBy: { A: { frame: 'w3-boards', cam: CAM.alyaBoard, write: 'minis', speaker: 'alya' }, B: { frame: 'w3-boards', cam: CAM.boardsR, write: 'minis', speaker: 'dana' } }
+      recoverBy: { A: { frame: 'w3-boards', cam: CAM.alyaBoard, write: 'minis', speaker: 'alya' }, B: { frame: 'w3-boards', cam: CAM.danaTalk, write: 'minis', speaker: 'dana' } }
     },
     { /* C4: Shaikha */
       who: d('Shaikha', 'شيخة'), nudge: d('Which group needs the gap closed first, and which is ready to go further?', 'أي مجموعة تحتاج إلى سدّ الفجوة أولًا، وأيها مستعدة للتقدّم أكثر؟'),

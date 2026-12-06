@@ -75,7 +75,7 @@
     var tag = q.lead && !SARA.test(q.lead) ? q.lead : (sara ? L(UI.sara) : '');
     hideCaption(); $('live').textContent = line;
     b.className = 'bubble ' + (sara ? 'sara' : 'kid'); b.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    b.innerHTML = (tag ? '<small>' + escText(tag) + '</small>' : '') + '<p><span class="full">' + escText(text) + '</span><span class="typed"></span></p><i class="tail"></i>';
+    b.innerHTML = (tag ? '<small>' + escText(lang === 'ar' ? toArabicMaths(tag) : tag) + '</small>' : '') + '<p><span class="full">' + escText(text) + '</span><span class="typed"></span></p><i class="tail"></i>';
     b.hidden = false; b.style.left = '0px'; b.style.top = '0px'; gsap.set(b, { clearProps: 'transform,opacity' });
     var w = Math.min(vw - 24, 300); b.style.maxWidth = w + 'px';
     var h = b.offsetHeight, bw = b.offsetWidth, f = Stage.face(who), x, y, side;

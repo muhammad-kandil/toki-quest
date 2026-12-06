@@ -372,9 +372,12 @@
         tbl[g].addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && picked) give(picked, g); });
       });
       /* Alef's prompt first, over the tables; a tap clears it */
-      var intro = el('div', 'c4intro', '<div class="ask small"><h2>' + esc(L(ch.prompt)) + '</h2></div><span class="go">' + esc(L(UI.tap)) + '</span>');
-      api.hands.append(intro);
-      intro.addEventListener('pointerup', function () { gsap.to(intro, { autoAlpha: 0, duration: 0.25, onComplete: function () { intro.remove(); } }); });
+      /* (not after Rewind: the player has read it, and the first drag must reach the plans) */
+      if (!api.wrongBefore) {
+        var intro = el('div', 'c4intro', '<div class="ask small"><h2>' + esc(L(ch.prompt)) + '</h2></div><span class="go">' + esc(L(UI.tap)) + '</span>');
+        api.hands.append(intro);
+        intro.addEventListener('pointerup', function () { gsap.to(intro, { autoAlpha: 0, duration: 0.25, onComplete: function () { intro.remove(); } }); });
+      }
       function hit(e) { var f = null; Object.keys(tbl).forEach(function (k) { if (inside(tbl[k].getBoundingClientRect(), e.clientX, e.clientY, 10)) f = k; }); return f; }
       function where(id) { var f = null; Object.keys(at).forEach(function (g) { if (at[g] === id) f = g; }); return f; }
       function unpick() { if (picked) items[picked].classList.remove('picked'); picked = null; }
