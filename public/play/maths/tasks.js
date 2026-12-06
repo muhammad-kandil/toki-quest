@@ -15,7 +15,8 @@
       var hit = t.match.filter(function (w) { return h.indexOf(w) >= 0; })[0];
       if (!hit) return;
       termSeen[t.id] = 1;
-      h = h.replace(hit, hit + '<button type="button" class="ichip" data-term="' + t.id + '" aria-label="i">i</button>');
+      var at = h.indexOf(hit) + hit.length, pn = /^[.،,؛:!?؟)»”]*/.exec(h.slice(at))[0].length;
+      h = h.slice(0, at + pn) + '<button type="button" class="ichip" data-term="' + t.id + '" aria-label="i">i</button>' + h.slice(at + pn);
     });
     return h;
   }
@@ -139,7 +140,7 @@
   /* a crop of a painted frame as a CSS background (frames are 896x1200) */
   /* a small Present Mode screen (same frame and pill as the room) with the prerequisite problem on it */
   function pmThumb(node) {
-    var t = el('span', 'pmth', '<em>' + EASEL + '<span>' + escRaw(api0L(UI.presentMode)) + '</span></em><b>' + escRaw(isAr() ? toArabicMaths('x + 5 = 12') : 'x + 5 = 12') + '</b>');
+    var t = el('span', 'pmth', '<em>' + EASEL + '<span>' + escRaw(api0L(UI.presentMode)) + '</span></em><b>' + escRaw(isAr() ? toArabicMaths('12 − 5 = ?') : '12 − 5 = ?') + '</b>');
     if (isAr()) t.querySelector('b').setAttribute('dir', 'rtl');
     node.append(t);
   }
@@ -161,7 +162,7 @@
     var L = api.L, hands = api.hands, vh = Stage.vh();
     return new Promise(function (done) {
       var PH = vh < 700 ? 74 : 88, GAP = 12, n = ch.cards.length, stripH = n * PH + (n - 1) * GAP;
-      var scrim = el('div', 'scrim full'), ask = el('div', 'ask small', '<h2>' + esc(L(ch.prompt)) + '</h2><p>' + esc(L(UI.c2Hint)) + '</p>');
+      var scrim = el('div', 'scrim full dense'), ask = el('div', 'ask small', '<h2>' + esc(L(ch.prompt)) + '</h2><p>' + esc(L(UI.c2Hint)) + '</p>');
       var strip = el('div', 'strip'); strip.style.setProperty('--ph', PH + 'px');
       strip.style.height = stripH + 'px'; strip.style.bottom = 'calc(96px + var(--sab))';
       hands.append(scrim, ask, strip);
@@ -191,7 +192,7 @@
         p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') tapOn(c.id); });
       });
       number();
-      function number() { order.forEach(function (id, i) { nodes[id].querySelector('.no').textContent = i + 1; nodes[id].setAttribute('aria-label', (i + 1) + '. ' + nodes[id].querySelector('.tx').textContent); }); }
+      function number() { order.forEach(function (id, i) { nodes[id].querySelector('.no').textContent = numL(i + 1); nodes[id].setAttribute('aria-label', numL(i + 1) + '. ' + nodes[id].querySelector('.tx').textContent); }); }
       function lay(skip) { order.forEach(function (id, i) { if (id !== skip) gsap.to(nodes[id], Object.assign({ y: yOf(i), rotation: 0, scale: 1 }, OUT(0.3))); }); number(); }
       function squash(p) { if (!RMo()) gsap.fromTo(p, { scaleY: 0.94, scaleX: 1.02 }, { scaleY: 1, scaleX: 1, duration: 0.35, ease: 'elastic.out(1,0.5)' }); }
       function unpick() { if (picked) nodes[picked].classList.remove('picked'); picked = null; }
@@ -277,17 +278,17 @@
         /* reserve each gap at the width of its widest piece: the bubble never reflows */
         ch.slots.forEach(function (sl, k) {
           var w = 0, h = 0; sl.options.forEach(function (o) { var r = homes[o.id].getBoundingClientRect(); w = Math.max(w, r.width); h = Math.max(h, r.height); });
-          gaps[k].style.width = Math.ceil(w + 6) + 'px'; gaps[k].style.height = Math.ceil(h + 4) + 'px';
+          gaps[k].dataset.w = Math.ceil(w + 6) + 'px'; gaps[k].style.width = gaps[k].dataset.w; gaps[k].style.height = Math.ceil(h + 4) + 'px';
         });
         tray.style.bottom = 'calc(88px + var(--sab))';
         col.style.bottom = 'calc(' + (88 + tray.offsetHeight + 18) + 'px + var(--sab))';
         gsap.from(say, Object.assign({ scale: 0.9, opacity: 0, transformOrigin: '20% 0%' }, SPRING()));
       });
       function pieceOf(id) { return hands.querySelector('.piece[data-id="' + id + '"]'); }
-      function takeBack(k) { var id = placed[k]; if (!id) return; placed[k] = null; gaps[k].classList.remove('full'); flipTo(pieceOf(id), homes[id]); Snd.sfx('back'); ready(); }
+      function takeBack(k) { var id = placed[k]; if (!id) return; placed[k] = null; gaps[k].classList.remove('full'); gaps[k].style.width = gaps[k].dataset.w; flipTo(pieceOf(id), homes[id]); Snd.sfx('back'); ready(); }
       function put(k, id) {
         if (placed[k] && placed[k] !== id) { var old = placed[k]; placed[k] = null; flipTo(pieceOf(old), homes[old]); }
-        placed[k] = id; gaps[k].classList.add('full'); flipTo(pieceOf(id), gaps[k]); Snd.sfx('snap');
+        placed[k] = id; gaps[k].classList.add('full'); gaps[k].style.width = ''; flipTo(pieceOf(id), gaps[k]); Snd.sfx('snap');
         if (!RMo()) gsap.fromTo(say, { scale: 1.015 }, { scale: 1, duration: 0.3, ease: 'back.out(3)' });
         ready();
       }
@@ -312,7 +313,7 @@
   function c4board(ch, st, api, opt) {
     opt = opt || {};
     var L = api.L, root = el('div', 'c4v' + (opt.tray === false ? ' view' : '')), tbl = {};
-    var head = el('div', 'c4h', '<div class="r"><small>' + esc(L(UI.chOf).replace('{i}', api.idx + 1).replace('{n}', api.total)) + '</small><span class="x"><bdi>' + numL(api.xp || 0) + '</bdi> ' + esc(L(UI.xp)) + '</span></div>' +
+    var head = el('div', 'c4h', '<div class="r"><small>' + esc(L(UI.chOf).replace('{i}', numL(api.idx + 1)).replace('{n}', numL(api.total))) + '</small>' + (api.xp ? '<span class="x"><bdi>' + numL(api.xp) + '</bdi> ' + esc(L(UI.xp)) + '</span>' : '') + '</div>' +
       '<h2>' + esc(L(ch.title)) + '</h2><p>' + esc(L(UI.c4Hint)) + '</p>');
     var area = el('div', 'c4tables');
     root.append(head, area);

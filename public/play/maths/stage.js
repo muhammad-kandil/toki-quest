@@ -216,7 +216,7 @@
     opt = opt || {};
     var specs = WRITES[key], host = $('boardtext'), lang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
     clearBoard(); if (key === 'goal') { titleSlide(); return Promise.resolve(); }
-    if (key === 'eq') boardState = 'pm'; /* the prerequisite problem is always presented in Present Mode, in any order */
+    if (key === 'pre') boardState = 'pm'; /* the prerequisite problem is always presented in Present Mode, in any order */
     pmFrame();
     if (!specs) return Promise.resolve();
     var name = current ? current.split('/').pop().replace('.jpg', '') : '', rects = BOARD_RECTS[name] || {};
@@ -238,7 +238,7 @@
       sp.lines.forEach(function (l) {
         var s = typeof l.t === 'string' ? l.t : l.t[lang], rtl = lang === 'ar';
         if (rtl && l.math) s = toArabicMaths(s);
-        var ln = document.createElement('div'); ln.className = 'wl' + (l.head ? ' head' : ''); ln.dir = rtl ? 'rtl' : 'ltr';
+        var ln = document.createElement('div'); ln.className = 'wl' + (l.head ? ' head' : '') + (l.math ? ' m' : ''); ln.dir = rtl ? 'rtl' : 'ltr';
         var units = l.math && !rtl ? s.split('') : s.split(' '), tok = l.math && rtl;
         units.forEach(function (u, i) {
           var sp2 = document.createElement('span'); sp2.textContent = u === ' ' ? ' ' : u; ln.appendChild(sp2);
@@ -254,6 +254,11 @@
           tl.to(spans, { clipPath: 'inset(-25% -12% -25% -12%)', duration: each * 1.5, ease: 'power1.inOut', stagger: each }, t);
           t += each * spans.length + 0.35; wrote = true;
         }
+        if (l.fade) {
+          ln.classList.add('was');
+          if (RM || opt.instant) gsap.set(ln, { opacity: 0.32, filter: 'grayscale(1)' });
+          else { tl.to(ln, { opacity: 0.32, filter: 'grayscale(1)', duration: 0.7, ease: 'power1.inOut' }, t + 0.3); t += 1.0; }
+        }
         if (l.strike) {
           var k = document.createElement('i'); k.className = 'strike'; ln.appendChild(k);
           if (RM || opt.instant) return;
@@ -262,6 +267,11 @@
           tl.to(k, { scaleX: 1, duration: 0.28, ease: 'power2.out' }, t + 0.5); t += 1.0;
         }
       });
+    });
+    [].forEach.call(host.querySelectorAll('.wb'), function (box) {
+      var w = box.clientWidth * 0.96, widest = 0;
+      [].forEach.call(box.querySelectorAll('.wl.m'), function (ln) { widest = Math.max(widest, ln.scrollWidth); });
+      if (widest > w) box.style.fontSize = (parseFloat(box.style.fontSize) * w / widest).toFixed(1) + 'px';
     });
     if (RM) gsap.fromTo(host.children, { opacity: 0 }, { opacity: 1, duration: 0.15 });
     return new Promise(function (ok) { if (!wrote) return ok(); tl.add(ok, t); });

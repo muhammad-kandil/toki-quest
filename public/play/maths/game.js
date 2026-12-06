@@ -52,7 +52,7 @@
     opt = opt || {};
     var c = $('caption'), k = $('capK'), p = $('capText');
     k.textContent = opt.k || ''; k.className = opt.cls || ''; p.innerHTML = esc(text); p.className = opt.q ? 'q' : '';
-    c.hidden = false; $('live').textContent = text;
+    c.hidden = false; $('live').textContent = lang === 'ar' ? toArabicMaths(text) : text;
     gsap.fromTo([k, p], { opacity: 0, y: RM() ? 0 : 10 }, { opacity: 1, y: 0, duration: RM() ? 0.15 : 0.32, ease: 'power3.out', stagger: 0.05, overwrite: true });
   }
   /* ---- speech: a line in quotes is said in the speaker's own bubble, next to her face ---- */
@@ -73,7 +73,7 @@
     var q = quoteOf(line) || { lead: '', text: line }, b = $('bubble'), vw = Stage.vw(), vh = Stage.vh();
     var text = lang === 'ar' ? toArabicMaths(q.text) : q.text, sara = who === 'sara';
     var tag = q.lead && !SARA.test(q.lead) ? q.lead : (sara ? L(UI.sara) : '');
-    hideCaption(); $('live').textContent = line;
+    hideCaption(); $('live').textContent = lang === 'ar' ? toArabicMaths(line) : line;
     b.className = 'bubble ' + (sara ? 'sara' : 'kid'); b.dir = lang === 'ar' ? 'rtl' : 'ltr';
     b.innerHTML = (tag ? '<small>' + escText(lang === 'ar' ? toArabicMaths(tag) : tag) + '</small>' : '') + '<p><span class="full">' + escText(text) + '</span><span class="typed"></span></p><i class="tail"></i>';
     b.hidden = false; b.style.left = '0px'; b.style.top = '0px'; gsap.set(b, { clearProps: 'transform,opacity' });
@@ -138,7 +138,7 @@
     gsap.to('#meterFill', { scaleX: v / 100, duration: RM() ? 0.2 : 0.9, ease: RM() ? 'none' : 'back.out(2.6)' });
     if (!quiet) Snd.sfx('meter'); Snd.room(v);
   }
-  function xpTo(v) { var o = { n: run.shownXp || 0 }; run.shownXp = v; gsap.to(o, { n: v, duration: 0.6, ease: 'power1.out', onUpdate: function () { $('xpN').textContent = numL(Math.round(o.n)); } }); }
+  function xpTo(v) { $('xp').classList.toggle('none', !v); var o = { n: run.shownXp || 0 }; run.shownXp = v; gsap.to(o, { n: v, duration: 0.6, ease: 'power1.out', onUpdate: function () { $('xpN').textContent = numL(Math.round(o.n)); } }); }
   function stamp(text, soft) {
     var s = $('stamp'); s.className = soft ? 'soft' : ''; s.querySelector('b').textContent = text; s.querySelector('b').dir = soft ? 'auto' : 'ltr'; $('stampL').hidden = !!soft; s.hidden = false;
     /* quiet: the girls' faces are the reward, the points just note it */
@@ -169,6 +169,7 @@
           Snd.sfx(b.sfx);
           if (b.cap) caption(b.cap, b.capOpt);
           var hold = beat(b.cap ? Math.max(b.dur, readTime(b.cap)) : b.dur);
+          if (b.line) hold = (wr ? Promise.all([wr, hold]) : hold).then(function () { return say(L(b.line), b.speaker); });
           if (wr && b.waitWrite) return Promise.all([wr, hold]).then(function () { return beat(2.2); });
           return wr ? Promise.race([Promise.all([wr, hold]), hold.then(function () { return wait(1.5); })]) : hold;
         });
@@ -192,7 +193,7 @@
       var rl = Tasks.reel(a, st, $('hands'));
       for (var i = 0; i < a.length; i++) {
         var wrong = a[i] !== ch.correctOrder[i];
-        out.push(Object.assign({}, st.panels[a[i]].beat, { pre: (function (k) { return function () { rl.mark(k); }; })(i), cap: L(ch.cards.filter(function (c) { return c.id === a[i]; })[0].text), capOpt: { k: String(i + 1) } }));
+        out.push(Object.assign({}, st.panels[a[i]].beat, { pre: (function (k) { return function () { rl.mark(k); }; })(i), cap: L(ch.cards.filter(function (c) { return c.id === a[i]; })[0].text), capOpt: { k: numL(i + 1) } }));
         if (wrong) { out.push(Object.assign({}, st.stumble, { pre: (function (k) { return function () { rl.mark(k, true); Snd.sfx('low'); }; })(i) })); break; }
       }
       return out;
@@ -307,6 +308,11 @@
           if (recBeat.write) Stage.write(recBeat.write, { instant: true });
           return rec.scene.reduce(function (p, ln) { return p.then(function () { return speak(L(ln), recBeat.speaker); }); }, Promise.resolve());
         }).then(function () {
+          if (!recBeat.tables) return;
+          var wrong = ch.groups.filter(function (g) { return lastA && lastA[g.id] !== ch.pairs[g.id]; }).map(function (g) { return L(g.text); });
+          caption(wrong.length >= ch.groups.length ? L(UI.c4AgainAll) : (wrong.length === 1 ? L(UI.c4Again1) : L(UI.c4Again2)).replace('{a}', wrong[0]).replace('{b}', wrong[1] || ''));
+          return needTap();
+        }).then(function () {
           SAVE.seen[ch.id] = 1; save(); first = false;
           if (rec.task === 'choose' && rec.choice) {
             hideCaption();
@@ -363,7 +369,7 @@
     }
     $('go').onclick = function () { Snd.unlock(); $('go').disabled = true; opening(); };
   }
-  function newRun() { Stage.setBoard('title'); run = { i: 0, xp: 0, ready: 40, res: [] }; $('xpN').textContent = numL(0); gsap.set('#meterFill', { scaleX: 0.4 }); }
+  function newRun() { Stage.setBoard('title'); run = { i: 0, xp: 0, ready: 40, res: [] }; $('xpN').textContent = numL(0); $('xp').classList.add('none'); /* no points counter until the first points */ gsap.set('#meterFill', { scaleX: 0.4 }); }
   /* colour-block wipe: three flat panels cross the screen; the room is there when they leave */
   function wipe(mid) {
     var w = document.createElement('div'); w.className = 'wipe'; w.innerHTML = '<i></i><i></i><i></i>'; $('app').appendChild(w);
@@ -454,10 +460,7 @@
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(okd, fallback); else fallback();
       });
       feedbackWire(o);
-      $('again').onclick = function () {
-        newRun(); Snd.sfx('flick');
-        wipe(function () { $('overlay').innerHTML = ''; Stage.grade(null); Snd.sfx('bell'); Snd.room(40); Stage.cut('w1-goal', CAM.goal, { push: 1.05, drift: -14, dur: 8, quiet: true }); hud(true); pips(); }).then(function () { return wait(0.9); }).then(function () { return playAll(0); });
-      };
+      $('again').onclick = function () { $('again').disabled = true; Stage.grade(null); opening(); }; /* the classroom opening again; the title is skipped */
     });
   }
 

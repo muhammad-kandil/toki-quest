@@ -561,3 +561,13 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 @media (max-height:700px){.allap{transform:scale(.8);transform-origin:100% 100%}[dir=rtl] .allap{transform-origin:0 100%}}
 .c4c .alth{flex:none;display:block;width:46px;height:30px;background:#2a1630;border-radius:4px;padding:2px;box-sizing:border-box}
 .alscreen{position:absolute;left:0;top:0;width:896px;height:1200px;z-index:3;pointer-events:none}
+
+/* playtest round 3 */
+.wl.m{white-space:nowrap}
+.wl.was{color:#6f6a73}
+#light{display:none!important} /* no light band over faces, in any frame */
+.ropt.chosen i{background:var(--paper);box-shadow:0 0 0 1.5px var(--ink)}
+[lang=ar] .notes ol{list-style-type:arabic-indic}
+#xp.none{visibility:hidden}
+.say .gap{vertical-align:baseline;transition:width .25s ease-out}
+.scrim.full.dense{background:linear-gradient(rgba(36,18,42,.55),rgba(36,18,42,.86) 14%,rgba(36,18,42,.95) 40%,rgba(36,18,42,.97))}

@@ -3,6 +3,15 @@
 ## Maths v2 is built and live for the team test (2026-12-07)
 - **Link for the team:** https://muhammad-kandil.github.io/toki-quest/play/maths/ (`?lang=ar` for Arabic). A static page
   under `public/play/maths/`; it does not change the bot default or the coach game.
+- **Playtest round 3 (Fatima AR 8/10, Huda 7.5/10), 13 items done:** C3 right path: Alya says the both-sides method in her own
+  bubble (draft), her 17 fades to grey (no strike), then she writes the working; C2 present step and thumbnail show the prerequisite
+  12 − 5 = ? (x + 5 = 12 stays the lesson's new concept); C4 recovery outlines only the tables that got the wrong plan and a caption
+  names them (draft); window-light band removed everywhere; C2 prompt camera keeps Ms. Sara's face clear of text and a denser scrim;
+  i chip after punctuation; girls'-class feminine forms and gender-neutral player address in our AR lines (Alef's masculine
+  strings listed in `docs/quest/mock/v2/AR-GENDER-ALEF.md`, unchanged); Eastern digits in C2 badges, the Try-this-tomorrow list,
+  the C4 header and live captions; points counter hidden until the first points; recovery letter keeps its circle on gold;
+  C3 full stop stays with the last gap and filled gaps shrink; C3 button AR "تابع"; board writing shrinks to fit its board;
+  Play again restarts at the classroom opening.
 - **Live-play fixes after Phase 2, done:** C2 Present Mode thumbnail and present step (x + 5 = 12), girls write during think time;
 - **Phase 1b, built:** Alef's platform on devices in our style (`alef.js`): cards A and C show For You / the Pathways report; when A or C is played, Alya's tablet lights with a bolder version and the camera moves in; C4 plan cards carry tiny screens and each table's laptop (dark when off) lights with its plan, with a glow and the table thud. AR "For You" = "مقترح لك" (needs native review).
 - **Ending title + C2 gaps picture + sound pass 2, done:** the ending title wraps clear of the mute button; C2 "Identify gaps" has its own picture (Ms. Sara with boards 17 and 7). Sound pass 2 (code only): nothing important below 200 Hz (cut is a noise whoosh, stamp and thud get a wooden knock, wrong-path note an octave up, flick/pencil/room bed high-passed, settled bed +5 dB), per-play pitch jitter, soft noise taps for pick and snap, richer pay-off chord with a short tail, typing tick every 5th character, level changes, and a stagger so sounds don't stack. Review WAVs re-rendered on `claude/sound-review`. 

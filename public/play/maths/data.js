@@ -35,7 +35,7 @@
 
   window.STAGING = [
     { /* C1: Dana */
-      who: d('Dana', 'دانة'), nudge: d('Before anyone starts, what do the students need to know about today?', 'قبل أن يبدأ أحد: ماذا يحتاج الطلبة أن يعرفوا عن حصة اليوم؟'),
+      who: d('Dana', 'دانة'), nudge: d('Before anyone starts, what do the students need to know about today?', 'قبل أن تبدأ أي طالبة: ماذا تحتاج الطالبات إلى معرفته عن حصة اليوم؟'),
       before: face('k1-before'), after: face('k1-after'), badFace: face('k1-before'),
       line: d('Dana is ready. She is waiting to find out what today is for.', 'دانة مستعدة، وهي تنتظر أن تعرف غاية حصة اليوم.', true),
       taskFrame: 'w1-goal', taskCam: [448, 480, 1.0, 0.3],
@@ -53,13 +53,13 @@
       recover: { frame: 'w2-lost', cam: CAM.lost, speaker: 'alya' }
     },
     { /* C2: Meera */
-      who: d('Meera', 'ميرة'), nudge: d('Which step gives you evidence before you decide who needs what?', 'أي خطوة تمنحك دليلًا قبل أن تقرّر ما يحتاجه كل طالب؟'),
+      who: d('Meera', 'ميرة'), nudge: d('Which step gives you evidence before you decide who needs what?', 'أي خطوة تمنح دليلًا قبل تقرير ما تحتاجه كل طالبة؟'),
       before: face('k2-before'), after: face('k2-after'), badFace: face('k2-before'), afterWrite: 'meera',
       line: d('Meera met inverse operations last term. Ms. Sara is not sure they stayed.', 'تعلّمت ميرة العمليات العكسية في الفصل الماضي، والمعلمة سارة ليست متأكدة من أنها ما زالت تتقنها.'),
-      taskFrame: 'w1-goal', taskCam: CAM.goalSara,
+      taskFrame: 'w1-goal', taskCam: CAM.goalBoard,
       tomorrow: d('Show one prerequisite problem, give silent thinking time, then discuss before deciding who needs what.', 'عرض مسألة واحدة من المتطلبات السابقة، ثم وقت هادئ للتفكير، ثم نقاش قبل تحديد ما يحتاجه كل طالب.'),
       panels: {
-        present: { frame: 'w1-goal', crop: [420, 230, 460, 345], pm: true, beat: { frame: 'w1-goal', cam: CAM.goalBoard, dur: 2.8, write: 'eq' } },
+        present: { frame: 'w1-goal', crop: [420, 230, 460, 345], pm: true, beat: { frame: 'w1-goal', cam: CAM.goalBoard, dur: 2.8, write: 'pre' } },
         think: { frame: 'w3-boards', crop: [100, 400, 700, 525], beat: { frame: 'w3-boards', cam: CAM.boardsR, to: CAM.boardsL, dur: 3.2, sfx: 'pencil', write: 'minis' } },
         discuss: { frame: 'w4-explain', crop: [250, 380, 600, 450], beat: { frame: 'w4-explain', cam: CAM.two, dur: 2.6, sfx: 'answer', write: 'w4right', drift: -10 } },
         gaps: { frame: 'w4-explain', crop: [120, 250, 560, 430], gap: true, beat: { frame: 'w3-boards', cam: CAM.boardsL, to: CAM.boardsR, dur: 3.6, write: 'minisDone' } }
@@ -82,7 +82,9 @@
       taskFrame: 'w3-boards', taskCam: CAM.alyaBoard, taskWrite: 'minis',
       tomorrow: d('When an answer is wrong, or right with no reason, ask “How did you get that?” before you correct it.', 'عند إجابة خاطئة، أو صحيحة بلا تفسير: السؤال أولًا «كيف توصّلت إلى ذلك؟» قبل التصحيح.'),
       good: [
-        { frame: 'w4-explain', cam: CAM.two, dur: 2.2, sfx: 'hush', write: 'w4wrong' },
+        /* the method comes from the student: Alya says it in her own bubble, then works it on her board */
+        { frame: 'w4-explain', cam: CAM.two, dur: 2.2, sfx: 'hush', write: 'w4wrong', speaker: 'alya',
+          line: d('“I added 5, but I should take 5 away from both sides so it stays balanced.”', '«أضفتُ ٥، لكن عليّ أن أطرح ٥ من الطرفين ليبقى الميزان متوازنًا.»') },
         { frame: 'w4-explain', cam: CAM.alyaWork, dur: 4.0, sfx: 'answer', write: 'w4fix', waitWrite: true }
       ],
       bad: [
@@ -133,10 +135,11 @@
   window.WRITES = {
     goal: [{ board: 'big', ink: 'teal', lines: [
       { t: d('Today: solve one-step equations', 'اليوم: حل المعادلات ذات الخطوة الواحدة'), head: true },
-      { t: d('1. I use the inverse operation', '1. أستخدم العملية العكسية') },
-      { t: d('2. I keep both sides balanced', '2. أحافظ على توازن الطرفين') },
-      { t: d('3. I check my answer', '3. أتحقق من إجابتي') }] }],
-    eq: [{ board: 'big', ink: 'teal', big: true, lines: [m('x + 5 = 12')] }],
+      { t: d('1. I use the inverse operation', '١. أستخدم العملية العكسية') },
+      { t: d('2. I keep both sides balanced', '٢. أحافظ على توازن الطرفين') },
+      { t: d('3. I check my answer', '٣. أتحقق من إجابتي') }] }],
+    /* C2 present step: a prerequisite problem (x + 5 = 12 is the new concept, not a prerequisite) */
+    pre: [{ board: 'big', ink: 'teal', big: true, lines: [m('12 − 5 = ?')] }],
     steps: [{ board: 'big', ink: 'teal', big: true, lines: [m('x + 5 = 12'), m('x + 5 − 5 = 12 − 5')] }],
     x7: [{ board: 'big', ink: 'teal', big: true, lines: [m('x + 5 = 12'), m('x = 7')] }],
     /* Alef's evidence: one student says 17, another says 7 and cannot explain. Meera's board is a team draft. */
@@ -146,8 +149,8 @@
     meera: [{ board: 'meera', lines: [m('12 − 5 = 7')] }],
     allright: [{ board: 'meera', lines: [m('x = 7')] }, { board: 'alya', lines: [m('12 − 5 = 7')] }, { board: 'dana', lines: [m('x = 7')] }],
     w4wrong: [{ board: 'alya', lines: [m('17')], instant: true }],
-    /* both sides, as Alef's feedback asks (balance model); the check line is dropped on short screens */
-    w4fix: [{ board: 'alya', lines: [Object.assign(m('17'), { done: true, strike: true }), m('x + 5 = 12'), m('x + 5 − 5 = 12 − 5'), m('x = 7'), Object.assign(m('7 + 5 = 12 ✓'), { minVh: 700 })] }],
+    /* both sides, as Alef's feedback asks (balance model); her 17 fades to grey first (no strike); the check line is dropped on short screens */
+    w4fix: [{ board: 'alya', lines: [Object.assign(m('17'), { done: true, fade: true }), m('x + 5 = 12'), m('x + 5 − 5 = 12 − 5'), m('x = 7'), Object.assign(m('7 + 5 = 12 ✓'), { minVh: 700 })] }],
     w4right: [{ board: 'alya', lines: [m('12 − 5 = 7')], instant: true }]
   };
 
@@ -163,7 +166,8 @@
   window.FACES = {
     'w2-lost': { alya: [450, 500, 150] },
     'w3-boards': { meera: [190, 540, 72], alya: [470, 500, 78], dana: [750, 510, 72] },
-    'w1-goal': { sara: [290, 420, 75] }
+    'w1-goal': { sara: [290, 420, 75] },
+    'w4-explain': { alya: [660, 470, 72] }
   };
   /* C4 tables: who sits at each one (round crops of the approved close-ups; an empty seat is a plain silhouette) */
   /* real faces only, never the same girl twice: four clean close-ups for three tables */
@@ -189,7 +193,7 @@
      Eastern Arabic digits, س for the variable x. Equations then read right to left in an RTL run. */
   window.toArabicMaths = function (str) {
     return String(str).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; })
-      .replace(/(^|[^A-Za-z])x(?![A-Za-z])/g, function (m, p) { return p + 'س'; });
+      .replace(/(^|[^A-Za-z])x(?![A-Za-z])/g, function (m, p) { return p + 'س'; }).replace(/\?/g, '؟');
   };
   window.isAr = function () { return document.documentElement.lang === 'ar'; };
   window.numL = function (n) { return isAr() ? toArabicMaths(n) : String(n); };
@@ -206,30 +210,34 @@
     c2Hint: d('Drag the panels into order, then run the lesson.', 'سحب اللوحات لترتيبها، ثم تشغيل الحصة.'),
     run: d('Run it', 'تشغيل'),
     c3Hint: d('Drag a piece into each gap.', 'سحب قطعة إلى كل فراغ.'),
-    sayIt: d('Say it', 'قولها'),
+    sayIt: d('Say it', 'تابع'),
     c4Hint: d('Hand each plan to the group it fits.', 'تسليم كل خطة إلى المجموعة المناسبة.'),
     handOut: d('Hand them out', 'تسليمها'),
     rewind: d('Rewind', 'إعادة المحاولة'),
     rewindNote: d('See what else could happen.', 'لمشاهدة ما قد يحدث بطريقة أخرى.'),
-    hint: d('Think about it', 'فكّر في ذلك'),
+    hint: d('Think about it', 'لحظة تفكير'),
     tomorrow: d('Try this tomorrow', 'للتجربة غدًا'),
     recovered: d('Back on track', 'عودة إلى المسار'),
     youChose: d('You chose', 'اختيارك'),
     slideKicker: d('Grade 7 · Maths', 'الصف السابع · الرياضيات'),
     presentMode: { en: 'Present Mode', ar: 'وضع العرض' },
     chOf: d('Challenge {i} of {n}', 'التحدي {i} من {n}'),
-    c4Tray: d('Your plans · drag one to a table', 'خططك · اسحب خطة إلى طاولة'),
+    c4Tray: d('Your plans · drag one to a table', 'خططك · سحب خطة إلى طاولة'),
     c4Drop: d('Drop a plan here', 'ضع خطة هنا'),
-    c4Let: d('Let go to hand it over', 'اترك الخطة لتسليمها'),
+    c4Let: d('Let go to hand it over', 'إفلات الخطة لتسليمها'),
     sara: d('Ms. Sara', 'المعلمة سارة'),
+    /* C4 recovery: the tables that got the wrong plan, by name ({a}, {b} = Alef's group names) */
+    c4Again1: d('The ‘{a}’ table needs a different plan.', 'طاولة «{a}» تحتاج إلى خطة مختلفة.'),
+    c4Again2: d('The ‘{a}’ and ‘{b}’ tables need a different plan.', 'طاولتا «{a}» و«{b}» تحتاجان إلى خطة مختلفة.'),
+    c4AgainAll: d('All three tables need a different plan.', 'الطاولات الثلاث كلها تحتاج إلى خطة مختلفة.'),
     /* optional anonymous feedback at the end (AR: for native review) */
-    fbH: d('Tell us how it went', 'أخبرنا كيف كانت التجربة', 'review'),
+    fbH: d('Tell us how it went', 'رأيك في التجربة', 'review'),
     fbSub: d('Optional and anonymous. Three taps.', 'اختياري ومن دون اسم. ثلاث نقرات.', 'review'),
     fbQ1: d('How did it feel?', 'كيف كان شعورك؟', 'review'),
     fbQ1o: [d('Flat', 'عادية', 'review'), d('Fine', 'جيدة', 'review'), d('Loved it', 'أحببتها', 'review')],
-    fbQ2: d('Would you play the next class?', 'هل ستلعب الحصة التالية؟', 'review'),
+    fbQ2: d('Would you play the next class?', 'هل من رغبة في لعب الحصة التالية؟', 'review'),
     fbQ2o: [d('Yes', 'نعم', 'review'), d('Maybe', 'ربما', 'review'), d('No', 'لا', 'review')],
-    fbQ3: d('What would you change?', 'ما الذي تودّ تغييره؟', 'review'),
+    fbQ3: d('What would you change?', 'ما الذي يستحق التغيير؟', 'review'),
     fbPh: d('One short line (optional)', 'سطر قصير (اختياري)', 'review'),
     fbSend: d('Send', 'إرسال', 'review'),
     fbFoot: d('No name, no score attached. Nothing about you is reported.', 'لا اسم ولا نتيجة مرفقة. لا يُرسل أي شيء عنك.', 'review'),
