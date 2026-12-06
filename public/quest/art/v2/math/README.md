@@ -34,3 +34,11 @@ Kandil: some girls had no eyebrows, one girl had three hands in a wide, the wide
   - `w3-boards` three mini-whiteboards: the girls' answers to x + 5 = 12 from Alef's evidence (Alya 17, Dana 7; Meera team-written, draft).
   - `w4-explain` Alya's board: 17, then she corrects it to 7 as she explains.
   - Measure each board rectangle from the image and store it as percentages beside the file name.
+
+## Update 2026-12-06 night: consistency pass (supersedes the tables above where they differ)
+Kandil found the girls looked different between close-ups and group shots. Every group shot was repainted with the girls' close-ups attached as references, skin tone corrected in code where needed, and each girl compared across all her frames by the art director.
+- **Removed:** `room.jpg` (the game opens straight on `w1-goal`, Ms. Sara at the board) and `k4-tables.jpg` (C4 tables are drawn as flat UI shapes in the palette).
+- `w2-lost.jpg` is now Alya alone raising her hand: pair it with Alef's recovery line "What are we expected to learn today?".
+- `w3-boards.jpg`: Meera, Alya, Dana, all smiling, boards empty for real writing.
+- `w6-end.jpg`: Shaikha, Meera, Ms. Sara.
+- `k1` (Dana) and `k2` (Meera) pairs repainted; Meera now has eyebrows.
