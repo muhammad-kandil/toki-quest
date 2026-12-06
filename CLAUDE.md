@@ -43,11 +43,15 @@ Passing tests is not the bar. "Would a teacher enjoy this?" is the bar.
   coach game until Kandil says to switch. Check what a merge contains before pushing main.
 
 ## Models and the bar
-Kandil's instruction: **only the best of the best.** Every role runs on the session's
-model (set the session to the strongest available, currently Fable), except the
-pipeline engineer's mechanical work (sonnet). Each agent file states the standard it
-is held to. Quality comes first; save tokens by not spawning agents with nothing to do
-and by never building before a mock is approved, not by using weaker models.
+Kandil's instruction: **best-of-the-best process and standards, on a mixed-model
+budget.** Do not burn tokens.
+- Judgement (direction, game design, playtest verdicts, final review): the session's model.
+- Building (engine, art direction): opus.
+- Writing, QA runs, reviews, planning: sonnet.
+- Mechanical work (builds, file handling, image cutting): haiku.
+Each agent file sets its model and states the standard it is held to. Keep the bar
+high through the six gates, not through bigger models. Do not spawn agents with
+nothing to do, and never build before a mock is approved.
 
 ## Tech
 - React 19 + TypeScript + Vite, base `/toki-quest/`. Three apps picked in `src/main.tsx`:
