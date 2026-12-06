@@ -45,6 +45,8 @@
     'ST.2.recEdit.A.options.a1.text': d('“How did you get 17?”', '«كيف توصّلتَ إلى 17؟»'),
     'ST.2.recEdit.A.options.a1.feedback': d('An open question lets Ali show his own steps, so the misconception comes out in his words.', 'السؤال المفتوح يتيح لعلي أن يعرض خطواته، فيظهر المفهوم الخاطئ بكلماته.'),
     'ST.2.recEdit.B.before.0': d('Mr. Saeed: “How did you get 7?”', 'المعلم سعيد: «كيف توصّلتَ إلى 7؟»'),
+    /* «عليّ» ("I must") reads like the name Ali (علي) in his own bubble: reworded with «يجب» */
+    'ST.2.good.0.line': d('“I added 5, but I should take 5 away from both sides so it stays balanced.”', '«أضفتُ ٥، لكن يجب أن أطرح ٥ من الطرفين ليبقى الميزان متوازنًا.»'),
     'ST.2.line': d('Ali wrote 17, and he is sure of it.', 'كتب علي 17، وهو واثق من إجابته.'),
     'ST.2.tomorrow': d('When an answer is wrong, or right with no reason, ask “How did you get that?” before you correct it.', 'عند إجابة خاطئة، أو صحيحة بلا تفسير، اسأل أولًا «كيف توصّلت إلى ذلك؟» قبل أن تصحّح.'),
     'ST.3.who': d('Saif', 'سيف'),
@@ -104,6 +106,18 @@
   var ARTMAP = { 'w1-goal': 'w1-saeed', 'w4-explain': 'w4-crouch' };
 
   var roots = function () { return { M: window.MISSION, ST: window.STAGING, UI: window.UI, T: window.Alef && Alef.T }; };
+  /* the boys' eyes for the code-drawn blinks (same fields as EYES in data.js): measured on the math-boys close-ups,
+     skin sampled around each eye; Saif's lids sit inside his glasses */
+  var BOYS_EYES = {
+    'k1-before': [{ x: 51, y: 35, w: 9.54, h: 4.27, lc: 0.62, rc: 0.62, c: '#f2b98f', c2: '#bf8a72', al: 1 }, { x: 67.19, y: 35, w: 9.03, h: 4.07, lc: 0.62, rc: 0.62, c: '#f5c095', c2: '#b6806a', al: 1 }],
+    'k1-after': [{ x: 50.67, y: 34.83, w: 10.43, h: 4.78, lc: 0.62, rc: 0.62, c: '#f0b38a', c2: '#b8846d', al: 1 }, { x: 66.41, y: 34.83, w: 8.91, h: 4.78, lc: 0.62, rc: 0.62, c: '#f4b383', c2: '#b57b65', al: 1 }],
+    'k2-before': [{ x: 51.79, y: 35.75, w: 9.54, h: 3.86, lc: 0.62, rc: 0.62, c: '#a05740', c2: '#8c483f', al: 1 }, { x: 67.75, y: 35.67, w: 8.27, h: 3.76, lc: 0.62, rc: 0.62, c: '#9a4d3a', c2: '#7e3b37', al: 1 }],
+    'k2-after': [{ x: 50.11, y: 35.42, w: 10.43, h: 4.47, lc: 0.62, rc: 0.62, c: '#9a4f42', c2: '#874642', al: 1 }, { x: 66.07, y: 35.25, w: 7.63, h: 4.56, lc: 0.62, rc: 0.62, c: '#853c33', c2: '#763536', al: 1 }],
+    'k3-before': [{ x: 42.97, y: 39.83, w: 9.54, h: 5.59, lc: 0.62, rc: 0.62, c: '#b55b40', c2: '#9f5c47', al: 1 }, { x: 60.04, y: 40.08, w: 10.56, h: 5.9, lc: 0.62, rc: 0.62, c: '#b5593f', c2: '#a65f4a', al: 1 }],
+    'k3-after': [{ x: 42.75, y: 40.17, w: 10.18, h: 5.08, lc: 0.62, rc: 0.62, c: '#b15a3f', c2: '#a35541', al: 1 }, { x: 60.38, y: 39.83, w: 11.07, h: 5.59, lc: 0.62, rc: 0.62, c: '#b0593d', c2: '#ad5d41', al: 1 }],
+    'k4-before': [{ x: 46.3, y: 37.2, w: 7.0, h: 2.8, lc: 0.62, rc: 0.62, c: '#dd8c5c' }, { x: 60.6, y: 37.4, w: 9.4, h: 3.0, lc: 0.62, rc: 0.62, c: '#da8858' }],
+    'k4-after': [{ x: 45.9, y: 37.8, w: 7.6, h: 3.0, lc: 0.62, rc: 0.62, c: '#d98f60' }, { x: 60.4, y: 37.65, w: 9.6, h: 2.8, lc: 0.62, rc: 0.62, c: '#da895d' }]
+  };
   var orig = null, cls = null, girlsArt = null, girlsEyes = null, girlsFaces = null;
   function walk(path) {
     var p = path.split('.'), o = roots()[p[0]];
@@ -117,8 +131,8 @@
     Object.keys(BOYS).forEach(function (k) { var w = walk(k); if (w.o && k in orig) w.o[w.k] = c === 'm' ? BOYS[k] : orig[k]; });
     PATHS.art = c === 'm' ? girlsArt.replace(/math\/$/, 'math-boys/') : girlsArt;
     window.ARTMAP = c === 'm' ? ARTMAP : null;
-    /* blinks are measured on each girl's eyes and skin; the boys' faces are not measured yet, so they do not blink */
-    window.EYES = c === 'm' ? {} : girlsEyes;
+    /* blinks: each class has its own measured eyes and skin tones */
+    window.EYES = c === 'm' ? BOYS_EYES : girlsEyes;
     window.FACES['w3-boards'] = c === 'm' ? BOYS_FACES['w3-boards'] : girlsFaces;
     cls = c; document.documentElement.dataset.cls = c;
   }
