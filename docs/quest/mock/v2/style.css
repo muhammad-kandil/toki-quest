@@ -32,7 +32,6 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #boardtext.lit{color:#143a40;text-shadow:none}
 #boardtext .bl1{font-size:.8em;color:var(--teal);letter-spacing:.2em}
 #minis span{position:absolute;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:600;color:#2a2340;opacity:0}
-#ph{position:absolute;right:0;top:46%;transform-origin:right bottom;transform:rotate(-90deg) translateX(50%);z-index:30;font:600 10px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(200,85,106,.9);padding:5px 7px;border-radius:4px;pointer-events:none}
 
 /* HUD */
 #hud{position:absolute;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(10px + var(--sat)) 60px 22px 14px;background:linear-gradient(rgba(36,18,42,.72),rgba(36,18,42,0));pointer-events:none}
@@ -336,3 +335,18 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 @keyframes lightslide{from{translate:-8% 0}to{translate:26% 0}}
 @media (prefers-reduced-motion:reduce){#light i{animation:none}}
 .wb.teal:not(.big) .wl{text-align:start;width:100%}
+
+/* Alef's recovery decision */
+.rchoice{position:absolute;left:0;right:0;bottom:0;padding:22px 16px calc(96px + var(--sab,0px));display:flex;flex-direction:column;gap:10px;background:var(--plum);box-shadow:0 -6px 0 var(--terra)}
+.rchoice .rq{font:600 19px/1.28 var(--serif);color:var(--paper);text-wrap:balance}
+[dir=rtl] .rchoice .rq{font-size:20px;line-height:1.5}
+.ropts{display:flex;flex-direction:column;gap:8px}
+.ropt{display:flex;gap:10px;align-items:flex-start;text-align:start;padding:12px 14px;border:0;border-radius:6px;background:var(--paper);color:var(--ink);font:500 15px/1.35 var(--serif);box-shadow:4px 4px 0 var(--teal);cursor:pointer;transition:transform .12s ease-out}
+.ropt:active{transform:scale(.97)}
+.ropt i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--ink);font:700 12px/1 var(--sans);font-style:normal}
+.ropt.locked{opacity:.45;box-shadow:none;text-decoration:line-through;text-decoration-color:var(--terra)}
+.ropt.dim{opacity:.4;box-shadow:none}
+.ropt.chosen{background:var(--gold);box-shadow:4px 4px 0 var(--terra)}
+.rfb{font:500 14.5px/1.4 var(--serif);padding:10px 12px;border-radius:6px;color:var(--paper)}
+.rfb.ok{background:var(--teal)}.rfb.less{background:var(--terra)}
+@media (max-height:700px){.rchoice{padding-top:14px;gap:7px}.rchoice .rq{font-size:16px}.ropt{padding:9px 11px;font-size:13.5px}.rfb{font-size:13px;padding:8px 10px}}

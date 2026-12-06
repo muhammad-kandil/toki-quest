@@ -62,7 +62,6 @@
       clearBoard(); fitted = null; breathe(false);
       if (u) show(u);
       if (opt.fit) { killCam(); fitted = opt.fit; applyFit(); } else setCam(c || [448, 600, 1, 0.5]);
-      $('ph').hidden = !opt.placeholder;
       if (!opt.quiet) Snd.sfx('cut');
       if (!RM) gsap.fromTo('#stage', { scale: 1.035 }, { scale: 1, duration: 0.32, ease: 'power3.out', overwrite: true });
       else gsap.fromTo('#stage', { opacity: 0.6 }, { opacity: 1, duration: 0.15, overwrite: true });
@@ -97,7 +96,7 @@
   function closeup(f, opt) {
     return probeCloseup(f.art).then(function (u) {
       if (u) return cut(f.art, [448, 600, 1, 0.5], Object.assign({ push: 1.06, dur: 10 }, opt || {})).then(function () { breathe(true); });
-      return cut(f.ph.frame, f.ph.cam, Object.assign({ push: 1.06, dur: 10, placeholder: true }, opt || {}));
+      return cut(f.ph.frame, f.ph.cam, Object.assign({ push: 1.06, dur: 10 }, opt || {}));
     });
   }
 

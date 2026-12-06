@@ -42,8 +42,8 @@
         { frame: 'w1-goal', cam: CAM.goalBoard, dur: 5.2, write: 'goal' }
       ],
       badBy: {
-        a: [{ frame: 'w6-end', cam: CAM.desks, dur: 2.2, sfx: 'tap', drift: 14 }, { frame: 'w2-lost', cam: CAM.lostL, dur: 2.4, sfx: 'whisper' }],
-        c: [{ frame: 'w6-end', cam: CAM.desks, dur: 2.2, sfx: 'tap', drift: 14 }, { frame: 'w2-lost', cam: CAM.lostL, dur: 2.4, sfx: 'whisper' }],
+        a: [{ frame: 'w2-lost', cam: CAM.lost, dur: 2.2, sfx: 'tap', drift: 14 }, { frame: 'w2-lost', cam: CAM.lostL, dur: 2.4, sfx: 'whisper' }],
+        c: [{ frame: 'w2-lost', cam: CAM.lost, dur: 2.2, sfx: 'tap', drift: 14 }, { frame: 'w2-lost', cam: CAM.lostL, dur: 2.4, sfx: 'whisper' }],
         d: [{ frame: 'w1-goal', cam: CAM.goalBoard, dur: 3.4, write: 'steps' }, { frame: 'w2-lost', cam: CAM.lostR, dur: 2.4, sfx: 'whisper' }]
       },
       recover: { frame: 'w2-lost', cam: CAM.lost }
@@ -56,7 +56,7 @@
       tomorrow: d('Show one prerequisite problem, give silent thinking time, then discuss before deciding who needs what.', 'عرض مسألة واحدة من المتطلبات السابقة، ثم وقت هادئ للتفكير، ثم نقاش قبل تحديد ما يحتاجه كل طالب.'),
       panels: {
         present: { frame: 'w1-goal', crop: [420, 230, 460, 345], beat: { frame: 'w1-goal', cam: CAM.goalBoard, dur: 2.8, write: 'eq' } },
-        think: { frame: 'w6-end', crop: [150, 500, 640, 480], beat: { frame: 'w6-end', cam: CAM.desks, dur: 2.6, sfx: 'pencil', drift: 16 } },
+        think: { frame: 'w3-boards', crop: [100, 400, 700, 525], beat: { frame: 'w3-boards', cam: CAM.boardsR, to: CAM.boardsL, dur: 2.6, sfx: 'pencil' } },
         discuss: { frame: 'w4-explain', crop: [250, 380, 600, 450], beat: { frame: 'w4-explain', cam: CAM.two, dur: 2.6, sfx: 'answer', write: 'w4right', drift: -10 } },
         gaps: { frame: 'w3-boards', crop: [100, 400, 700, 525], beat: { frame: 'w3-boards', cam: CAM.boardsL, to: CAM.boardsR, dur: 3.6, write: 'minis' } }
       },
@@ -78,7 +78,8 @@
         { frame: 'w1-goal', cam: CAM.goalBoard, dur: 3.0, write: 'x7' },
         { frame: 'w2-lost', cam: CAM.lostR, dur: 2.4, sfx: 'whisper' }
       ],
-      recover: { frame: 'w3-boards', cam: CAM.alyaBoard, write: 'minis' }
+      recover: { frame: 'w3-boards', cam: CAM.alyaBoard, write: 'minis' },
+      recoverBy: { A: { frame: 'w3-boards', cam: CAM.alyaBoard, write: 'minis' }, B: { frame: 'w3-boards', cam: CAM.boardsR, write: 'minis' } }
     },
     { /* C4: Shaikha */
       who: d('Shaikha', 'شيخة'),
@@ -87,11 +88,11 @@
       taskFrame: TABLES, tables: TB,
       tomorrow: d('After the check, plan three next steps: support, core and stretch, matched to what students showed.', 'بعد التحقق: التخطيط لثلاث خطوات تالية، دعم وتعلّم أساسي وإثراء، وفق ما أظهره الطلبة.'),
       good: [
-        { frame: 'w6-end', cam: CAM.desks, dur: 2.2, sfx: 'paper', drift: 12 },
-        { frame: 'w6-end', cam: [300, 560, 1.5, 0.42], dur: 2.4, sfx: 'answer' }
+        { frame: 'w4-explain', cam: CAM.two, dur: 2.2, sfx: 'paper', write: 'w4right', drift: 12 },
+        { frame: 'w3-boards', cam: CAM.boardsL, to: CAM.boardsR, dur: 3.2, sfx: 'answer', write: 'allright' }
       ],
       bad: [
-        { frame: 'w6-end', cam: [600, 600, 1.5, 0.42], dur: 2.0, sfx: 'pencil', drift: 14 },
+        { frame: 'w3-boards', cam: CAM.boardsL, dur: 2.0, sfx: 'pencil', write: 'minis', drift: 14 },
         { frame: 'w2-lost', cam: CAM.lostL, dur: 2.4, sfx: 'whisper' }
       ],
       recover: { frame: 'w3-boards', cam: CAM.boardsL, write: 'minis' }
@@ -121,6 +122,7 @@
     /* Alef's evidence: one student says 17, another says 7 and cannot explain. Meera's board is a team draft. */
     minis: [{ board: 'meera', lines: [m('12 − 5 = 7')] }, { board: 'alya', lines: [m('17')] }, { board: 'dana', lines: [m('7')] }],
     meera: [{ board: 'meera', lines: [m('12 − 5 = 7')] }],
+    allright: [{ board: 'meera', lines: [m('x = 7')] }, { board: 'alya', lines: [m('12 − 5 = 7')] }, { board: 'dana', lines: [m('x = 7')] }],
     w4wrong: [{ board: 'alya', lines: [m('17')], instant: true }],
     w4fix: [{ board: 'alya', lines: [Object.assign(m('17'), { done: true, strike: true }), m('12 − 5 = 7')] }],
     w4right: [{ board: 'alya', lines: [m('12 − 5 = 7')], instant: true }]
@@ -156,7 +158,6 @@
     again: d('Play again to see the other paths', 'اللعب مجددًا لمشاهدة المسارات الأخرى'),
     seen: d('Other paths seen: {n} of 4', 'المسارات الأخرى التي شوهدت: {n} من 4'),
     soon: d('The next door opens soon', 'الباب التالي يُفتح قريبًا'),
-    placeholder: d('placeholder art', 'رسم مؤقت'),
     lang: d('العربية', 'English'),
     skip: d('Skip', 'تخطٍّ'),
     challenge: d('Challenge', 'التحدي')
