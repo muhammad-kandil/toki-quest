@@ -194,6 +194,7 @@
     opt = opt || {};
     var specs = WRITES[key], host = $('boardtext'), lang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
     clearBoard(); if (key === 'goal') { titleSlide(); return Promise.resolve(); }
+    if (key === 'eq') boardState = 'pm'; /* the prerequisite problem is always presented in Present Mode, in any order */
     pmFrame();
     if (!specs) return Promise.resolve();
     var name = current ? current.split('/').pop().replace('.jpg', '') : '', rects = BOARD_RECTS[name] || {};

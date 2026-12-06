@@ -509,3 +509,16 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 #hands.under{z-index:21}
 #eyes{position:absolute;left:0;top:0;width:896px;height:1200px;z-index:3;pointer-events:none}
 #eyes svg{display:block}
+/* C2: the Present Mode panel thumbnail */
+.panel .pic,.reel i{position:relative;overflow:hidden;container-type:inline-size}
+.pmth{position:absolute;inset:9% 8%;border:3px solid #2a1630;border-radius:6px;background:#d7eee3;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(251,243,228,.4)}
+.pmth em{position:absolute;right:3px;top:3px;display:flex;align-items:center;gap:2px;font:700 6.5px/1 var(--sans);font-size:min(6.5px,6cqw);font-style:normal;letter-spacing:.04em;text-transform:uppercase;padding:2px 4px;border-radius:6px;background:#1F4F4D;color:#FBF3E4;white-space:nowrap}
+.pmth em svg{width:6px;height:6px;flex:none}
+[dir=rtl] .pmth em{right:auto;left:3px;letter-spacing:0;font-size:7.5px}
+.pmth b{font:600 19px/1 "Caveat",cursive;font-size:min(19px,18cqw);color:#1F4F4D;margin-top:9px;white-space:nowrap}
+[dir=rtl] .pmth b{font:500 15px/1 "Playpen Sans Arabic",cursive;font-size:min(15px,13.5cqw)}
+.reel .pmth{inset:7% 6%;border-width:2px}
+.reel .pmth em span{display:none}
+.reel .pmth em{padding:2px 3px}
+.reel .pmth b{font-size:min(15px,17cqw);margin-top:6px}
+[dir=rtl] .reel .pmth b{font-size:min(12px,13cqw)}
