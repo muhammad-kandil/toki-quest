@@ -311,3 +311,28 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .c4intro .go{align-self:center;font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
 [dir=rtl] .c4intro .go{letter-spacing:0;font-size:14px}
 @media (max-height:700px){.tbl .lab{font-size:11.5px;padding:4px 7px}.tbl .zone,.tbl .zone .item{min-height:36px;font-size:11px}.ihome,.item{height:78px}}
+
+/* real writing on the painted boards */
+@font-face{font-family:"Caveat";font-weight:600;font-display:block;src:url(fonts/caveat-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Playpen Sans Arabic";font-weight:500;font-display:block;src:url(fonts/playpen-sans-arabic-arabic-500-normal.woff2) format("woff2")}
+#boardtext{position:absolute;left:0;top:0;width:0;height:0;opacity:1;display:block;padding:0;text-shadow:none;z-index:5}
+.wb{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.12em;font-family:"Caveat","Playpen Sans Arabic",cursive;font-weight:600;line-height:1.12;color:#2b2140;text-shadow:none}
+.wb.teal{color:#17403f;align-items:flex-start;justify-content:flex-start;padding:.5em .6em 0}
+.wb.teal.big{align-items:center;justify-content:center;padding:0 0 22%}
+[lang=ar] .wb{font-weight:500}
+[lang=ar] .wb.teal:not(.big){align-items:stretch}
+.wl{position:relative;white-space:normal;max-width:100%}
+.wl[dir=rtl]{font-size:.8em;line-height:1.5;text-align:right}
+.wl.head{font-size:1.14em;margin-bottom:.25em;box-shadow:0 .09em 0 -.02em currentColor}
+.wl[dir=rtl].head{font-size:.84em}
+.wl span{display:inline-block;will-change:clip-path}
+.wl .strike{position:absolute;left:-8%;right:-8%;top:48%;height:.09em;min-height:3px;background:#B8553A;border-radius:2px;transform-origin:0 50%;rotate:-7deg}
+/* window light: flat hard-edged shapes that slide slowly over the painting; warmer or cooler with the result */
+#light{position:absolute;inset:0;pointer-events:none;overflow:hidden;mix-blend-mode:soft-light;opacity:.26;transition:opacity .7s}
+#light i{position:absolute;top:-20%;height:140%;width:34%;left:-10%;background:#FBF3E4;transform:skewX(-24deg);animation:lightslide 16s ease-in-out infinite alternate}
+#light i:nth-child(2){left:38%;width:16%;animation-duration:21s;opacity:.7}
+#light.warm{opacity:.6}#light.warm i{background:#F2B441}
+#light.cool{opacity:.4;mix-blend-mode:multiply}#light.cool i{background:#B9A3D6}
+@keyframes lightslide{from{translate:-8% 0}to{translate:26% 0}}
+@media (prefers-reduced-motion:reduce){#light i{animation:none}}
+.wb.teal:not(.big) .wl{text-align:start;width:100%}

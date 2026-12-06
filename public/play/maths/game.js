@@ -83,11 +83,12 @@
         return go.then(function () {
           if (b.pre) b.pre();
           if (!b.cap) $('caption').hidden = true;
-          if (b.board) Stage.board(b.board, M, L);
-          if (b.minis) Stage.minis();
+          var wr = b.write ? Stage.write(b.write) : null;
+          if (b.to) Stage.camTo(b.to, b.dur);
           Snd.sfx(b.sfx);
           if (b.cap) caption(b.cap, b.capOpt);
-          return beat(b.cap ? Math.max(b.dur, readTime(b.cap)) : b.dur);
+          var hold = beat(b.cap ? Math.max(b.dur, readTime(b.cap)) : b.dur);
+          return wr ? Promise.race([Promise.all([wr, hold]), hold.then(function () { return wait(1.5); })]) : hold;
         });
       });
     }, Promise.resolve());
@@ -136,7 +137,7 @@
     var ch = M.challenges[i], st = STAGING[i], first = true, api = { L: L, hands: $('hands'), cta: $('cta'), M: M };
     run.i = i; pips(); hud(true);
     Stage.grade(null);
-    var face = Stage.closeup(st.before).then(function () {
+    var face = (i > 0 ? wipe(function () { hideCaption(); $('stamp').hidden = true; $('tomorrow').hidden = true; Stage.closeup(st.before); }) : Stage.closeup(st.before)).then(function () {
       kicker(L(UI.challenge) + ' ' + (i + 1) + ' / ' + M.challenges.length, L(ch.title));
       caption(L(st.line));
       return needTap();
@@ -144,7 +145,8 @@
       if (!st.setup) return;
       hideKicker();
       return Stage.cut(st.setup.frame, st.setup.cam, { push: 1.05, drift: st.setup.drift || 0 }).then(function () {
-        if (st.setup.minis) Stage.minis();
+        if (st.setup.write) Stage.write(st.setup.write);
+        if (st.setup.to) Stage.camTo(st.setup.to, 4.2);
         caption(L(ch[st.setup.text])); Snd.sfx('paper');
         return needTap();
       });
@@ -154,6 +156,7 @@
       var vhh = Stage.vh(), fit = st.tables ? { s: Math.min(0.56, (vhh - 92 - 112) / 1200), top: 92 } : null;
       api.fit = fit;
       return Stage.cut(st.taskFrame, st.taskCam, fit ? { fit: fit } : { push: 1.03, drift: 10, dur: 30 }).then(function () {
+        if (st.taskWrite) Stage.write(st.taskWrite, { instant: true });
         return Tasks[ch.kind](ch, st, api);
       }).then(function (a) {
         var ok = grade(ch, a);
@@ -163,7 +166,7 @@
       }).then(function (ok) {
         if (ok) {
           var paired = Stage.has(st.before.art) && Stage.has(st.after.art);
-          return (paired ? Stage.closeup(st.before).then(function () { return wait(RM() ? 0.2 : 0.55); }).then(function () { Snd.sfx('snap'); return Stage.pop(st.after.art); }) : Stage.closeup(st.after)).then(function () {
+          return (paired ? Stage.closeup(st.before).then(function () { return wait(RM() ? 0.2 : 0.55); }).then(function () { Snd.sfx('snap'); return Stage.pop(st.after.art); }).then(function () { if (st.afterWrite) Stage.write(st.afterWrite); }) : Stage.closeup(st.after)).then(function () {
             Stage.grade('warm'); Snd.sfx('warm');
             caption(L(ch.effective));
             return wait(RM() ? 0.3 : 1.0);
@@ -185,7 +188,7 @@
         }).then(function () {
           return Stage.cut(st.recover.frame, st.recover.cam, { push: 1.05 });
         }).then(function () {
-          if (st.recover.minis) Stage.minis();
+          if (st.recover.write) Stage.write(st.recover.write, { instant: true });
           return ch.recovery.scene.reduce(function (p, ln) { return p.then(function () { caption(L(ln)); return needTap(); }); }, Promise.resolve());
         }).then(function () {
           caption(L(ch.recovery.hint), { k: L(UI.hint) });
@@ -239,8 +242,9 @@
       Snd.sfx('bell'); Snd.room(40);
       Stage.cut('room', CAM.wide, { push: 1.06, drift: 26, dur: 14, quiet: true });
       hud(true); pips();
+    }).then(function () { Snd.sfx('chatter'); return wait(RM() ? 0.6 : 1.5); }).then(function () {
+      return Stage.cut('w1-goal', CAM.goal, { push: 1.05, drift: -14, dur: 14 });
     }).then(function () {
-      Snd.sfx('chatter');
       return M.intro.reduce(function (p, ln) { return p.then(function () { caption(L(ln)); return beat(readTime(L(ln)) + 0.6); }); }, Promise.resolve());
     }).then(function () { return playAll(0); });
   }
@@ -270,7 +274,7 @@
       };
       $('again').onclick = function () {
         newRun(); Snd.sfx('flick');
-        wipe(function () { $('overlay').innerHTML = ''; Stage.grade(null); Snd.sfx('bell'); Snd.room(40); Stage.cut('room', CAM.wide, { push: 1.05, drift: 22, dur: 8, quiet: true }); hud(true); pips(); }).then(function () { return wait(0.5); }).then(function () { return playAll(0); });
+        wipe(function () { $('overlay').innerHTML = ''; Stage.grade(null); Snd.sfx('bell'); Snd.room(40); Stage.cut('room', CAM.wide, { push: 1.05, drift: 22, dur: 8, quiet: true }); hud(true); pips(); }).then(function () { return wait(1.4); }).then(function () { return playAll(0); });
       };
     });
   }

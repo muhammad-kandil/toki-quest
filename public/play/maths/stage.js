@@ -6,11 +6,13 @@
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (/[?&]rm=1/.test(location.search)) RM = true;
   var fitted = null, current = null, plate, imgA, imgB, top = 'A', cam = { x: 448, y: 600, z: 1, a: 0.42 }, camTween = null, cache = {}, closeups = {};
-  var vw = 390, vh = 844;
+  var vw = 390, vh = 844, breath = { v: 0 }, breathTw = null;
+  /* close-ups breathe: a slow, small scale that never stops */
+  function breathe(on) { if (breathTw) { breathTw.kill(); breathTw = null; } breath.v = 0; if (on && !RM) breathTw = gsap.to(breath, { v: 1, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1, onUpdate: apply }); }
 
   function size() { var r = $('app').getBoundingClientRect(); vw = r.width; vh = r.height; apply(); }
   function xf(c) {
-    var s = Math.max(vw / W, vh / H) * c.z;
+    var s = Math.max(vw / W, vh / H) * c.z * (1 + 0.012 * breath.v);
     var tx = vw / 2 - c.x * s, ty = vh * c.a - c.y * s;
     tx = Math.min(0, Math.max(vw - W * s, tx)); ty = Math.min(0, Math.max(vh - H * s, ty));
     return { tx: tx, ty: ty, s: s };
@@ -57,7 +59,7 @@
   function cut(name, c, opt) {
     opt = opt || {};
     return ensure(name).then(function (u) {
-      clearBoard(); fitted = null;
+      clearBoard(); fitted = null; breathe(false);
       if (u) show(u);
       if (opt.fit) { killCam(); fitted = opt.fit; applyFit(); } else setCam(c || [448, 600, 1, 0.5]);
       $('ph').hidden = !opt.placeholder;
@@ -73,7 +75,11 @@
   function pop(name) {
     return ensure(name).then(function (u) {
       if (!u) return; show(u);
-      if (!RM) gsap.fromTo('#stage', { scale: 1.06 }, { scale: 1, duration: 0.5, ease: 'elastic.out(1,0.5)', overwrite: true });
+      /* pose to pose: a quick squash, then a short overshoot */
+      if (!RM) gsap.timeline({ defaults: { overwrite: true } })
+        .set('#stage', { scaleX: 1.07, scaleY: 0.94, transformOrigin: '50% 100%' })
+        .to('#stage', { scaleX: 0.985, scaleY: 1.03, duration: 0.09, ease: 'power2.out' })
+        .to('#stage', { scaleX: 1, scaleY: 1, duration: 0.14, ease: 'power2.out' });
     });
   }
   /* inside the room: the next painted moment dissolves in fast (people move, the room does not) */
@@ -90,35 +96,64 @@
   }
   function closeup(f, opt) {
     return probeCloseup(f.art).then(function (u) {
-      if (u) return cut(f.art, [448, 600, 1, 0.5], Object.assign({ push: 1.06, dur: 10 }, opt || {}));
-      return cut(f.ph.frame, f.ph.cam, Object.assign({ push: 1.06, dur: 10, placeholder: true }, opt || {})).then(function () { if (f.ph.minis) minis(); });
+      if (u) return cut(f.art, [448, 600, 1, 0.5], Object.assign({ push: 1.06, dur: 10 }, opt || {})).then(function () { breathe(true); });
+      return cut(f.ph.frame, f.ph.cam, Object.assign({ push: 1.06, dur: 10, placeholder: true }, opt || {}));
     });
   }
 
-  /* board text: positioned in image px inside the plate so it rides the camera */
-  function clearBoard() { $('boardtext').innerHTML = ''; $('boardtext').style.opacity = 0; $('minis').innerHTML = ''; }
-  function board(key, M, L) {
-    var b = BOARDS[key], el = $('boardtext'); if (!b) return;
-    var lines = b.lines(M, L);
-    el.className = b.lit ? 'lit' : '';
-    el.style.left = b.rect[0] + 'px'; el.style.top = b.rect[1] + 'px'; el.style.width = b.rect[2] + 'px'; el.style.height = b.rect[3] + 'px';
-    el.innerHTML = lines.map(function (t, i) { return '<span class="bl' + i + '" dir="auto">' + t + '</span>'; }).join('');
-    var longest = Math.max.apply(null, lines.map(function (t) { return t.length; }));
-    el.style.fontSize = (longest > 16 ? 15 : Math.max(9, Math.min(30, b.rect[2] / (longest * 0.56)))) + 'px';
-    gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.5, delay: 0.25 });
-  }
-  function minis() {
-    var el = $('minis'); el.innerHTML = '';
-    MINIS.forEach(function (m, i) {
-      var s = document.createElement('span'); s.textContent = m.text; s.dir = 'ltr';
-      s.style.cssText = 'transform:rotate(' + (m.rot || 0) + 'deg);left:' + m.rect[0] + 'px;top:' + m.rect[1] + 'px;width:' + m.rect[2] + 'px;height:' + m.rect[3] + 'px;font-size:' + Math.min(m.rect[3] * 0.62, m.rect[2] / (m.text.length * 0.62)) + 'px';
-      el.appendChild(s);
-      gsap.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.3, delay: 0.3 + i * 0.18 });
+  /* REAL WRITING on the painted boards: handwriting font, revealed stroke by stroke (each letter or
+     word is unmasked along the writing direction), placed in image px so it rides the camera. */
+  var writeTl = null;
+  function clearBoard() { if (writeTl) { writeTl.kill(); writeTl = null; } $('boardtext').innerHTML = ''; }
+  function write(key, opt) {
+    opt = opt || {};
+    var specs = WRITES[key], host = $('boardtext'), lang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    clearBoard(); if (!specs) return Promise.resolve();
+    var name = current ? current.split('/').pop().replace('.jpg', '') : '', rects = BOARD_RECTS[name] || {};
+    var tl = gsap.timeline(); writeTl = tl; var t = 0.25, wrote = false;
+    specs.forEach(function (sp) {
+      var r = rects[sp.board]; if (!r) return;
+      var box = document.createElement('div'); box.className = 'wb' + (sp.ink ? ' ' + sp.ink : '') + (sp.big ? ' big' : '');
+      var bw = r[2] / 100 * W, bh = r[3] / 100 * H;
+      box.style.cssText = 'left:' + (r[0] / 100 * W) + 'px;top:' + (r[1] / 100 * H) + 'px;width:' + bw + 'px;height:' + bh + 'px;transform:rotate(' + (r[4] || 0) + 'deg)';
+      var longest = Math.max.apply(null, sp.lines.map(function (l) { var s = typeof l.t === 'string' ? l.t : l.t[lang]; return l.math ? s.length : Math.min(s.length, 30); }));
+      var fs = sp.lines[0].math ? Math.min(bh / (sp.lines.length * 1.3), (sp.big ? bw : bw * 0.8) / (longest * 0.46)) : Math.min(bh / 6.4, bw / (27 * 0.42));
+      if (sp.big) fs = Math.min(fs, 64);
+      box.style.fontSize = fs.toFixed(1) + 'px';
+      host.appendChild(box);
+      sp.lines.forEach(function (l) {
+        var s = typeof l.t === 'string' ? l.t : l.t[lang], rtl = !l.math && lang === 'ar';
+        var ln = document.createElement('div'); ln.className = 'wl' + (l.head ? ' head' : ''); ln.dir = rtl ? 'rtl' : 'ltr';
+        var units = l.math ? s.split('') : s.split(' ');
+        units.forEach(function (u, i) {
+          var sp2 = document.createElement('span'); sp2.textContent = u === ' ' ? ' ' : u; ln.appendChild(sp2);
+          if (!l.math && i < units.length - 1) ln.appendChild(document.createTextNode(' '));
+        });
+        box.appendChild(ln);
+        var spans = [].slice.call(ln.children), still = RM || opt.instant || sp.instant || l.done;
+        if (!still) {
+          var from = rtl ? 'inset(-25% -12% -25% 112%)' : 'inset(-25% 112% -25% -12%)';
+          gsap.set(spans, { clipPath: from });
+          var each = l.math ? 0.13 : 0.24;
+          tl.add(function () { Snd.sfx('marker'); }, t);
+          tl.to(spans, { clipPath: 'inset(-25% -12% -25% -12%)', duration: each * 1.5, ease: 'power1.inOut', stagger: each }, t);
+          t += each * spans.length + 0.35; wrote = true;
+        }
+        if (l.strike) {
+          var k = document.createElement('i'); k.className = 'strike'; ln.appendChild(k);
+          if (RM || opt.instant) return;
+          gsap.set(k, { scaleX: 0 });
+          tl.add(function () { Snd.sfx('marker'); }, t + 0.5);
+          tl.to(k, { scaleX: 1, duration: 0.28, ease: 'power2.out' }, t + 0.5); t += 1.0;
+        }
+      });
     });
+    if (RM) gsap.fromTo(host.children, { opacity: 0 }, { opacity: 1, duration: 0.15 });
+    return new Promise(function (ok) { if (!wrote) return ok(); tl.add(ok, t); });
   }
   /* colour of the light: warm for a pay-off, cool when it goes wrong */
   function grade(kind) {
-    var g = $('grade'); g.className = kind || '';
+    var g = $('grade'); g.className = kind || ''; $('light').className = kind || '';
     gsap.to(g, { opacity: kind === 'warm' ? 0.55 : kind === 'cool' ? 0.42 : 0, duration: 0.7, ease: 'power1.out' });
   }
   function flash(color, dur) {
@@ -129,5 +164,5 @@
     plate = $('plate'); imgA = $('imgA'); imgB = $('imgB');
     size(); addEventListener('resize', size);
   }
-  window.Stage = { has: has, pop: pop, init: init, ensure: ensure, cut: cut, frame: frame, closeup: closeup, camTo: camTo, hold: hold, setCam: setCam, board: board, minis: minis, clearBoard: clearBoard, grade: grade, flash: flash, toScreen: toScreen, probeCloseup: probeCloseup, get RM() { return RM; }, vw: function () { return vw; }, vh: function () { return vh; }, url: url };
+  window.Stage = { has: has, pop: pop, init: init, ensure: ensure, cut: cut, frame: frame, closeup: closeup, camTo: camTo, hold: hold, setCam: setCam, write: write, clearBoard: clearBoard, grade: grade, flash: flash, toScreen: toScreen, probeCloseup: probeCloseup, get RM() { return RM; }, vw: function () { return vw; }, vh: function () { return vh; }, url: url };
 })();

@@ -12,6 +12,11 @@
   soft-storybook frame appears in this page. UI uses the paintings' palette, flat shapes and grain.
 - **Not done / to check on a real phone:** all fifteen v2 paintings are in and no placeholder is left. Sound levels
   have not been judged by ear. The private artifact copy was not republished. Branch events (`math-b1..b4`) are not in v2.
+- **Evening pass (Kandil's art notes):** the story plays on the medium shots (`w1-goal`, `w2-lost`, `w3-boards`, `w4-explain`,
+  `w6-end`); `room.jpg` is a 1.5 s establishing shot. Every board is written by the game in a handwriting font (Caveat,
+  Playpen Sans Arabic, both OFL, in `docs/quest/mock/v2/fonts/`), revealed stroke by stroke. Board rectangles are in
+  `BOARD_RECTS` (percent) and the content in `WRITES`, both in `data.js`. Board prose (learning intention, three success
+  criteria) and Meera's board are team drafts.
 - **Draft text awaiting review:** four face lines and four "Try this tomorrow" lines, EN and AR, in `data.js`.
 - The old React Maths mission (`?mode=quest`) is unchanged and is now the previous version.
 

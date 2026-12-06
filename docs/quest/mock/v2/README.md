@@ -34,3 +34,6 @@ in English and Arabic. Everything else on screen is Alef's wording from `math.ts
 
 ## Dev
 `?c=3` starts at challenge 3, `?c=end&xp=75` shows the ending, `?rm=1` forces reduced motion, `?lang=ar|en`.
+
+## Real writing on boards
+The paintings' boards are empty. `Stage.write(key)` writes on them: `BOARD_RECTS` in `data.js` holds each board's rectangle in percent of the image, `WRITES` holds the lines. Maths lines are the same in EN and AR; prose lines are team drafts. Fonts: Caveat and Playpen Sans Arabic (OFL), in `fonts/`.
