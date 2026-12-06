@@ -168,7 +168,7 @@
             tomorrow(L(st.tomorrow));
             return wait(0.45);
           }).then(function () {
-            if (first) { stamp('+25'); xpTo(run.xp); } else stamp(L(UI.recovered), true);
+            if (first) { stamp('\u200e+25'); xpTo(run.xp); } else stamp(L(UI.recovered), true);
             pips(); if (first) gsap.delayedCall(0.5, function () { meterTo(run.ready); });
             return needTap();
           });

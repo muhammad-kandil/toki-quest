@@ -58,7 +58,7 @@
       who: d('Alya', 'علياء'),
       before: { art: 'c3-before', ph: { frame: 's9-boards-up', cam: [490, 640, 2.3, 0.44], minis: true } },
       after: face('c3-after', 's17-alya-gets-it', [470, 690, 2.2, 0.42]),
-      badFace: face('c3-before', 's4-alya-oops', [482, 690, 2.5, 0.42]),
+      badFace: face('c3-before', 's3-alya-unsure', [488, 690, 2.5, 0.42]),
       line: d('Alya wrote 17, and she is sure of it.', 'كتبت علياء 17، وهي واثقة من إجابتها.'),
       setup: { frame: 's9-boards-up', cam: [330, 640, 1.42, 0.4], minis: true, text: 'evidence', drift: 30 },
       taskFrame: 's3-alya-unsure', taskCam: [400, 640, 1.5, 0.24],
@@ -72,7 +72,7 @@
         { frame: 's14-sara-writes-b', cam: CAM.board, dur: 2.0, sfx: 'marker', board: 'x7' },
         { frame: 's4-alya-oops', cam: CAM.alya, dur: 2.4, sfx: 'whisper' }
       ],
-      recover: { frame: 's3-alya-unsure', cam: CAM.alya }
+      recover: { frame: 's4-alya-oops', cam: CAM.saraAlya }
     },
     { /* C4 */
       who: d('Dana', 'دانة'),
@@ -113,7 +113,7 @@
     start: d('Enter the classroom', 'دخول الصف'),
     loading: d('Opening the school…', 'جارٍ فتح المدرسة…'),
     readiness: d('Readiness', 'الاستعداد'),
-    tap: d('Tap to continue', 'المتابعة باللمس'),
+    tap: d('Tap to continue', 'اللمس للمتابعة'),
     c1Hint: d('Tap a card to read it. Drag it up into the room to play it.', 'لمس البطاقة لقراءتها، ثم سحبها إلى الصف لتنفيذها.'),
     play: d('Play this card', 'تنفيذ هذه البطاقة'),
     dropHere: d('Drop here', 'الإفلات هنا'),

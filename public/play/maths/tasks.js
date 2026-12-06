@@ -214,12 +214,12 @@
           p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { if (placed[k] === o.id) takeBack(k); else put(k, o.id); } });
         });
       });
-      /* lay out: bubble under the teacher, tray under the bubble, after sizes are known */
+      /* lay out from the bottom up: tray, then the bubble (it grows upward as pieces land), then the prompt */
+      var col = el('div', 'c3col'); hands.insertBefore(col, tray); col.append(ask, say);
       requestAnimationFrame(function () {
         Object.keys(homes).forEach(function (id) { var r = homes[id].getBoundingClientRect(); homes[id].style.width = r.width + 'px'; homes[id].style.height = r.height + 'px'; });
-        var vh = Stage.vh(), th = tray.offsetHeight, top = Math.max(vh * 0.36, vh - 96 - th - 22 - say.offsetHeight - 30);
-        say.style.top = top + 'px'; tray.style.bottom = 'calc(92px + var(--sab))';
-        ask.style.top = Math.max(64, top - ask.offsetHeight - 34) + 'px';
+        tray.style.bottom = 'calc(88px + var(--sab))';
+        col.style.bottom = 'calc(' + (88 + tray.offsetHeight + 18) + 'px + var(--sab))';
         gsap.from(say, Object.assign({ scale: 0.9, opacity: 0, transformOrigin: '20% 0%' }, SPRING()));
       });
       function pieceOf(id) { return hands.querySelector('.piece[data-id="' + id + '"]'); }
@@ -243,7 +243,7 @@
   function c4(ch, st, api) {
     var L = api.L, hands = api.hands, vh = Stage.vh(), vw = Stage.vw();
     return new Promise(function (done) {
-      var DH = vh < 700 ? 96 : 112, IW = Math.min(118, (vw - 28 - 18) / 3);
+      var DH = vh < 700 ? 92 : 112, IW = Math.min(118, (vw - 28 - 18) / 3);
       var scrim = el('div', 'scrim full'), ask = el('div', 'ask small', '<h2>' + esc(L(ch.prompt)) + '</h2><p>' + esc(L(UI.c4Hint)) + '</p>');
       var desks = el('div', 'desks'), tray = el('div', 'itray');
       [desks, tray].forEach(function (n) { n.style.setProperty('--dh', DH + 'px'); n.style.setProperty('--iw', IW + 'px'); });
