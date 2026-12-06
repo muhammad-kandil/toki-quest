@@ -1,9 +1,9 @@
-16.9 tap to continue
-19.9 C1: read card B
-24.6 C1: play card B
-24.6 tap to continue
-34.9 tap to continue
-39.0 tap to continue
-41.9 C2: arrange panels
-48.6 C2: run it
-48.6 tap to continue
+17.1 tap to continue
+20.0 C1: read card B
+24.8 C1: play card B
+24.8 tap to continue
+35.1 tap to continue
+39.2 tap to continue
+42.1 C2: arrange panels
+48.9 C2: run it
+48.9 tap to continue
