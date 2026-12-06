@@ -91,6 +91,221 @@
     });
   }
 
+
+  /* a crop of a painted frame as a CSS background (frames are 896x1200) */
+  function cropBg(node, frame, crop, boxW) {
+    var k = boxW / crop[2];
+    node.style.backgroundImage = 'url(' + Stage.url(frame) + ')';
+    node.style.backgroundSize = (896 * k) + 'px ' + (1200 * k) + 'px';
+    node.style.backgroundPosition = (-crop[0] * k) + 'px ' + (-crop[1] * k) + 'px';
+  }
+
+  /* ---------- C2: arrange the panels ---------- */
+  function c2(ch, st, api) {
+    var L = api.L, hands = api.hands, vh = Stage.vh();
+    return new Promise(function (done) {
+      var PH = vh < 700 ? 74 : 88, GAP = 12, n = ch.cards.length, stripH = n * PH + (n - 1) * GAP;
+      var scrim = el('div', 'scrim full'), ask = el('div', 'ask small', '<h2>' + esc(L(ch.prompt)) + '</h2><p>' + esc(L(UI.c2Hint)) + '</p>');
+      var strip = el('div', 'strip'); strip.style.setProperty('--ph', PH + 'px');
+      strip.style.height = stripH + 'px'; strip.style.bottom = 'calc(96px + var(--sab))';
+      hands.append(scrim, ask, strip);
+      ask.style.bottom = 'calc(' + (96 + stripH + 18) + 'px + var(--sab))';
+      var runB = button(L(UI.run)); api.cta.append(runB);
+      var order = ch.cards.map(function (c) { return c.id; }), nodes = {}, picked = null, locked = false;
+      var yOf = function (i) { return i * (PH + GAP); };
+      ch.cards.forEach(function (c, i) {
+        var p = el('div', 'panel', '<div class="pic"></div><div class="tx">' + esc(L(c.text)) + '</div><div class="grip">≡</div><span class="no"></span>');
+        p.setAttribute('role', 'button'); p.tabIndex = 0;
+        cropBg(p.firstChild, st.panels[c.id].frame, st.panels[c.id].crop, PH * 1.3);
+        strip.append(p); nodes[c.id] = p;
+        gsap.set(p, { y: yOf(i), x: RMo() ? 0 : (i % 2 ? 60 : -60), opacity: 0, rotation: RMo() ? 0 : (i % 2 ? 2 : -2) });
+        gsap.to(p, Object.assign({ x: 0, opacity: 1, rotation: 0, delay: 0.1 + i * 0.08 }, OUT(0.5)));
+        var y0 = 0;
+        drag(p, {
+          start: function () { if (locked) return; unpick(); y0 = yOf(order.indexOf(c.id)); p.classList.add('lift'); Snd.sfx('pick'); gsap.to(p, { scale: 1.04, duration: 0.15 }); },
+          move: function (dx, dy) {
+            if (locked) return;
+            var y = Math.max(-20, Math.min(stripH - PH + 20, y0 + dy)); gsap.set(p, { y: y, rotation: Math.max(-2, Math.min(2, dx * 0.02)) });
+            var to = Math.max(0, Math.min(n - 1, Math.round(y / (PH + GAP)))), from = order.indexOf(c.id);
+            if (to !== from) { order.splice(from, 1); order.splice(to, 0, c.id); Snd.sfx('flick', { vol: 0.6 }); lay(c.id); }
+          },
+          end: function () { if (locked) return; p.classList.remove('lift'); Snd.sfx('drop', { vol: 0.5 }); lay(); squash(p); },
+          tap: function () { if (!locked) tapOn(c.id); }
+        });
+        p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') tapOn(c.id); });
+      });
+      number();
+      function number() { order.forEach(function (id, i) { nodes[id].querySelector('.no').textContent = i + 1; nodes[id].setAttribute('aria-label', (i + 1) + '. ' + nodes[id].querySelector('.tx').textContent); }); }
+      function lay(skip) { order.forEach(function (id, i) { if (id !== skip) gsap.to(nodes[id], Object.assign({ y: yOf(i), rotation: 0, scale: 1 }, OUT(0.3))); }); number(); }
+      function squash(p) { if (!RMo()) gsap.fromTo(p, { scaleY: 0.94, scaleX: 1.02 }, { scaleY: 1, scaleX: 1, duration: 0.35, ease: 'elastic.out(1,0.5)' }); }
+      function unpick() { if (picked) nodes[picked].classList.remove('picked'); picked = null; }
+      /* tap one, tap another: they swap places */
+      function tapOn(id) {
+        if (!picked) { picked = id; nodes[id].classList.add('picked'); Snd.sfx('pick'); return; }
+        if (picked === id) { unpick(); return; }
+        var a = order.indexOf(picked), b = order.indexOf(id); order[a] = id; order[b] = picked;
+        var p = nodes[picked]; unpick(); Snd.sfx('drop', { vol: 0.5 }); lay(); squash(p);
+      }
+      runB.addEventListener('click', function () {
+        if (locked) return; locked = true; unpick(); Snd.sfx('snap');
+        gsap.to([ask, runB, scrim], { autoAlpha: 0, duration: 0.2 });
+        gsap.to(order.map(function (id) { return nodes[id]; }), { x: RMo() ? 0 : -40, opacity: 0, duration: 0.25, stagger: 0.05, ease: 'power2.in', onComplete: function () { done(order.slice()); } });
+      });
+    });
+  }
+  /* the small running order above the room while it plays (used by the game for C2) */
+  function reel(order, st, hands) {
+    var r = el('div', 'reel'); hands.append(r);
+    var w = (Stage.vw() - 24 - 8 * (order.length - 1)) / order.length;
+    order.forEach(function (id) { var i = el('i'); cropBg(i, st.panels[id].frame, st.panels[id].crop, w); r.append(i); });
+    gsap.from(r.children, { y: -30, opacity: 0, duration: 0.35, stagger: 0.06, ease: 'back.out(1.6)' });
+    return { mark: function (k, bad) { [].forEach.call(r.children, function (c, j) { c.className = j === k ? (bad ? 'bad' : 'now') : ''; }); if (!RMo()) gsap.fromTo(r.children[k], { scale: 1.15 }, { scale: 1, duration: 0.35, ease: 'back.out(2)' }); } };
+  }
+
+
+  /* move a node to a new parent and animate from where it was (FLIP) */
+  function flipTo(node, parent, before) {
+    var r0 = node.getBoundingClientRect();
+    gsap.killTweensOf(node); gsap.set(node, { x: 0, y: 0, rotation: 0, scale: 1 });
+    if (before) parent.insertBefore(node, before); else parent.appendChild(node);
+    var r1 = node.getBoundingClientRect();
+    if (RMo()) { gsap.fromTo(node, { opacity: 0.4 }, { opacity: 1, duration: 0.15 }); return; }
+    gsap.fromTo(node, { x: r0.left - r1.left, y: r0.top - r1.top }, { x: 0, y: 0, duration: 0.45, ease: 'back.out(1.4)' });
+  }
+  function inside(r, x, y, pad) { return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad; }
+
+  /* ---------- C3: finish her sentence ---------- */
+  function c3(ch, st, api) {
+    var L = api.L, hands = api.hands;
+    return new Promise(function (done) {
+      var scrim = el('div', 'scrim full'), parts = L(ch.template).split(/\{[12]\}/), order = L(ch.template).match(/\{([12])\}/g).map(function (m) { return +m[1] - 1; });
+      var say = el('div', 'say'), gaps = [], tray = el('div', 'tray'), homes = {}, placed = [null, null], locked = false;
+      say.append(el('span', 'who', esc(L(api.M.teacher.name))));
+      parts.forEach(function (t, i) {
+        var tail = i > 0 && t.trim().length <= 2;
+        if (!tail) say.append(document.createTextNode(t));
+        if (i < order.length) {
+          var g = el('span', 'gap k' + (order[i] + 1)); g.dataset.k = order[i]; gaps[order[i]] = g;
+          var nx = parts[i + 1] || '';
+          if (nx.trim().length <= 2) { var nb = el('span', 'nb'); nb.append(g, document.createTextNode(nx)); say.append(nb); } else say.append(g);
+        }
+      });
+      var ask = el('div', 'ask small', '<h2>' + esc(L(ch.prompt)) + '</h2><p>' + esc(L(UI.c3Hint)) + '</p>');
+      hands.append(scrim, ask, say, tray);
+      var sayB = button(L(UI.sayIt)); sayB.disabled = true; api.cta.append(sayB);
+      ch.slots.forEach(function (sl, k) {
+        var row = el('div', 'rowp k' + (k + 1)); tray.append(row);
+        sl.options.forEach(function (o, j) {
+          var h = el('span', 'home'), p = el('span', 'piece', esc(L(o.text)));
+          p.setAttribute('role', 'button'); p.tabIndex = 0; p.dataset.id = o.id;
+          h.append(p); row.append(h); homes[o.id] = h;
+          gsap.from(p, Object.assign({ y: 40, opacity: 0, delay: 0.25 + (k * 3 + j) * 0.06 }, SPRING()));
+          drag(p, {
+            start: function () { if (locked) return; p.classList.add('lift'); Snd.sfx('pick'); gsap.to(p, { scale: 1.06, duration: 0.12 }); },
+            move: function (dx, dy, e) { if (locked) return; gsap.set(p, { x: dx, y: dy }); gaps[k].classList.toggle('hot', inside(gaps[k].getBoundingClientRect(), e.clientX, e.clientY, 36)); },
+            end: function (dx, dy, e, cancelled) {
+              if (locked) return; p.classList.remove('lift'); gaps[k].classList.remove('hot');
+              if (!cancelled && inside(gaps[k].getBoundingClientRect(), e.clientX, e.clientY, 36)) put(k, o.id);
+              else if (!cancelled && placed[k] === o.id && !inside(say.getBoundingClientRect(), e.clientX, e.clientY, 0)) takeBack(k);
+              else { Snd.sfx('back'); gsap.to(p, Object.assign({ x: 0, y: 0, scale: 1 }, SPRING())); }
+            },
+            tap: function () { if (locked) return; if (placed[k] === o.id) takeBack(k); else put(k, o.id); }
+          });
+          p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { if (placed[k] === o.id) takeBack(k); else put(k, o.id); } });
+        });
+      });
+      /* lay out: bubble under the teacher, tray under the bubble, after sizes are known */
+      requestAnimationFrame(function () {
+        Object.keys(homes).forEach(function (id) { var r = homes[id].getBoundingClientRect(); homes[id].style.width = r.width + 'px'; homes[id].style.height = r.height + 'px'; });
+        var vh = Stage.vh(), th = tray.offsetHeight, top = Math.max(vh * 0.36, vh - 96 - th - 22 - say.offsetHeight - 30);
+        say.style.top = top + 'px'; tray.style.bottom = 'calc(92px + var(--sab))';
+        ask.style.top = Math.max(64, top - ask.offsetHeight - 34) + 'px';
+        gsap.from(say, Object.assign({ scale: 0.9, opacity: 0, transformOrigin: '20% 0%' }, SPRING()));
+      });
+      function pieceOf(id) { return hands.querySelector('.piece[data-id="' + id + '"]'); }
+      function takeBack(k) { var id = placed[k]; if (!id) return; placed[k] = null; gaps[k].classList.remove('full'); flipTo(pieceOf(id), homes[id]); Snd.sfx('back'); ready(); }
+      function put(k, id) {
+        if (placed[k] && placed[k] !== id) { var old = placed[k]; placed[k] = null; flipTo(pieceOf(old), homes[old]); }
+        placed[k] = id; gaps[k].classList.add('full'); flipTo(pieceOf(id), gaps[k]); Snd.sfx('snap');
+        if (!RMo()) gsap.fromTo(say, { scale: 1.015 }, { scale: 1, duration: 0.3, ease: 'back.out(3)' });
+        ready();
+      }
+      function ready() { var ok = placed[0] && placed[1]; if (ok && sayB.disabled && !RMo()) gsap.fromTo(sayB, { scale: 0.9 }, { scale: 1, duration: 0.4, ease: 'back.out(2.4)' }); sayB.disabled = !ok; }
+      sayB.addEventListener('click', function () {
+        if (locked || !placed[0] || !placed[1]) return; locked = true; Snd.sfx('flip');
+        gsap.to([ask, tray, sayB, scrim], { autoAlpha: 0, duration: 0.2 });
+        gsap.to(say, { y: -30, scale: 0.94, opacity: 0, duration: 0.3, delay: 0.25, ease: 'power2.in', onComplete: function () { done(placed.slice()); } });
+      });
+    });
+  }
+
+  /* ---------- C4: hand it out ---------- */
+  function c4(ch, st, api) {
+    var L = api.L, hands = api.hands, vh = Stage.vh(), vw = Stage.vw();
+    return new Promise(function (done) {
+      var DH = vh < 700 ? 96 : 112, IW = Math.min(118, (vw - 28 - 18) / 3);
+      var scrim = el('div', 'scrim full'), ask = el('div', 'ask small', '<h2>' + esc(L(ch.prompt)) + '</h2><p>' + esc(L(UI.c4Hint)) + '</p>');
+      var desks = el('div', 'desks'), tray = el('div', 'itray');
+      [desks, tray].forEach(function (n) { n.style.setProperty('--dh', DH + 'px'); n.style.setProperty('--iw', IW + 'px'); });
+      hands.append(scrim, ask, desks, tray);
+      var goB = button(L(UI.handOut)); goB.disabled = true; api.cta.append(goB);
+      var at = {}, deskEl = {}, homes = {}, items = {}, picked = null, locked = false, COL = ['#5b2a86', '#17897b', '#f0b545'];
+      ch.groups.forEach(function (g, i) {
+        var d = el('div', 'desk', '<div class="lab">' + esc(L(g.text)) + '</div><div class="zone"></div>');
+        d.dataset.g = g.id; d.setAttribute('role', 'button'); d.tabIndex = 0; d.setAttribute('aria-label', L(g.text));
+        desks.append(d); deskEl[g.id] = d;
+        gsap.from(d, Object.assign({ x: RMo() ? 0 : (i % 2 ? 50 : -50), opacity: 0, delay: 0.1 + i * 0.08 }, OUT(0.5)));
+        d.addEventListener('click', function (e) { if (locked || !picked || e.target.closest('.item')) return; give(picked, g.id); });
+      });
+      var rs = ch.responses.slice(1).concat(ch.responses.slice(0, 1));
+      rs.forEach(function (r, i) {
+        var h = el('div', 'ihome'), it = el('div', 'item', '<span>' + esc(L(r.text)) + '</span>');
+        it.style.setProperty('--ic', COL[i]); it.setAttribute('role', 'button'); it.tabIndex = 0; it.dataset.id = r.id;
+        h.append(it); tray.append(h); homes[r.id] = h; items[r.id] = it;
+        gsap.from(it, Object.assign({ y: 60, opacity: 0, rotation: RMo() ? 0 : (i - 1) * 6, delay: 0.35 + i * 0.08 }, SPRING()));
+        drag(it, {
+          start: function () { if (locked) return; unpick(); it.classList.add('lift'); Snd.sfx('pick'); gsap.to(it, { scale: 1.05, rotation: 0, duration: 0.12 }); },
+          move: function (dx, dy, e) { if (locked) return; gsap.set(it, { x: dx, y: dy, rotation: Math.max(-5, Math.min(5, dx * 0.03)) }); var g = hit(e); Object.keys(deskEl).forEach(function (k) { deskEl[k].classList.toggle('hot', k === g); }); },
+          end: function (dx, dy, e, cancelled) {
+            if (locked) return; it.classList.remove('lift'); var g = cancelled ? null : hit(e);
+            Object.keys(deskEl).forEach(function (k) { deskEl[k].classList.remove('hot'); });
+            if (g) give(r.id, g); else if (!cancelled && where(r.id) && inside(tray.getBoundingClientRect(), e.clientX, e.clientY, 20)) home(r.id);
+            else { Snd.sfx('back'); gsap.to(it, Object.assign({ x: 0, y: 0, scale: 1, rotation: 0 }, SPRING())); }
+          },
+          tap: function () { if (locked) return; if (picked === r.id) unpick(); else { unpick(); picked = r.id; it.classList.add('picked'); Snd.sfx('pick'); } }
+        });
+        it.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { unpick(); picked = r.id; it.classList.add('picked'); } });
+      });
+      requestAnimationFrame(function () {
+        var dh = desks.offsetHeight, th = DH - 16;
+        tray.style.bottom = 'calc(88px + var(--sab))';
+        desks.style.bottom = 'calc(' + (88 + th + 20) + 'px + var(--sab))';
+        ask.style.bottom = 'calc(' + (88 + th + 20 + dh + 14) + 'px + var(--sab))';
+      });
+      function hit(e) { var f = null; Object.keys(deskEl).forEach(function (k) { if (inside(deskEl[k].getBoundingClientRect(), e.clientX, e.clientY, 4)) f = k; }); return f; }
+      function where(id) { var f = null; Object.keys(at).forEach(function (g) { if (at[g] === id) f = g; }); return f; }
+      function unpick() { if (picked) items[picked].classList.remove('picked'); picked = null; }
+      function home(id) { var g = where(id); if (g) { at[g] = null; deskEl[g].classList.remove('full'); } flipTo(items[id], homes[id]); Snd.sfx('back'); ready(); }
+      function give(id, g) {
+        unpick();
+        var from = where(id), other = at[g];
+        if (from === g) { gsap.to(items[id], Object.assign({ x: 0, y: 0, scale: 1, rotation: 0 }, SPRING())); return; }
+        if (from) { at[from] = null; deskEl[from].classList.remove('full'); }
+        if (other) { if (from) { at[from] = other; deskEl[from].classList.add('full'); flipTo(items[other], deskEl[from].querySelector('.zone')); } else { flipTo(items[other], homes[other]); } }
+        at[g] = id; deskEl[g].classList.add('full'); flipTo(items[id], deskEl[g].querySelector('.zone'));
+        gsap.delayedCall(RMo() ? 0 : 0.3, function () { Snd.sfx('drop'); if (!RMo()) gsap.fromTo(deskEl[g], { scaleY: 0.95, y: 3 }, { scaleY: 1, y: 0, duration: 0.4, ease: 'elastic.out(1,0.45)' }); });
+        ready();
+      }
+      function ready() { var ok = ch.groups.every(function (g) { return at[g.id]; }); if (ok && goB.disabled && !RMo()) gsap.fromTo(goB, { scale: 0.9 }, { scale: 1, duration: 0.4, ease: 'back.out(2.4)' }); goB.disabled = !ok; }
+      goB.addEventListener('click', function () {
+        if (locked) return; locked = true; unpick(); Snd.sfx('paper');
+        var out = {}; ch.groups.forEach(function (g) { out[g.id] = at[g.id]; });
+        gsap.to([ask, goB, scrim], { autoAlpha: 0, duration: 0.2 });
+        gsap.to(desks.children, { x: RMo() ? 0 : 40, opacity: 0, duration: 0.25, stagger: 0.06, ease: 'power2.in', onComplete: function () { done(out); } });
+      });
+    });
+  }
+
   /* ---------- placeholder until a task is built: two labelled buttons ---------- */
   function stub(ch, st, api) {
     return new Promise(function (done) {
@@ -101,5 +316,5 @@
       a.onclick = function () { done({ stub: true, ok: true }); }; b.onclick = function () { done({ stub: true, ok: false }); };
     });
   }
-  window.Tasks = { mcq: c1, order: stub, dropdown: stub, match: stub, _drag: drag, _el: el, _esc: esc, _button: button, _SPRING: SPRING, _OUT: OUT };
+  window.Tasks = { mcq: c1, order: c2, reel: reel, dropdown: c3, match: c4, _drag: drag, _el: el, _esc: esc, _button: button, _SPRING: SPRING, _OUT: OUT };
 })();

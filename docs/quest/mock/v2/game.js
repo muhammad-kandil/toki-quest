@@ -80,6 +80,8 @@
         var go = first ? Stage.cut(b.frame, b.cam, { push: 1.04, drift: b.drift || 0, dur: b.dur + 2, quiet: false }) : Stage.frame(b.frame).then(function () { Stage.clearBoard(); return Stage.camTo(b.cam, 0.7); }).then(function () { Stage.hold({ push: 1.04, drift: b.drift || 0, dur: b.dur + 2 }); });
         first = false;
         return go.then(function () {
+          if (b.pre) b.pre();
+          if (!b.cap) $('caption').hidden = true;
           if (b.board) Stage.board(b.board, M, L);
           if (b.minis) Stage.minis();
           Snd.sfx(b.sfx);
@@ -103,10 +105,20 @@
     if (ch.kind === 'mcq') return ok ? st.good : (st.badBy[a] || st.badBy.a);
     if (ch.kind === 'order') {
       var out = [];
-      for (var i = 0; i < a.length; i++) { out.push(st.panels[a[i]].beat); if (a[i] !== ch.correctOrder[i]) { out.push(st.stumble); break; } }
+      var rl = Tasks.reel(a, st, $('hands'));
+      for (var i = 0; i < a.length; i++) {
+        var wrong = a[i] !== ch.correctOrder[i];
+        out.push(Object.assign({}, st.panels[a[i]].beat, { pre: (function (k) { return function () { rl.mark(k); }; })(i), cap: L(ch.cards.filter(function (c) { return c.id === a[i]; })[0].text), capOpt: { k: String(i + 1) } }));
+        if (wrong) { out.push(Object.assign({}, st.stumble, { pre: (function (k) { return function () { rl.mark(k, true); Snd.sfx('low'); }; })(i) })); break; }
+      }
       return out;
     }
-    return ok ? st.good : st.bad;
+    var beats = (ok ? st.good : st.bad).map(function (b) { return Object.assign({}, b); });
+    if (ch.kind === 'dropdown') {
+      var said = L(ch.template).replace('{1}', L(ch.slots[0].options.filter(function (o) { return o.id === a[0]; })[0].text)).replace('{2}', L(ch.slots[1].options.filter(function (o) { return o.id === a[1]; })[0].text));
+      beats[0].cap = said; beats[0].capOpt = { q: true };
+    }
+    return beats;
   }
   function clearHands() { $('hands').innerHTML = ''; $('cta').innerHTML = ''; }
   function rewindFx() {
@@ -127,6 +139,14 @@
       kicker(L(UI.challenge) + ' ' + (i + 1) + ' / ' + M.challenges.length, L(ch.title));
       caption(L(st.line));
       return needTap();
+    }).then(function () {
+      if (!st.setup) return;
+      hideKicker();
+      return Stage.cut(st.setup.frame, st.setup.cam, { push: 1.05, drift: st.setup.drift || 0 }).then(function () {
+        if (st.setup.minis) Stage.minis();
+        caption(L(ch[st.setup.text])); Snd.sfx('paper');
+        return needTap();
+      });
     });
     function attempt() {
       hideCaption(); hideKicker(); $('stamp').hidden = true; Stage.grade(null);
@@ -136,7 +156,7 @@
         var ok = grade(ch, a);
         if (first) { run.xp += ok ? 25 : 0; run.ready = Math.min(100, run.ready + (ok ? 15 : 3)); run.res[i] = ok ? 'good' : 'less'; }
         clearHands();
-        return playBeats(beatsFor(ch, st, a, ok)).then(function () { return ok; });
+        return playBeats(beatsFor(ch, st, a, ok)).then(function () { clearHands(); return ok; });
       }).then(function (ok) {
         if (ok) {
           Stage.grade('warm');
@@ -154,7 +174,7 @@
           });
         }
         Stage.grade('cool');
-        return Stage.closeup(st.bad).then(function () {
+        return Stage.closeup(st.badFace).then(function () {
           Snd.sfx('low');
           caption(L(ch.lessEffective), { cls: 'less' });
           pips(); if (first) meterTo(run.ready, true);
@@ -218,7 +238,7 @@
     hud(false); hideCaption(); clearHands(); run.i = 99;
     var good = run.xp >= 75, warm = Math.max(0, (run.ready - 40) / 60);
     var seen = M.challenges.filter(function (c) { return SAVE.seen[c.id]; }).length;
-    Stage.cut('lesson-end', [448, 640, 1, 0.34], { push: 1.08, dur: 18 }).then(function () {
+    Stage.cut('lesson-end', [448, 700, 1.3, 0.2], { push: 1.06, drift: 20, dur: 18 }).then(function () {
       $('grade').className = 'warm'; gsap.to('#grade', { opacity: warm * 0.9, duration: 1.2 });
       Snd.sfx('done'); Snd.room(run.ready);
       var lines = STAGING.map(function (s) { return L(s.tomorrow); });
@@ -253,10 +273,10 @@
       /* warm the cache in play order, quietly */
       var names = ['corridor-door', 's6-bell-chatter', 's2-sara-asks', 's5-board', 's1-alya-hand', 's7-class-lost', 's8-think-time', 's13-sara-writes-a', 's0-base', 's9-boards-up', 's10-pair-talk', 's3-alya-unsure', 's4-alya-oops', 's14-sara-writes-b', 's16-sara-kneels-alya', 's17-alya-gets-it', 's11-sara-helps-meera', 'lesson-end'];
       names.reduce(function (p, n) { return p.then(function () { return Stage.ensure(n); }); }, Promise.resolve());
-      STAGING.forEach(function (s) { ['before', 'after', 'bad'].forEach(function (k) { Stage.probeCloseup(s[k].art); }); });
+      STAGING.forEach(function (s) { ['before', 'after', 'badFace'].forEach(function (k) { Stage.probeCloseup(s[k].art); }); });
     });
     if (jump) { $('overlay').innerHTML = ''; newRun(); if (jump === 'end') { run.xp = +(q.get('xp') || 75); run.ready = 85; setTimeout(ending, 300); } else setTimeout(function () { $('overlay').innerHTML = ''; hud(true); playAll(+jump - 1); }, 300); }
   }
-  window.G = { get run() { return run; }, get lang() { return lang; } };
+  window.G = { get tw() { return tapWaiters.length; }, get run() { return run; }, get lang() { return lang; } };
   boot();
 })();

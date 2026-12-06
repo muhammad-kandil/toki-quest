@@ -91,7 +91,7 @@
   function closeup(f, opt) {
     return probeCloseup(f.art).then(function (u) {
       if (u) return cut(u, [448, 560, 1, 0.5], Object.assign({ push: 1.06, dur: 10 }, opt || {}));
-      return cut(f.ph.frame, f.ph.cam, Object.assign({ push: 1.06, dur: 10, placeholder: true }, opt || {}));
+      return cut(f.ph.frame, f.ph.cam, Object.assign({ push: 1.06, dur: 10, placeholder: true }, opt || {})).then(function () { if (f.ph.minis) minis(); });
     });
   }
 

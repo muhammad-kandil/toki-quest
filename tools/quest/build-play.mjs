@@ -6,6 +6,7 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, rmSync, writeFileSync, readdirSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 
 const root = new URL('../..', import.meta.url).pathname;
 const src = join(root, 'docs/quest/mock/v2');
@@ -26,7 +27,7 @@ for (const f of ['fraunces-latin-500-normal.woff2', 'fraunces-latin-600-normal.w
   if (existsSync(p)) cpSync(p, join(out, 'fonts', f));
 }
 // cache-bust the page's own files so phones never hold a stale build
-const v = Date.now().toString(36);
+const v = createHash('sha1').update(readdirSync(out).filter((f) => /\.(js|css)$/.test(f)).map((f) => readFileSync(join(out, f))).join('')).digest('hex').slice(0, 8);
 const html = readFileSync(join(out, 'index.html'), 'utf8').replace(/(href|src)="([a-z.]+\.(?:js|css))"/g, `$1="$2?v=${v}"`);
 writeFileSync(join(out, 'index.html'), html);
 console.log('built public/play/maths', v);
