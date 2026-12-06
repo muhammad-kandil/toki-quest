@@ -358,3 +358,5 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .end{background:linear-gradient(rgba(36,18,42,0) var(--pb,50%),#24122a var(--pb,50%));padding-top:calc(var(--pb,50%) + 14px)}
 .end .sp{min-height:0}
 #stage:has(~ #overlay .end){background:#24122a}
+/* the ending card scrolls when the screen is short, so the last link is always reachable */
+.end{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background-attachment:local}
