@@ -1,0 +1,375 @@
+/* The Maths mission, start to results, staged in the room. Alef's text comes from content.js (verbatim);
+   everything in LN and UI is team-written (draft; Arabic needs native review). */
+'use strict';
+const M = window.MATH, [c1, c2, c3, c4] = M.challenges, BR = M.branches[2];
+const L = (en, ar) => ({ en, ar });
+/** The words inside “…” / «…» of a doc line. */
+const quoted = l => { const en = /“([^”]+)”/.exec(l.en), ar = /«([^»]+)»/.exec(l.ar); return en && ar ? L(en[1], ar[1]) : l; };
+const EQ = 'x + 5 = 12', INTENT = L('Solve one-step equations', 'حلّ معادلات بخطوة واحدة');
+
+const LN = {
+  morning: L('Good morning, girls. Eyes up here for a moment.', 'صباح الخير يا بنات. انظرن إليّ لحظة.'),
+  goal: L("Today's goal: solve one-step equations. Here's what success looks like.", 'هدفنا اليوم: حلّ معادلات بخطوة واحدة. وهذه معايير النجاح.'),
+  login: L('Log in and start the activity, please.', 'سجّلن الدخول وابدأن النشاط من فضلكنّ.'),
+  pathways: L('Open Pathways and practise on your own.', 'افتحن مسارات ألف وتدرّبن بمفردكنّ.'),
+  stepOne: L('Right. Step one: subtract from both sides…', 'لنبدأ. الخطوة الأولى: نطرح من الطرفين…'),
+  carryOn: L("Keep going. You'll see the goal from the examples.", 'نكمل. سيتّضح الهدف من الأمثلة.'),
+  lost: L('Wait… what are we doing?', 'لحظة… ماذا نفعل الآن؟'),
+  before: L('Before the new idea… what do they already know?', 'قبل الفكرة الجديدة… ماذا يعرفن فعلًا؟'),
+  warmUp: L('Before we start, solve this one on your mini-whiteboards.', 'قبل أن نبدأ، لتحلّ كلٌّ منكنّ هذه المعادلة على سبّورتها الصغيرة.'),
+  thinkFirst: L('Take a moment to think. Then show me your boards.', 'فكّرن لحظة، ثم ارفعن سبوراتكنّ.'),
+  discuss: L("Now let's talk about how you got there.", 'والآن لنتحدّث: كيف وصلتنّ إلى الجواب؟'),
+  spot: L("17 on Alya's board… That's where I start.", '17 على سبورة علياء… من هنا أبدأ.'),
+  notDone: L("I haven't finished…", 'لم أنتهِ بعد…'),
+  alya17: L('Miss! x + 5 = 12, so x is 17!', 'يا معلّمة! x + 5 = 12، إذن x = 17!'),
+  dana7: L('I got 7… I just know it is.', 'الناتج عندي 7… أعرفه هكذا فقط.'),
+  howDid: L('Interesting! How did you get 17, Alya?', 'أخبريني، كيف وصلتِ إلى 17 يا علياء؟'),
+  together: L('Umm… I put the 5 and the 12 together?', 'ممم… جمعتُ 5 مع 12؟'),
+  check: L("Let's check. If x were 17, what is 17 + 5?", 'لنتحقّق: لو كان x = 17، فكم ناتج 17 + 5؟'),
+  not12: L('22… not 12!', '22… وليس 12!'),
+  thinking: L("That's exactly the thinking we needed to see.", 'هذا هو التفكير الذي أردتُ أن أراه.'),
+  moreQs: L("Let's do more questions like this one.", 'لنحلّ أسئلة أخرى مثل هذه.'),
+  remember: L('Remember this answer: x = 7.', 'تذكّرن هذه الإجابة: x = 7.'),
+  why17: L("Okay… but why isn't it 17?", 'حسنًا… لكن لماذا ليست 17؟'),
+  otherWay: L('Ms. Sara writes the next one the other way round.', 'تكتب المعلمة سارة المعادلة التالية بترتيب معكوس.'),
+  thinksEq: L('The class thinks “=” means “write the answer here”.', 'يظنّ الصف أنّ «=» تعني «هنا تُكتب الإجابة».'),
+  balance: L('Picture a balance. Both sides must weigh the same.', 'تخيّلن ميزانًا. يجب أن يتساوى الطرفان.'),
+  swap: L('Swap the sides. It still balances.', 'نبدّل الطرفين، ويبقى الميزان متوازنًا.'),
+  sameAs: L('Oh! It means “the same as”, whichever way round.', 'آه! معناها «يساوي»، من أي جهة قرأناها.'),
+  xFirst: L('Always write x first, girls.', 'اكتبن x أولًا دائمًا يا بنات.'),
+  butWhat: L('Okay… but what does the “=” mean, then?', 'حسنًا… لكن ماذا تعني «=» إذن؟'),
+  groups: L('Three groups. Each needs a different next step.', 'ثلاث مجموعات، ولكلٍّ منها خطوة تالية مختلفة.'),
+  practice: L('Alya, Pathways has practice ready for you. What undoes “+ 5”?', 'علياء، تدريب ينتظركِ في مسارات ألف. ما العملية العكسية لـ «⁦+ 5⁩»؟'),
+  minus5: L('Minus 5! Okay… I can do these.', 'ناقص 5! طيّب… أستطيع حلّ هذه.'),
+  mySteps: L("Today's activity… and this time I show my steps.", 'نشاط اليوم… وهذه المرة أكتب خطواتي.'),
+  meToo: L('Me too. Step by step.', 'وأنا أيضًا. خطوة خطوة.'),
+  fight: L('3x + 5 = 20? Finally, a proper fight!', '3x + 5 = 20؟ أخيرًا، معادلة تليق بي!'),
+  fits: L('Everyone gets the next step that fits.', 'كلُّ واحدة تحصل على الخطوة التالية التي تناسبها.'),
+  tooHard: L('This is still too hard for me…', 'ما زال هذا صعبًا عليّ…'),
+  tooEasy: L('I can already do these…', 'هذه سهلة عليّ أصلًا…'),
+  whereStart: L("I'm not sure where to start…", 'لا أعرف من أين أبدأ…'),
+  doneThese: L("We've done these already…", 'حللنا مثل هذه من قبل…'),
+  resGood: L('Ten minutes in, and everyone knows their next step.', 'بعد عشر دقائق فقط، كلُّ واحدة تعرف خطوتها التالية.'),
+  resDev: L('A good start. Tomorrow we build on it.', 'بداية طيبة، وغدًا نبني عليها.'),
+  c2head: L('Find out what they already know.', 'اكتشاف ما تعرفه الطالبات مسبقًا.'),
+  c2sub: L('Tap the steps in the order Ms. Sara does them.', 'النقر على الخطوات بالترتيب الذي تنفّذه المعلمة سارة.'),
+  c2full: L('Happy with the order? Tap a step to take it out.', 'هل الترتيب مناسب؟ نقرة على أي خطوة تُخرجها منه.'),
+  c3kick: L('Alya says 17. Dana wrote 7 but can’t say why.', 'علياء تقول 17. ودانة كتبت 7 ولا تعرف السبب.'),
+  c4head: L('Three groups, three next steps.', 'ثلاث مجموعات، وثلاث خطوات تالية.'),
+  c4sub: L('Drag each group to the next step that fits.', 'سحب كل مجموعة إلى الخطوة التي تناسبها.'),
+  c4sel: L('Now tap the next step.', 'والآن النقر على الخطوة التالية.'),
+  c4full: L('Happy with it? Tap a step to send a group back.', 'هل هذه هي الخطة؟ نقرة على أي خطوة تُرجع مجموعتها.'),
+  t: {
+    c1ok: L('The class knows the goal', 'الصف يعرف هدف التعلّم'), c1less: L('They started without a goal', 'بدأ الصف دون هدف تعلّم واضح'),
+    c2ok: L('Clear evidence, in order', 'أدلة واضحة ومرتّبة'), c2less: L('Too fast to read', 'أسرع من أن تُقرأ'),
+    c3ok: L('Misconception uncovered', 'انكشف المفهوم الخاطئ'), c3less: L("The answer is fixed. The thinking isn't.", 'صُحّحت الإجابة، لا طريقة التفكير.'),
+    brok: L('Equal means balanced', 'المساواة تعني التوازن'), brless: L('A rule, not the idea', 'قاعدة، لا فكرة'),
+    c4ok: L('Support, core and enrichment', 'دعم، وتعلّم أساسي، وإثراء'), c4less: L('Not every group got what it needs', 'لم تحصل كل مجموعة على ما تحتاجه'),
+  },
+};
+const UI = {
+  subject: L('Maths', 'الرياضيات'), min: L('min', 'دقيقة'), moment: L('Classroom moment', 'موقف صفّي'), results: L('Results', 'النتائج'),
+  startK: L('Mission 01 · The First 10 Minutes', 'المهمة 01 · الدقائق العشر الأولى'), startT: L("Ms. Sara's class", 'صف المعلمة سارة'),
+  startP: L('Grade 7 maths. The bell is about to ring. You decide what Ms. Sara does next.', 'رياضيات الصف السابع. الجرس على وشك أن يرنّ، وقرارات المعلمة سارة بين يديك.'),
+  enter: L('Enter the classroom', 'الدخول إلى الصف'), skip: L('Tap to skip', 'النقر للتخطّي'),
+  twice: L('Tap to see it. Tap again to choose.', 'نقرة للمعاينة، ونقرة ثانية للاختيار.'), doIt: L('Do it', 'تنفيذ'),
+  alef: L("Alef's wording", 'صياغة ألف'), sara: L('Ms. Sara', 'المعلمة سارة'), students: L('The students', 'الطلبة'),
+  saraDoes: L('Ms. Sara does it', 'المعلمة سارة تنفّذ'), change: L('Tap a gold phrase to change it', 'نقرة على العبارة الذهبية لتغييرها'),
+  run: L('Run the lesson', 'بدء الحصة'), plan: L("That's the plan", 'هذه هي الخطة'),
+  eff: L('Effective decision', 'قرار فعّال'), less: L('Less effective decision', 'قرار أقلّ فاعلية'), hint: L('Hint', 'تلميح'),
+  next: L('Continue', 'متابعة'), again: L('Try another move', 'تجربة خطوة أخرى'), recover: L('Recover the moment', 'استدراك اللحظة'),
+  recovery: L('Recovery · no XP', 'استدراك · دون نقاط'), recovered: L('Recovered. The class is back on track.', 'تم الاستدراك. عاد الصف إلى المسار.'),
+  ready: L('Readiness', 'الاستعداد'), readyNote: L('A fictional game indicator, not student data.', 'مؤشر افتراضي في اللعبة، وليس بيانات طلبة.'),
+  purposeful: L('Purposeful Launch', 'انطلاقة هادفة'), developing: L('Developing Practice', 'ممارسة قيد التطوّر'),
+  ach: L('Achievement unlocked', 'إنجاز جديد'), achLocked: L('Earn it with 75 XP or more', 'يُمنح عند 75 نقطة أو أكثر'),
+  first: L('first try', 'من المحاولة الأولى'), rec: L('recovered', 'تم الاستدراك'), replay: L('Play again', 'اللعب مجددًا'),
+  group: L("’s group", ''), and: L(' & ', ' و'), sndOn: L('Sound', 'الصوت'), sndOff: L('Muted', 'صامت'),
+};
+const G = { xp: 0, ready: 40, res: [null, null, null, null], at: 'intro', redraw: null };
+
+/* ---------- small UI kit ---------- */
+function ui(el, on, fromY) { gsap.killTweensOf(el); if (on) { gsap.set(el, { visibility: 'visible' }); gsap.fromTo(el, { opacity: 0, y: fromY == null ? 16 : fromY }, { opacity: 1, y: 0, duration: .35, ease: 'power2.out' }); } else gsap.to(el, { opacity: 0, duration: .2, onComplete: () => gsap.set(el, { visibility: 'hidden' }) }); }
+function watching(on) { $('tap').hidden = !on; }
+function where(at) { if (at != null) G.at = at; const c = M.challenges[G.at], slot = c ? slotOf(c) : '';
+  const label = c ? (lang === 'ar' ? `${T(UI.subject)} · ${slot} ${T(UI.min)}` : `${T(UI.subject)} · ${slot} ${T(UI.min)}`) : G.at === 'moment' ? T(UI.moment) : G.at === 'results' ? T(UI.results) : T(UI.subject);
+  $('where').innerHTML = `<span>${label}</span><span class="dots">${G.res.map((r, i) => `<i class="${r || ''} ${G.at === i ? 'now' : ''}"></i>`).join('')}</span>`; }
+const slotOf = c => '\u2066' + c.slot.replace('-', '–') + '\u2069';
+const kick = c => `${slotOf(c)} ${T(UI.min)} · ${T(c.title)}`;
+function ask(kicker, html, sub, doc) { const a = $('ask'), open = a.classList.contains('open') && a.dataset.k === kicker; a.dataset.k = kicker;
+  a.innerHTML = `<small>${kicker}</small><h2>${html}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}${doc ? `<button class="more" type="button" aria-expanded="${open}">${T(UI.alef)}</button><p class="doc">${doc}</p>` : ''}`;
+  a.classList.toggle('open', open); const m = a.querySelector('.more'); if (m) m.onclick = () => m.setAttribute('aria-expanded', a.classList.toggle('open'));
+  if (a.style.visibility !== 'visible') ui(a, true, -12); }
+function clearUI() { G.redraw = null; ui($('ask'), false); ui($('opts'), false); ui($('slots'), false); app.classList.remove('dim'); ring(null); Match.off(); }
+/** Aim the camera so the named heads sit between the question and the choices. */
+function frameOn(names, zoom, dx) { const top = $('ask').getBoundingClientRect().bottom - app.getBoundingClientRect().top;
+  const low = [$('opts'), $('slots')].filter(e => e.style.visibility === 'visible' || e.dataset.live).map(e => e.getBoundingClientRect().top - app.getBoundingClientRect().top)[0] || app.clientHeight * .7;
+  const Hd = headsOf(R.cur), x = names.reduce((s, n) => s + Hd[n][0], 0) / names.length + (dx || 0), y = names.reduce((s, n) => s + Hd[n][1], 0) / names.length + 10;
+  const room = low - top; return cam([x, y, room < 190 ? Math.min(zoom, 1.15) : zoom, (top + room * .5) / app.clientHeight], 1.1); }
+/** Bubble choices: tap previews in the room, a second tap chooses. */
+function choose(list, o) { return new Promise(res => { let sel = null, first = true; const el = $('opts');
+  const draw = () => { el.className = 'opts ' + (o.side || 't'); el.dataset.live = 1;
+    el.innerHTML = `<div class="step">${T(o.label || UI.sara)}</div>` + list.map(c => `<button class="choice ${sel === c.id ? 'sel' : ''}" data-id="${c.id}" type="button" aria-pressed="${sel === c.id}"><span>${T(c.text)}</span><b class="do">${T(UI.doIt)}</b></button>`).join('');
+    el.querySelectorAll('.choice').forEach(b => b.onclick = () => { if (sel === b.dataset.id) { sfx('page', .6); delete el.dataset.live; res(sel); } else { sel = b.dataset.id; sfx('tap', .5); o.preview && o.preview(sel); draw(); } });
+    if (first) { first = false; ui(el, true); gsap.from(el.children, { y: 18, opacity: 0, duration: .35, stagger: .07, ease: 'back.out(1.6)' }); } };
+  G.redraw = () => { o.head(); draw(); }; o.head(); draw(); o.frame && o.frame(); }); }
+function card(ok, title, text, hint, btn) { return new Promise(res => { const e = $('end'); e.className = 'end' + (ok ? '' : ' miss');
+  const draw = () => { e.innerHTML = `<small>${T(ok ? UI.eff : UI.less)}</small><h3>${T(title)}</h3><p>${T(text)}${hint ? `<i>${T(UI.hint)}: ${T(hint)}</i>` : ''}</p><button type="button">${T(btn)}</button>`;
+    e.querySelector('button').onclick = () => { G.redraw = null; ui(e, false); sfx('tap', .4); res(); }; };
+  draw(); G.redraw = draw; watching(false); if (!ok) sfx('soft', .35); ui(e, true, 24); }); }
+function toast(html) { const t = $('toast'); t.innerHTML = html; gsap.killTweensOf(t); gsap.timeline().fromTo(t, { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: .35, ease: 'back.out(2)' }).to(t, { opacity: 0, duration: .4 }, '+=2.2'); }
+function score(i, ok) { G.res[i] = ok ? 'ok' : 'less'; const r0 = G.ready, x0 = G.xp; if (ok) G.xp = Math.min(100, G.xp + 25); G.ready += ok ? 15 : 3; where();
+  return () => { if (ok) { sfx('chime', .8); const o = { v: x0 }; gsap.to(o, { v: G.xp, duration: .8, onUpdate: () => $('xp').textContent = Math.round(o.v) }); gsap.fromTo($('xp'), { scale: 1.6 }, { scale: 1, duration: .6, ease: 'elastic.out(1,.5)' }); }
+    toast(`${ok ? '<span class="xp">+25 XP</span>' : ''}<span>${T(UI.ready)} ${r0}% → ${G.ready}%</span>`); }; }
+const girls = (kind, list) => (list || ['alya', 'dana', 'meera', 'shaikha']).forEach((c, i) => setTimeout(() => gesture(c, kind), i * 130 / SPEED));
+/** A doc recovery decision (two options). Loops until the effective one is chosen. */
+async function recover(rec, o) {
+  for (let n = 0; ; n++) {
+    if (!n && o.scene) await o.scene();
+    watching(false); app.classList.add('dim'); ring('sara');
+    const ch = o.choice || rec.choice, id = await choose(ch.options, { head: () => ask(T(UI.recovery), T(ch.prompt), T(UI.twice)), frame: () => frameOn(['sara', 'alya'], 1.3) });
+    clearUI(); watching(true); const opt = ch.options.find(x => x.id === id);
+    if (opt.effective) { await o.good(opt); await card(true, UI.recovered, opt.feedback, null, UI.next); return; }
+    await o.bad(opt); await card(false, o.lessTitle, opt.feedback, rec.hint, UI.again);
+  }
+}
+
+/* ---------- intro ---------- */
+async function intro() {
+  where('intro'); watching(true); pose(6, { dur: 0 }); board(null); cam('left', 0); loop('room', .5, 2); loop('music', .09, 5);
+  sfx('bell', .8); cam('right', 7, 'sine.inOut'); await wait(900); sfx('chatter', .6); cap(M.intro[0]); await wait(1700); sfx('whisper', .5); await wait(2200);
+  await pose(0, { dur: .7 }); sfx('chair', .5); girls('nod');
+  cam('wide', 1.8); cap(M.intro[1]); await wait(3600);
+  cam('sara', 1.5); cap(M.intro[2]); await wait(2900); cap(null);
+  gesture('sara', 'nod'); await say('sara', LN.morning);
+  return C1();
+}
+
+/* ---------- C1: The Bell Has Rung (mcq) ---------- */
+async function c1Good() {
+  cam('teach', 1.7); walkBob(3); await pose(12, { dur: .45 }); await wait(420);
+  await pose(13, { dur: .45 }); await board({ text: INTENT, ticks: 3 }, true); await wait(500);
+  await pose(5, { dur: .55 }); app.classList.add('warm'); sfx('answer', .35); girls('nod');
+  await say('sara', LN.goal); cam('wide', 1.4); await wait(600);
+}
+async function C1() {
+  where(0); watching(false); await pose(0); board(null); app.classList.add('dim'); ring('sara');
+  const id = await choose(c1.options, { head: () => ask(kick(c1), T(c1.prompt), T(UI.twice)), frame: () => frameOn(['sara'], 1.3, 60),
+    preview: id => { pose({ a: 0, b: 12, c: 0, d: 14 }[id], { dur: .4 }); gesture('sara', 'nod'); if (id === 'a' || id === 'c') girls('tilt', ['alya', 'dana']); } });
+  clearUI(); watching(true); const ok = id === c1.correct, pay = score(0, ok);
+  if (ok) { await c1Good(); pay(); await card(true, LN.t.c1ok, c1.effective, null, UI.next); return C2(); }
+  await pose(0); cam('sara', 1.1);
+  if (id === 'd') { await pose(13, { dur: .45 }); await say('sara', LN.stepOne); await board({ eq: EQ }, true); }
+  else { await say('sara', id === 'a' ? LN.login : LN.pathways); sfx('tap', .6); setTimeout(() => sfx('tap', .5, 1.1), 260 / SPEED); }
+  await pose(7, { dur: .6 }); cam('wide', 1.3); girls('shake'); await wait(1300);
+  cam('alya', 1.1); react('alya', '?'); await say('alya', quoted(c1.recovery.scene[0]));
+  pay(); await card(false, LN.t.c1less, c1.lessEffective, null, UI.recover);
+  await recover(c1.recovery, { lessTitle: LN.t.c1less,
+    scene: async () => { watching(true); cam('wide', 1.2); cap(c1.recovery.scene[1]); await wait(2800); cap(null); },
+    good: async () => { await pose(0); board(null); await c1Good(); },
+    bad: async () => { await pose(0); cam('sara', 1); await say('sara', LN.carryOn); await pose(7); cam('alya', 1); react('alya', '?'); await say('alya', LN.lost, 'thought'); } });
+  return C2();
+}
+
+/* ---------- C2: Build the Learning Sequence (order) ---------- */
+function orderUI() { return new Promise(res => { let seq = [], first = true; const el = $('opts'), PRE = { present: 14, think: 8, discuss: 10, gaps: 9 };
+  const head = () => ask(kick(c2), T(LN.c2head), T(seq.length === 4 ? LN.c2full : LN.c2sub), T(c2.prompt));
+  const draw = () => { const old = {}; el.querySelectorAll('.choice').forEach(b => old[b.dataset.id] = b.getBoundingClientRect().top);
+    const cards = seq.map(id => c2.cards.find(c => c.id === id)).concat(c2.cards.filter(c => !seq.includes(c.id)));
+    el.className = 'opts t'; el.dataset.live = 1;
+    el.innerHTML = cards.map(c => { const n = seq.indexOf(c.id) + 1; return `<button class="choice ${n ? 'num' : ''}" data-id="${c.id}" type="button"><i class="n" style="font-style:normal">${n || ''}</i><span>${T(c.text)}</span></button>`; }).join('') + (seq.length === 4 ? `<button class="go" type="button">${T(UI.run)}</button>` : '');
+    el.querySelectorAll('.choice').forEach(b => { const id = b.dataset.id; if (old[id] != null) gsap.from(b, { y: old[id] - b.getBoundingClientRect().top, duration: .32, ease: 'power2.out' });
+      b.onclick = () => { const k = seq.indexOf(id); if (k >= 0) { seq.splice(k, 1); sfx('page', .5); } else { seq.push(id); sfx('tap', .5); const p = PRE[id]; pose(p, { dur: .45 }).then(() => { if (p === 9) minis(); });
+        board(seq.includes('present') ? { eq: EQ } : null); gesture('sara', 'nod'); } head(); draw(); }; });
+    const go = el.querySelector('.go'); if (go) { gsap.from(go, { scale: .8, opacity: 0, duration: .3, ease: 'back.out(2)' }); go.onclick = () => { sfx('page', .6); delete el.dataset.live; res(seq); }; }
+    if (first) { first = false; ui(el, true); gsap.from(el.children, { y: 18, opacity: 0, duration: .35, stagger: .07, ease: 'back.out(1.6)' }); } };
+  G.redraw = () => { head(); draw(); }; head(); draw(); frameOn(['sara', 'alya'], 1.2, 20); }); }
+async function c2Good() {
+  await pose(0); board(null); cam('teach', 1.5); walkBob(2); await pose(12, { dur: .4 }); await wait(300); await pose(13, { dur: .4 });
+  await board({ eq: EQ }, true); await say('sara', LN.warmUp);
+  await pose(8, { dur: .6 }); cam('wide', 1.5); sfx('tick', .3); girls('tilt'); await say('sara', LN.thinkFirst); await wait(900);
+  await pose(9, { dur: .45 }); sfx('answer', .5); minis(); girls('hop'); await wait(2300);
+  await pose(10, { dur: .6 }); cam('sara+alya', 1.3); sfx('whisper', .5); await say('sara', LN.discuss);
+  await pose(9, { dur: .5 }); minis(); cam([486, 610, 1.5, .42], 1.3); await wait(900); ring([486, 585], 96); gesture('sara', 'tilt');
+  await say('sara', LN.spot, 'thought'); ring(null);
+}
+async function C2() {
+  where(1); watching(true); app.classList.remove('warm'); board(null); await pose(0); cam('sara', 1.3); await wait(500);
+  gesture('sara', 'tilt'); await say('sara', LN.before, 'thought');
+  for (let first = true; ; first = false) {
+    watching(false); app.classList.add('dim'); const order = await orderUI(); clearUI(); watching(true);
+    const ok = order.join() === c2.correctOrder.join(), pay = first ? score(1, ok) : () => { };
+    if (ok) { await c2Good(); app.classList.add('warm'); pay(); await card(true, first ? LN.t.c2ok : UI.recovered, c2.effective, null, UI.next); break; }
+    await pose(9, { dur: .4 }); board(null); cam('wide', 1.2); sfx('chatter', .7); minis(); girls('shake'); cap(c2.recovery.scene[0]); await wait(3000); cap(null);
+    cam('meera', 1.1); react('meera', '?'); await say('meera', LN.notDone, 'thought'); cam('wide', 1.2); cap(c2.recovery.scene[1]); await wait(2600); cap(null);
+    pay(); await card(false, LN.t.c2less, c2.lessEffective, c2.recovery.hint, UI.again); await pose(0);
+  }
+  return C3();
+}
+
+/* ---------- C3: Uncover the Misconception (the sentence is built from bubbles) ---------- */
+async function c3Fix(skipAsk) {
+  if (!skipAsk) { await pose(2, { dur: .45, from: [-10, 0] }); cam('sara+alya', 1.2); await say('sara', LN.howDid); }
+  await pose(3, { dur: .5 }); react('alya', '?'); await say('alya', LN.together);
+  gesture('sara', 'nod'); await say('sara', LN.check);
+  await pose(4, { dur: .4, from: [0, 8] }); cam('alya', 1.1); react('alya', '!'); sfx('answer', .3);
+  const own = quoted(c3.recovery.variants[0].scene[0]); await say('alya', L(LN.not12.en + ' ' + own.en, LN.not12.ar + ' ' + own.ar));
+  await pose(5, { dur: .55 }); cam('board', 1.3); await board({ eq: 'x = 7', ok: 1 }, true); app.classList.add('warm'); girls('hop'); sfx('cheer', .4); await wait(1500);
+  cam('wide', 1.4); await say('sara', LN.thinking);
+}
+function c3UI() { return new Promise(res => { const picks = [null, null], el = $('opts'), POSE = { tq: 2, ip: 0, dc: 5 }; let now = 0, first = true;
+  const txt = i => { const o = c3.slots[i].options.find(o => o.id === picks[i]); return o ? T(o.text) : '…'; };
+  const head = () => { ask(T(LN.c3kick), T(c3.template).replace(/\{([12])\}/g, (_, n) => `<button class="gap ${picks[n - 1] ? 'full' : ''} ${now === n - 1 ? 'now' : ''}" data-i="${n - 1}" type="button">${txt(n - 1)}</button>`), null, T(c3.prompt));
+    $('ask').querySelectorAll('.gap').forEach(g => g.onclick = () => { now = +g.dataset.i; sfx('tap', .4); draw(); }); };
+  const draw = () => { head(); el.dataset.live = 1;
+    if (now < 0) { el.className = 'opts'; el.innerHTML = `<button class="go" type="button">${T(UI.saraDoes)}</button><div class="note">${T(UI.change)}</div>`;
+      el.querySelector('.go').onclick = () => { sfx('page', .6); delete el.dataset.live; res(picks); }; gsap.from(el.children, { y: 14, opacity: 0, duration: .3, stagger: .06 }); ring('sara'); frameOn(['sara', 'alya'], 1.3); return; }
+    el.className = 'opts ' + (now ? 's' : 't');
+    el.innerHTML = `<div class="step">${T(now ? UI.students : UI.sara)}</div>` + c3.slots[now].options.map(o => `<button class="choice ${picks[now] === o.id ? 'sel' : ''}" data-id="${o.id}" type="button"><span>${T(o.text)}</span></button>`).join('');
+    el.querySelectorAll('.choice').forEach(b => b.onclick = () => { picks[now] = b.dataset.id; sfx('tap', .5); if (now === 0) { pose(POSE[picks[0]], { dur: .45 }); gesture('sara', 'nod'); } else girls('nod', ['alya', 'dana']);
+      now = picks[1 - now] ? -1 : 1 - now; draw(); });
+    gsap.from(el.children, { y: 16, opacity: 0, duration: .3, stagger: .06, ease: 'back.out(1.6)' });
+    if (first) { first = false; ui(el, true); }
+    if (now === 0) { ring('sara'); frameOn(['sara', 'alya'], 1.3); } else { ring('alya'); frameOn(['alya', 'dana'], 1.3); } };
+  G.redraw = draw; draw(); }); }
+async function C3() {
+  where(2); watching(true); app.classList.remove('warm'); await pose(0); board({ eq: EQ }); cam('wide', 1.3); await wait(900);
+  await pose(1, { dur: .38, from: [0, 16], ease: 'back.out(2)' }); cam('sara+alya', 1.1); react('alya', '!'); sfx('answer', .35);
+  await say('alya', LN.alya17, null, 62);
+  cam('dana+meera', 1.2); gesture('dana', 'tilt'); await say('dana', LN.dana7, 'thought');
+  watching(false); await pose(0); app.classList.add('dim');
+  const picks = await c3UI(); clearUI(); watching(true);
+  const ok = picks[0] === c3.slots[0].correct && picks[1] === c3.slots[1].correct, pay = score(2, ok);
+  if (ok) { await c3Fix(); pay(); await card(true, LN.t.c3ok, c3.effective, null, UI.next); return Moment(); }
+  const tell = quoted(c3.recovery.choice.options.find(o => !o.effective).text);
+  await pose(picks[0] === 'dc' ? 5 : 0); cam('sara+alya', 1.1); await say('sara', picks[0] === 'dc' ? tell : picks[1] === 'mem' ? LN.remember : LN.moreQs);
+  await pose(3, { dur: .5 }); cam('alya', 1); react('alya', '?'); await say('alya', LN.why17, 'thought');
+  pay(); await card(false, LN.t.c3less, c3.lessEffective, null, UI.recover);
+  await recover(c3.recovery, { lessTitle: LN.t.c3less,
+    scene: async () => { watching(true); await pose(3); cam('alya+dana', 1.2); gesture('alya', 'tilt'); gesture('dana', 'shake'); cap(c3.recovery.scene[0]); await wait(3000); cap(null); },
+    good: async opt => { await pose(2, { dur: .45 }); cam('sara+alya', 1.1); await say('sara', quoted(opt.text)); await c3Fix(true); },
+    bad: async opt => { await pose(0); cam('sara+alya', 1.1); await say('sara', quoted(opt.text)); await pose(3); cam('alya', 1); await say('alya', LN.why17, 'thought'); } });
+  return Moment();
+}
+
+/* ---------- Classroom moment (doc branch): the student says it in the room ---------- */
+async function Moment() {
+  where('moment'); watching(true); app.classList.remove('warm'); await pose(0); board(null);
+  cam('teach', 1.4); walkBob(2); await pose(12, { dur: .4 }); await pose(13, { dur: .4 }); cap(LN.otherWay); await board({ eq: '12 = x + 5' }, true); await wait(1400); cap(null);
+  await pose(7, { dur: .55 }); cam('alya', 1.2); react('alya', '?'); await say('alya', quoted(BR.scene[0]));
+  cam('shaikha', 1); react('shaikha', '?'); await wait(1100);
+  for (; ;) {
+    watching(false); app.classList.add('dim'); ring('sara');
+    const id = await choose(BR.choice.options, { head: () => ask(T(UI.moment), T(BR.choice.prompt), T(LN.thinksEq), T(BR.text)), frame: () => frameOn(['sara'], 1.3, 120),
+      preview: id => { pose(id === 'o1' ? 2 : 0, { dur: .4 }); gesture('sara', 'nod'); } });
+    clearUI(); watching(true); const opt = BR.choice.options.find(o => o.id === id);
+    if (opt.effective) {
+      await pose(2, { dur: .45 }); cam('sara+alya', 1.1); await say('sara', LN.balance);
+      cam('board', 1.2); await wait(700); await board({ eq: 'x + 5 = 12', ok: 0 }, true); cap(LN.swap); sfx('wipe', .5); await wait(2300); cap(null);
+      await pose(4, { dur: .45, from: [0, 8] }); cam('alya', 1.1); react('alya', '!'); await say('alya', LN.sameAs);
+      app.classList.add('warm'); cam('wide', 1.3); girls('nod'); sfx('chime', .6);
+      await card(true, LN.t.brok, opt.feedback, null, UI.next); return C4();
+    }
+    await pose(0); cam('sara+alya', 1.1); await say('sara', LN.xFirst);
+    await pose(3, { dur: .5 }); cam('alya', 1); react('alya', '?'); await say('alya', LN.butWhat, 'thought');
+    await card(false, LN.t.brless, opt.feedback, null, UI.again); await pose(7);
+  }
+}
+
+/* ---------- C4: Every Student Matters (drag each group to its next step) ---------- */
+const GROUPS = [{ id: 'core', who: ['meera', 'dana'] }, { id: 'inverse', who: ['alya'] }, { id: 'stretch', who: ['shaikha'] }];
+const Match = { on: false, at: {}, sel: null, toks: [],
+  face(el, who, size) { const h = B0[who], k = size / 78; Object.assign(el.style, { backgroundImage: 'url(img/s0.jpg)', backgroundSize: `${W * k}px ${H * k}px`, backgroundPosition: `${-(h[0] * k - size / 2)}px ${-(h[1] * k - size / 2 + 2)}px` }); },
+  head() { const full = Object.keys(this.at).length === 3; ask(kick(c4), T(LN.c4head), T(full ? LN.c4full : this.sel ? LN.c4sel : LN.c4sub), T(c4.prompt)); },
+  show() { this.on = true; this.sel = null; const Tk = $('toks'), S = $('slots'); Tk.innerHTML = ''; this.toks = [];
+    GROUPS.forEach(g => { const b = document.createElement('button'), grp = c4.groups.find(x => x.id === g.id); b.type = 'button'; b.className = 'tok'; b.dataset.g = g.id;
+      b.innerHTML = `<span class="faces">${g.who.map(() => '<span class="face"></span>').join('')}</span><span class="tag"><b></b><span></span></span>`;
+      b.querySelectorAll('.face').forEach((f, i) => this.face(f, g.who[i], 48)); Tk.appendChild(b); const t = { el: b, g, dx: 0, dy: 0 }; this.toks.push(t); this.drag(t);
+      gsap.from(b, { scale: 0, duration: .45, ease: 'back.out(2)', delay: .5 + this.toks.length * .12 }); });
+    S.innerHTML = c4.responses.map(r => `<button class="slot" data-s="${r.id}" type="button"><span class="seat"></span><span class="tx"></span></button>`).join('') + `<button class="go" id="plan" type="button" hidden></button>`;
+    S.querySelectorAll('.slot').forEach(s => s.onclick = () => { const cur = Object.keys(this.at).find(g => this.at[g] === s.dataset.s);
+      if (this.sel) this.put(this.sel, s.dataset.s); else if (cur) { delete this.at[cur]; sfx('page', .5); this.paint(); } });
+    this.paint(); ui(S, true); gsap.from(S.children, { y: 18, opacity: 0, duration: .35, stagger: .07, ease: 'back.out(1.6)' }); },
+  off() { this.on = false; $('toks').innerHTML = ''; this.toks = []; },
+  put(g, s) { const prev = Object.keys(this.at).find(k => this.at[k] === s); if (prev && prev !== g) delete this.at[prev]; this.at[g] = s; this.sel = null; sfx('tap', .6); sfx('pen', .5);
+    const el = document.querySelector(`.slot[data-s="${s}"]`); this.paint(); gsap.fromTo(el, { scale: 1.06 }, { scale: 1, duration: .35, ease: 'back.out(3)' }); girls('nod', GROUPS.find(x => x.id === g).who); },
+  paint() { if (!this.on) return; this.head();
+    this.toks.forEach(t => { const grp = c4.groups.find(x => x.id === t.g.id); t.el.classList.toggle('gone', !!this.at[t.g.id]); t.el.classList.toggle('sel', this.sel === t.g.id);
+      t.el.querySelector('.tag b').textContent = t.g.who.map(w => T(NAMES[w])).join(T(UI.and)); t.el.querySelector('.tag span').textContent = T(grp.text); t.el.setAttribute('aria-label', t.el.textContent); });
+    document.querySelectorAll('.slot').forEach(s => { const g = Object.keys(this.at).find(k => this.at[k] === s.dataset.s), seat = s.firstChild; s.classList.toggle('full', !!g);
+      s.querySelector('.tx').textContent = T(c4.responses.find(r => r.id === s.dataset.s).text); seat.innerHTML = '';
+      if (g) GROUPS.find(x => x.id === g).who.forEach(w => { const i = document.createElement('i'); this.face(i, w, 38); seat.appendChild(i); }); });
+    const p = $('plan'), full = Object.keys(this.at).length === 3; if (p) { p.textContent = T(UI.plan); if (p.hidden && full) gsap.from(p, { scale: .8, opacity: 0, duration: .3, ease: 'back.out(2)' }); p.hidden = !full; } },
+  follow() { for (const t of Match.toks) { const Hd = headsOf(R.cur), x = t.g.who.reduce((s, w) => s + Hd[w][0], 0) / t.g.who.length, y = t.g.who.reduce((s, w) => s + Hd[w][1], 0) / t.g.who.length, [sx, sy] = scr(x, y);
+    gsap.set(t.el, { x: Math.min(V.vw - 62, Math.max(62, sx)) + t.dx, y: sy + 26 + t.dy, yPercent: -100 }); } },
+  drag(t) { const b = t.el; let sx = null, sy, moved, hot;
+    const over = (x, y) => [...document.querySelectorAll('.slot')].find(s => { const r = s.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top - 8 && y <= r.bottom + 8; });
+    b.onpointerdown = e => { sx = e.clientX; sy = e.clientY; moved = false; try { b.setPointerCapture(e.pointerId); } catch (_) { } gsap.killTweensOf(t); };
+    b.onpointermove = e => { if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (!moved && Math.hypot(dx, dy) < 8) return;
+      if (!moved) { moved = true; b.classList.add('drag'); sfx('page', .5); gsap.to(b, { scale: 1.12, duration: .15 }); } t.dx = dx; t.dy = dy;
+      const h = over(e.clientX, e.clientY); if (h !== hot) { hot && hot.classList.remove('hot'); if (h) { h.classList.add('hot'); sfx('pen', .3); } hot = h; } };
+    const up = e => { if (sx == null) return; sx = null; b.classList.remove('drag'); gsap.to(b, { scale: 1, duration: .2 }); hot && hot.classList.remove('hot');
+      if (!moved) { Match.sel = Match.sel === t.g.id ? null : t.g.id; sfx('tap', .5); Match.paint(); return; }
+      const h = over(e.clientX, e.clientY); hot = null; if (h) { t.dx = t.dy = 0; Match.put(t.g.id, h.dataset.s); } else gsap.to(t, { dx: 0, dy: 0, duration: .4, ease: 'back.out(1.8)' }); };
+    b.onpointerup = up; b.onpointercancel = up; } };
+F.hooks.push(() => Match.on && Match.follow());
+function matchCam() { const r = app.getBoundingClientRect(), top = $('ask').getBoundingClientRect().bottom - r.top, low = $('slots').getBoundingClientRect().top - r.top, S = app.clientWidth / 700;
+  return cam({ fit: [28, 728], at: 702, y: Math.min(low - 44, top - 64 + 702 * S) }, 1.5); }
+async function C4() {
+  where(3); watching(true); app.classList.remove('warm'); await pose(10, { dur: .6 }); board({ eq: 'x = 7', ok: 1 }); cam('wide', 1.3); sfx('whisper', .4); await wait(1400);
+  cam('sara', 1.1); gesture('sara', 'tilt'); await say('sara', LN.groups, 'thought');
+  Match.at = {};
+  for (let first = true; ; first = false) {
+    watching(false); await pose(0, { dur: .5 }); app.classList.add('dim'); Match.head(); Match.show(); G.redraw = () => Match.paint(); matchCam();
+    await new Promise(r => $('plan').onclick = r);
+    const at = Object.assign({}, Match.at), wrong = c4.groups.filter(g => at[g.id] !== c4.pairs[g.id]); sfx('page', .6); clearUI(); watching(true);
+    const ok = !wrong.length, pay = first ? score(3, ok) : () => { };
+    if (ok) {
+      cam('sara+alya', 1.5); walkBob(2); await pose(12, { dur: .4 }); await pose(15, { dur: .6 }); app.classList.add('warm'); cam('sara+alya', .9);
+      await say('sara', LN.practice); await pose(16, { dur: .45 }); react('alya', '!'); sfx('answer', .3); await say('alya', LN.minus5);
+      cam('dana+meera', 1.2); react('dana', '✓', 'nod'); await say('dana', LN.mySteps, 'thought'); cam('meera', .9); react('meera', null, 'nod'); await say('meera', LN.meToo);
+      cam('shaikha', 1.1); react('shaikha', '!'); await say('shaikha', LN.fight);
+      cam('wide', 1.4); girls('hop'); sfx('cheer', .4); await say('sara', LN.fits); pay();
+      await card(true, first ? LN.t.c4ok : UI.recovered, c4.effective, null, UI.next); break;
+    }
+    const g = wrong.find(g => g.id === 'inverse') || wrong[0], who = g.id === 'inverse' ? 'alya' : g.id === 'stretch' ? 'shaikha' : 'dana';
+    const line = g.id === 'inverse' ? LN.tooHard : g.id === 'stretch' ? LN.tooEasy : at.core === 'pw-enrich' ? LN.whereStart : LN.doneThese;
+    await pose(who === 'alya' ? 3 : 7, { dur: .5 }); cam(who, 1.3); react(who, '?'); await say(who, line, 'thought');
+    cam('wide', 1.2); cap(c4.recovery.scene[1]); await wait(2800); cap(null);
+    pay(); await card(false, LN.t.c4less, c4.lessEffective, c4.recovery.hint, UI.again); Match.at = at;
+  }
+  return Results();
+}
+
+/* ---------- results ---------- */
+async function Results() {
+  where('results'); watching(true); const good = G.xp >= 75;
+  await pose(5, { dur: .6 }); board({ eq: 'x = 7', ok: 1 }); cam('wide', 1.8); app.classList.toggle('warm', good); loop('music', .2, 2);
+  if (good) { sfx('win', .7); girls('hop'); setTimeout(() => sfx('cheer', .5), 500 / SPEED); }
+  await say('sara', good ? LN.resGood : LN.resDev); watching(false);
+  const e = $('end'); e.className = 'end res';
+  const draw = () => { e.innerHTML = `<small>${T(M.title)} · ${T(UI.results)}</small><h3>${T(good ? UI.purposeful : UI.developing)}</h3>
+    <div class="big"><b id="rxp">${G.xp}</b><span>/ 100 XP</span></div>
+    <div class="row"><span>${T(UI.ready)}</span><b id="rr">${G.ready}%</b></div><div class="bar"><i id="rbar" style="width:${G.ready}%"></i></div><p class="fine">${T(UI.readyNote)}</p>
+    ${M.challenges.map((c, i) => `<div class="row"><span>${T(c.title)}</span><b class="${G.res[i] === 'ok' ? '' : 'l'}">${T(G.res[i] === 'ok' ? UI.first : UI.rec)}</b></div>`).join('')}
+    <div class="ach ${good ? '' : 'locked'}"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="13" r="9" fill="${good ? '#f2b632' : '#b9add6'}"/><path d="M10 20l-2 9 8-4 8 4-2-9" fill="${good ? '#c98a00' : '#9d8fc0'}"/><path d="M16 8l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fff"/></svg>
+      <span>${good ? T(UI.ach) + ': ' : ''}${T(M.achievement)}${good ? '' : ' · ' + T(UI.achLocked)}</span></div>
+    <button type="button">${T(UI.replay)}</button>`;
+    e.querySelector('button').onclick = () => { G.redraw = null; ui(e, false); G.xp = 0; G.ready = 40; G.res = [null, null, null, null]; $('xp').textContent = 0; app.classList.remove('warm'); intro(); }; };
+  draw(); G.redraw = draw; ui(e, true, 30);
+  const o = { x: 0, r: 40 }; gsap.to(o, { x: G.xp, r: G.ready, duration: 1.4, ease: 'power2.out', onUpdate: () => { const a = $('rxp'), b = $('rbar'), c = $('rr'); if (a) { a.textContent = Math.round(o.x); b.style.width = o.r + '%'; c.textContent = Math.round(o.r) + '%'; } } });
+  if (good) { setTimeout(() => sfx('badge', .7), 1300 / SPEED); gsap.from('.ach', { scale: .7, opacity: 0, duration: .6, ease: 'back.out(2.5)', delay: 1.2 }); }
+}
+
+/* ---------- language, sound, start ---------- */
+function setLang(l) { lang = l; app.dir = l === 'ar' ? 'rtl' : 'ltr'; document.documentElement.lang = l;
+  $('langB').textContent = l === 'ar' ? 'EN' : 'ع'; $('langB').setAttribute('aria-label', l === 'ar' ? 'English' : 'العربية'); $('snd').textContent = T(A.on ? UI.sndOn : UI.sndOff); $('tap').textContent = T(UI.skip);
+  where(); drawStart(); if (boardSpec) drawBoard(false); G.redraw && G.redraw(); }
+function drawStart() { const s = $('start'); if (s.hidden) return;
+  s.innerHTML = `<button class="pill lang" type="button">${lang === 'ar' ? 'English' : 'العربية'}</button><small>${T(UI.startK)}</small><h1>${T(UI.startT)}</h1><p>${T(UI.startP)}</p><button class="go" type="button">${T(UI.enter)}</button>`;
+  s.querySelector('.lang').onclick = () => setLang(lang === 'ar' ? 'en' : 'ar');
+  s.querySelector('.go').onclick = async () => { s.querySelector('.go').disabled = true; await audioInit(); await ready; gsap.to(s, { opacity: 0, duration: .6, onComplete: () => { s.hidden = true; s.style.display = 'none'; } });
+    const jump = { c2: C2, c3: C3, moment: Moment, c4: C4, results: Results }[new URLSearchParams(location.search).get('at')]; if (jump) { loop('room', .5, 2); loop('music', .09, 5); jump(); } else intro(); }; }
+$('langB').onclick = () => setLang(lang === 'ar' ? 'en' : 'ar');
+$('snd').onclick = () => { soundOn(!A.on); $('snd').textContent = T(A.on ? UI.sndOn : UI.sndOff); $('snd').setAttribute('aria-pressed', A.on); };
+setLang(new URLSearchParams(location.search).get('lang') === 'ar' ? 'ar' : 'en');
+pose(6, { dur: 0 }); ready.then(() => cam('left', 0));

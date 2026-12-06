@@ -58,3 +58,13 @@ Risk: on a phone one girl stands for a group, and only three girls fit in frame 
 - In C4 Dana sits at the left edge of the frame, so her portrait partly covers her. On a 360×640 phone her tag touches the first step card.
 - "I can already do these…" and the other miss lines are team-written and need a natural-dialogue pass in Arabic.
 - The synth sounds are stand-ins, not the target quality.
+
+## Full mock (2026-12-06, second pass): `docs/quest/mock/full/`
+The first mock was not approved: Kandil asked for a full one. This one runs start to results, C1 to C4 plus the classroom moment, in English and Arabic.
+- **Motion:** 17 painted states as masked cross-fades over `s0`. Ms. Sara steps to the board (s12), writes (s13, s14, text appears at her marker), kneels by Alya (s15), Alya gets it (s16). GSAP camera, living patches (breathing, nods, listeners turn to the speaker), window light and dust.
+- **Sound:** the repo's CC0 files only, inlined and decoded by WebAudio after the first tap.
+- **Arabic:** toggle and full RTL; team lines went through natural-dialogue and the arabic-editor. Still drafts for a native reviewer.
+- **Fixed:** Dana's portrait (group tokens), 360 px width, Meera in frame (letterbox wide shot in C4).
+- **Rebuild assets:** `python3 docs/quest/mock/full/build.py` from the repo root. Test hooks: `?lang=ar`, `?at=c2|c3|moment|c4|results`, `#fast`.
+- **CEO playthrough:** 390x844 and 360x640, EN and AR, effective and less-effective paths with every recovery, no errors. Score 8/10.
+- **Honest limits:** poses cross-fade (no in-between drawings); sound was not heard, only wired; no real phone or Telegram test; Google fonts not checked in the sandbox; the playtest-lead has not scored it.

@@ -33,12 +33,12 @@
 8. Prompts read like a test paper; keep the doc wording available but lead with the scene.
 Then: mock → Kandil approves → build → playtest ≥ 8/10 → QA → Kandil.
 
-**Status (2026-12-06): at gate 2, waiting for Kandil to approve the mock.**
-- Vision and design choices: `docs/quest/M1_VISION.md`. Mock: `docs/quest/mock/m1/` (C3, a classroom moment, C4; about 3 minutes;
-  `#moment` and `#c4` in the URL jump to a section). Played end to end at 390×844 and 360×640 with no errors.
-- The mock covers fixes 1–4, 6 and 8, and placeholder sound for 7. Not covered: 5 (new Ms. Sara poses, needs Gemini on
-  Kandil's laptop) and real sound files (Freesound needs a login).
-- Do not build in `src/quest` until Kandil approves the mock.
+**Status (2026-12-06): at gate 2, the full mock is waiting for Kandil.**
+- The first mock (`docs/quest/mock/m1/`) was not approved; Kandil asked for a full one.
+- Full mock: `docs/quest/mock/full/` (intro, C1 to C4, classroom moment, results; EN/AR; real repo sounds; uses the new frames
+  s12 to s16). Details, test hooks and honest limits: `docs/quest/M1_VISION.md`, last section.
+- CEO score 8/10. Not done: playtest-lead score, hearing the sound, a real phone. Nothing is built in `src/quest` yet.
+- Kandil's standing instruction: launch things right away, do not wait for permission.
 
 ## Milestone 2
 The other five classes, one at a time, same pipeline: Science G8 (Mr. Omar, boys),
