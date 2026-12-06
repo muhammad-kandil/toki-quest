@@ -60,3 +60,9 @@ Account plugins load when a session STARTS. A session opened before the install 
 - The first mock was built before `design-arena` ran. C1, C3 and the result cards still read as forms.
 - Twelve overlaps of bubbles, tags and board text on faces were reported as fixed by script and found by eye afterwards.
 - Two faults were left as "could not reproduce": the clipboard write in the artifact viewer and the mismatched English frame E-036.
+
+## Added 2026-12-06: GreenSock's official GSAP skills (approved exception)
+Kandil approved one exception to "Anthropic's directory only": the eight official GSAP skills from GreenSock, the maker of the animation library the game uses (github.com/greensock/gsap-skills, MIT, commit aed9cfd).
+Audit before adding: the skills are only SKILL.md text; there are no scripts or hooks, no hidden characters, and no instructions to fetch or run anything. The repo's demo examples were not copied.
+Vendored into `.claude/skills/gsap-core, gsap-timeline, gsap-scrolltrigger, gsap-plugins, gsap-utils, gsap-react, gsap-performance, gsap-frameworks`.
+Use them at the Build gate for any GSAP motion (cuts, pops, wipes, handwriting reveals, SplitText). Where they overlap with the hzblj motion skills, GreenSock's own guidance wins.
