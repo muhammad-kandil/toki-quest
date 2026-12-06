@@ -20,7 +20,7 @@
   given feedback on the full Maths mission. Before that he rejected: a quiz-with-a-picture layout,
   floating character busts, and anything static.
 
-## CEO playtest of the Maths mission: 6/10. Fix these first (Milestone 1)
+## CEO playtest of the Maths mission: 6/10. Fix these first (part of Milestone 1, see the scope decision below)
 1. **Decisions feel like a form.** C3 is a drop-down sentence and C4 abstract cards over a dark screen.
    Make them part of the scene (C3: tap who to ask, pick Ms. Sara's words from speech bubbles;
    C4: drag each girl's portrait to her next step). Alef's wording and answers stay exact.
@@ -41,8 +41,20 @@ Then: mock → Kandil approves → build → playtest ≥ 8/10 → QA → Kandil
 - CEO score 8/10. Not done: playtest-lead score, hearing the sound, a real phone. Nothing is built in `src/quest` yet.
 - Kandil's standing instruction: launch things right away, do not wait for permission.
 
-## Milestone 2
-The other five classes, one at a time, same pipeline: Science G8 (Mr. Omar, boys),
+## Scope decision (Kandil, 2026-12-06): Milestone 1 is "Maths, complete game"
+Before any other class, Kandil wants the FULL game experience for Maths, approved end to end. Milestone 1 is no longer
+only the eight fixes. After the mock is approved, the Maths build must cover the whole journey a teacher has:
+1. Opening and campus (Maths the only open room, the others "Coming soon").
+2. Entering Ms. Sara's class.
+3. The full mission (C1 to C4 and the classroom moment, with recoveries).
+4. Results and title.
+5. What the teacher takes away: notebook, Term Pass, thank-you notes.
+6. The reason to come back.
+7. Replay, EN/AR, sound, and saving.
+Gates are unchanged: mock approved, build, playtest 8/10 or more, QA, Kandil.
+
+## After Kandil approves Maths end to end: the other five classes
+One at a time, same pipeline: Science G8 (Mr. Omar, boys),
 English G7 (Ms. Emma), Arabic G7 (Ms. Mariam), Social Studies G7 (Mr. Khalid), Islamic Education G7 (Mr. Ahmed).
 Character specs: `docs/quest/art/CHARACTER_BIBLE.md`. Classes are single-gender, matching the teacher (team default).
 
