@@ -23,3 +23,14 @@ Rules for the build:
 - No old soft-storybook frames (s0 to s17, corridor, campus, lesson-end) on screen next to these; the styles clash. Until corridor and campus are repainted, open on a colour-block title wipe straight into `room.jpg`.
 - Palette for UI, taken from the paintings: turmeric #F2B441, coral #EE7B5A, terracotta #B8553A, deep teal #1F4F4D, plum #4A2A52, lilac #B9A3D6, cream #FBF3E4. Cards, panels, stamps and wipes use flat shapes in these colours, with subtle grain.
 - Painting recipe and prompts: see `docs/quest/art/cast/CAST_PROFILES.md`, section "v2 style".
+
+## Update 2026-12-06 evening (Kandil's notes)
+Kandil: some girls had no eyebrows, one girl had three hands in a wide, the wides looked weaker than the close-ups, and anything on a board must be real writing.
+- `w1-goal`, `w2-lost`, `w3-boards`, `w6-end` are now MEDIUM SHOTS (same file names, new pictures). They no longer share a camera with `room.jpg`: cut to them, do not swap in place. `w3-boards`: crop to the top 60% in the engine.
+- `k1-before` / `k1-after` repainted with eyebrows.
+- `room.jpg` is only a one to two second establishing shot.
+- **Real writing, rendered by the game, never painted.** Every board and mini-whiteboard in the paintings is empty on purpose. The game writes on them with a hand-writing style font, in EN or AR, drawn stroke by stroke (clip or stroke-dash reveal), skewed to the board's angle:
+  - `w1-goal` big board: the learning intention and success criteria for "Solving One-Step Linear Equations" (team-written, flag as draft).
+  - `w3-boards` three mini-whiteboards: the girls' answers to x + 5 = 12 from Alef's evidence (Alya 17, Dana 7; Meera team-written, draft).
+  - `w4-explain` Alya's board: 17, then she corrects it to 7 as she explains.
+  - Measure each board rectangle from the image and store it as percentages beside the file name.
