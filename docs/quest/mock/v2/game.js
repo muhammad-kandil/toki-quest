@@ -451,6 +451,8 @@
         (good ? '<div class="ach">★ ' + esc(L(M.achievement)) + '</div>' : '<div class="ach"></div>') +
         '<div class="notes"><h3><span>' + esc(L(UI.tomorrow)) + '</span><button class="copyb" type="button">' + esc(L(UI.copy)) + '</button></h3><ol>' + lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>' +
         feedbackHtml() + '<div class="row"><button class="btn" type="button" id="again">' + esc(L(UI.again)) + '</button><div class="seen">' + esc(seen >= M.challenges.length ? L(UI.seenAll) : L(UI.seen).replace('{n}', M.challenges.length - seen)) + '</div><div class="soon">' + esc(L(UI.soon)) + '</div></div></div>';
+      /* the ending always opens at the top: photo, then the title */
+      o.scrollTop = 0; [].forEach.call(o.querySelectorAll('.end'), function (e) { e.scrollTop = 0; }); window.scrollTo(0, 0);
       var n = { v: 0 }; gsap.to(n, { v: run.xp, duration: 1.1, delay: 0.5, ease: 'power1.out', onUpdate: function () { $('endXp').textContent = numL(Math.round(n.v)); } });
       if (!RM()) gsap.from('.end > *:not(.sp)', { y: 26, opacity: 0, duration: 0.55, ease: 'expo.out', stagger: 0.08, delay: 0.25 });
       o.querySelector('.copyb').addEventListener('click', function (e) {
