@@ -26,9 +26,9 @@ await p.evaluate(async () => {
   };
 });
 const save = async (name, dur, plan) => { const r = await p.evaluate(([d, pl]) => __render(d, pl), [dur, plan]); fs.writeFileSync(`${OUT}/${name}.wav`, Buffer.from(r.b64, 'base64')); console.log(name, 'peak', r.peak.toFixed(3)); };
-// typing: the game's own rule (35 characters a second, one tick on every 3rd non-space character)
+// typing: the game's own rule (35 characters a second, one tick on every 5th non-space character)
 const line = 'What are we expected to learn today? I wrote seventeen because I added the five instead of taking it away from twelve, so I think the answer is seven.';
-const ticks = []; let cnt = 0; for (let n = 1; n <= Math.floor(5 * 35); n++) { if (/\S/.test(line[(n - 1) % line.length]) && cnt++ % 3 === 0) ticks.push({ syn: 'tick', t: n / 35 }); }
+const ticks = []; let cnt = 0; for (let n = 1; n <= Math.floor(5 * 35); n++) { if (/\S/.test(line[(n - 1) % line.length]) && cnt++ % 5 === 0) ticks.push({ syn: 'tick', t: n / 35 }); }
 await save('01-bell', 4, [{ file: 'bell' }]);
 await save('02-cut', 1, [{ syn: 'cut' }]);
 await save('03-pick-up', 1, [{ syn: 'pick' }]);

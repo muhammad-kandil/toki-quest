@@ -1,6 +1,6 @@
 # Maths v2 sound review
 
-Every sound in Maths v2 (`docs/quest/mock/v2/audio.js`, live at main 6d9749d, **sound pass 2**), rendered exactly as the game plays it,
+Every sound in Maths v2 (`docs/quest/mock/v2/audio.js`, live at main 4bf5245, **sound pass 2**), rendered exactly as the game plays it,
 for review by the sound designer and by Gemini.
 
 - Every sound is rendered by the game's own sound engine (`Snd.Engine` in `audio.js`) driving an `OfflineAudioContext`
@@ -20,7 +20,7 @@ for review by the sound designer and by Gemini.
 | `05-table-thud.wav` | synth `thud`: click + wooden knock (triangle 600 Hz + noise click 1 kHz), no 95 Hz sine | C4: a plan lands on a table | 0.404 |
 | `06-panel-snap.wav` | synth `snap`: two soft noise taps | C2 panel dropped into place, swap, "Run it"; the before/after face pop; "Copy" on the ending | 0.083 |
 | `07-bubble-pop.wav` | synth `bpop`: 660 Hz ±8% per play, no glide | a speech bubble appears | 0.105 |
-| `08-typing-ticks-5s.wav` | synth `tick`, 5 s, ±10% per tick | a bubble types itself: 35 characters a second, one tick on every 3rd non-space character (the game's rule, on a sample line) | 0.026 |
+| `08-typing-ticks-5s.wav` | synth `tick`, 5 s, ±10% per tick | a bubble types itself: 35 characters a second, one tick on every 5th non-space character (the game's rule, on a sample line) | 0.026 |
 | `09-stamp.wav` | synth `thump`: click + wooden knock, no low sine | the "+25 XP" stamp after a first-time right answer | 0.335 |
 | `10-meter-fill.wav` | synth `meter`: sine + 2x partial | the readiness meter rises | 0.111 |
 | `11-payoff-chord.wav` | synth `warm`: chord + 5 cent copy, 2x layer 0.06, 1.3 kHz bell partial, short soft tail | the pay-off: the girl's face changes after a right answer; feedback sent | 0.331 |
