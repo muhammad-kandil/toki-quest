@@ -1,5 +1,49 @@
 # State of the project (updated 2026-12-06)
 
+## Hand-over for the next session (written 2026-12-06)
+Only one session edits this branch at a time. The next session starts after the QA pass below has reported and this section says "ready to hand over".
+
+**Branch and commit.** `claude/kind-planck-1qftvy`. Latest mock commit: `788abe3`. Never push `main` (it deploys). No PR is open.
+
+**Published versus pushed.**
+- Published artifact (private, Kandil's account): https://claude.ai/artifact/45oXQCLbr5kipkGUeSEFEz, slug `18f71005-1a3a-45fd-b45c-3f571f08691b`, live version `1796552105-42b5`. It holds the mock as of commit `39d6fe9`.
+- Pushed but NOT published: `65d2388` (resume straight to the saved beat, C2 wrong-order play-out, C2 hint after retry, 12 px board clearance, white-board preview frames, retry label) and `788abe3` (bubbles and tags keep off every face and raised hand, named cameras keep people whole, campus first-visit sheet, "tried" tick).
+- Republish with `publish_files` (slug above, `base_version` = the live version; call `list_files` first). Files that change: `index.html`, `engine.js`, `game.js`, plus `audio.js`/`music.js`/`motion.js` only if rebuilt. A republish makes the viewer reload any open page, so batch changes and republish once.
+
+**Open items and their exact state.**
+1. **QA moment-by-moment pass:** running (qa-lead agent) on `788abe3`. Output will be `docs/quest/qa/M1_MOCK_QA.md` and contact sheets in `docs/quest/qa/sheets/`. The sheets committed so far are from an earlier build and are being rebuilt. Twelve CEO findings are required rows: (a) to (f) from the second playthrough and (1) to (6) from the eye-check. Counts and fail list: not in yet.
+2. **E-036, EN 390 differs from the other three variants:** unanswered. QA was asked whether its capture caught a different moment or the game really differs. No root cause yet.
+3. **Clipboard write when a C2 step is tapped, inside the published artifact viewer:** not reproduced, no root cause. Facts: no `clipboard`, `execCommand` or copy call exists in the mock files or in `gsap.min.js`; copy/cut/dragstart/selectstart are blocked at document level. It has only been seen in the real viewer, which a headless browser here cannot open.
+4. **Playtest items 1 to 3 wait for the directors** (design changes, not to be applied without sign-off): weak-path results make "0 / 100 XP" the hero; C3 reads as a form and its bubble covers Ms. Sara's head; every beat ends in a result card with Readiness and "Simulated". Playtest-lead score is 7/10; the gate is 8.
+5. **Hints on the C1, C3 and C4 less-effective cards still show before the retry.** Only C2's was moved to after the retry (CEO decision). The directors have not ruled on the others.
+6. **Sound is unheard.** The audio map, reactions and levels are wired and checked by script only. A person must listen: levels, the rendered "hmm"/"oh" reactions, the bell (first 1.4 s of amb/bell).
+7. **Real phone and Telegram: untested.** Everything was run in headless Chromium at 320 to 488 px wide. Google Fonts are blocked here, so the intended fonts have not been seen.
+8. **Arabic native review: not done.** Translations and team-written lines are flagged `needsNativeReview`/`draft`. Playtest-lead noted a masculine dual on a recovery card for two girls.
+9. **Arabic voice trial: not rendered.** `docs/quest/audio-trial/` has the three English clips; the Piper Emirati model is on huggingface.co, which this environment's network does not allow.
+10. Smaller notes from playtest not yet acted on: Alya's whiteboard pops up/down between frames; the board flips from blackboard to lit screen (s5); the first decision's "tried" mark can give away the answer on replay.
+
+**Where decisions are recorded.**
+- `docs/quest/M1_VISION.md`: the sign-off rule and sign-off log (who decided, why, what was rejected), the CEO-playthrough fixes, the board rule, the audio decision, the playtest score and list, the second-playthrough fixes, the overlap rules.
+- `docs/STATE.md` (this file): scope ("Maths, complete game" first), the three settled decisions (scoring, takeaway, reason to return).
+- `public/quest/art/places/README.md`: the art director's binding rules for the three place paintings.
+- `docs/studio/recon/florence-duolingo.md`: reference recon. Its gameplay-frames section is proposals; only what is in the sign-off log is decided.
+- `docs/quest/mock/full/react/README.md` and `docs/quest/audio-trial/README.md`: how the reactions and trial lines were made.
+
+**How to run things locally.**
+- Mock: `cd docs/quest/mock/full && python3 -m http.server 8765`, open `http://localhost:8765/index.html`. Add `?lang=ar`; `&at=c2|c3|moment|c4|results` jumps to a challenge; `#fast` speeds it up for scripts. Rebuild generated files (art overlays, `content.js`, `audio.js`, `music.js`) from the repo root with `python3 docs/quest/mock/full/build.py`.
+- Audit scripts (Playwright; they route the blocked GSAP CDN to `node_modules`), in `tools/quest/mock-audit/`, run with the server up:
+  - `node playthrough.js <good|bad> <en|ar> <width> <height> <outdir> [fast]` plays campus to results and audits every screenshot (clipping, option lists, board text, bubbles and tags against every head and raised hand). `AT=c3` in the environment starts at a challenge.
+  - `node c2-board.js <en|ar> <width> <height> <outprefix>` checks the C2 board at each step.
+  - `node sound-map.js` logs scene, music, ambience, levels and loop points per scene.
+  - `node resume-and-c2.js` checks reload-resume, the wrong-order play-out, the hint and the retry label (expects an `fx/` folder for its screenshots).
+- QA driver: written by the qa-lead agent; it will be copied to `tools/quest/mock-audit/qa/` when the pass ends. The page exposes `QALOG` (every line, question, card, pose and sound cue), `keepClear()` and `HANDS` for overlap checks.
+
+**First three things the next session must do.**
+1. Load `superpowers:using-superpowers` (the plugin was not visible in the session that wrote this).
+2. Run `superpowers:systematic-debugging` on the two unresolved items: the clipboard write in the artifact viewer (item 3) and E-036 (item 2). Root cause first, no guessed fixes.
+3. Use `superpowers:verification-before-completion` on every "fixed" claim: name the command or screenshot looked at, per item.
+Then, in order: `superpowers:requesting-code-review` on `engine.js` and `game.js`; when Kandil approves the mock, `superpowers:writing-plans` for the full Maths journey and `superpowers:test-driven-development` for the build. Nothing is built in `src/quest` before that approval.
+
 ## What is live
 - Site: https://muhammad-kandil.github.io/toki-quest/ (bot: @TokiQuestBot). Default opens the **coach game**.
 - New game test links: `?mode=quest`, or in Telegram `https://t.me/TokiQuestBot?startapp=quest`
