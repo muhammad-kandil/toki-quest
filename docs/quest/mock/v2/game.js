@@ -21,9 +21,10 @@
   }
 
   /* ---- Alef term notes ---- */
-  document.addEventListener('pointerdown', function (e) { if (e.target.closest('.ichip')) e.stopPropagation(); }, true);
+  /* a chip inside a draggable card: a drag may start on it (drag() in tasks.js); only a tap opens the note */
   document.addEventListener('click', function (e) {
     var c = e.target.closest('.ichip'), old = document.querySelector('.inote');
+    var dh = c && c.closest('[data-drag-at]'); if (dh && Date.now() - +dh.dataset.dragAt < 450) { e.stopPropagation(); e.preventDefault(); return; }
     if (old && (!c || old.dataset.term === (c && c.dataset.term))) { old.remove(); if (c) { e.stopPropagation(); e.preventDefault(); } return; }
     if (!c) return;
     e.stopPropagation(); e.preventDefault(); if (old) old.remove();
@@ -398,11 +399,13 @@
   }
   function feedbackWire(o) {
     var box = o.querySelector('#fb'), ans = {}, send = box.querySelector('.fsend'), inp = box.querySelector('input');
+    /* the tap that ended the last screen must not land on an answer: nothing counts for the first 400 ms */
+    var armedAt = performance.now() + 400;
     var can = function () { send.disabled = !(ans.feel != null || ans.next != null || inp.value.trim()); };
     [].forEach.call(box.querySelectorAll('.fq[data-q]'), function (g) {
       [].forEach.call(g.querySelectorAll('button'), function (b) {
         b.addEventListener('click', function (e) {
-          e.stopPropagation(); ans[g.dataset.q] = ['flat', 'fine', 'loved', 'yes', 'maybe', 'no'][(g.dataset.q === 'next' ? 3 : 0) + +b.dataset.v];
+          e.stopPropagation(); if (performance.now() < armedAt) return; ans[g.dataset.q] = ['flat', 'fine', 'loved', 'yes', 'maybe', 'no'][(g.dataset.q === 'next' ? 3 : 0) + +b.dataset.v];
           [].forEach.call(g.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b); });
           Snd.sfx('pick'); can();
         });
@@ -411,7 +414,7 @@
     inp.addEventListener('input', can);
     inp.addEventListener('keydown', function (e) { e.stopPropagation(); });
     send.addEventListener('click', function (e) {
-      e.stopPropagation(); if (send.disabled) return; send.disabled = true;
+      e.stopPropagation(); if (send.disabled || performance.now() < armedAt) return; send.disabled = true;
       var payload = { game: 'maths-v2', lang: lang, day: new Date().toISOString().slice(0, 10), feel: ans.feel || null, next: ans.next || null, change: inp.value.trim().slice(0, 160) || null };
       var thanks = function () { box.innerHTML = '<h3>' + esc(L(UI.fbThanks)) + '</h3><p class="ff">' + esc(L(UI.fbFoot)) + '</p>'; Snd.sfx('warm'); };
       if (window.FEEDBACK_ENDPOINT) {

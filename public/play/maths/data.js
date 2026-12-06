@@ -14,7 +14,7 @@
     lost: [448, 480, 1.0, 0.4], lostL: [430, 380, 1.15, 0.36], lostR: [470, 500, 1.3, 0.42],
     /* w3-boards: only the top of the picture is used; faces and boards sit above the captions */
     boardsL: [200, 640, 1.25, 0.4], boardsR: [700, 640, 1.25, 0.4], alyaBoard: [448, 640, 1.4, 0.4],
-    two: [480, 580, 1.05, 0.42], twoBoard: [575, 650, 1.45, 0.42], desks: [448, 700, 1.12, 0.5]
+    two: [480, 580, 1.05, 0.42], twoBoard: [575, 650, 1.45, 0.42], alyaWork: [560, 680, 1.7, 0.5], desks: [448, 700, 1.12, 0.5]
   };
   /* C4 group tables: flat shapes in the palette, drawn here (no painting). Each group: a row of faces above,
      then a table made of two desks with a tablet each. TB = the table surface [x, y, w, h]. */
@@ -82,7 +82,7 @@
       tomorrow: d('When an answer is wrong, or right with no reason, ask “How did you get that?” before you correct it.', 'عند إجابة خاطئة، أو صحيحة بلا تفسير: السؤال أولًا «كيف توصّلت إلى ذلك؟» قبل التصحيح.'),
       good: [
         { frame: 'w4-explain', cam: CAM.two, dur: 2.2, sfx: 'hush', write: 'w4wrong' },
-        { frame: 'w4-explain', cam: CAM.twoBoard, dur: 4.0, sfx: 'answer', write: 'w4fix', waitWrite: true }
+        { frame: 'w4-explain', cam: CAM.alyaWork, dur: 4.0, sfx: 'answer', write: 'w4fix', waitWrite: true }
       ],
       bad: [
         { frame: 'w1-goal', cam: CAM.goalBoard, dur: 3.0, write: 'x7' },
@@ -124,7 +124,7 @@
   window.BOARD_RECTS = {
     'w1-goal': { big: [48.5, 20.5, 49, 34, 0] },
     'w3-boards': { meera: [8.5, 59, 20.5, 10.5, 0], alya: [39.5, 59, 22, 10.5, 0], dana: [72, 59, 22, 10.5, 0] },
-    'w4-explain': { alya: [52.3, 54.4, 22, 11.4, 0] },
+    'w4-explain': { alya: [51.8, 54.4, 20.2, 11.4, 0] },
     'k2-after': { meera: [45.5, 59.5, 36, 17, 0] }
   };
   var m = function (t) { return { t: t, math: true }; };
@@ -165,7 +165,8 @@
     'w1-goal': { sara: [290, 420, 75] }
   };
   /* C4 tables: who sits at each one (round crops of the approved close-ups; an empty seat is a plain silhouette) */
-  window.C4FACES = [['k3-after', 'k2-after'], ['k1-after', null], ['k4-after', null]];
+  /* real faces only, never the same girl twice: four clean close-ups for three tables */
+  window.C4FACES = [['k3-after', 'k2-after'], ['k1-after'], ['k4-after']];
   /* Phase 2: blinks drawn in code (no new art). Each close-up's two eyes, measured from the painting, in % of the image:
      x, y = centre of the eyelid box, w, h = its size (the eye plus a small margin), lc / rc = height of the inner and outer
      corners in the box (0 top, 1 bottom), c = that girl's skin colour sampled just above and below the eye.
@@ -181,6 +182,7 @@
     'k4-after': [{ x: 45.65, y: 37.67, w: 6.92, h: 3.56, lc: 0.62, rc: 0.62, c: '#de8e5e' }, { x: 60.27, y: 38.0, w: 8.92, h: 3.25, lc: 0.62, rc: 0.62, c: '#df8d5e' }]
   };
   window.LOOK = { 'k1-before': 1, 'k1-after': 1, 'k2-before': 1, 'k2-after': 1, 'k3-before': 1, 'k3-after': 1, 'k4-before': 1, 'k4-after': 1 };
+  window.EASEL = '<svg class="easel" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="8.5" rx="1.2"/><path d="M8 10.5v2.3M8 12.3l-3.6 2.7M8 12.3l3.6 2.7"/></svg>';
   window.FEEDBACK_ENDPOINT = '';
   /* Arabic maths, one rule everywhere (display only; Alef's source text is never changed):
      Eastern Arabic digits, س for the variable x. Equations then read right to left in an RTL run. */

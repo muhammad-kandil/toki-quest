@@ -26,21 +26,29 @@
     node.style.touchAction = 'none';
     node.addEventListener('pointerdown', function (e) {
       if (st || (e.button != null && e.button > 0)) return;
-      st = { id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false };
-      try { node.setPointerCapture(e.pointerId); } catch (x) { }
+      st = { id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, chip: !!(e.target.closest && e.target.closest('.ichip')) };
+      /* on the chip, capture only once a drag begins, so a plain tap still reaches the chip and opens its note */
+      if (!st.chip) try { node.setPointerCapture(e.pointerId); } catch (x) { }
+      else { window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); }
       if (h.down) h.down(e);
     });
-    node.addEventListener('pointermove', function (e) {
+    function mv(e) {
       if (!st || e.pointerId !== st.id) return;
       var dx = e.clientX - st.x0, dy = e.clientY - st.y0;
-      if (!st.moved && Math.abs(dx) + Math.abs(dy) > 9) { st.moved = true; if (h.start) h.start(e); }
+      if (!st.moved && Math.abs(dx) + Math.abs(dy) > 9) {
+        st.moved = true;
+        if (st.chip) { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); try { node.setPointerCapture(e.pointerId); } catch (x) { } }
+        if (h.start) h.start(e);
+      }
       if (st.moved && h.move) h.move(dx, dy, e);
-    });
+    }
+    function up(e) { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (!node.contains(e.target)) end(e, false); }
+    node.addEventListener('pointermove', function (e) { if (st && st.chip && !st.moved) return; mv(e); });
     function end(e, cancelled) {
       if (!st || e.pointerId !== st.id) return;
       var s = st; st = null;
-      if (s.moved) { if (h.end) h.end(e.clientX - s.x0, e.clientY - s.y0, e, cancelled); }
-      else if (!cancelled && h.tap) h.tap(e);
+      if (s.moved) { node.dataset.dragAt = Date.now(); if (h.end) h.end(e.clientX - s.x0, e.clientY - s.y0, e, cancelled); }
+      else if (!cancelled && h.tap && !s.chip) h.tap(e); /* a tap on the chip only opens its note */
       else if (cancelled && h.end) h.end(0, 0, e, true);
     }
     node.addEventListener('pointerup', function (e) { end(e, false); });
@@ -60,7 +68,8 @@
       '<circle cx="66" cy="34" r="6" fill="#F2B441"/><path d="M56 52c2-7 7-10 10-10s8 3 10 10z" fill="#F2B441"/>' +
       '<path d="M84 42h16M94 35l7 7-7 7" stroke="#FBF3E4" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 30v24" stroke="#EE7B5A" stroke-width="3.5" stroke-linecap="round"/></svg>';
     if (id === 'b') return o + '<path d="M80 62v14M66 80h28" stroke="#4A2A52" stroke-width="4" stroke-linecap="round"/><rect x="30" y="8" width="100" height="56" rx="6" fill="#2a1630"/><rect x="36" y="14" width="88" height="44" rx="3" fill="#DDF3EA"/>' +
-      '<circle cx="80" cy="36" r="13" fill="#1F4F4D"/><path d="M76 29l11 7-11 7z" fill="#FBF3E4"/><path d="M40 52a6 6 0 0 1 6 6M40 46a12 12 0 0 1 12 12" stroke="#B8553A" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><em class="pm">' + L(UI.presentMode) + '</em>';
+      '<rect x="36" y="14" width="88" height="44" rx="3" fill="#D8B4E2"/><rect x="36" y="14" width="88" height="9" rx="3" fill="#C99BD6"/><rect x="58" y="17" width="44" height="3" rx="1.5" fill="#3B1D45"/><rect x="40" y="26" width="80" height="28" rx="3" fill="#fff"/>' +
+      '<g transform="translate(66 27) scale(1.75)" fill="none" stroke="#2BB5A6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="8.5" rx="1.2"/><path d="M8 10.5v2.3M8 12.3l-3.6 2.7M8 12.3l3.6 2.7"/></g></svg><em class="pm">' + EASEL + L(UI.presentMode) + '</em>';
       '<path d="M112 34v24M104 60h16M96 38h32M96 38l-6 11h12zM128 38l-6 11h12z" stroke="#1F4F4D" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M90 49h12a6 3 0 0 1-12 0zM122 49h12a6 3 0 0 1-12 0z" fill="#F2B441"/></svg><em class="pm">' + L(UI.presentMode) + '</em>';
     if (id === 'c') return o + '<path d="M-4 74C30 70 40 52 70 50s44 6 58-10 26-26 40-28" stroke="#E7B98C" stroke-width="16" fill="none" stroke-linecap="round"/>' +
       '<ellipse cx="22" cy="70" rx="9" ry="4.5" fill="#FBF3E4"/><ellipse cx="50" cy="56" rx="9" ry="4.5" fill="#FBF3E4"/><ellipse cx="82" cy="50" rx="9" ry="4.5" fill="#FBF3E4"/><ellipse cx="110" cy="46" rx="9" ry="4.5" fill="#FBF3E4"/><ellipse cx="136" cy="26" rx="9" ry="4.5" fill="#FBF3E4"/>' +
@@ -127,7 +136,7 @@
   /* a crop of a painted frame as a CSS background (frames are 896x1200) */
   /* a small Present Mode screen (same frame and pill as the room) with the prerequisite problem on it */
   function pmThumb(node) {
-    var t = el('span', 'pmth', '<em><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z" fill="currentColor"/></svg><span>' + escRaw(api0L(UI.presentMode)) + '</span></em><b>' + escRaw(isAr() ? toArabicMaths('x + 5 = 12') : 'x + 5 = 12') + '</b>');
+    var t = el('span', 'pmth', '<em>' + EASEL + '<span>' + escRaw(api0L(UI.presentMode)) + '</span></em><b>' + escRaw(isAr() ? toArabicMaths('x + 5 = 12') : 'x + 5 = 12') + '</b>');
     if (isAr()) t.querySelector('b').setAttribute('dir', 'rtl');
     node.append(t);
   }

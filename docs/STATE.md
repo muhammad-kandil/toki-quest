@@ -3,6 +3,10 @@
 ## Maths v2 is built and live for the team test (2026-12-07)
 - **Link for the team:** https://muhammad-kandil.github.io/toki-quest/play/maths/ (`?lang=ar` for Arabic). A static page
   under `public/play/maths/`; it does not change the bot default or the coach game.
+- **Live-play fixes after Phase 2, done:** C2 Present Mode thumbnail and present step (x + 5 = 12), girls write during think time;
+  Present Mode redrawn (lilac frame, title bar with the lesson title, white content area, easel-icon pill; card B uses the easel icon),
+  frame kept clear of Ms. Sara's hand; balance labels under the pans; C4 real faces only and plain cream plan cards; drag starts on
+  an i chip (a tap opens its note); Alya's C3 board writing fills the board; ending ignores taps for 400 ms.
 - **Phase 2 (art director approved), done:** close-ups k1-k4 blink and glance, drawn in code (no new art). EYES map in data.js
   (per file, % of image; almond lids with crease-to-cheek colour on k1/k2), blink 60/40/80 ms every 3-5 s with occasional doubles,
   glance 4-6 px + 0.5 deg to the right once per hold at most; off under reduced motion. Phase 3 (layered hands) not started.

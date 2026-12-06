@@ -163,30 +163,43 @@
   function setBoard(s) { boardState = s; }
   function boardDefault(name) { if (name === 'w1-goal') titleSlide(); }
   /* the screen in Present Mode: our own generic frame and pill (not Alef's real screens) */
+  /* Present Mode on the board: our own drawing of the idea (a soft lilac frame, a thin title bar with the lesson title,
+     a white rounded content area and a small "Present Mode" pill with an easel icon). It stays clear of Ms. Sara's hand
+     (her fingertips are at about y 612 in the painting; the frame ends at 566). */
+  var PMR = [452, 258, 416, 308], PMC = [466, 308, 388, 244];
+  function pmOn() { return boardState === 'pm' && current && current.indexOf('w1-goal') >= 0; }
   function pmFrame() {
-    if (boardState !== 'pm' || !current || current.indexOf('w1-goal') < 0) return;
-    var r = BOARD_RECTS['w1-goal'].big, L = function (o) { return document.documentElement.lang === 'ar' ? o.ar : o.en; };
+    if (!pmOn()) return null;
+    var L = function (o) { return document.documentElement.lang === 'ar' ? o.ar : o.en; };
     var f = document.createElement('div'); f.className = 'pmf';
-    f.style.cssText = 'left:' + (r[0] / 100 * W - 6) + 'px;top:' + (r[1] / 100 * H - 6) + 'px;width:' + (r[2] / 100 * W + 12) + 'px;height:' + (r[3] / 100 * H + 12) + 'px';
-    f.innerHTML = '<em><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z" fill="currentColor"/></svg>' + L(UI.presentMode) + '</em>';
+    f.style.cssText = 'left:' + PMR[0] + 'px;top:' + PMR[1] + 'px;width:' + PMR[2] + 'px;height:' + PMR[3] + 'px';
+    f.innerHTML = '<div class="bar"><b>' + L(MISSION.topic) + '</b><em>' + EASEL + '<span>' + L(UI.presentMode) + '</span></em></div><div class="pc"></div>';
     $('boardtext').appendChild(f);
+    return f.querySelector('.pc');
   }
   /* the Present Mode screen: a lesson title slide in the game's own style (no invented lesson goals).
      It sits in the part of the board that every camera on w1-goal shows, clear of Ms. Sara. */
   var SLIDE = [458, 268, 262, 372];
-  function titleSlide() {
-    pmFrame();
-    var L = function (o) { return document.documentElement.lang === 'ar' ? o.ar : o.en; };
-    var ar = isAr(), box = document.createElement('div'); box.className = 'slide';
-    var pan = function (x, t) { return '<text x="' + x + '" y="' + (ar ? 80 : 82) + '" text-anchor="middle" direction="' + (ar ? 'rtl' : 'ltr') + '" stroke="none" fill="#1F4F4D" font-family="' + (ar ? "'Playpen Sans Arabic'" : 'Caveat') + ',cursive" font-weight="' + (ar ? 500 : 600) + '" font-size="' + (ar ? 24 : 27) + '">' + t + '</text>'; };
-    box.style.cssText = 'left:' + SLIDE[0] + 'px;top:' + SLIDE[1] + 'px;width:' + SLIDE[2] + 'px;height:' + SLIDE[3] + 'px';
-    box.innerHTML = '<div class="sk"><small>' + L(UI.slideKicker) + '</small></div><b>' + L(MISSION.topic) + '</b>' +
-      '<svg viewBox="0 0 240 150" aria-hidden="true" fill="none" stroke="#1F4F4D" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M119 30c1 30 0 62 1 98" stroke-width="5"/><path d="M84 136c22-3 50-2 72 1" stroke-width="5"/>' +
+  function balance(ar) {
+    var pan = function (x, t) { return '<text x="' + x + '" y="' + (ar ? 128 : 130) + '" text-anchor="middle" direction="' + (ar ? 'rtl' : 'ltr') + '" stroke="none" fill="#1F4F4D" font-family="' + (ar ? "'Playpen Sans Arabic'" : 'Caveat') + ',cursive" font-weight="' + (ar ? 500 : 600) + '" font-size="' + (ar ? 22 : 26) + '">' + t + '</text>'; };
+    /* labels sit under the pans, clear of the strings */
+    return '<svg viewBox="0 0 240 140" aria-hidden="true" fill="none" stroke="#1F4F4D" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M119 30c1 30 0 52 1 76" stroke-width="5"/><path d="M90 108c18-3 42-2 60 1" stroke-width="5"/>' +
       '<path d="M30 40c30-3 150-4 181 1" stroke-width="5"/><circle cx="120" cy="27" r="7" fill="#B8553A" stroke="none"/>' +
       '<path d="M31 41L12 88M31 41l20 47M210 41l-19 47M210 41l20 47" stroke-width="2.5"/>' +
       '<path d="M4 88c16 18 50 18 56 0M182 88c16 18 50 18 56 0" stroke-width="3.5" fill="#F2B441"/>' +
-      pan(ar ? 210 : 31, ar ? 'س + ٥' : 'x + 5') + pan(ar ? 31 : 210, ar ? '١٢' : '12') + '</svg>';
+      pan(ar ? 210 : 32, ar ? 'س + ٥' : 'x + 5') + pan(ar ? 32 : 210, ar ? '١٢' : '12') + '</svg>';
+  }
+  function titleSlide() {
+    var pc = pmFrame();
+    if (pc) { /* in Present Mode the title is in the bar; the slide shows the subject line and the balance */
+      var Lq = function (o) { return document.documentElement.lang === 'ar' ? o.ar : o.en; };
+      pc.innerHTML = '<div class="pms"><small>' + Lq(UI.slideKicker) + '</small>' + balance(isAr()) + '</div>'; return;
+    }
+    var L = function (o) { return document.documentElement.lang === 'ar' ? o.ar : o.en; };
+    var ar = isAr(), box = document.createElement('div'); box.className = 'slide';
+    box.style.cssText = 'left:' + SLIDE[0] + 'px;top:' + SLIDE[1] + 'px;width:' + SLIDE[2] + 'px;height:' + SLIDE[3] + 'px';
+    box.innerHTML = '<div class="sk"><small>' + L(UI.slideKicker) + '</small></div><b>' + L(MISSION.topic) + '</b>' + balance(ar);
     $('boardtext').appendChild(box);
   }
   function clearBoard() { if (writeTl) { writeTl.kill(); writeTl = null; } $('boardtext').innerHTML = ''; }
@@ -198,6 +211,7 @@
     pmFrame();
     if (!specs) return Promise.resolve();
     var name = current ? current.split('/').pop().replace('.jpg', '') : '', rects = BOARD_RECTS[name] || {};
+    if (pmOn() && rects.big) rects = Object.assign({}, rects, { big: [PMC[0] / W * 100, PMC[1] / H * 100, PMC[2] / W * 100, PMC[3] / H * 100, 0] });
     var tl = gsap.timeline(); writeTl = tl; var t = 0.25, wrote = false;
     specs.forEach(function (sp) {
       var r = rects[sp.board]; if (!r) return;
@@ -208,6 +222,8 @@
       var longest = Math.max.apply(null, sp.lines.map(function (l) { var s = typeof l.t === 'string' ? l.t : l.t[lang]; return l.math ? s.length : Math.min(s.length, 30); }));
       var fs = sp.lines[0].math ? Math.min(bh / (sp.lines.length * 1.3), (sp.big ? bw : bw * 0.8) / (longest * 0.46)) : Math.min(bh / 6.4, bw / (27 * 0.42));
       if (sp.big) fs = Math.min(fs, 64);
+      /* working on a small board (Alya's): the lines fill the board instead of floating in the middle */
+      if (sp.lines[0].math && sp.lines.length >= 3) fs = Math.min(bh * 0.94 / (sp.lines.length * 1.24), bw * 0.8 / (longest * 0.44));
       box.style.fontSize = fs.toFixed(1) + 'px';
       host.appendChild(box);
       sp.lines.forEach(function (l) {
