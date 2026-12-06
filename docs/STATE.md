@@ -3,6 +3,11 @@
 ## Maths v2 is built and live for the team test (2026-12-07)
 - **Link for the team:** https://muhammad-kandil.github.io/toki-quest/play/maths/ (`?lang=ar` for Arabic). A static page
   under `public/play/maths/`; it does not change the bot default or the coach game.
+- **Phase 1 (approved mockups), done:** C4 tables per mockup (faces on the table edge, drop slots, plum tray),
+  Present Mode title slide (no invented goal lines) and Present Mode frame once it is used, C1 card pictures, speech bubbles
+  (typed, Ms. Sara teal, girls cream, never over a face), idle breathing on every painting, sound pass, optional anonymous
+  feedback card (endpoint empty, stored locally), Arabic maths (س, Eastern digits, RTL, Playpen board font; see v2 README),
+  C3 board shows the both-sides working. Phase 2 (blinks and glances) waits for Kandil's eye art.
 - **Playtest round 2 (veteran coach + Kandil on Android), items 9–25 done:** quieter XP and 'Back on track',
   our own reasoning nudges instead of hints (draft), C3 open question then Alya answers (draft), C4 tables redrawn
   (faces above, drop zones on the table, highlighted groups on recovery), C1 cards peek above the gesture bar,

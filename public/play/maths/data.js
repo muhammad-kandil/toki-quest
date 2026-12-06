@@ -1,7 +1,7 @@
 /* Staging for Maths v2. Alef's wording comes from content.js (window.MISSION); everything written here
    is team-written and flagged draft. Coordinates are image px on the 896x1200 paintings. */
 (function () {
-  var d = function (en, ar) { return { en: en, ar: ar, draft: true }; };
+  var d = function (en, ar, review) { return review ? { en: en, ar: ar, draft: true, arReview: true } : { en: en, ar: ar, draft: true }; };
   var ART = '../../quest/art/';
   window.PATHS = { art: ART + 'v2/math/', audio: '../../audio/' };
 
@@ -49,7 +49,7 @@
         c: [{ frame: 'w2-lost', cam: CAM.lost, dur: 2.2, sfx: 'tap', drift: 14 }, { frame: 'w2-lost', cam: CAM.lostL, dur: 2.4, sfx: 'whisper' }],
         d: [{ frame: 'w1-goal', cam: CAM.goalBoard, dur: 3.4, write: 'steps' }, { frame: 'w2-lost', cam: CAM.lostR, dur: 2.4, sfx: 'whisper' }]
       },
-      recover: { frame: 'w2-lost', cam: CAM.lost }
+      recover: { frame: 'w2-lost', cam: CAM.lost, speaker: 'alya' }
     },
     { /* C2: Meera */
       who: d('Meera', 'ميرة'), nudge: d('Which step gives you evidence before you decide who needs what?', 'أي خطوة تمنحك دليلًا قبل أن تقرّر ما يحتاجه كل طالب؟'),
@@ -72,7 +72,7 @@
       recEdit: {
         A: { scene: [d('Alya’s board still says 17.', 'ما زالت لوحة علياء تقول 17.')],
              options: { a1: { text: d('“How did you get 17?”', '«كيف توصّلتِ إلى 17؟»'), feedback: d('An open question lets Alya show her own steps, so the misconception comes out in her words.', 'السؤال المفتوح يتيح لعلياء أن تعرض خطواتها، فيظهر المفهوم الخاطئ بكلماتها.') } },
-             afterAlef: true, who: d('Alya', 'علياء') },
+             afterAlef: true, speaker: 'alya' },
         B: { before: [d('Ms. Sara: “How did you get 7?”', 'المعلمة سارة: «كيف توصّلتِ إلى 7؟»')] }
       },
       before: face('k3-before'), after: face('k3-after'), badFace: face('k3-before'),
@@ -82,14 +82,14 @@
       tomorrow: d('When an answer is wrong, or right with no reason, ask “How did you get that?” before you correct it.', 'عند إجابة خاطئة، أو صحيحة بلا تفسير: السؤال أولًا «كيف توصّلت إلى ذلك؟» قبل التصحيح.'),
       good: [
         { frame: 'w4-explain', cam: CAM.two, dur: 2.2, sfx: 'hush', write: 'w4wrong' },
-        { frame: 'w4-explain', cam: CAM.twoBoard, dur: 4.0, sfx: 'answer', write: 'w4fix' }
+        { frame: 'w4-explain', cam: CAM.twoBoard, dur: 4.0, sfx: 'answer', write: 'w4fix', waitWrite: true }
       ],
       bad: [
         { frame: 'w1-goal', cam: CAM.goalBoard, dur: 3.0, write: 'x7' },
         { frame: 'w2-lost', cam: CAM.lostR, dur: 2.4, sfx: 'whisper' }
       ],
       recover: { frame: 'w3-boards', cam: CAM.alyaBoard, write: 'minis' },
-      recoverBy: { A: { frame: 'w3-boards', cam: CAM.alyaBoard, write: 'minis' }, B: { frame: 'w3-boards', cam: CAM.boardsR, write: 'minis' } }
+      recoverBy: { A: { frame: 'w3-boards', cam: CAM.alyaBoard, write: 'minis', speaker: 'alya' }, B: { frame: 'w3-boards', cam: CAM.boardsR, write: 'minis', speaker: 'dana' } }
     },
     { /* C4: Shaikha */
       who: d('Shaikha', 'شيخة'), nudge: d('Which group needs the gap closed first, and which is ready to go further?', 'أي مجموعة تحتاج إلى سدّ الفجوة أولًا، وأيها مستعدة للتقدّم أكثر؟'),
@@ -124,7 +124,7 @@
   window.BOARD_RECTS = {
     'w1-goal': { big: [48.5, 20.5, 49, 34, 0] },
     'w3-boards': { meera: [8.5, 59, 20.5, 10.5, 0], alya: [39.5, 59, 22, 10.5, 0], dana: [72, 59, 22, 10.5, 0] },
-    'w4-explain': { alya: [53.5, 55.5, 19, 9.5, 0] },
+    'w4-explain': { alya: [52.3, 54.4, 22, 11.4, 0] },
     'k2-after': { meera: [45.5, 59.5, 36, 17, 0] }
   };
   var m = function (t) { return { t: t, math: true }; };
@@ -143,7 +143,8 @@
     meera: [{ board: 'meera', lines: [m('12 − 5 = 7')] }],
     allright: [{ board: 'meera', lines: [m('x = 7')] }, { board: 'alya', lines: [m('12 − 5 = 7')] }, { board: 'dana', lines: [m('x = 7')] }],
     w4wrong: [{ board: 'alya', lines: [m('17')], instant: true }],
-    w4fix: [{ board: 'alya', lines: [Object.assign(m('17'), { done: true, strike: true }), m('12 − 5 = 7')] }],
+    /* both sides, as Alef's feedback asks (balance model); the check line is dropped on short screens */
+    w4fix: [{ board: 'alya', lines: [Object.assign(m('17'), { done: true, strike: true }), m('x + 5 = 12'), m('x + 5 − 5 = 12 − 5'), m('x = 7'), Object.assign(m('7 + 5 = 12 ✓'), { minVh: 700 })] }],
     w4right: [{ board: 'alya', lines: [m('12 − 5 = 7')], instant: true }]
   };
 
@@ -155,6 +156,23 @@
   ];
 
   /* UI strings: team-written */
+  /* where each speaker's face is in a painting (image px: centre x, centre y, face radius), for speech bubbles */
+  window.FACES = {
+    'w2-lost': { alya: [450, 500, 150] },
+    'w3-boards': { meera: [190, 540, 72], alya: [470, 500, 78], dana: [750, 510, 72] },
+    'w1-goal': { sara: [290, 420, 75] }
+  };
+  /* C4 tables: who sits at each one (round crops of the approved close-ups; an empty seat is a plain silhouette) */
+  window.C4FACES = [['k3-after', 'k2-after'], ['k1-after', null], ['k4-after', null]];
+  window.FEEDBACK_ENDPOINT = '';
+  /* Arabic maths, one rule everywhere (display only; Alef's source text is never changed):
+     Eastern Arabic digits, س for the variable x. Equations then read right to left in an RTL run. */
+  window.toArabicMaths = function (str) {
+    return String(str).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; })
+      .replace(/(^|[^A-Za-z])x(?![A-Za-z])/g, function (m, p) { return p + 'س'; });
+  };
+  window.isAr = function () { return document.documentElement.lang === 'ar'; };
+  window.numL = function (n) { return isAr() ? toArabicMaths(n) : String(n); };
   window.UI = {
     subject: d('Mathematics · Grade 7', 'الرياضيات · الصف السابع'),
     privacy: d('Nothing about you is reported. This is practice.', 'لا يُرفع أي تقرير عنك. هذا تدريب فقط.'),
@@ -177,7 +195,25 @@
     tomorrow: d('Try this tomorrow', 'للتجربة غدًا'),
     recovered: d('Back on track', 'عودة إلى المسار'),
     youChose: d('You chose', 'اختيارك'),
-    slideKicker: d('Grade 7 Maths', 'رياضيات الصف السابع'),
+    slideKicker: d('Grade 7 · Maths', 'الصف السابع · الرياضيات'),
+    presentMode: { en: 'Present Mode', ar: 'وضع العرض' },
+    chOf: d('Challenge {i} of {n}', 'التحدي {i} من {n}'),
+    c4Tray: d('Your plans · drag one to a table', 'خططك · اسحب خطة إلى طاولة'),
+    c4Drop: d('Drop a plan here', 'ضع خطة هنا'),
+    c4Let: d('Let go to hand it over', 'اترك الخطة لتسليمها'),
+    sara: d('Ms. Sara', 'المعلمة سارة'),
+    /* optional anonymous feedback at the end (AR: for native review) */
+    fbH: d('Tell us how it went', 'أخبرنا كيف كانت التجربة', 'review'),
+    fbSub: d('Optional and anonymous. Three taps.', 'اختياري ومن دون اسم. ثلاث نقرات.', 'review'),
+    fbQ1: d('How did it feel?', 'كيف كان شعورك؟', 'review'),
+    fbQ1o: [d('Flat', 'عادية', 'review'), d('Fine', 'جيدة', 'review'), d('Loved it', 'أحببتها', 'review')],
+    fbQ2: d('Would you play the next class?', 'هل ستلعب الحصة التالية؟', 'review'),
+    fbQ2o: [d('Yes', 'نعم', 'review'), d('Maybe', 'ربما', 'review'), d('No', 'لا', 'review')],
+    fbQ3: d('What would you change?', 'ما الذي تودّ تغييره؟', 'review'),
+    fbPh: d('One short line (optional)', 'سطر قصير (اختياري)', 'review'),
+    fbSend: d('Send', 'إرسال', 'review'),
+    fbFoot: d('No name, no score attached. Nothing about you is reported.', 'لا اسم ولا نتيجة مرفقة. لا يُرسل أي شيء عنك.', 'review'),
+    fbThanks: d('Thank you', 'شكرًا لك', 'review'),
     of: d('of', 'من'),
     purposeful: d('Purposeful Launch', 'انطلاقة هادفة'),
     developing: d('Developing Practice', 'ممارسة قيد التطوّر'),

@@ -36,4 +36,15 @@ in English and Arabic. Everything else on screen is Alef's wording from `math.ts
 `?c=3` starts at challenge 3, `?c=end&xp=75` shows the ending, `?rm=1` forces reduced motion, `?lang=ar|en`.
 
 ## Real writing on boards
-The paintings' boards are empty. `Stage.write(key)` writes on them: `BOARD_RECTS` in `data.js` holds each board's rectangle in percent of the image, `WRITES` holds the lines. Maths lines are the same in EN and AR; prose lines are team drafts. Fonts: Caveat and Playpen Sans Arabic (OFL), in `fonts/`.
+The paintings' boards are empty. `Stage.write(key)` writes on them: `BOARD_RECTS` in `data.js` holds each board's rectangle in percent of the image, `WRITES` holds the lines. Maths lines are written once; in AR they go through `toArabicMaths()` (data.js) and are written right to left. Prose lines are team drafts. Fonts: Caveat and Playpen Sans Arabic (OFL), in `fonts/`.
+
+## Arabic maths (display rule, Phase 1)
+One helper, `toArabicMaths()` in `data.js`, is used everywhere in AR: Eastern Arabic digits (٠–٩), س for x, equations
+read right to left ("س + ٥ = ١٢"). Board handwriting in AR uses Playpen Sans Arabic. Alef's source text is never changed;
+the conversion happens at display time only. **Needs native review** (Alef AR strings that contain an equation, shown converted):
+C3 evidence "x + 5 = 12" (math.ts:116), variant A question "x + 5" (math.ts:181), branch "x + 3 = 10, x = 13" (math.ts:276),
+"12 = x + 5" (math.ts:339), "3x + 5 = 20" (math.ts:376). Feedback card AR strings are also marked `arReview`.
+
+## Feedback
+`FEEDBACK_ENDPOINT` in `data.js` is empty: answers stay in `localStorage` (`mv2_feedback`). The payload has the game,
+language, day and the three answers only: no name, id, score or Telegram data.

@@ -48,7 +48,12 @@
     o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
   }
   var SYN = {
-    cut: function () { tone(150, 0, 0.16, 0.5, 'sine', 48); },
+    /* levels balanced for a phone speaker: every low note carries a higher partial so it is heard */
+    cut: function () { tone(180, 0, 0.14, 0.22, 'sine', 80); tone(360, 0, 0.07, 0.05, 'triangle', 220); },
+    thud: function () { tone(210, 0, 0.13, 0.32, 'triangle', 110); tone(420, 0, 0.05, 0.08, 'square', 300); tone(95, 0, 0.18, 0.25, 'sine', 60); },
+    bpop: function () { tone(480, 0, 0.09, 0.1, 'sine', 880); },
+    tick: function () { tone(2100, 0, 0.016, 0.018, 'square'); },
+    thump: function () { tone(160, 0, 0.2, 0.28, 'sine', 80); tone(320, 0, 0.09, 0.08, 'triangle', 180); },
     pick: function () { tone(660, 0, 0.07, 0.16, 'triangle', 880); },
     snap: function () { tone(520, 0, 0.06, 0.2, 'triangle'); tone(780, 0.05, 0.1, 0.16, 'triangle'); },
     back: function () { tone(300, 0, 0.12, 0.14, 'sine', 200); },
@@ -56,7 +61,7 @@
     warm: function () { [261.6, 329.6, 392, 493.9].forEach(function (f, i) { tone(f, i * 0.07, 1.6, 0.11, 'sine'); tone(f * 2, i * 0.07, 0.9, 0.03, 'triangle'); }); },
     low: function () { tone(220, 0, 0.5, 0.12, 'sine', 196); tone(174.6, 0.22, 0.7, 0.12, 'sine', 164.8); },
     rewind: function () { tone(240, 0, 0.55, 0.12, 'sawtooth', 1400); },
-    meter: function () { tone(523, 0, 0.12, 0.1, 'triangle'); tone(659, 0.09, 0.12, 0.1, 'triangle'); tone(784, 0.18, 0.2, 0.1, 'triangle'); }
+    meter: function () { tone(392, 0, 0.7, 0.06, 'triangle', 784); tone(523, 0.1, 0.12, 0.07, 'triangle'); tone(659, 0.22, 0.12, 0.07, 'triangle'); tone(784, 0.34, 0.25, 0.08, 'triangle'); }
   };
   function sfx(k, opt) { if (!k) return; if (SYN[k]) { if (ctx) SYN[k](); } else if (FILES[k]) play(k, opt); }
 

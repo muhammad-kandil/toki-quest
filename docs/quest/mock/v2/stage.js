@@ -10,6 +10,14 @@
   /* close-ups breathe: a slow, small scale that never stops */
   function breathe(on) { if (breathTw) { breathTw.kill(); breathTw = null; } breath.v = 0; if (on && !RM) breathTw = gsap.to(breath, { v: 1, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1, onUpdate: apply }); }
 
+  var idle = null, wrap = null;
+  function idleOn(on) {
+    if (idle) { idle.kill(); idle = null; } if (!wrap) return;
+    gsap.set(wrap, { scaleY: 1 });
+    if (!on || RM) return;
+    idle = gsap.to(wrap, { scaleY: 1.012, duration: 3.5 + Math.random(), ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    idle.progress(Math.random());
+  }
   function size() { var r = $('app').getBoundingClientRect(); vw = r.width; vh = r.height; apply(); }
   function xf(c) {
     var s = Math.max(vw / W, vh / H) * c.z * (1 + 0.012 * breath.v);
@@ -66,7 +74,7 @@
       if (!RM) gsap.fromTo('#stage', { scale: 1.035 }, { scale: 1, duration: 0.32, ease: 'power3.out', overwrite: true });
       else gsap.fromTo('#stage', { opacity: 0.6 }, { opacity: 1, duration: 0.15, overwrite: true });
       if (!opt.fit) hold({ push: opt.push == null ? 1.05 : opt.push, drift: opt.drift || 0, dur: opt.dur || 9 });
-      boardDefault(name);
+      idleOn(!opt.fit); boardDefault(name);
     });
   }
   /* the whole painting, scaled down and placed (C4 plays on the top-down tables) */
@@ -86,7 +94,7 @@
   function frame(name) {
     return ensure(name).then(function (u) {
       if (!u || u === current) return;
-      show(u); clearBoard(); $('light').classList.remove('off'); boardDefault(name);
+      show(u); clearBoard(); $('light').classList.remove('off'); idleOn(true); boardDefault(name);
       if (!RM) gsap.fromTo('#stage', { scale: 1.025 }, { scale: 1, duration: 0.26, ease: 'power3.out', overwrite: true });
     });
   }
@@ -101,43 +109,62 @@
      word is unmasked along the writing direction), placed in image px so it rides the camera. */
   var writeTl = null, boardState = 'title';
   function setBoard(s) { boardState = s; }
-  function boardDefault(name) { if (name !== 'w1-goal') return; if (boardState === 'goal') write('goal', { instant: true }); else titleSlide(); }
-  /* the Present Mode screen before the goal is shared: a lesson title slide in the game's own style */
+  function boardDefault(name) { if (name === 'w1-goal') titleSlide(); }
+  /* the screen in Present Mode: our own generic frame and pill (not Alef's real screens) */
+  function pmFrame() {
+    if (boardState !== 'pm' || !current || current.indexOf('w1-goal') < 0) return;
+    var r = BOARD_RECTS['w1-goal'].big, L = function (o) { return document.documentElement.lang === 'ar' ? o.ar : o.en; };
+    var f = document.createElement('div'); f.className = 'pmf';
+    f.style.cssText = 'left:' + (r[0] / 100 * W - 6) + 'px;top:' + (r[1] / 100 * H - 6) + 'px;width:' + (r[2] / 100 * W + 12) + 'px;height:' + (r[3] / 100 * H + 12) + 'px';
+    f.innerHTML = '<em><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z" fill="currentColor"/></svg>' + L(UI.presentMode) + '</em>';
+    $('boardtext').appendChild(f);
+  }
+  /* the Present Mode screen: a lesson title slide in the game's own style (no invented lesson goals).
+     It sits in the part of the board that every camera on w1-goal shows, clear of Ms. Sara. */
+  var SLIDE = [458, 268, 262, 372];
   function titleSlide() {
-    var r = (BOARD_RECTS['w1-goal'] || {}).big; if (!r) return;
+    pmFrame();
     var L = function (o) { return document.documentElement.lang === 'ar' ? o.ar : o.en; };
-    var box = document.createElement('div'); box.className = 'slide';
-    box.style.cssText = 'left:' + (r[0] / 100 * W) + 'px;top:' + (r[1] / 100 * H) + 'px;width:' + (r[2] / 100 * W) + 'px;height:' + (r[3] / 100 * H) + 'px';
-    box.innerHTML = '<small>' + L(UI.slideKicker) + '</small><b>' + L(MISSION.topic) + '</b>' +
-      '<svg viewBox="0 0 200 110" aria-hidden="true"><path d="M100 18v74M60 100h80" stroke="#1F4F4D" stroke-width="7" stroke-linecap="round"/><path d="M34 34h132" stroke="#1F4F4D" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="16" r="8" fill="#B8553A"/>' +
-      '<path d="M34 34l-20 38h40z M166 34l-20 38h40z" fill="none" stroke="#1F4F4D" stroke-width="4" stroke-linejoin="round"/><path d="M8 72h52a26 12 0 0 1-52 0z M140 72h52a26 12 0 0 1-52 0z" fill="#F2B441"/></svg>';
+    var ar = isAr(), box = document.createElement('div'); box.className = 'slide';
+    var pan = function (x, t) { return '<text x="' + x + '" y="' + (ar ? 80 : 82) + '" text-anchor="middle" direction="' + (ar ? 'rtl' : 'ltr') + '" stroke="none" fill="#1F4F4D" font-family="' + (ar ? "'Playpen Sans Arabic'" : 'Caveat') + ',cursive" font-weight="' + (ar ? 500 : 600) + '" font-size="' + (ar ? 24 : 27) + '">' + t + '</text>'; };
+    box.style.cssText = 'left:' + SLIDE[0] + 'px;top:' + SLIDE[1] + 'px;width:' + SLIDE[2] + 'px;height:' + SLIDE[3] + 'px';
+    box.innerHTML = '<div class="sk"><small>' + L(UI.slideKicker) + '</small></div><b>' + L(MISSION.topic) + '</b>' +
+      '<svg viewBox="0 0 240 150" aria-hidden="true" fill="none" stroke="#1F4F4D" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M119 30c1 30 0 62 1 98" stroke-width="5"/><path d="M84 136c22-3 50-2 72 1" stroke-width="5"/>' +
+      '<path d="M30 40c30-3 150-4 181 1" stroke-width="5"/><circle cx="120" cy="27" r="7" fill="#B8553A" stroke="none"/>' +
+      '<path d="M31 41L12 88M31 41l20 47M210 41l-19 47M210 41l20 47" stroke-width="2.5"/>' +
+      '<path d="M4 88c16 18 50 18 56 0M182 88c16 18 50 18 56 0" stroke-width="3.5" fill="#F2B441"/>' +
+      pan(ar ? 210 : 31, ar ? 'س + ٥' : 'x + 5') + pan(ar ? 31 : 210, ar ? '١٢' : '12') + '</svg>';
     $('boardtext').appendChild(box);
   }
   function clearBoard() { if (writeTl) { writeTl.kill(); writeTl = null; } $('boardtext').innerHTML = ''; }
   function write(key, opt) {
     opt = opt || {};
     var specs = WRITES[key], host = $('boardtext'), lang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
-    clearBoard(); if (!specs) return Promise.resolve();
-    if (key === 'goal') boardState = 'goal';
+    clearBoard(); if (key === 'goal') { titleSlide(); return Promise.resolve(); }
+    pmFrame();
+    if (!specs) return Promise.resolve();
     var name = current ? current.split('/').pop().replace('.jpg', '') : '', rects = BOARD_RECTS[name] || {};
     var tl = gsap.timeline(); writeTl = tl; var t = 0.25, wrote = false;
     specs.forEach(function (sp) {
       var r = rects[sp.board]; if (!r) return;
-      var box = document.createElement('div'); box.className = 'wb' + (sp.ink ? ' ' + sp.ink : '') + (sp.big ? ' big' : '');
+      var box = document.createElement('div'); box.className = 'wb' + (sp.ink ? ' ' + sp.ink : '') + (sp.big ? ' big' : '') + (lang === 'ar' ? ' arw' : '');
       var bw = r[2] / 100 * W, bh = r[3] / 100 * H;
       box.style.cssText = 'left:' + (r[0] / 100 * W) + 'px;top:' + (r[1] / 100 * H) + 'px;width:' + bw + 'px;height:' + bh + 'px;transform:rotate(' + (r[4] || 0) + 'deg)';
+      sp = Object.assign({}, sp, { lines: sp.lines.filter(function (l) { return !l.minVh || vh >= l.minVh; }) });
       var longest = Math.max.apply(null, sp.lines.map(function (l) { var s = typeof l.t === 'string' ? l.t : l.t[lang]; return l.math ? s.length : Math.min(s.length, 30); }));
       var fs = sp.lines[0].math ? Math.min(bh / (sp.lines.length * 1.3), (sp.big ? bw : bw * 0.8) / (longest * 0.46)) : Math.min(bh / 6.4, bw / (27 * 0.42));
       if (sp.big) fs = Math.min(fs, 64);
       box.style.fontSize = fs.toFixed(1) + 'px';
       host.appendChild(box);
       sp.lines.forEach(function (l) {
-        var s = typeof l.t === 'string' ? l.t : l.t[lang], rtl = !l.math && lang === 'ar';
+        var s = typeof l.t === 'string' ? l.t : l.t[lang], rtl = lang === 'ar';
+        if (rtl && l.math) s = toArabicMaths(s);
         var ln = document.createElement('div'); ln.className = 'wl' + (l.head ? ' head' : ''); ln.dir = rtl ? 'rtl' : 'ltr';
-        var units = l.math ? s.split('') : s.split(' ');
+        var units = l.math && !rtl ? s.split('') : s.split(' '), tok = l.math && rtl;
         units.forEach(function (u, i) {
           var sp2 = document.createElement('span'); sp2.textContent = u === ' ' ? ' ' : u; ln.appendChild(sp2);
-          if (!l.math && i < units.length - 1) ln.appendChild(document.createTextNode(' '));
+          if ((!l.math || tok) && i < units.length - 1) ln.appendChild(document.createTextNode(' '));
         });
         box.appendChild(ln);
         var spans = [].slice.call(ln.children), still = RM || opt.instant || sp.instant || l.done;
@@ -180,9 +207,17 @@
       if (!RM) gsap.fromTo(e, { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.4, delay: 0.2 + i * 0.15, ease: 'power3.out' });
     });
   }
+  function face(who) {
+    var name = current ? current.split('/').pop().replace('.jpg', '') : '', f = (window.FACES[name] || {})[who];
+    if (!f || fitted) return null;
+    var t = xf(cam), x = t.tx + f[0] * t.s, y = t.ty + f[1] * t.s, r = f[2] * t.s;
+    if (x < -r * 0.3 || x > vw + r * 0.3) return null;
+    return { x: x, y: y, r: r };
+  }
+  function faces() { var name = current ? current.split('/').pop().replace('.jpg', '') : ''; return Object.keys(window.FACES[name] || {}).map(face).filter(Boolean); }
   /* colour of the light: warm for a pay-off, cool when it goes wrong */
   function grade(kind) {
-    var g = $('grade'); g.className = kind || ''; $('light').className = kind || '';
+    var g = $('grade'); g.className = kind || ''; var lt = $('light'); lt.classList.remove('warm', 'cool'); if (kind) lt.classList.add(kind);
     gsap.to(g, { opacity: kind === 'warm' ? 0.55 : kind === 'cool' ? 0.42 : 0, duration: 0.7, ease: 'power1.out' });
   }
   function flash(color, dur) {
@@ -191,7 +226,8 @@
   }
   function init() {
     plate = $('plate'); imgA = $('imgA'); imgB = $('imgB');
+    wrap = document.createElement('div'); wrap.id = 'idle'; plate.insertBefore(wrap, plate.firstChild); wrap.append(imgA, imgB, $('boardtext')); gsap.set(wrap, { transformOrigin: '50% 100%' });
     size(); addEventListener('resize', size);
   }
-  window.Stage = { has: has, pop: pop, init: init, ensure: ensure, cut: cut, frame: frame, closeup: closeup, camTo: camTo, hold: hold, setCam: setCam, write: write, seats: seats, setBoard: setBoard, highlight: highlight, clearBoard: clearBoard, grade: grade, flash: flash, toScreen: toScreen, probeCloseup: probeCloseup, get RM() { return RM; }, vw: function () { return vw; }, vh: function () { return vh; }, url: url };
+  window.Stage = { has: has, pop: pop, init: init, ensure: ensure, cut: cut, frame: frame, closeup: closeup, face: face, faces: faces, camTo: camTo, hold: hold, setCam: setCam, write: write, seats: seats, setBoard: setBoard, highlight: highlight, clearBoard: clearBoard, grade: grade, flash: flash, toScreen: toScreen, probeCloseup: probeCloseup, get RM() { return RM; }, vw: function () { return vw; }, vh: function () { return vh; }, url: url };
 })();

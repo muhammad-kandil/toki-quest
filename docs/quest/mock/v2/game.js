@@ -54,7 +54,76 @@
     c.hidden = false; $('live').textContent = text;
     gsap.fromTo([k, p], { opacity: 0, y: RM() ? 0 : 10 }, { opacity: 1, y: 0, duration: RM() ? 0.15 : 0.32, ease: 'power3.out', stagger: 0.05, overwrite: true });
   }
-  function hideCaption() { $('caption').hidden = true; $('tomorrow').hidden = true; $('tap').hidden = true; }
+  /* ---- speech: a line in quotes is said in the speaker's own bubble, next to her face ---- */
+  function quoteOf(t) {
+    var m = /^(.*?)[“«]([\s\S]+)[”»][.!؟?]?\s*$/.exec(t);
+    if (!m) return null;
+    return { lead: m[1].replace(/[:：،,]\s*$/, '').trim(), text: m[2].replace(/[.،]$/, '') };
+  }
+  var SARA = /^(Ms\.? Sara|المعلمة سارة)$/;
+  var UNSURE = /(^17$|just is|just knew|هكذا فحسب|عرفتُ ذلك فحسب)/;
+  function speak(line, who) {
+    var q = quoteOf(line);
+    if (!q) { caption(line); return needTap(); }
+    return say(line, q.lead && SARA.test(q.lead) ? 'sara' : (who || 'alya'));
+  }
+  var lastTick = 0;
+  function say(line, who) {
+    var q = quoteOf(line) || { lead: '', text: line }, b = $('bubble'), vw = Stage.vw(), vh = Stage.vh();
+    var text = lang === 'ar' ? toArabicMaths(q.text) : q.text, sara = who === 'sara';
+    var tag = q.lead && !SARA.test(q.lead) ? q.lead : (sara ? L(UI.sara) : '');
+    hideCaption(); $('live').textContent = line;
+    b.className = 'bubble ' + (sara ? 'sara' : 'kid'); b.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    b.innerHTML = (tag ? '<small>' + escText(tag) + '</small>' : '') + '<p><span class="full">' + escText(text) + '</span><span class="typed"></span></p><i class="tail"></i>';
+    b.hidden = false; b.style.left = '0px'; b.style.top = '0px'; gsap.set(b, { clearProps: 'transform,opacity' });
+    var w = Math.min(vw - 24, 300); b.style.maxWidth = w + 'px';
+    var h = b.offsetHeight, bw = b.offsetWidth, f = Stage.face(who), x, y, side;
+    if (f) {
+      var headTop = f.y - f.r * 1.55, chin = f.y + f.r * 1.2;
+      if (headTop - 64 >= h + 14) { y = headTop - 14 - h; side = 'down'; }
+      else if (vh - 24 - chin - 14 >= h) { y = chin + 14; side = 'up'; }
+      else { y = Math.max(64, vh - 24 - h); side = 'up'; }
+      x = Math.max(12, Math.min(vw - 12 - bw, f.x - bw / 2));
+      b.style.setProperty('--tx', Math.max(22, Math.min(bw - 22, f.x - x)) + 'px');
+    } else { /* off camera (Ms. Sara beside the board): the tail points to her side of the room */
+      var low = 64; Stage.faces().forEach(function (o) { low = Math.max(low, o.y + o.r * 1.2 + 14); });
+      y = Math.min(low, vh - 24 - h); x = 12; side = 'left';
+      if (lang === 'ar') { x = vw - 12 - bw; side = 'right'; }
+    }
+    b.classList.add(side); b.style.left = x + 'px'; b.style.top = y + 'px';
+    var full = b.querySelector('.full'), typed = b.querySelector('.typed'), n = 0, typing = !RM(), tw = null;
+    if (typing) {
+      full.style.visibility = 'hidden'; full.style.position = 'absolute';
+      var ox = side === 'left' ? '0%' : side === 'right' ? '100%' : 'var(--tx)', oy = side === 'down' ? '100%' : side === 'up' ? '0%' : '50%';
+      if (ox === 'var(--tx)') ox = b.style.getPropertyValue('--tx');
+      gsap.timeline().set(b, { transformOrigin: ox + ' ' + oy, scale: 0.6, opacity: 0 })
+        .to(b, { scale: 1.06, opacity: 1, duration: 0.12, ease: 'power2.out' }).to(b, { scale: 0.97, duration: 0.08 }).to(b, { scale: 1, duration: 0.08 });
+      Snd.sfx('bpop');
+      tw = setInterval(function () {
+        n++; typed.textContent = text.slice(0, n);
+        var now = Date.now(); if (now - lastTick > 85 && /\S/.test(text[n - 1] || '')) { lastTick = now; Snd.sfx('tick'); }
+        if (n >= text.length) finish();
+      }, 1000 / 35);
+    }
+    function finish() {
+      if (tw) { clearInterval(tw); tw = null; }
+      if (!typing) return; typing = false;
+      full.style.visibility = ''; full.style.position = ''; typed.textContent = '';
+      $('tap').hidden = false;
+      if (UNSURE.test(q.text) && !RM()) gsap.timeline({ delay: 0.15 }).to(b, { rotation: -2.5, duration: 0.14, ease: 'sine.inOut' }).to(b, { rotation: 2.5, duration: 0.28, ease: 'sine.inOut', yoyo: true, repeat: 2 }).to(b, { rotation: 0, duration: 0.14 });
+    }
+    if (!typing) $('tap').hidden = false;
+    return new Promise(function (ok) {
+      function onTap() {
+        if (typing) { finish(); return tapped(0.15).then(onTap); }
+        $('tap').hidden = true; b.hidden = true; ok();
+      }
+      tapped(0.3).then(onTap);
+    });
+  }
+  function escText(t) { return String(t).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+
+  function hideCaption() { $('bubble').hidden = true; $('caption').hidden = true; $('tomorrow').hidden = true; $('tap').hidden = true; }
   function kicker(small, big) {
     var k = $('kicker'); k.innerHTML = '<small>' + esc(small) + '</small><b>' + esc(big) + '</b>';
     gsap.fromTo(k, { opacity: 0, x: RM() ? 0 : (lang === 'ar' ? 16 : -16) }, { opacity: 1, x: 0, duration: 0.45, ease: 'expo.out', delay: 0.12 });
@@ -68,7 +137,7 @@
     gsap.to('#meterFill', { scaleX: v / 100, duration: RM() ? 0.2 : 0.9, ease: RM() ? 'none' : 'back.out(2.6)' });
     if (!quiet) Snd.sfx('meter'); Snd.room(v);
   }
-  function xpTo(v) { var o = { n: +$('xpN').textContent }; gsap.to(o, { n: v, duration: 0.6, ease: 'power1.out', onUpdate: function () { $('xpN').textContent = Math.round(o.n); } }); }
+  function xpTo(v) { var o = { n: run.shownXp || 0 }; run.shownXp = v; gsap.to(o, { n: v, duration: 0.6, ease: 'power1.out', onUpdate: function () { $('xpN').textContent = numL(Math.round(o.n)); } }); }
   function stamp(text, soft) {
     var s = $('stamp'); s.className = soft ? 'soft' : ''; s.querySelector('b').textContent = text; s.querySelector('b').dir = soft ? 'auto' : 'ltr'; $('stampL').hidden = !!soft; s.hidden = false;
     /* quiet: the girls' faces are the reward, the points just note it */
@@ -98,6 +167,7 @@
           Snd.sfx(b.sfx);
           if (b.cap) caption(b.cap, b.capOpt);
           var hold = beat(b.cap ? Math.max(b.dur, readTime(b.cap)) : b.dur);
+          if (wr && b.waitWrite) return Promise.all([wr, hold]).then(function () { return beat(2.2); });
           return wr ? Promise.race([Promise.all([wr, hold]), hold.then(function () { return wait(1.5); })]) : hold;
         });
       });
@@ -158,7 +228,7 @@
       var opts = box.querySelector('.ropts'), fb = box.querySelector('.rfb'), busy = false;
       c.options.forEach(function (o, i) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'ropt'; b.dataset.id = o.id;
-        b.innerHTML = '<i>' + String.fromCharCode(65 + i) + '</i><span>' + esc(L(o.text)) + '</span>';
+        b.innerHTML = '<i>' + (lang === 'ar' ? 'أبجد' : 'ABCD')[i] + '</i><span>' + esc(L(o.text)) + '</span>';
         opts.append(b);
         b.addEventListener('click', function () {
           if (busy || b.disabled) return;
@@ -170,13 +240,13 @@
           [].forEach.call(opts.children, function (x) { if (x !== b) x.classList.add('dim'); });
           var go = document.createElement('button'); go.type = 'button'; go.className = 'btn'; go.textContent = L(UI.tap); $('cta').append(go);
           if (!RM()) gsap.from(go, { y: 30, opacity: 0, duration: 0.4, ease: 'back.out(1.6)' });
-          go.onclick = function () { clearHands(); done(); };
+          go.onclick = function () { clearHands(); done(o); };
         });
       });
       if (!RM()) gsap.from(box.children, { y: 24, opacity: 0, duration: 0.45, ease: 'expo.out', stagger: 0.08 });
     });
   }
-  function clearHands() { $('hands').innerHTML = ''; $('cta').innerHTML = ''; }
+  function clearHands() { $('hands').classList.remove('under'); $('hands').innerHTML = ''; $('cta').innerHTML = ''; }
   function rewindFx() {
     Snd.sfx('rewind');
     if (RM()) return wait(0.2);
@@ -192,7 +262,7 @@
     run.i = i; pips(); hud(true);
     Stage.grade(null);
     var face = (i > 0 ? wipe(function () { hideCaption(); $('stamp').hidden = true; $('tomorrow').hidden = true; Stage.closeup(st.before); }) : Stage.closeup(st.before)).then(function () {
-      kicker(L(UI.challenge) + ' ' + (i + 1) + ' / ' + M.challenges.length, L(ch.title));
+      kicker(L(UI.chOf).replace('{i}', numL(i + 1)).replace('{n}', numL(M.challenges.length)), L(ch.title));
       caption(L(st.line));
       return needTap();
     }).then(function () {
@@ -207,15 +277,15 @@
     });
     function attempt() {
       hideCaption(); hideKicker(); $('stamp').hidden = true; Stage.grade(null);
-      var vhh = Stage.vh(), fit = st.tables ? { s: Math.min(0.56, (vhh - 92 - 112) / 1200), top: 92 } : null;
-      api.fit = fit;
-      return Stage.cut(st.taskFrame, st.taskCam, fit ? { fit: fit } : { push: 1.03, drift: 10, dur: 30 }).then(function () {
+      api.idx = i; api.total = M.challenges.length; api.xp = run.xp;
+      if (st.tables) { hud(false); Snd.sfx('cut'); }
+      return (st.tables ? Promise.resolve() : Stage.cut(st.taskFrame, st.taskCam, { push: 1.03, drift: 10, dur: 30 })).then(function () {
         if (st.taskWrite) Stage.write(st.taskWrite, { instant: true });
-        if (st.seats) Stage.seats(st.seats);
         api.wrongBefore = lastA && ch.pairs ? ch.groups.filter(function (g) { return lastA[g.id] !== ch.pairs[g.id]; }).map(function (g) { return g.id; }) : null;
         return Tasks[ch.kind](ch, st, api);
       }).then(function (a) {
-        var ok = grade(ch, a); lastA = a;
+        var ok = grade(ch, a); lastA = a; hud(true);
+        if (i === 0 && ok) Stage.setBoard('pm');
         if (first) { run.xp += ok ? 25 : 0; run.ready = Math.min(100, run.ready + (ok ? 15 : 3)); run.res[i] = ok ? 'good' : 'less'; }
         clearHands();
         return playBeats(beatsFor(ch, st, a, ok)).then(function () { clearHands(); return ok; });
@@ -229,29 +299,28 @@
           pips(); if (first) meterTo(run.ready, true);
           return needTap();
         }).then(function () {
-          if (recBeat.tables) return Stage.cut(st.taskFrame, null, { fit: api.fit }).then(function () {
-            Stage.seats(st.seats);
-            Stage.highlight(ch.groups.map(function (g, k) { return lastA && lastA[g.id] !== ch.pairs[g.id] ? st.tables[k] : null; }).filter(Boolean));
-          });
+          if (recBeat.tables) { hideCaption(); hud(false); Snd.sfx('cut'); Tasks.c4board(ch, st, api, { tray: false, hl: ch.groups.filter(function (g) { return lastA && lastA[g.id] !== ch.pairs[g.id]; }).map(function (g) { return g.id; }) }); return; }
           return Stage.cut(recBeat.frame, recBeat.cam, { push: 1.05 });
         }).then(function () {
           if (recBeat.write) Stage.write(recBeat.write, { instant: true });
-          return rec.scene.reduce(function (p, ln) { return p.then(function () { caption(L(ln)); return needTap(); }); }, Promise.resolve());
+          return rec.scene.reduce(function (p, ln) { return p.then(function () { return speak(L(ln), recBeat.speaker); }); }, Promise.resolve());
         }).then(function () {
           SAVE.seen[ch.id] = 1; save(); first = false;
           if (rec.task === 'choose' && rec.choice) {
             hideCaption();
-            return recoveryChoice(rec.choice).then(function () {
-              if (i === 0) Stage.setBoard('goal');
-              return (rec.after || []).reduce(function (p, ln) { return p.then(function () { caption(L(ln), { k: rec.who ? L(rec.who) : '' }); return needTap(); }); }, Promise.resolve());
-            }).then(function () { return payoff(false); });
+            return recoveryChoice(rec.choice).then(function (o) {
+              if (i === 0) Stage.setBoard('pm');
+              /* a spoken choice is then said by Ms. Sara, and the student answers in her own words */
+              var said = o && quoteOf(L(o.text)) ? say(L(o.text), 'sara') : Promise.resolve();
+              return said.then(function () { return (rec.after || []).reduce(function (p, ln) { return p.then(function () { return speak(L(ln), rec.speaker || recBeat.speaker); }); }, Promise.resolve()); });
+            }).then(function () { clearHands(); hud(true); return payoff(false); });
           }
           caption(L(st.nudge), { k: L(UI.hint) });
           var b = Tasks._button('↺  ' + L(UI.rewind)); $('cta').append(b);
           var c = $('caption'); c.style.paddingBottom = '96px';
           gsap.from(b, { y: 30, opacity: 0, duration: 0.4, ease: 'back.out(1.6)' });
           return new Promise(function (ok) { b.onclick = ok; }).then(function () { c.style.paddingBottom = ''; })
-            .then(function () { clearHands(); return rewindFx(); }).then(attempt);
+            .then(function () { clearHands(); hud(true); return rewindFx(); }).then(attempt);
         });
       });
     }
@@ -267,7 +336,7 @@
         tomorrow(L(st.tomorrow));
         return wait(0.45);
       }).then(function () {
-        if (firstTime) { stamp('\u200e+25'); xpTo(run.xp); } else stamp(L(UI.recovered), true);
+        if (firstTime) { stamp('\u200e+' + numL(25)); Snd.sfx('thump'); xpTo(run.xp); } else stamp(L(UI.recovered), true);
         pips(); if (firstTime) gsap.delayedCall(0.5, function () { meterTo(run.ready); });
         return needTap();
       });
@@ -292,7 +361,7 @@
     }
     $('go').onclick = function () { Snd.unlock(); $('go').disabled = true; opening(); };
   }
-  function newRun() { Stage.setBoard('title'); run = { i: 0, xp: 0, ready: 40, res: [] }; $('xpN').textContent = '0'; gsap.set('#meterFill', { scaleX: 0.4 }); }
+  function newRun() { Stage.setBoard('title'); run = { i: 0, xp: 0, ready: 40, res: [] }; $('xpN').textContent = numL(0); gsap.set('#meterFill', { scaleX: 0.4 }); }
   /* colour-block wipe: three flat panels cross the screen; the room is there when they leave */
   function wipe(mid) {
     var w = document.createElement('div'); w.className = 'wipe'; w.innerHTML = '<i></i><i></i><i></i>'; $('app').appendChild(w);
@@ -319,6 +388,41 @@
   }
   function playAll(i) { if (i >= M.challenges.length) return ending(); return challenge(i).then(function () { return playAll(i + 1); }); }
 
+  /* ---- optional, anonymous feedback (no names, ids, scores or Telegram data in the payload) ---- */
+  function feedbackHtml() {
+    var q = function (k, key, opts) { return '<div class="fq" data-q="' + k + '"><p>' + esc(L(UI[key])) + '</p><div class="fo">' + opts.map(function (o, j) { return '<button type="button" data-v="' + j + '" aria-pressed="false">' + esc(L(o)) + '</button>'; }).join('') + '</div></div>'; };
+    return '<div class="fb" id="fb"><h3>' + esc(L(UI.fbH)) + '</h3><p class="fs">' + esc(L(UI.fbSub)) + '</p>' +
+      q('feel', 'fbQ1', UI.fbQ1o) + q('next', 'fbQ2', UI.fbQ2o) +
+      '<div class="fq"><p>' + esc(L(UI.fbQ3)) + '</p><input type="text" maxlength="160" autocomplete="off" placeholder="' + esc(L(UI.fbPh)) + '"></div>' +
+      '<button type="button" class="fsend" disabled>' + esc(L(UI.fbSend)) + '</button><p class="ff">' + esc(L(UI.fbFoot)) + '</p></div>';
+  }
+  function feedbackWire(o) {
+    var box = o.querySelector('#fb'), ans = {}, send = box.querySelector('.fsend'), inp = box.querySelector('input');
+    var can = function () { send.disabled = !(ans.feel != null || ans.next != null || inp.value.trim()); };
+    [].forEach.call(box.querySelectorAll('.fq[data-q]'), function (g) {
+      [].forEach.call(g.querySelectorAll('button'), function (b) {
+        b.addEventListener('click', function (e) {
+          e.stopPropagation(); ans[g.dataset.q] = ['flat', 'fine', 'loved', 'yes', 'maybe', 'no'][(g.dataset.q === 'next' ? 3 : 0) + +b.dataset.v];
+          [].forEach.call(g.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b); });
+          Snd.sfx('pick'); can();
+        });
+      });
+    });
+    inp.addEventListener('input', can);
+    inp.addEventListener('keydown', function (e) { e.stopPropagation(); });
+    send.addEventListener('click', function (e) {
+      e.stopPropagation(); if (send.disabled) return; send.disabled = true;
+      var payload = { game: 'maths-v2', lang: lang, day: new Date().toISOString().slice(0, 10), feel: ans.feel || null, next: ans.next || null, change: inp.value.trim().slice(0, 160) || null };
+      var thanks = function () { box.innerHTML = '<h3>' + esc(L(UI.fbThanks)) + '</h3><p class="ff">' + esc(L(UI.fbFoot)) + '</p>'; Snd.sfx('warm'); };
+      if (window.FEEDBACK_ENDPOINT) {
+        fetch(window.FEEDBACK_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), credentials: 'omit', mode: 'cors' }).catch(function () { }).then(thanks);
+      } else {
+        try { var all = JSON.parse(localStorage.getItem('mv2_feedback') || '[]'); all.push(payload); localStorage.setItem('mv2_feedback', JSON.stringify(all.slice(-20))); } catch (x) { }
+        thanks();
+      }
+    });
+  }
+
   /* ---- ending ---- */
   /* the whole end picture, as large as fits above the card */
   function endFit() { var vh = Stage.vh(), vw = Stage.vw(), s = Math.min(vw / 896, Math.max(0.12, (vh - (vh < 700 ? 520 : 600)) / 1200)); document.documentElement.style.setProperty('--pb', Math.round(1200 * s) + 'px'); return { s: s, top: 0 }; }
@@ -331,20 +435,21 @@
       Snd.sfx('done'); Snd.room(run.ready);
       var lines = STAGING.map(function (s) { return L(s.tomorrow); });
       var o = $('overlay');
-      o.innerHTML = '<div class="end"><div class="sp"></div><small>' + esc(L(M.title)) + '</small><h1>' + esc(L(good ? UI.purposeful : UI.developing)) + '</h1><div class="tot"><bdi dir="ltr"><span id="endXp">0</span> / 100</bdi> ' + esc(L(UI.xp)) + '</div>' +
+      o.innerHTML = '<div class="end"><div class="sp"></div><small>' + esc(L(M.title)) + '</small><h1>' + esc(L(good ? UI.purposeful : UI.developing)) + '</h1><div class="tot"><bdi dir="' + (lang === 'ar' ? 'rtl' : 'ltr') + '"><span id="endXp">' + numL(0) + '</span> / ' + numL(100) + '</bdi> ' + esc(L(UI.xp)) + '</div>' +
         (good ? '<div class="ach">★ ' + esc(L(M.achievement)) + '</div>' : '<div class="ach"></div>') +
         '<div class="notes"><h3><span>' + esc(L(UI.tomorrow)) + '</span><button class="copyb" type="button">' + esc(L(UI.copy)) + '</button></h3><ol>' + lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>' +
-        '<div class="row"><button class="btn" type="button" id="again">' + esc(L(UI.again)) + '</button><div class="seen">' + esc(seen >= M.challenges.length ? L(UI.seenAll) : L(UI.seen).replace('{n}', M.challenges.length - seen)) + '</div><div class="soon">' + esc(L(UI.soon)) + '</div></div></div>';
-      var n = { v: 0 }; gsap.to(n, { v: run.xp, duration: 1.1, delay: 0.5, ease: 'power1.out', onUpdate: function () { $('endXp').textContent = Math.round(n.v); } });
+        feedbackHtml() + '<div class="row"><button class="btn" type="button" id="again">' + esc(L(UI.again)) + '</button><div class="seen">' + esc(seen >= M.challenges.length ? L(UI.seenAll) : L(UI.seen).replace('{n}', M.challenges.length - seen)) + '</div><div class="soon">' + esc(L(UI.soon)) + '</div></div></div>';
+      var n = { v: 0 }; gsap.to(n, { v: run.xp, duration: 1.1, delay: 0.5, ease: 'power1.out', onUpdate: function () { $('endXp').textContent = numL(Math.round(n.v)); } });
       if (!RM()) gsap.from('.end > *:not(.sp)', { y: 26, opacity: 0, duration: 0.55, ease: 'expo.out', stagger: 0.08, delay: 0.25 });
       o.querySelector('.copyb').addEventListener('click', function (e) {
         if (!e.isTrusted || e.currentTarget !== e.target.closest('.copyb')) return;
         e.stopPropagation();
-        var text = L(UI.tomorrow) + '\n' + lines.map(function (t, i) { return (i + 1) + '. ' + t; }).join('\n');
+        var text = L(UI.tomorrow) + '\n' + lines.map(function (t, i) { return numL(i + 1) + '. ' + (lang === 'ar' ? toArabicMaths(t) : t); }).join('\n');
         var btn = e.currentTarget, okd = function () { btn.textContent = L(UI.copied); Snd.sfx('snap'); };
         var fallback = function () { var ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); okd(); } catch (x) { } ta.remove(); };
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(okd, fallback); else fallback();
       });
+      feedbackWire(o);
       $('again').onclick = function () {
         newRun(); Snd.sfx('flick');
         wipe(function () { $('overlay').innerHTML = ''; Stage.grade(null); Snd.sfx('bell'); Snd.room(40); Stage.cut('w1-goal', CAM.goal, { push: 1.05, drift: -14, dur: 8, quiet: true }); hud(true); pips(); }).then(function () { return wait(0.9); }).then(function () { return playAll(0); });
