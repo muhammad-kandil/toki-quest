@@ -9,11 +9,11 @@ All files 896x1200 JPEG, painted in Gemini, no text inside. Reviewed twice by th
 | `w1-goal.jpg` | Ms. Sara shows the goal on the board (target and ticks icon), class looks up | C1 effective |
 | `w2-lost.jpg` | Class working without knowing why, Alya's hand half up | C1 less effective |
 | `w3-boards.jpg` | Mini-whiteboards up, balance icon on the board | C2 effective |
-| `w4-explain.jpg` | PENDING repaint (Alya's skin tone) | C3 effective |
+| `w4-explain.jpg` | Two-shot (not a wide): Ms. Sara crouches beside Alya, who explains | C3 effective; cut to it like a close-up |
 | `w6-end.jpg` | Golden end of the first ten minutes | Ending |
 | `k1-before.jpg` / `k1-after.jpg` | Dana close-up: unsure, then focused | C1 face |
 | `k2-before.jpg` / `k2-after.jpg` | Meera close-up: rushed, then proud with her board | C2 face |
-| `k3-before.jpg` / `k3-after.jpg` | PENDING repaint. Alya close-up: puzzled, then "oh!" | C3 face |
+| `k3-before.jpg` / `k3-after.jpg` | Alya close-up: puzzled, then "oh!" | C3 face |
 | `k4-before.jpg` / `k4-after.jpg` | Shaikha close-up: bored, then absorbed | C4 face |
 | `k4-tables.jpg` | Top-down, three group tables | C4 drop targets (top, middle, bottom table) |
 
