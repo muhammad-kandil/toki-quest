@@ -4,10 +4,12 @@ Status: proposal for Kandil and the content lead. Nothing here is in the game ye
 Why: playtest round 3 (Daniel, Huda). The weaker option reads as a strawman ("Well done! Next problem.",
 "Keep going…") and the stronger one is often a leading question that hands over the method.
 
-**Important: whose words these are.** In the game today, every option text and feedback line below comes from
-Alef's source (`docs/quest/source/`, `content.js`), except C3 variant A option 1, which is our draft override
-("How did you get 17?"). Under the fixed rule we keep Alef's content exactly. So these options can only replace
-Alef's after Alef agrees, or we can stage them as clearly marked draft variants. Alef's recovery hint stays the target in each case.
+**Important: whose words these are (corrected).** An earlier version of this note said these options came from
+Alef's source. That was wrong. The recovery scenes, choice prompts, option texts and feedback lines are team drafts
+(`draft()`, `lines()` and `choice()` in `src/quest/data/missions/math.ts`, and the overrides in our staging). Only the
+recovery **hint** in each section is Alef's (its English verbatim; the Arabic is our translation). So these
+options are ours to change: they can replace today's drafts after Kandil and the content lead approve, with Alef's
+hint as the target in each case.
 
 Design rules used:
 - Both moves are things a good teacher might really do. The weaker one is reasonable and partly helps; its feedback
@@ -18,7 +20,7 @@ Design rules used:
 ---
 
 ## C1 · The bell rings: a student asks what today is for
-Situation (Alef): a student asks "What are we supposed to learn today?"; Ms. Sara needs to refocus the class before challenge 2.
+Situation (our draft scene): a student asks "What are we supposed to learn today?"; Ms. Sara needs to refocus the class before challenge 2.
 **Target (Alef's hint):** Clarify the learning intention before continuing. / توضيح هدف التعلّم قبل المتابعة.
 
 **Better**

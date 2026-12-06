@@ -81,7 +81,8 @@
   function toScreen(x, y) { var t = xf(cam); return [t.tx + x * t.s, t.ty + y * t.s]; }
 
   function has(name) { return (window.ART || []).indexOf(name + '.jpg') >= 0; }
-  function url(name) { return name.indexOf('/') >= 0 ? name : PATHS.art + name + '.jpg'; }
+  /* ARTMAP (class.js, boys' class only) maps a scene name to its file when the file is named differently */
+  function url(name) { return name.indexOf('/') >= 0 ? name : PATHS.art + ((window.ARTMAP && ARTMAP[name]) || name) + '.jpg'; }
   function ensure(name) {
     var u = url(name);
     if (cache[u]) return cache[u];

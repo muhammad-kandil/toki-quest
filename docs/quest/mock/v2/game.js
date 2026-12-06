@@ -62,7 +62,7 @@
     if (!m) return null;
     return { lead: m[1].replace(/[:：،,]\s*$/, '').trim(), text: m[2].replace(/[.،]$/, '') };
   }
-  var SARA = /^(Ms\.? Sara|المعلمة سارة)$/;
+  var SARA = /^(Ms\.? Sara|المعلمة سارة|Mr\.? Saeed|المعلم سعيد)$/;
   var UNSURE = /(^17$|just is|just knew|هكذا فحسب|عرفتُ ذلك فحسب)/;
   function speak(line, who) {
     var q = quoteOf(line);
@@ -362,14 +362,42 @@
   function titleScreen() {
     hud(false); hideCaption(); clearHands(); Stage.grade(null);
     var o = $('overlay');
-    o.innerHTML = '<div class="title"><div class="blocks"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="sun"></i></div><button class="langb" type="button">' + esc(L(UI.lang)) + '</button><small>' + esc(L(UI.subject)) + '</small><h1>' + esc(L(M.title)) + '</h1><p class="sub">' + esc(L(M.topic)) + '</p><button class="btn" type="button" id="go">' + esc(L(UI.start)) + '</button><p class="priv">' + esc(L(UI.privacy)) + '</p></div>';
+    o.innerHTML = '<div class="title"><div class="blocks"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="sun"></i></div><button class="langb" type="button">' + esc(L(UI.lang)) + '</button><small>' + esc(L(UI.subject)) + '</small><h1>' + esc(L(M.title)) + '</h1><p class="sub">' + esc(L(M.topic)) + '</p><button class="btn" type="button" id="go">' + esc(L(UI.start)) + '</button><p class="priv">' + esc(L(UI.privacy)) + '</p><button class="clsb" type="button">' + esc(L(Cls.CH.change)) + '</button></div>';
     o.querySelector('.langb').onclick = function () { setLang(lang === 'ar' ? 'en' : 'ar'); titleScreen(); };
+    o.querySelector('.clsb').onclick = function () { Snd.sfx('pick'); chooseScreen(); };
     if (!RM()) {
       gsap.from('.blocks i', { yPercent: 120, rotation: -8, duration: 0.9, ease: 'expo.out', stagger: 0.07 });
       gsap.from('.title > *:not(.blocks):not(.langb)', { y: 24, opacity: 0, duration: 0.6, ease: 'expo.out', stagger: 0.07, delay: 0.35 });
       gsap.to('.sun', { scale: 1.06, duration: 3, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1 });
     }
     $('go').onclick = function () { Snd.unlock(); $('go').disabled = true; opening(); };
+  }
+  /* ---- Mr./Ms.: who the player teaches (class.js). First launch, before the entry; "Change class" on the title ---- */
+  function chooseScreen() {
+    hud(false); hideCaption(); clearHands(); Stage.grade(null);
+    var C = Cls.CH, o = $('overlay'), cur = Cls.known() ? Cls.get() : null;
+    var card = function (c, big, ar, sub) { return '<button type="button" class="clsc' + (cur === c ? ' on' : '') + '" data-c="' + c + '" aria-pressed="' + (cur === c) + '"><b dir="ltr">' + big + '</b><span class="ar" lang="ar">' + ar + '</span><small>' + esc(L(sub)) + '</small></button>'; };
+    o.innerHTML = '<div class="choose"><button class="langb" type="button">' + esc(L(UI.lang)) + '</button>' +
+      '<small class="k">' + esc(L(C.kicker)) + '</small><h1>' + esc(L(C.h)) + '</h1><p class="q">' + esc(L(C.q)) + '</p>' +
+      '<div class="clscs">' + card('f', 'Ms.', 'أستاذة', C.msSub) + card('m', 'Mr.', 'أستاذ', C.mrSub) + '</div>' +
+      '<div class="what"><h3>' + esc(L(C.what)) + '</h3><p><b>' + (lang === 'ar' ? 'أستاذة' : 'Ms.') + '</b> = ' + esc(L(C.ms)) + '</p><p><b>' + (lang === 'ar' ? 'أستاذ' : 'Mr.') + '</b> = ' + esc(L(C.mr)) + '</p><p class="same">' + esc(L(C.same)) + '</p></div>' +
+      '<p class="foot">' + esc(L(C.foot)) + '</p></div>';
+    o.querySelector('.langb').onclick = function () { setLang(lang === 'ar' ? 'en' : 'ar'); chooseScreen(); };
+    [].forEach.call(o.querySelectorAll('.clsc'), function (b) {
+      b.onclick = function () {
+        Snd.unlock(); Snd.sfx('snap'); Cls.set(b.dataset.c); warm();
+        [].forEach.call(o.querySelectorAll('.clsc'), function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+        gsap.delayedCall(RM() ? 0 : 0.35, titleScreen);
+      };
+    });
+    if (!RM()) gsap.from('.choose > *:not(.langb)', { y: 20, opacity: 0, duration: 0.5, ease: 'expo.out', stagger: 0.06 });
+  }
+  /* warm the cache in play order, quietly (once the class, and so the paintings, are known) */
+  var warmed = {};
+  function warm() {
+    if (warmed[PATHS.art]) return; warmed[PATHS.art] = 1;
+    (window.ART || []).map(function (f) { return f.replace('.jpg', ''); }).sort(function (x, y) { return (x === 'w1-goal' ? -1 : 0) - (y === 'w1-goal' ? -1 : 0); })
+      .reduce(function (p, n) { return p.then(function () { return Stage.ensure(n); }); }, Promise.resolve());
   }
   function newRun() { Stage.setBoard('title'); run = { i: 0, xp: 0, ready: 40, res: [] }; $('xpN').textContent = numL(0); $('xp').classList.add('none'); /* no points counter until the first points */ gsap.set('#meterFill', { scaleX: 0.4 }); }
   /* colour-block wipe: three flat panels cross the screen; the room is there when they leave */
@@ -474,10 +502,9 @@
     Stage.init(); setLang(lang); muteBtn();
     document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     var jump = q.get('c'); /* dev: ?c=2 starts at challenge 2, ?c=end at the ending */
-    if (!jump) titleScreen();
-    /* warm the cache in play order, quietly */
-    (window.ART || []).map(function (f) { return f.replace('.jpg', ''); }).sort(function (x, y) { return (x === 'w1-goal' ? -1 : 0) - (y === 'w1-goal' ? -1 : 0); })
-      .reduce(function (p, n) { return p.then(function () { return Stage.ensure(n); }); }, Promise.resolve());
+    /* first launch: who do you teach? (saved locally, or in Telegram's CloudStorage on another device) */
+    if (!jump) { if (Cls.known()) titleScreen(); else Cls.load().then(function (c) { if (c) { Cls.apply(c); warm(); titleScreen(); } else chooseScreen(); }); }
+    if (jump || Cls.known()) warm();
     if (jump) { $('overlay').innerHTML = ''; newRun(); if (jump === 'end') { run.xp = +(q.get('xp') || 75); run.ready = 85; setTimeout(ending, 300); } else setTimeout(function () { $('overlay').innerHTML = ''; hud(true); playAll(+jump - 1); }, 300); }
   }
   window.G = { get tw() { return tapWaiters.length; }, get run() { return run; }, get lang() { return lang; } };

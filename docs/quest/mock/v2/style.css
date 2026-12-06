@@ -579,3 +579,29 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 .c4c.right .tk{background:#1F4F4D}.c4c.right .tk svg{display:none}.c4c.right .tk::after{display:block}
 .c4c.wrong .tk{background:#B8553A}.c4c.wrong .tk svg{display:none}.c4c.wrong .tk::after{display:block;content:"";left:8px;top:3px;width:2px;height:12px;border:0;background:#FBF3E4;transform:rotate(45deg);box-shadow:none}
 .c4c.wrong .tk::before{content:"";position:absolute;left:8px;top:3px;width:2px;height:12px;background:#FBF3E4;transform:rotate(-45deg)}
+
+/* Mr./Ms. choice (class.js): plum page, cream cards, Fraunces headings */
+.choose{position:absolute;inset:0;overflow-y:auto;touch-action:pan-y;background:#4A2A52;color:var(--paper);display:flex;flex-direction:column;justify-content:center;gap:0;padding:calc(64px + var(--sat)) 22px calc(22px + var(--sab))}
+.choose .langb{position:absolute;top:calc(8px + var(--sat));left:10px;min-height:44px;padding:0 16px;border-radius:12px;background:rgba(36,18,42,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);font:600 14px/1 var(--sans)}
+[dir=rtl] .choose .langb{left:auto;right:10px}
+.choose .k{font:600 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+[dir=rtl] .choose .k{letter-spacing:0;font-size:14px}
+.choose h1{margin:10px 0 4px;font:600 38px/1.05 "Fraunces","Noto Naskh Arabic",serif;letter-spacing:-.01em}
+[dir=rtl] .choose h1{font-family:var(--serif);line-height:1.3}
+.choose .q{margin:0 0 18px;font:500 18px/1.4 var(--serif);opacity:.92}
+.clscs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.clsc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:16px 14px 14px;border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 5px 0 rgba(26,10,28,.35);transition:transform .12s ease-out}
+.clsc:active{transform:scale(.97)}
+.clsc b{font:600 40px/1 "Fraunces",serif;color:var(--plum)}
+.clsc .ar{font:600 22px/1.3 "Noto Naskh Arabic",serif;color:var(--terra)}
+.clsc small{margin-top:6px;font:500 14px/1.3 var(--serif);color:var(--ink2)}
+.clsc.on{box-shadow:0 0 0 3px var(--gold),0 5px 0 rgba(26,10,28,.35)}
+.choose .what{margin-top:16px;padding:12px 14px;border-radius:12px;background:rgba(251,243,228,.08);box-shadow:inset 0 0 0 1px rgba(251,243,228,.18)}
+.choose .what h3{margin:0 0 6px;font:700 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+[dir=rtl] .choose .what h3{letter-spacing:0;font-size:13px}
+.choose .what p{margin:4px 0 0;font:500 14px/1.4 var(--serif)}
+.choose .what p b{color:var(--gold);font-weight:600}
+.choose .what .same{opacity:.8}
+.choose .foot{margin:14px 0 0;font:500 12.5px/1.4 var(--sans);opacity:.75;text-align:center}
+.title .clsb{position:relative;align-self:center;margin-top:6px;min-height:36px;padding:0 10px;font:600 13px/1 var(--sans);color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+@media (max-height:700px){.choose{padding-top:calc(56px + var(--sat))}.choose h1{font-size:30px}.choose .q{font-size:16px;margin-bottom:12px}.clsc{padding:12px 12px 10px}.clsc b{font-size:32px}.clsc .ar{font-size:18px}.choose .what{margin-top:10px;padding:9px 12px}.choose .what p{font-size:13px}.title .clsb{min-height:30px;margin-top:2px}}
