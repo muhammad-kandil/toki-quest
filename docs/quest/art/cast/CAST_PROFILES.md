@@ -76,7 +76,14 @@ Painted on Gemini "Deeper analysis" (Neon), about 40 s each, no stall this time.
   (Dana vanished twice). Attach `s0-base` to the prompt, then chain "Edit this last image" from there.
 - **Count the cast in the prompt:** "exactly six girls, all six stay where they are", named by seat.
 - **Say the small whiteboard is clean white**, or it gains scribbles.
-- Frames: `s12-sara-steps` (first step to the board), `s13-sara-writes-a` (back to us, marker up),
-  `s14-sara-writes-b` (arm along the board, looks back smiling, Alya writing), `s15-sara-kneels-alya`
-  (kneels at Alya's desk, Alya points at her board), `s16-alya-gets-it` (Alya lights up, Dana and Shaikha
-  lean in, Shaikha's hand up). Play order for motion: s0 → s12 → s13 → s14 → s15 → s16.
+- **Match levels after painting.** Gemini darkens every output by about 6%, even from the base. Fit a
+  per-channel gain and offset on the unchanged ceiling and floor strips so each frame matches `s0-base`.
+- **State depth and size** ("same depth and size as in the attached image", "feet just below the board"),
+  or Ms. Sara drifts toward the camera.
+- Frames approved by the art director (third pass, 2026-12-06), play order s0 → s12 → s13 → s14 → s15 → s16 → s17:
+  `s12-sara-walks` (turns and steps to the board), `s13-sara-writes-a` (at the board, marker on it),
+  `s14-sara-writes-b` (looks back smiling, Alya writing), `s15-sara-comes-back` (facing us, walking to Alya,
+  teal stylus), `s16-sara-kneels-alya` (crouches by Alya, points at her board), `s17-alya-gets-it`
+  (Alya beams, Shaikha's hand up).
+- Known gap: between s14 and s15 she travels from the wall to mid-room in one frame. Cover it with a camera
+  move and a slower cross-fade, or paint one more halfway frame.
