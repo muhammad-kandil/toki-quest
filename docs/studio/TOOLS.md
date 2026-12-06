@@ -7,6 +7,7 @@
 | Trailers / launch videos | HyperFrames (HeyGen, open source) | Official Claude plugin. Use for the community launch post. |
 | Picking between designs | Arena skill | Many variants, tournament to pick. Audit before install. |
 | Natural dialogue | Humanizer skill | Audit before install. |
+| Learning from the best apps | Replica skill, recon stage only (`Jakeschincariol/replica-skill`, MIT) | Study how reference games handle onboarding, pacing, choices and rewards. Learn patterns; never clone designs, art or text. Runs Python tools: audit before install. |
 | Sound | Freesound (CC0), recorded voices | Keep a credits file. |
 | Hosting / saves | GitHub Pages, Supabase free (ref `pebnwvwagmokhsfymhzh`) | Kandil pastes any keys himself. |
 
