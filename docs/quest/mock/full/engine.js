@@ -52,18 +52,24 @@ function compose() {
   if (OV[R.cur]) { cctx.globalAlpha = sm(0, .75, R.mix); cctx.drawImage(OV[R.cur], R.ox * (1 - R.mix), R.oy * (1 - R.mix), W, H); }
   cctx.globalAlpha = 1; R.dirty = false;
 }
+/* QA log: every line, question, card, pose and sound cue is recorded so a tester can assert on beats nobody can hear */
+window.QALOG = []; const T0 = performance.now(); function qa(t, d) { QALOG.push({ t, d, ms: Math.round(performance.now() - T0) }); if (QALOG.length > 4000) QALOG.shift(); }
 /** Change pose: a masked cross-fade; `from` slides the incoming pose in from an offset (small poses only). */
 function pose(n, o) {
   o = o || {}; n = fid(n); if (n == null || n === R.cur) return Promise.resolve();
   R.prev = R.cur; R.cur = n; R.ox = (o.from && o.from[0]) || 0; R.oy = (o.from && o.from[1]) || 0; layBoard();
-  const dur = REDUCE ? 0 : (o.dur == null ? .5 : o.dur);
+  const dur = REDUCE ? 0 : (o.dur == null ? .5 : o.dur); qa('pose', STATES[n]);
   if (!dur) { R.mix = 1; R.dirty = true; return Promise.resolve(); }
+  /* never two Ms. Saras: when she changes place between frames the frames cannot blend, so cut under a short blur (the caller moves the camera) */
+  { const a = headsOf(R.prev).sara, b = headsOf(n).sara; if (o.cut || Math.hypot(a[0] - b[0], a[1] - b[1]) > 16) { const cur = R.cur; R.cur = R.prev; R.mix = 1; R.dirty = true;   // keep showing the old frame until the cut
+      return new Promise(r => { const fin = () => { gsap.set(cv, { clearProps: 'filter' }); r(); }; gsap.timeline({ onComplete: fin, onInterrupt: fin }).to(cv, { filter: 'blur(6px)', duration: .13, ease: 'power1.in' })
+        .add(() => { R.prev = cur; R.cur = cur; R.mix = 1; R.dirty = true; layBoard(); }).to(cv, { filter: 'blur(0px)', duration: .17, ease: 'power1.out' }).to({}, { duration: Math.max(0, dur - .3) }); }); } }
   R.mix = 0; return new Promise(r => gsap.to(R, { mix: 1, duration: dur, ease: o.ease || 'power1.inOut', overwrite: true, onComplete: r, onInterrupt: r }));
 }
 /** Play a motion from MOTION.moves: each step is a frame (cross-fade), optional footsteps, camera move and hold. */
 async function play(name) {
   for (const st of (MOTION.moves[name] || [])) { if (fid(st.f) == null) continue;
-    if (st.steps) walkBob(st.steps); const done = pose(st.f, { dur: st.dur == null ? .6 : st.dur, from: st.from, ease: 'sine.inOut' });
+    if (st.steps) walkBob(st.steps); const done = pose(st.f, { dur: st.dur == null ? .6 : st.dur, from: st.from, ease: 'sine.inOut', cut: st.steps > 0 });
     if (st.cam) cam(st.cam, st.camDur || (st.dur || .6) + .3, 'sine.inOut');   // after pose(): the target is her head in the NEW frame
     await done; if (st.hold) await wait(st.hold); }
 }
@@ -206,7 +212,7 @@ const wait = ms => new Promise(r => { const chev = ms >= 700 && setTimeout(() =>
 app.addEventListener('click', e => { if (e.target.closest('button')) return; skipFn && skipFn(); });
 const VOICE = { alya: 1.5, dana: 1, meera: 1.19, shaikha: 1.335 };
 async function say(who, l, kind, dx) {
-  const text = T(l), L = $('line'), thought = kind === 'thought', hs = headsOf(R.cur);
+  const text = T(l), L = $('line'), thought = kind === 'thought', hs = headsOf(R.cur); qa('say', { who, text, kind: kind || 'say', state: STATES[R.cur] });
   if (!REDUCE) { CAST.forEach(c => { if (c !== who) gsap.to(LIFE[c], { look: thought ? 0 : Math.sign(hs[who][0] - hs[c][0]) * 1.6, duration: .5, ease: 'power2.out' }); });
     BREATH = who === 'sara' ? ['sara', 'alya'] : [who, 'sara'];
     gsap.timeline({ overwrite: false }).to(C, { push: 0, duration: .35, ease: 'sine.inOut', overwrite: 'auto' }).to(C, { push: 1, duration: 1.2 + text.length * .05, ease: 'sine.out' }); }
@@ -229,7 +235,7 @@ function react(who, mark, kind) {
     .fromTo(el, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .3, ease: 'back.out(3)' }).to(el, { opacity: 0, yPercent: -40, duration: .35 }, '+=1');
 }
 const capEl = $('cap');
-function cap(l) { if (!l) return gsap.to(capEl, { opacity: 0, duration: .3 }); capEl.textContent = T(l); gsap.fromTo(capEl, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .45 }); }
+function cap(l) { if (l) qa('cap', T(l)); if (!l) return gsap.to(capEl, { opacity: 0, duration: .3 }); capEl.textContent = T(l); gsap.fromTo(capEl, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .45 }); }
 /** Focus: the room blurs and darkens and only the decider stays sharp (replaces the old ring). Reduced motion: a cut. */
 const fcv = $('focus'), fctx = fcv.getContext('2d'), ftmp = document.createElement('canvas'); ftmp.width = 224; ftmp.height = 300; const ftx = ftmp.getContext('2d');
 const FO = { a: 0 };
@@ -272,9 +278,9 @@ async function audioInit() {
 /* iPhones on silent mute WebAudio unless a media element is playing: a silent looping clip unlocks it */
 function hush() { try { if (!A.hush) { A.hush = new Audio('data:audio/mpeg;base64,' + AUDIO.silence); A.hush.loop = true; A.hush.setAttribute('playsinline', ''); A.hush.volume = .01; }
   const p = A.on && !document.hidden ? A.hush.play() : A.hush.pause(); p && p.catch && p.catch(() => { }); } catch (e) { } }
-function sfx(k, vol, rate) { if (!A.ctx || !A.buf[k]) return null; try { const s = A.ctx.createBufferSource(), g = A.ctx.createGain(); s.buffer = A.buf[k]; s.playbackRate.value = rate || 1; g.gain.value = vol == null ? 1 : vol; s.connect(g).connect(A.bus.sfx); s.start(); return { s, g }; } catch (e) { return null; } }
+function sfx(k, vol, rate) { qa('sfx', k); if (!A.ctx || !A.buf[k]) return null; try { const s = A.ctx.createBufferSource(), g = A.ctx.createGain(); s.buffer = A.buf[k]; s.playbackRate.value = rate || 1; g.gain.value = vol == null ? 1 : vol; s.connect(g).connect(A.bus.sfx); s.start(); return { s, g }; } catch (e) { return null; } }
 /** A voiced reaction: wordless, at most 1.2 s, plays over the motion, cut by the next tap. */
-function vox(k, vol, rate) { const v = sfx(k, vol, rate); if (!v) return; const t = A.ctx.currentTime; v.g.gain.setValueAtTime(vol == null ? 1 : vol, t + 1.05); v.g.gain.linearRampToValueAtTime(0, t + 1.2); v.s.stop(t + 1.22); A.vox.push(v); v.s.onended = () => { A.vox = A.vox.filter(x => x !== v); }; }
+function vox(k, vol, rate) { qa('vox', k); const v = sfx(k, vol, rate); if (!v) return; const t = A.ctx.currentTime; v.g.gain.setValueAtTime(vol == null ? 1 : vol, t + 1.05); v.g.gain.linearRampToValueAtTime(0, t + 1.2); v.s.stop(t + 1.22); A.vox.push(v); v.s.onended = () => { A.vox = A.vox.filter(x => x !== v); }; }
 function cutVox() { if (!A.ctx) return; const t = A.ctx.currentTime; for (const v of A.vox) { try { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, .02); v.s.stop(t + .12); } catch (e) { } } A.vox = []; }
 document.addEventListener('pointerdown', cutVox, true);
 /** The school bell: the first 1.4 s of the recording only (the full file is a continuous ring that reads as an alarm). */
@@ -286,7 +292,7 @@ function bed(b, k) { A.want[b] = k; if (!A.ctx) return; const cur = A.bed[b], t 
   if (L && L.loopStart + L.period <= s.buffer.duration) { s.loopStart = L.loopStart; s.loopEnd = L.loopStart + L.period; }
   const d = cur ? XF.cross : XF.in, at = t + (A.stingUntil > t && b === 'music' ? A.stingUntil - t : 0); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(1, at + d); s.connect(g).connect(A.bus[b]); s.start(at); A.bed[b] = { k, s, g }; }
 /** The audio map: which music and ambience a place or beat has. A stinger plays first, then its music. */
-function scene(name) { if (A.scene === name) return; A.scene = name; const sc = SCENES[name] || {};
+function scene(name) { if (A.scene === name) return; A.scene = name; qa('scene', name); const sc = SCENES[name] || {};
   if (sc.sting && A.ctx && A.buf[sc.sting]) { bed('music', null); A.bed.music = null; sfx(sc.sting, 1.2); A.stingUntil = A.ctx.currentTime + Math.min(A.buf[sc.sting].duration * .7, 3); } else A.stingUntil = 0;
   bed('music', sc.music || null); bed('amb', sc.amb || null); }
 /** One Sound button for everything: 0.2 s ramp, the choice is kept. */

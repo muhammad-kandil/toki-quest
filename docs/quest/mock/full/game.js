@@ -54,7 +54,7 @@ const LN = {
   c2head: L('Find out what they already know.', 'اكتشاف ما تعرفه الطالبات مسبقًا.'),
   c2sub: L('Drag each step onto the board in the order Ms. Sara does them. A tap works too.', 'سحب كل خطوة إلى السبورة بالترتيب الذي تنفّذه المعلمة سارة، أو النقر عليها.'),
   c3sub: L("Build Ms. Sara's move from Alef's phrases.", 'تركيب خطوة المعلمة سارة من عبارات ألف.'), underWay: L('The lesson is under way.', 'انطلق الدرس.'),
-  c2full: L('Happy with the order? Tap a step to take it out.', 'هل الترتيب مناسب؟ نقرة على أي خطوة تُخرجها منه.'),
+  c2full: L('Happy with the order? Undo takes the last step back.', 'هل الترتيب مناسب؟ زر التراجع يعيد آخر خطوة.'), undo: L('Undo last step', 'تراجع عن آخر خطوة'),
   c3kick: L('Alya says 17. Dana wrote 7 but can’t say why.', 'علياء تقول 17. ودانة كتبت 7 ولا تعرف السبب.'),
   c4head: L('Three groups, three next steps.', 'ثلاث مجموعات، وثلاث خطوات تالية.'),
   c4sub: L('Drag each group to the next step that fits.', 'سحب كل مجموعة إلى الخطوة التي تناسبها.'),
@@ -101,7 +101,7 @@ function watching(on) { $('tap').hidden = !on; app.classList.toggle('play', on);
 function where(at) { if (at != null) G.at = at; $('where').innerHTML = G.res.map((r, i) => `<i class="${r || ''} ${G.at === i ? 'now' : ''}"></i>`).join(''); }
 const slotOf = c => '\u2066' + c.slot.replace('-', '–') + '\u2069';
 const kick = c => `${slotOf(c)} ${T(UI.min)} · ${T(c.title)}`;
-function ask(kicker, html, sub, doc) { const a = $('ask'), open = a.classList.contains('open') && a.dataset.k === kicker; a.dataset.k = kicker;
+function ask(kicker, html, sub, doc) { qa('ask', { kicker, html, sub }); const a = $('ask'), open = a.classList.contains('open') && a.dataset.k === kicker; a.dataset.k = kicker;
   a.innerHTML = `<small>${kicker}</small><h2>${html}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}${doc ? `<button class="more" type="button" aria-expanded="${open}">${T(UI.alef)}</button><p class="doc">${doc}</p>` : ''}`;
   a.classList.toggle('open', open); const m = a.querySelector('.more'); if (m) m.onclick = () => m.setAttribute('aria-expanded', a.classList.toggle('open'));
   if (a.style.visibility !== 'visible') ui(a, true, -12); if (A.scene !== 'results') scene('decision'); }
@@ -121,7 +121,7 @@ function choose(list, o) { return new Promise(res => { let first = true, done = 
     if (first) { first = false; ui(el, true); const a = app.getBoundingClientRect(), h = headNow('sara'), p = scr(h[0], h[1]);
       [...el.children].forEach((c, i) => { const r = c.getBoundingClientRect(); gsap.from(c, { x: a.left + p[0] - (r.left + r.width / 2), y: a.top + p[1] - r.top, scale: .25, opacity: 0, duration: .5, delay: i * .12, ease: 'back.out(1.3)' }); }); } };
   G.redraw = () => { o.head(); draw(); }; o.head(); draw(); o.frame && o.frame(); }); }
-function card(ok, title, text, hint, btn) { return new Promise(res => { const e = $('end'), g = G.gain; G.gain = null; e.className = 'end' + (ok ? '' : ' miss');
+function card(ok, title, text, hint, btn) { return new Promise(res => { const e = $('end'), g = G.gain; qa('card', { ok, title: T(title), text: T(text), gain: g, xp: G.xp, ready: G.ready }); G.gain = null; e.className = 'end' + (ok ? '' : ' miss');
   const draw = () => { e.innerHTML = `<small>${T(ok ? UI.eff : UI.less)}</small><h3>${T(title)}</h3>
     <div class="gain">${g ? `${g.xp ? `<span><b id="gx">${g.xp}</b> XP</span>` : ''}<span>${T(UI.ready)} ${g.r0}% → ${g.r1}%</span><em>${T(UI.sim)}</em>` : ok && g !== false ? `<em>${T(TX.ui.notScored)}</em>` : ''}</div>
     <p>${T(text)}${hint ? `<i>${T(UI.hint)}: ${T(hint)}</i>` : ''}</p><button type="button">${T(btn)}</button>`;
@@ -188,15 +188,16 @@ async function C1() {
 }
 
 /* ---------- C2: Build the Learning Sequence (order) ---------- */
-function orderUI() { return new Promise(res => { let seq = [], first = true; const el = $('opts'), bp = $('board'), PRE = { present: 's14-sara-writes-b', think: 8, discuss: 2, gaps: 3 }, NOTE = [1, 1.122, 1.26, 1.498];
+function orderUI() { return new Promise(res => { let seq = [], first = true; const el = $('opts'), bp = $('board'), PRE = { present: 's14-sara-writes-b', think: 8, discuss: 2, gaps: 0 }, NOTE = [1, 1.122, 1.26, 1.498];
   const head = () => ask(kick(c2), T(LN.c2head), T(seq.length === 4 ? LN.c2full : LN.c2sub), T(c2.prompt));
   const list = () => board({ steps: [0, 1, 2, 3].map(i => { const c = c2.cards.find(c => c.id === seq[i]); return c ? c.text : null; }), r: LIST });
   const place = id => { seq.push(id); sfx('saraNote', .5, NOTE[seq.length - 1]); sfx('pen', .4); pose(PRE[id], { dur: .45 }); gesture('sara', 'nod');
     head(); draw(); listCam(.5); const row = bp.children[seq.length - 1], rtl = lang === 'ar'; if (row && !REDUCE) gsap.fromTo(row, { clipPath: rtl ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0%)', duration: .7, ease: 'none', clearProps: 'clipPath' }); };
   const draw = () => { const old = {}; el.querySelectorAll('.choice').forEach(b => old[b.dataset.id] = b.getBoundingClientRect().top);
-    const cards = seq.map(id => c2.cards.find(c => c.id === id)).concat(c2.cards.filter(c => !seq.includes(c.id)));
+    const cards = c2.cards.filter(c => !seq.includes(c.id));   // a placed step lives on the board only, never twice
     el.className = 'opts t ord'; el.dataset.live = 1; list();
-    el.innerHTML = cards.map(c => { const n = seq.indexOf(c.id) + 1; return `<button class="choice ${n ? 'num' : ''}" data-id="${c.id}" type="button"><i class="n" style="font-style:normal">${n || ''}</i><span>${T(c.text)}</span></button>`; }).join('') + (seq.length === 4 ? `<button class="go" type="button">${T(UI.run)}</button>` : '');
+    el.innerHTML = cards.map(c => { const n = seq.indexOf(c.id) + 1; return `<button class="choice ${n ? 'num' : ''}" data-id="${c.id}" type="button"><i class="n" style="font-style:normal">${n || ''}</i><span>${T(c.text)}</span></button>`; }).join('') + (seq.length ? `<button class="undo" type="button">${T(LN.undo)}</button>` : '') + (seq.length === 4 ? `<button class="go" type="button">${T(UI.run)}</button>` : '');
+    const un = el.querySelector('.undo'); if (un) un.onclick = () => { seq.pop(); sfx('page', .5); head(); draw(); listCam(.4); };
     el.querySelectorAll('.choice').forEach(b => { const id = b.dataset.id; if (old[id] != null) gsap.from(b, { y: old[id] - b.getBoundingClientRect().top, duration: .32, ease: 'power2.out' });
       let sx = null, sy, moved = false; const over = e => e.clientY < el.getBoundingClientRect().top - 6;
       b.onpointerdown = e => { sx = e.clientX; sy = e.clientY; moved = false; try { b.setPointerCapture(e.pointerId); } catch (_) { } };
