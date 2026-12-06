@@ -240,11 +240,10 @@
     wipe(function () {
       $('overlay').innerHTML = '';
       Snd.sfx('bell'); Snd.room(40);
-      Stage.cut('room', CAM.wide, { push: 1.06, drift: 26, dur: 14, quiet: true });
+      Stage.cut('w1-goal', CAM.goal, { push: 1.05, drift: -14, dur: 14, quiet: true });
       hud(true); pips();
-    }).then(function () { Snd.sfx('chatter'); return wait(RM() ? 0.6 : 1.5); }).then(function () {
-      return Stage.cut('w1-goal', CAM.goal, { push: 1.05, drift: -14, dur: 14 });
     }).then(function () {
+      Snd.sfx('chatter');
       return M.intro.reduce(function (p, ln) { return p.then(function () { caption(L(ln)); return beat(readTime(L(ln)) + 0.6); }); }, Promise.resolve());
     }).then(function () { return playAll(0); });
   }
@@ -274,7 +273,7 @@
       };
       $('again').onclick = function () {
         newRun(); Snd.sfx('flick');
-        wipe(function () { $('overlay').innerHTML = ''; Stage.grade(null); Snd.sfx('bell'); Snd.room(40); Stage.cut('room', CAM.wide, { push: 1.05, drift: 22, dur: 8, quiet: true }); hud(true); pips(); }).then(function () { return wait(1.4); }).then(function () { return playAll(0); });
+        wipe(function () { $('overlay').innerHTML = ''; Stage.grade(null); Snd.sfx('bell'); Snd.room(40); Stage.cut('w1-goal', CAM.goal, { push: 1.05, drift: -14, dur: 8, quiet: true }); hud(true); pips(); }).then(function () { return wait(0.9); }).then(function () { return playAll(0); });
       };
     });
   }
@@ -287,7 +286,7 @@
     var jump = q.get('c'); /* dev: ?c=2 starts at challenge 2, ?c=end at the ending */
     if (!jump) titleScreen();
     /* warm the cache in play order, quietly */
-    (window.ART || []).map(function (f) { return f.replace('.jpg', ''); }).sort(function (x, y) { return (x === 'room' ? -1 : 0) - (y === 'room' ? -1 : 0); })
+    (window.ART || []).map(function (f) { return f.replace('.jpg', ''); }).sort(function (x, y) { return (x === 'w1-goal' ? -1 : 0) - (y === 'w1-goal' ? -1 : 0); })
       .reduce(function (p, n) { return p.then(function () { return Stage.ensure(n); }); }, Promise.resolve());
     if (jump) { $('overlay').innerHTML = ''; newRun(); if (jump === 'end') { run.xp = +(q.get('xp') || 75); run.ready = 85; setTimeout(ending, 300); } else setTimeout(function () { $('overlay').innerHTML = ''; hud(true); playAll(+jump - 1); }, 300); }
   }

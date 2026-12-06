@@ -17,6 +17,9 @@
   Playpen Sans Arabic, both OFL, in `docs/quest/mock/v2/fonts/`), revealed stroke by stroke. Board rectangles are in
   `BOARD_RECTS` (percent) and the content in `WRITES`, both in `data.js`. Board prose (learning intention, three success
   criteria) and Meera's board are team drafts.
+- **Night consistency pass:** `room.jpg` and `k4-tables.jpg` are gone; the game opens on `w1-goal`, C4 tables are flat
+  SVG shapes drawn in `data.js` (`TB`, `TABLES`). `w2-lost` (Alya alone, hand up) carries Alef's recovery line. Board
+  rectangles re-measured from the new paintings. `w3-boards` is framed on its top 60%.
 - **Draft text awaiting review:** four face lines and four "Try this tomorrow" lines, EN and AR, in `data.js`.
 - The old React Maths mission (`?mode=quest`) is unchanged and is now the previous version.
 

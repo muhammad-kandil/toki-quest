@@ -5,16 +5,26 @@
   var ART = '../../quest/art/';
   window.PATHS = { art: ART + 'v2/math/', audio: '../../audio/' };
 
-  /* The v2 paintings (public/quest/art/v2/math, see its README). room.jpg is a 1 to 2 second establishing
-     shot; the story plays on the medium shots, which are cut to (never swapped in place with the room).
+  /* The v2 paintings (public/quest/art/v2/math, see its README). The game opens on w1-goal; the story plays on
+     medium shots that are cut to. There is no wide room painting and no painted tables (C4 draws its own).
      Cameras are [x, y, zoom, anchorY] in image px. */
   var CAM = {
     wide: [448, 600, 1.02, 0.5],
-    goal: [448, 480, 1.0, 0.4], goalBoard: [650, 430, 1.12, 0.36], goalSara: [250, 430, 1.4, 0.36],
-    lost: [448, 500, 1.0, 0.4], lostL: [270, 470, 1.4, 0.4], lostR: [640, 480, 1.4, 0.4],
-    boardsL: [200, 640, 1.25, 0.5], boardsR: [700, 640, 1.25, 0.5], alyaBoard: [470, 610, 1.45, 0.42],
-    two: [470, 560, 1.05, 0.42], twoBoard: [565, 650, 1.5, 0.46], desks: [448, 700, 1.12, 0.5]
+    goal: [448, 480, 1.0, 0.4], goalBoard: [650, 430, 1.12, 0.36], goalSara: [270, 440, 1.4, 0.36],
+    lost: [448, 480, 1.0, 0.4], lostL: [430, 380, 1.15, 0.36], lostR: [470, 500, 1.3, 0.42],
+    /* w3-boards: only the top of the picture is used; faces and boards sit above the captions */
+    boardsL: [200, 640, 1.25, 0.4], boardsR: [700, 640, 1.25, 0.4], alyaBoard: [448, 640, 1.4, 0.4],
+    two: [480, 580, 1.05, 0.42], twoBoard: [575, 650, 1.45, 0.42], desks: [448, 700, 1.12, 0.5]
   };
+  /* C4 group tables: flat shapes in the palette, drawn here (no painting) */
+  var TB = [[248, 190, 400, 200], [248, 500, 400, 200], [248, 810, 400, 200]];
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="896" height="1200" viewBox="0 0 896 1200"><rect width="896" height="1200" fill="#1F4F4D"/><path d="M-80 0h330l-260 1200h-330z" fill="#27605d"/><path d="M420 0h150l-260 1200h-150z" fill="#245957"/>' +
+    TB.map(function (t, i) {
+      var c = ['#F2B441', '#B9A3D6', '#EE7B5A'][i], y = t[1] + t[3] / 2;
+      return [[-62, -45], [-62, 45], [t[2] + 62, -45], [t[2] + 62, 45]].map(function (p) { return '<circle cx="' + (t[0] + p[0]) + '" cy="' + (y + p[1]) + '" r="40" fill="' + c + '"/>'; }).join('') +
+        '<rect x="' + (t[0] + 10) + '" y="' + (t[1] + 14) + '" width="' + t[2] + '" height="' + t[3] + '" rx="22" fill="#173b3a"/><rect x="' + t[0] + '" y="' + t[1] + '" width="' + t[2] + '" height="' + t[3] + '" rx="22" fill="#B8553A"/><rect x="' + t[0] + '" y="' + t[1] + '" width="' + t[2] + '" height="26" rx="13" fill="#c9684a"/>';
+    }).join('') + '</svg>';
+  var TABLES = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   window.CAM = CAM;
 
   /* close-ups: the painting's name, with a labelled fallback crop if a file is ever missing */
@@ -32,8 +42,8 @@
         { frame: 'w1-goal', cam: CAM.goalBoard, dur: 5.2, write: 'goal' }
       ],
       badBy: {
-        a: [{ frame: 'w2-lost', cam: CAM.lostL, dur: 2.2, sfx: 'tap', drift: 14 }, { frame: 'w2-lost', cam: CAM.lostR, dur: 2.4, sfx: 'whisper' }],
-        c: [{ frame: 'w2-lost', cam: CAM.lostL, dur: 2.2, sfx: 'tap', drift: 14 }, { frame: 'w2-lost', cam: CAM.lostR, dur: 2.4, sfx: 'whisper' }],
+        a: [{ frame: 'w6-end', cam: CAM.desks, dur: 2.2, sfx: 'tap', drift: 14 }, { frame: 'w2-lost', cam: CAM.lostL, dur: 2.4, sfx: 'whisper' }],
+        c: [{ frame: 'w6-end', cam: CAM.desks, dur: 2.2, sfx: 'tap', drift: 14 }, { frame: 'w2-lost', cam: CAM.lostL, dur: 2.4, sfx: 'whisper' }],
         d: [{ frame: 'w1-goal', cam: CAM.goalBoard, dur: 3.4, write: 'steps' }, { frame: 'w2-lost', cam: CAM.lostR, dur: 2.4, sfx: 'whisper' }]
       },
       recover: { frame: 'w2-lost', cam: CAM.lost }
@@ -47,11 +57,11 @@
       panels: {
         present: { frame: 'w1-goal', crop: [420, 230, 460, 345], beat: { frame: 'w1-goal', cam: CAM.goalBoard, dur: 2.8, write: 'eq' } },
         think: { frame: 'w6-end', crop: [150, 500, 640, 480], beat: { frame: 'w6-end', cam: CAM.desks, dur: 2.6, sfx: 'pencil', drift: 16 } },
-        discuss: { frame: 'w4-explain', crop: [200, 330, 640, 480], beat: { frame: 'w4-explain', cam: CAM.two, dur: 2.6, sfx: 'answer', write: 'w4right', drift: -10 } },
-        gaps: { frame: 'w3-boards', crop: [150, 470, 600, 450], beat: { frame: 'w3-boards', cam: CAM.boardsL, to: CAM.boardsR, dur: 3.6, write: 'minis' } }
+        discuss: { frame: 'w4-explain', crop: [250, 380, 600, 450], beat: { frame: 'w4-explain', cam: CAM.two, dur: 2.6, sfx: 'answer', write: 'w4right', drift: -10 } },
+        gaps: { frame: 'w3-boards', crop: [100, 400, 700, 525], beat: { frame: 'w3-boards', cam: CAM.boardsL, to: CAM.boardsR, dur: 3.6, write: 'minis' } }
       },
       stumble: { frame: 'w2-lost', cam: CAM.lost, dur: 2.2, sfx: 'whisper' },
-      recover: { frame: 'w2-lost', cam: CAM.lostR }
+      recover: { frame: 'w3-boards', cam: CAM.boardsL, write: 'minis' }
     },
     { /* C3: Alya */
       who: d('Alya', 'علياء'),
@@ -74,16 +84,15 @@
       who: d('Shaikha', 'شيخة'),
       before: face('k4-before'), after: face('k4-after'), badFace: face('k4-before'),
       line: d('Shaikha finished early. Two desks away, someone is still stuck on the first step.', 'أنهت شيخة مبكرًا، وعلى بُعد مقعدين ما زالت زميلة لها عالقة في الخطوة الأولى.'),
-      taskFrame: 'k4-tables', tables: [[268, 215, 360, 153], [272, 474, 356, 240], [270, 820, 358, 234]],
+      taskFrame: TABLES, tables: TB,
       tomorrow: d('After the check, plan three next steps: support, core and stretch, matched to what students showed.', 'بعد التحقق: التخطيط لثلاث خطوات تالية، دعم وتعلّم أساسي وإثراء، وفق ما أظهره الطلبة.'),
       good: [
-        { frame: 'k4-tables', cam: [448, 250, 1.5, 0.4], dur: 1.8, sfx: 'paper' },
-        { frame: 'k4-tables', cam: [448, 590, 1.5, 0.45], dur: 1.8, sfx: 'tap' },
-        { frame: 'k4-tables', cam: [448, 930, 1.5, 0.5], dur: 2.0, sfx: 'answer' }
+        { frame: 'w6-end', cam: CAM.desks, dur: 2.2, sfx: 'paper', drift: 12 },
+        { frame: 'w6-end', cam: [300, 560, 1.5, 0.42], dur: 2.4, sfx: 'answer' }
       ],
       bad: [
-        { frame: 'k4-tables', cam: [448, 590, 1.3, 0.45], dur: 2.0, sfx: 'pencil', drift: 14 },
-        { frame: 'w2-lost', cam: CAM.lost, dur: 2.4, sfx: 'whisper' }
+        { frame: 'w6-end', cam: [600, 600, 1.5, 0.42], dur: 2.0, sfx: 'pencil', drift: 14 },
+        { frame: 'w2-lost', cam: CAM.lostL, dur: 2.4, sfx: 'whisper' }
       ],
       recover: { frame: 'w3-boards', cam: CAM.boardsL, write: 'minis' }
     }
@@ -93,10 +102,10 @@
      stroke by stroke. Board rectangles are measured from each painting, in PERCENT of the image
      [left, top, width, height], with the tilt of the board in degrees. */
   window.BOARD_RECTS = {
-    'w1-goal': { big: [48.5, 20.5, 49, 36, 0] },
-    'w3-boards': { meera: [11.2, 55.6, 20, 10, -1], alya: [42, 55.6, 20.4, 10, 0], dana: [72.6, 55.6, 20.4, 10, 1] },
-    'w4-explain': { alya: [52.8, 55.6, 20.6, 10, 0] },
-    'k2-after': { meera: [35.5, 66.5, 45, 22, 0] }
+    'w1-goal': { big: [48.5, 20.5, 49, 34, 0] },
+    'w3-boards': { meera: [8.5, 59, 20.5, 10.5, 0], alya: [39.5, 59, 22, 10.5, 0], dana: [72, 59, 22, 10.5, 0] },
+    'w4-explain': { alya: [53.5, 55.5, 19, 9.5, 0] },
+    'k2-after': { meera: [45.5, 59.5, 36, 17, 0] }
   };
   var m = function (t) { return { t: t, math: true }; };
   /* what is written. Maths lines are the same in both languages; prose lines are team-written drafts. */
