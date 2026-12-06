@@ -1,0 +1,7436 @@
+[
+ {
+  "id": "E-001-campus",
+  "desc": "campus (button \"Enter class\", first visit)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.pill.lang 66x32,button.room.open 43x77",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.pill.lang 66x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.pill.lang 57x32,button.room.open 43x77",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.pill.lang 57x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:corridor"
+  ]
+ },
+ {
+  "id": "E-002-corridor",
+  "desc": "corridor door shot",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:steps",
+   "sfx:door",
+   "scene:class",
+   "sfx:bell",
+   "vox:chatter",
+   "sfx:chatter"
+  ]
+ },
+ {
+  "id": "E-003-cap",
+  "desc": "caption: The bell rings. Ms. Sara's Grade 7 students open their devices.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [
+    "ar360 div.blob 425,244,458,269",
+    "ar390 div.blob -17,316,17,342;div.blob 522,325,556,351",
+    "en360 div.blob 425,244,458,269",
+    "en390 div.blob -16,316,18,342;div.blob 523,326,557,351"
+   ],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "vox:whisper",
+   "sfx:whisper",
+   "sfx:chair"
+  ]
+ },
+ {
+  "id": "E-004-cap",
+  "desc": "caption: Some students struggle with inverse operations. Others are ready for greater challenge.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "E-005-cap",
+  "desc": "caption: She has ten minutes to prepare them for meaningful learning.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-006-say-sara",
+  "desc": "sara say: Good morning, girls. Eyes up here for a moment.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:bell",
+   "vox:chatter",
+   "sfx:chatter",
+   "vox:whisper",
+   "sfx:whisper",
+   "sfx:chair",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-007-lower",
+  "desc": "challenge title lower third",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 lower>face:alya",
+    "en360 lower>face:dana",
+    "en390 lower>face:dana"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:decision"
+  ]
+ },
+ {
+  "id": "E-008-decide-c1",
+  "desc": "c1 decision (options a/b/c/d)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.choice[a] 336x40,button.choice[b] 336x40,button.choice[d] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:squeak",
+   "sfx:squeak",
+   "vox:hmm",
+   "sfx:hmm",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-010-say-sara",
+  "desc": "sara say: Today's goal: solve one-step equations. Here's what success looks like.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:chime",
+   "scene:class",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:squeak",
+   "sfx:squeak",
+   "vox:hmm",
+   "sfx:hmm",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-011-card-ok",
+  "desc": "result card (0): The class knows the goal",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap"
+  ]
+ },
+ {
+  "id": "E-012-lower",
+  "desc": "challenge title lower third",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 lower>face:alya",
+    "ar390 lower>body:alya",
+    "en360 lower>face:alya,lower>face:dana",
+    "en390 lower>face:alya,lower>face:dana"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-013-say-sara-thought",
+  "desc": "sara thought: Before the new idea… what do they already know?",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:decision",
+   "sfx:squeak",
+   "vox:hmm",
+   "sfx:hmm",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:chime",
+   "sfx:tap",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-014-decide-c2",
+  "desc": "C2 order screen",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24,button.choice[discuss] 336x40,button.choice[gaps] 336x40,button.choice[think] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24,button.choice[gaps] 336x40,button.choice[think] 336x40",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "E-015-c2-placed-1",
+  "desc": "after placing step 1",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24,button.choice[discuss] 336x40,button.choice[gaps] 336x40,button.choice[think] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24,button.choice[gaps] 336x40,button.choice[think] 336x40",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "E-016-c2-placed-2",
+  "desc": "after placing step 2",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24,button.choice[discuss] 336x40,button.choice[gaps] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24,button.choice[gaps] 336x40",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "E-017-c2-ordered",
+  "desc": "four steps placed, Run the lesson visible",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:page",
+   "scene:class",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:squeak",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-019-say-sara",
+  "desc": "sara say: Before we start, solve this one on your mini-whiteboards.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:tick",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "scene:decision",
+   "sfx:page",
+   "scene:class",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:squeak",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-020-say-sara",
+  "desc": "sara say: Take a moment to think. Then show me your boards.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:answer",
+   "sfx:whisper",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:squeak",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:tick",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-021-say-sara",
+  "desc": "sara say: Now let's talk about how you got there.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "vox:oh2",
+   "sfx:oh2",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:tick",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:answer",
+   "sfx:whisper",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-022-say-sara-thought",
+  "desc": "sara thought: 17 on Alya's board… That's where I start.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [
+    "ar390 speaker head not in view",
+    "ar390 sara cut by screen edge (head x=9, app 390, r=44)",
+    "en390 speaker head not in view",
+    "en390 sara cut by screen edge (head x=10, app 390, r=44)"
+   ],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:chime",
+   "sfx:saraNote",
+   "sfx:answer",
+   "sfx:whisper",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "vox:oh2",
+   "sfx:oh2",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-023-card-ok",
+  "desc": "result card (1): Clear evidence, in order",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap"
+  ]
+ },
+ {
+  "id": "E-024-lower",
+  "desc": "challenge title lower third",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 lower>body:alya,lower>body:shaikha",
+    "en360 lower>body:alya,lower>face:dana",
+    "en390 lower>body:alya"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:answer",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "E-025-say-alya",
+  "desc": "alya say: Miss! x + 5 = 12, so x is 17!",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:classNote",
+   "vox:oh2",
+   "sfx:oh2",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:chime",
+   "sfx:tap",
+   "sfx:answer",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "E-026-say-dana-thought",
+  "desc": "dana thought: I got 7… I just know it is.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:decision",
+   "sfx:oh2",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:chime",
+   "sfx:tap",
+   "sfx:answer",
+   "sfx:classNote",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "E-027-decide-c3-step1",
+  "desc": "C3 choose Ms. Sara's words (slot 1 phrases)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 build>face:sara",
+    "ar390 build>face:sara",
+    "en360 build>face:sara",
+    "en390 build>face:sara"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [
+    "ar360 sara under build",
+    "ar390 sara under build",
+    "en360 sara under build"
+   ],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.gap.now 76x30,button.gap 76x30,button.more 53x24,button.choice[tq] 336x40,button.choice[ip] 336x40,button.choice[dc] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.gap.now 76x30,button.gap 76x30,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.gap.now 76x30,button.gap 76x30,button.more 84x24,button.choice[tq] 336x40,button.choice[ip] 336x40,button.choice[dc] 336x40",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.gap.now 76x30,button.gap 76x30,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "E-028-c3-step2-tq",
+  "desc": "slot 1 = tq, now slot 2 (students)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 build>face:sara",
+    "ar390 build>face:sara",
+    "en360 build>face:sara",
+    "en390 build>face:sara"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [
+    "ar360 sara under build",
+    "ar390 sara under build",
+    "en360 sara under build",
+    "en390 sara under build"
+   ],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.gap.full 115x30,button.gap.now 76x30,button.more 53x24,button.choice[mem] 336x40,button.choice[explain] 336x40,button.choice[more] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.gap.full 115x30,button.gap.now 76x30,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.gap.full 171x30,button.gap.now 76x30,button.more 84x24,button.choice[mem] 336x40,button.choice[explain] 336x40,button.choice[more] 336x40",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.gap.full 171x30,button.gap.now 76x30,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "E-029-c3-ready",
+  "desc": "both phrases chosen: tq+explain, sentence assembled",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 build>face:sara",
+    "ar390 build>face:sara",
+    "en360 build>face:sara,build>face:alya,build>face:meera",
+    "en390 build>face:sara"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [
+    "ar360 sara under build",
+    "ar390 sara under build",
+    "en360 sara under build,alya under build",
+    "en390 sara under build"
+   ],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.gap.full 123x32,button.gap.full 176x32,button.more 53x24",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.gap.full 120x31,button.gap.full 172x31,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.gap.full 175x31,button.gap.full 287x31,button.more 84x24",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.gap.full 182x32,button.gap.full 299x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "scene:class",
+   "vox:answer",
+   "sfx:answer",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-030-say-sara",
+  "desc": "sara say: Interesting! How did you get 17, Alya?",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:classNote",
+   "sfx:classNote",
+   "scene:decision",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "scene:class",
+   "vox:answer",
+   "sfx:answer",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-031-say-alya",
+  "desc": "alya say: Umm… I put the 5 and the 12 together?",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [
+    "ar390 named \"undefined\" expected \"علياء\""
+   ],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "scene:class",
+   "vox:answer",
+   "sfx:answer",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "E-032-say-sara",
+  "desc": "sara say: Let's check. If x were 17, what is 17 + 5?",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote",
+   "sfx:saraNote",
+   "scene:class",
+   "vox:answer",
+   "sfx:answer",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:classNote",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-033-say-alya",
+  "desc": "alya say: 22… not 12! I added 5 instead of subtracting 5.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:squeak",
+   "sfx:cheer",
+   "sfx:saraNote",
+   "sfx:classNote",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "E-034-say-sara",
+  "desc": "sara say: That's exactly the thinking we needed to see.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:chime",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote",
+   "sfx:squeak",
+   "sfx:cheer",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-035-card-ok",
+  "desc": "result card (2): Misconception uncovered",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:squeak"
+  ]
+ },
+ {
+  "id": "E-036-cap",
+  "desc": "caption: Ms. Sara writes the next one the other way round.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "E-037-say-alya",
+  "desc": "alya say: But the answer goes after the equal sign!",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:decision",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:chime",
+   "sfx:tap",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:squeak",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "E-038-decide-moment",
+  "desc": "moment decision (options o1/o2)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24,button.choice[o1] 336x40,button.choice[o2] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24,button.choice[o2] 336x40",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-040-say-sara",
+  "desc": "sara say: Picture a balance. Both sides must weigh the same.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:squeak",
+   "sfx:wipe",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:squeak",
+   "sfx:classNote",
+   "scene:decision",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-041-cap",
+  "desc": "caption: Swap the sides. It still balances.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "E-042-say-alya",
+  "desc": "alya say: Oh! It means “the same as”, whichever way round.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:chime",
+   "sfx:saraNote",
+   "sfx:squeak",
+   "sfx:wipe",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "E-043-card-ok",
+  "desc": "result card (moment): Equal means balanced",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap",
+   "sfx:whisper",
+   "scene:class"
+  ]
+ },
+ {
+  "id": "E-044-lower",
+  "desc": "challenge title lower third",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 lower>body:alya,lower>body:shaikha",
+    "ar390 lower>body:shaikha",
+    "en360 lower>body:alya,lower>face:dana,lower>face:shaikha"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-045-say-sara-thought",
+  "desc": "sara thought: Three groups. Each needs a different next step.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:decision",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote",
+   "sfx:chime",
+   "sfx:tap",
+   "sfx:whisper",
+   "scene:class",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-046-decide-c4",
+  "desc": "C4 match screen",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 tok[core]>face:sara,tok[core]>face:dana,tok[core]>face:meera,tok[inverse]>face:alya,tok[stretch]>face:alya,tok[stretch]>face:shaikha",
+    "ar390 tok[core]>face:dana,tok[core]>face:meera,tok[inverse]>face:alya,tok[stretch]>face:alya,tok[stretch]>face:shaikha",
+    "en360 tok[core]>face:dana,tok[core]>face:meera,tok[inverse]>face:alya,tok[stretch]>face:alya,tok[stretch]>face:shaikha",
+    "en390 tok[core]>face:dana,tok[core]>face:meera,tok[inverse]>face:alya,tok[stretch]>face:alya,tok[stretch]>face:shaikha"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [
+    "ar360 alya under tok,alya under tok",
+    "ar390 alya under tok,alya under tok",
+    "en360 alya under tok,alya under tok",
+    "en390 alya under tok,alya under tok"
+   ],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "E-047-c4-full",
+  "desc": "three groups placed, That's the plan visible",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:page",
+   "scene:class",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "E-049-say-sara",
+  "desc": "sara: Alya, Pathways has practice ready for you. What undoes “+ 5”?",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [
+    "ar360 missed(not on screen when sampled)",
+    "ar390 missed(not on screen when sampled)",
+    "en360 missed(not on screen when sampled)",
+    "en390 missed(not on screen when sampled)"
+   ],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "E-050-say-alya",
+  "desc": "alya say: Minus 5! Okay… I can do these.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [
+    "en390 named \"undefined\" expected \"Alya\""
+   ],
+   "6": [],
+   "7": [],
+   "8": [
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:classNote",
+   "sfx:steps",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "E-051-say-dana",
+  "desc": "dana: Today's activity… and this time I show my steps.",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [
+    "en390 missed(not on screen when sampled)"
+   ],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "E-051-say-dana-thought",
+  "desc": "dana thought: Today's activity… and this time I show my steps.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:classNote",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "E-052-say-meera",
+  "desc": "meera: Me too. Step by step.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [
+    "TIMING: paintings differ between variants ar360=s17-alya-gets-it ar390=s17-alya-gets-it en360=s17-alya-gets-it en390=undefined",
+    "TIMING: caption in only some variants ar360=false ar390=false en360=false en390=undefined"
+   ],
+   "8": [],
+   "9": [
+    "en390 missed(not on screen when sampled)"
+   ],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:classNote",
+   "sfx:saraNote",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote",
+   "sfx:classNote",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "E-053-say-shaikha",
+  "desc": "shaikha: 3x + 5 = 20? Finally, a proper fight!",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [
+    "TIMING: paintings differ between variants ar360=s17-alya-gets-it ar390=s17-alya-gets-it en360=s17-alya-gets-it en390=undefined",
+    "TIMING: caption in only some variants ar360=false ar390=false en360=false en390=undefined"
+   ],
+   "8": [],
+   "9": [
+    "en390 missed(not on screen when sampled)"
+   ],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:cheer",
+   "sfx:saraNote",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote",
+   "sfx:classNote",
+   "sfx:classNote",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "E-054-say-sara",
+  "desc": "sara: Everyone gets the next step that fits.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [
+    "TIMING: paintings differ between variants ar360=s17-alya-gets-it ar390=s17-alya-gets-it en360=s17-alya-gets-it en390=undefined",
+    "TIMING: caption in only some variants ar360=false ar390=false en360=false en390=undefined"
+   ],
+   "8": [],
+   "9": [
+    "en390 missed(not on screen when sampled)"
+   ],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:chime",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote",
+   "sfx:classNote",
+   "sfx:classNote",
+   "sfx:classNote",
+   "sfx:cheer",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-055-card-ok",
+  "desc": "result card (3): Support, core and enrichment",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-056-say-sara",
+  "desc": "sara say: Ten minutes in, and everyone knows their next step.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:page",
+   "sfx:classNote",
+   "sfx:classNote",
+   "sfx:cheer",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:chime",
+   "sfx:tap",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-057-recap",
+  "desc": "recap: Challenge 1 · The Bell Has RungMs. Sara opened with the goal and success criteri",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 recap>body:shaikha",
+    "en360 recap>body:shaikha"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:page"
+  ]
+ },
+ {
+  "id": "E-058-recap",
+  "desc": "recap: Challenge 2 · Build the Learning SequenceMs. Sara presented, gave think time, di",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 recap>body:shaikha",
+    "en360 recap>body:alya,recap>face:dana,recap>body:shaikha"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:page"
+  ]
+ },
+ {
+  "id": "E-059-recap",
+  "desc": "recap: Challenge 3 · Uncover the MisconceptionMs. Sara asked targeted questions; studen",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:page"
+  ]
+ },
+ {
+  "id": "E-060-recap",
+  "desc": "recap: Challenge 4 · Every Student MattersMs. Sara matched each group to Pathways pract",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:results",
+   "sfx:world",
+   "sfx:bell",
+   "vox:cheer",
+   "sfx:cheer"
+  ]
+ },
+ {
+  "id": "E-061-results",
+  "desc": "results hero",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 hero>face:sara",
+    "en360 hero>face:sara"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [
+    "ar360 sara under hero",
+    "en360 sara under hero"
+   ],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "vox:clap",
+   "sfx:clap",
+   "sfx:badge",
+   "sfx:tap",
+   "scene:campus"
+  ]
+ },
+ {
+  "id": "E-062-campus",
+  "desc": "campus (button \"Enter class\", greeting after run xp 100)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.pill.lang 66x32,button.room.open.been 43x77",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.pill.lang 66x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.pill.lang 57x32,button.room.open.been 43x77",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.pill.lang 57x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:corridor"
+  ]
+ },
+ {
+  "id": "E-063-corridor",
+  "desc": "corridor door shot",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:steps",
+   "sfx:door",
+   "scene:class",
+   "sfx:bell",
+   "vox:chatter",
+   "sfx:chatter"
+  ]
+ },
+ {
+  "id": "E-064-cap",
+  "desc": "caption: The bell rings. Ms. Sara's Grade 7 students open their devices.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [
+    "ar360 div.blob -5,232,29,258;div.blob 421,240,455,266",
+    "ar390 div.blob -29,314,5,340;div.blob 531,323,565,349",
+    "en360 div.blob -8,231,26,257;div.blob 417,238,451,264",
+    "en390 div.blob -34,310,0,336;div.blob 529,319,563,345"
+   ],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "vox:whisper",
+   "sfx:whisper",
+   "sfx:chair"
+  ]
+ },
+ {
+  "id": "E-065-cap",
+  "desc": "caption: Some students struggle with inverse operations. Others are ready for greater challenge.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "E-066-cap",
+  "desc": "caption: She has ten minutes to prepare them for meaningful learning.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-067-say-sara",
+  "desc": "sara say: Good morning, girls. Eyes up here for a moment.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:bell",
+   "vox:chatter",
+   "sfx:chatter",
+   "vox:whisper",
+   "sfx:whisper",
+   "sfx:chair",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "E-068-lower",
+  "desc": "challenge title lower third",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 lower>face:alya",
+    "en360 lower>face:dana",
+    "en390 lower>face:dana"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:decision"
+  ]
+ },
+ {
+  "id": "E-069-decide-replay-c1",
+  "desc": "replay: C1 decision with tried moves marked",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.choice[a] 336x40,button.choice[d] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "V1-001-campus",
+  "desc": "campus (button \"Continue\", resume)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.pill.lang 66x32,button.room.open 43x77",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.pill.lang 66x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.pill.lang 57x32,button.room.open 43x77",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.pill.lang 57x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:class",
+   "scene:decision"
+  ]
+ },
+ {
+  "id": "V1-002-resume",
+  "desc": "QALOG resume event: c1",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "V1-003-decide-c1",
+  "desc": "c1 decision (options a/b/c/d)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.choice[a] 336x40,button.choice[b] 336x40,button.choice[d] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "V1-005-say-sara",
+  "desc": "sara say: Open Pathways and practise on your own.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:tap",
+   "sfx:tap",
+   "sfx:classNote",
+   "scene:campus",
+   "scene:class",
+   "scene:decision",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "V1-006-say-alya",
+  "desc": "alya say: What are we expected to learn today?",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:soft",
+   "scene:decision",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:tap",
+   "sfx:tap",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "V1-007-card-less",
+  "desc": "result card (0): They started without a goal",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [
+    "ar360 no sfx:soft (cues: sfx:tap)",
+    "ar390 no sfx:soft (cues: sfx:tap)",
+    "en360 no sfx:soft (cues: sfx:tap)",
+    "en390 no sfx:soft (cues: sfx:tap)"
+   ],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap"
+  ]
+ },
+ {
+  "id": "V1-008-cap",
+  "desc": "caption: Ms. Sara needs to refocus the class before Challenge 2.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:decision"
+  ]
+ },
+ {
+  "id": "V1-009-decide-rec-c1",
+  "desc": "rec-c1 decision (options r1/r2)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.choice[r2] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:squeak",
+   "sfx:squeak",
+   "vox:hmm",
+   "sfx:hmm",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "V1-011-say-sara",
+  "desc": "sara say: Today's goal: solve one-step equations. Here's what success looks like.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:squeak",
+   "sfx:squeak",
+   "vox:hmm",
+   "sfx:hmm",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "V1-012-card-ok",
+  "desc": "result card (0): Recovered. The class is back on track.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [
+    "ar360 no sfx:tap/sfx:chime (cues: )",
+    "ar390 no sfx:tap/sfx:chime (cues: )",
+    "en360 no sfx:tap/sfx:chime (cues: )",
+    "en390 no sfx:tap/sfx:chime (cues: )"
+   ],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "V2-001-campus",
+  "desc": "campus (button \"Continue\", resume)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.pill.lang 66x32,button.room.open 43x77",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.pill.lang 66x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.pill.lang 57x32,button.room.open 43x77",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.pill.lang 57x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:class",
+   "scene:decision"
+  ]
+ },
+ {
+  "id": "V2-002-resume",
+  "desc": "QALOG resume event: c1",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "V2-003-decide-c1",
+  "desc": "c1 decision (options a/b/c/d)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.choice[a] 336x40,button.choice[b] 336x40,button.choice[d] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "V2-005-say-sara",
+  "desc": "sara say: Right. Step one: subtract from both sides…",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:squeak",
+   "sfx:classNote",
+   "scene:campus",
+   "scene:class",
+   "scene:decision",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "V2-006-say-alya",
+  "desc": "alya say: What are we expected to learn today?",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:soft",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:squeak",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "V2-007-card-less",
+  "desc": "result card (0): They started without a goal",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [
+    "ar360 no sfx:soft (cues: sfx:tap)",
+    "ar390 no sfx:soft (cues: sfx:tap)",
+    "en360 no sfx:soft (cues: sfx:tap)",
+    "en390 no sfx:soft (cues: sfx:tap)"
+   ],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap"
+  ]
+ },
+ {
+  "id": "V2-008-cap",
+  "desc": "caption: Ms. Sara needs to refocus the class before Challenge 2.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:decision"
+  ]
+ },
+ {
+  "id": "V2-009-decide-rec-c1",
+  "desc": "rec-c1 decision (options r1/r2)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.choice[r2] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:squeak",
+   "sfx:squeak",
+   "vox:hmm",
+   "sfx:hmm",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "V2-011-say-sara",
+  "desc": "sara say: Today's goal: solve one-step equations. Here's what success looks like.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:squeak",
+   "sfx:squeak",
+   "vox:hmm",
+   "sfx:hmm",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "V2-012-card-ok",
+  "desc": "result card (0): Recovered. The class is back on track.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [
+    "ar360 no sfx:tap/sfx:chime (cues: )",
+    "ar390 no sfx:tap/sfx:chime (cues: )",
+    "en360 no sfx:tap/sfx:chime (cues: )",
+    "en390 no sfx:tap/sfx:chime (cues: )"
+   ],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "V3-001-campus",
+  "desc": "campus (button \"Continue\", resume)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.pill.lang 66x32,button.room.open 43x77",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.pill.lang 66x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.pill.lang 57x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:class"
+  ]
+ },
+ {
+  "id": "V3-002-resume",
+  "desc": "QALOG resume event: c2",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "V3-003-say-sara-thought",
+  "desc": "sara thought: Before the new idea… what do they already know?",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en390"
+  ],
+  "rush": true,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "V4-001-campus",
+  "desc": "campus (button \"Continue\", resume)",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.pill.lang 57x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:class"
+  ]
+ },
+ {
+  "id": "V4-002-resume",
+  "desc": "QALOG resume event: c3",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "V4-003-say-alya",
+  "desc": "alya say: Miss! x + 5 = 12, so x is 17!",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": true,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "V4-004-say-dana",
+  "desc": "dana: I got 7… I just know it is.",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [
+    "en390 missed(not on screen when sampled)"
+   ],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "V4-005-decide-c3-step1",
+  "desc": "C3 choose Ms. Sara's words (slot 1 phrases)",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "en390 build>face:sara"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [
+    "en390 sara under build"
+   ],
+   "7": [],
+   "8": [
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.gap.now 76x30,button.gap 76x30,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "V4-006-c3-repick-tq",
+  "desc": "slot 1 phrase \"tq\" tried, then reopened",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "en390 build>face:sara"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [
+    "en390 sara under build"
+   ],
+   "7": [],
+   "8": [
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.gap.full.now 171x30,button.gap 76x30,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "V4-007-c3-repick-dc",
+  "desc": "slot 1 phrase \"dc\" tried, then reopened",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "en390 build>face:sara"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [
+    "en390 sara under build"
+   ],
+   "7": [],
+   "8": [
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.gap.full.now 140x30,button.gap 76x30,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "V4-008-c3-step2-ip",
+  "desc": "slot 1 = ip, now slot 2 (students)",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "en390 build>face:sara"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [
+    "en390 sara under build"
+   ],
+   "7": [],
+   "8": [
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.gap.full 172x30,button.gap.now 76x30,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "V4-009-c3-ready",
+  "desc": "both phrases chosen: ip+more, sentence assembled",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "en390 build>face:sara"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [
+    "en390 sara under build"
+   ],
+   "7": [],
+   "8": [
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.gap.full 170x30,button.gap.full 199x30,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "scene:class",
+   "vox:answer",
+   "sfx:answer",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "V4-010-say-sara",
+  "desc": "sara say: Let's do more questions like this one.",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:classNote",
+   "scene:class",
+   "scene:decision",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "scene:class",
+   "vox:answer",
+   "sfx:answer",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "V4-011-say-alya-thought",
+  "desc": "alya thought: Okay… but why isn't it 17?",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:soft",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "scene:class",
+   "vox:answer",
+   "sfx:answer",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "V4-012-card-less",
+  "desc": "result card (2): The answer is fixed. The thinking isn't.",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [
+    "en390 no sfx:soft (cues: sfx:tap)"
+   ],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap"
+  ]
+ },
+ {
+  "id": "V4-013-cap",
+  "desc": "caption: The student who said 17 looks down. The one who said 7 shrugs.",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:decision"
+  ]
+ },
+ {
+  "id": "V4-014-decide-rec-c3",
+  "desc": "rec-c3 decision (options q1/q2)",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "V4-016-say-sara",
+  "desc": "sara say: How did you get your answer? Walk us through it.",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:classNote",
+   "sfx:saraNote",
+   "sfx:classNote",
+   "sfx:soft",
+   "sfx:tap",
+   "scene:decision",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "V4-017-say-alya",
+  "desc": "alya say: Umm… I put the 5 and the 12 together?",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:soft",
+   "sfx:tap",
+   "scene:decision",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "V4-018-say-sara",
+  "desc": "sara say: Let's check. If x were 17, what is 17 + 5?",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote",
+   "sfx:tap",
+   "scene:decision",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:classNote",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "V4-019-say-alya",
+  "desc": "alya say: 22… not 12! I added 5 instead of subtracting 5.",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:squeak",
+   "sfx:cheer",
+   "sfx:saraNote",
+   "sfx:classNote",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "V4-020-say-sara",
+  "desc": "sara say: That's exactly the thinking we needed to see.",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote",
+   "sfx:squeak",
+   "sfx:cheer",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "V4-021-card-ok",
+  "desc": "result card (2): Recovered. The class is back on track.",
+  "cfgs": [
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [
+    "en390 no sfx:tap/sfx:chime (cues: )"
+   ],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "W-001-campus",
+  "desc": "campus (button \"Enter class\", first visit)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.pill.lang 66x32,button.room.open 43x77",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.pill.lang 66x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.pill.lang 57x32,button.room.open 43x77",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.pill.lang 57x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:corridor"
+  ]
+ },
+ {
+  "id": "W-002-corridor",
+  "desc": "corridor door shot",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:steps",
+   "sfx:door",
+   "scene:class",
+   "sfx:bell",
+   "vox:chatter",
+   "sfx:chatter"
+  ]
+ },
+ {
+  "id": "W-003-cap",
+  "desc": "caption: The bell rings. Ms. Sara's Grade 7 students open their devices.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [
+    "ar360 div.blob 426,244,459,269",
+    "ar390 div.blob -14,315,20,341;div.blob 528,324,562,350",
+    "en360 div.blob 423,243,457,269",
+    "en390 div.blob -14,316,20,342;div.blob 526,325,560,351"
+   ],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "vox:whisper",
+   "sfx:whisper",
+   "sfx:chair"
+  ]
+ },
+ {
+  "id": "W-004-cap",
+  "desc": "caption: Some students struggle with inverse operations. Others are ready for greater challenge.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "W-005-cap",
+  "desc": "caption: She has ten minutes to prepare them for meaningful learning.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [
+    "TIMING: paintings differ between variants ar360=s0-base ar390=s0-base en360=undefined en390=s0-base",
+    "TIMING: caption in only some variants ar360=true ar390=true en360=undefined en390=true"
+   ],
+   "8": [],
+   "9": [
+    "en360 missed(not on screen when sampled)"
+   ],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-006-say-sara",
+  "desc": "sara say: Good morning, girls. Eyes up here for a moment.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:bell",
+   "vox:chatter",
+   "sfx:chatter",
+   "vox:whisper",
+   "sfx:whisper",
+   "sfx:chair",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-007-lower",
+  "desc": "challenge title lower third",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 lower>face:alya",
+    "en360 lower>face:dana",
+    "en390 lower>face:dana"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:decision"
+  ]
+ },
+ {
+  "id": "W-008-decide-c1",
+  "desc": "c1 decision (options a/b/c/d)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.choice[a] 336x40,button.choice[b] 336x40,button.choice[d] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-010-say-sara",
+  "desc": "sara say: Log in and start the activity, please.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:tap",
+   "sfx:tap",
+   "sfx:classNote",
+   "sfx:whisper",
+   "sfx:chair",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "scene:decision",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-011-say-alya",
+  "desc": "alya say: What are we expected to learn today?",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:soft",
+   "scene:decision",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:tap",
+   "sfx:tap",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "W-012-card-less",
+  "desc": "result card (0): They started without a goal",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [
+    "ar360 no sfx:soft (cues: sfx:tap)",
+    "ar390 no sfx:soft (cues: sfx:tap)",
+    "en360 no sfx:soft (cues: sfx:tap)",
+    "en390 no sfx:soft (cues: sfx:tap)"
+   ],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap"
+  ]
+ },
+ {
+  "id": "W-013-cap",
+  "desc": "caption: Ms. Sara needs to refocus the class before Challenge 2.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:decision"
+  ]
+ },
+ {
+  "id": "W-014-decide-rec-c1",
+  "desc": "rec-c1 decision (options r1/r2)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.choice[r2] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-016-say-sara",
+  "desc": "sara say: Keep going. You'll see the goal from the examples.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:classNote",
+   "sfx:tap",
+   "sfx:classNote",
+   "sfx:soft",
+   "sfx:tap",
+   "scene:decision",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-017-say-alya-thought",
+  "desc": "alya thought: Wait… what are we doing?",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [
+    "ar390 named \"undefined\" expected \"علياء\"",
+    "en390 named \"undefined\" expected \"Alya\""
+   ],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:soft",
+   "sfx:soft",
+   "sfx:tap",
+   "scene:decision",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "W-018-card-less",
+  "desc": "result card (0): They started without a goal",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [
+    "ar360 no sfx:soft (cues: sfx:tap,scene:decision)",
+    "ar390 no sfx:soft (cues: sfx:tap,scene:decision)",
+    "en360 no sfx:soft (cues: sfx:tap,scene:decision)",
+    "en390 no sfx:soft (cues: sfx:tap,scene:decision)"
+   ],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap",
+   "scene:decision"
+  ]
+ },
+ {
+  "id": "W-019-decide-rec-c1",
+  "desc": "rec-c1 decision (options r1/r2)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.choice[r2] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:squeak",
+   "sfx:squeak",
+   "vox:hmm",
+   "sfx:hmm",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-021-say-sara",
+  "desc": "sara say: Today's goal: solve one-step equations. Here's what success looks like.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:squeak",
+   "sfx:squeak",
+   "vox:hmm",
+   "sfx:hmm",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-022-card-ok",
+  "desc": "result card (0): Recovered. The class is back on track.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap"
+  ]
+ },
+ {
+  "id": "W-023-lower",
+  "desc": "challenge title lower third",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 lower>face:alya",
+    "ar390 lower>body:alya",
+    "en360 lower>face:alya,lower>face:dana",
+    "en390 lower>body:alya,lower>face:dana"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-024-say-sara-thought",
+  "desc": "sara thought: Before the new idea… what do they already know?",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:decision",
+   "sfx:squeak",
+   "sfx:squeak",
+   "vox:hmm",
+   "sfx:hmm",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:tap",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-025-decide-c2",
+  "desc": "C2 order screen",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 ask>face:sara",
+    "ar390 ask>face:sara",
+    "en360 ask>face:sara",
+    "en390 ask>face:sara"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24,button.choice[discuss] 336x40,button.choice[gaps] 336x40,button.choice[think] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24,button.choice[gaps] 336x40,button.choice[think] 336x40",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "W-026-c2-placed-1",
+  "desc": "after placing step 1",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24,button.choice[gaps] 336x40,button.choice[think] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24,button.choice[gaps] 336x40,button.choice[think] 336x40",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "W-027-c2-placed-2",
+  "desc": "after placing step 2",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24,button.choice[gaps] 336x40,button.choice[think] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24,button.choice[gaps] 336x40,button.choice[think] 336x40",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "W-028-c2-ordered",
+  "desc": "four steps placed, Run the lesson visible",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 ask>face:sara",
+    "ar390 ask>face:sara",
+    "en360 ask>face:sara",
+    "en390 ask>face:sara"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:page",
+   "scene:class"
+  ]
+ },
+ {
+  "id": "W-030-cap",
+  "desc": "caption: Discuss students' reasoning and responses.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [
+    "ar390 div.blob 414,324,448,350",
+    "en360 div.blob 358,254,392,280",
+    "en390 div.blob 416,322,450,348"
+   ],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:whisper",
+   "sfx:steps"
+  ]
+ },
+ {
+  "id": "W-031-cap",
+  "desc": "caption: Present a prerequisite problem using Present Mode.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:steps",
+   "sfx:squeak"
+  ]
+ },
+ {
+  "id": "W-032-cap",
+  "desc": "caption: Identify gaps in prerequisite knowledge.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "W-033-cap",
+  "desc": "caption: Give students time to think and respond.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:tick",
+   "vox:chatter",
+   "sfx:chatter"
+  ]
+ },
+ {
+  "id": "W-034-cap",
+  "desc": "caption: Answers arrive all at once. Some students haven't had time to think.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [
+    "ar360 div.blob -62,252,-28,278;div.blob 343,260,376,285",
+    "ar390 div.blob -120,336,-86,362;div.blob 416,345,450,371",
+    "en360 div.blob -62,253,-28,279;div.blob 342,260,376,285",
+    "en390 div.blob -120,336,-86,362;div.blob 416,346,449,371"
+   ],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "W-035-say-meera-thought",
+  "desc": "meera thought: I haven't finished…",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": true,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "W-036-cap",
+  "desc": "caption The evidence is incomplete and hard to read.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [
+    "ar360 missed(not on screen when sampled)",
+    "ar390 missed(not on screen when sampled)",
+    "en360 missed(not on screen when sampled)",
+    "en390 missed(not on screen when sampled)"
+   ],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "W-037-card-less",
+  "desc": "result card (1): Too fast to read",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [
+    "TIMING: caption in only some variants ar360=false ar390=false en360=true en390=true"
+   ],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [
+    "ar360 no sfx:soft (cues: sfx:tap,scene:decision)",
+    "ar390 no sfx:soft (cues: sfx:tap,scene:decision)",
+    "en360 no sfx:soft (cues: sfx:tap,scene:decision)",
+    "en390 no sfx:soft (cues: sfx:tap,scene:decision)"
+   ],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap",
+   "scene:decision"
+  ]
+ },
+ {
+  "id": "W-038-decide-c2-retry",
+  "desc": "C2 order screen (retry)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [
+    "TIMING: caption in only some variants ar360=false ar390=false en360=true en390=true"
+   ],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24,button.choice[discuss] 336x40,button.choice[gaps] 336x40,button.choice[think] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24,button.choice[gaps] 336x40,button.choice[think] 336x40",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "W-039-c2-placed-1",
+  "desc": "after placing step 1",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [
+    "TIMING: caption in only some variants ar360=false ar390=false en360=true en390=true"
+   ],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24,button.choice[discuss] 336x40,button.choice[gaps] 336x40,button.choice[think] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24,button.choice[gaps] 336x40,button.choice[think] 336x40",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "W-040-c2-placed-2",
+  "desc": "after placing step 2",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [
+    "TIMING: caption in only some variants ar360=false ar390=false en360=true en390=true"
+   ],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24,button.choice[discuss] 336x40,button.choice[gaps] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24,button.choice[gaps] 336x40",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "W-041-c2-ordered",
+  "desc": "four steps placed, Run the lesson visible",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [
+    "TIMING: caption in only some variants ar360=false ar390=false en360=true en390=true"
+   ],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:page",
+   "scene:class",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:squeak",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-043-say-sara",
+  "desc": "sara say: Before we start, solve this one on your mini-whiteboards.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [
+    "TIMING: caption in only some variants ar360=false ar390=false en360=true en390=true"
+   ],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:tick",
+   "sfx:saraNote",
+   "sfx:tap",
+   "scene:decision",
+   "sfx:page",
+   "scene:class",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:squeak",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-044-say-sara",
+  "desc": "sara say: Take a moment to think. Then show me your boards.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [
+    "TIMING: caption in only some variants ar360=false ar390=false en360=true en390=true"
+   ],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:answer",
+   "sfx:whisper",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:squeak",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:tick",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-045-say-sara",
+  "desc": "sara say: Now let's talk about how you got there.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [
+    "TIMING: caption in only some variants ar360=false ar390=false en360=true en390=true"
+   ],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "vox:oh2",
+   "sfx:oh2",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:tick",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:answer",
+   "sfx:whisper",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-046-say-sara-thought",
+  "desc": "sara thought: 17 on Alya's board… That's where I start.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [
+    "ar390 sara cut by screen edge (head x=18, app 390, r=44)",
+    "en390 sara cut by screen edge (head x=18, app 390, r=43)"
+   ],
+   "7": [
+    "TIMING: caption in only some variants ar360=false ar390=false en360=true en390=true"
+   ],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:answer",
+   "sfx:whisper",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "vox:oh2",
+   "sfx:oh2",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-047-card-ok",
+  "desc": "result card (1): Recovered. The class is back on track.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "en360 end>face:shaikha"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [
+    "TIMING: caption in only some variants ar360=false ar390=false en360=true en390=true"
+   ],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap"
+  ]
+ },
+ {
+  "id": "W-048-lower",
+  "desc": "challenge title lower third",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 lower>body:alya,lower>body:shaikha",
+    "en360 lower>body:alya,lower>face:dana",
+    "en390 lower>body:alya"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [
+    "TIMING: caption in only some variants ar360=false ar390=false en360=true en390=true"
+   ],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:answer",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "W-049-say-alya",
+  "desc": "alya say: Miss! x + 5 = 12, so x is 17!",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [
+    "TIMING: caption in only some variants ar360=false ar390=false en360=true en390=true"
+   ],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:classNote",
+   "sfx:saraNote",
+   "vox:oh2",
+   "sfx:oh2",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:tap",
+   "sfx:answer",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "W-050-say-dana-thought",
+  "desc": "dana thought: I got 7… I just know it is.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [
+    "TIMING: caption in only some variants ar360=false ar390=false en360=true en390=true"
+   ],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:decision",
+   "vox:oh2",
+   "sfx:oh2",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:tap",
+   "sfx:answer",
+   "sfx:classNote",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "W-051-decide-c3-step1",
+  "desc": "C3 choose Ms. Sara's words (slot 1 phrases)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 build>face:sara",
+    "ar390 build>face:sara",
+    "en360 build>face:sara"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [
+    "ar360 sara under build",
+    "en360 sara under build"
+   ],
+   "7": [
+    "TIMING: caption in only some variants ar360=false ar390=false en360=true en390=true"
+   ],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.gap.now 76x30,button.gap 76x30,button.more 53x24,button.choice[tq] 336x40,button.choice[ip] 336x40,button.choice[dc] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.gap.now 76x30,button.gap 76x30,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.gap.now 76x30,button.gap 76x30,button.more 84x24,button.choice[tq] 336x40,button.choice[ip] 336x40,button.choice[dc] 336x40",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.gap.now 76x30,button.gap 76x30,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "W-052-c3-step2-dc",
+  "desc": "slot 1 = dc, now slot 2 (students)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 build>face:sara",
+    "ar390 build>face:sara",
+    "en360 build>face:sara",
+    "en390 build>face:sara"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [
+    "ar360 sara under build",
+    "ar390 sara under build",
+    "en360 sara under build",
+    "en390 sara under build"
+   ],
+   "7": [
+    "TIMING: caption in only some variants ar360=false ar390=false en360=true en390=true"
+   ],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.gap.full 120x30,button.gap.now 76x30,button.more 53x24,button.choice[mem] 336x40,button.choice[explain] 336x40,button.choice[more] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.gap.full 120x30,button.gap.now 76x30,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.gap.full 140x30,button.gap.now 76x30,button.more 84x24,button.choice[mem] 336x40,button.choice[explain] 336x40,button.choice[more] 336x40",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.gap.full 140x30,button.gap.now 76x30,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "W-053-c3-ready",
+  "desc": "both phrases chosen: dc+mem, sentence assembled",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 build>face:sara",
+    "ar390 build>face:sara",
+    "en360 build>face:sara",
+    "en390 build>face:sara"
+   ],
+   "2": [
+    "en390 #build.bubble.t -3,204,335,378"
+   ],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [
+    "ar360 sara under build",
+    "ar390 sara under build",
+    "en360 sara under build",
+    "en390 sara under build"
+   ],
+   "7": [
+    "TIMING: caption in only some variants ar360=false ar390=false en360=true en390=true"
+   ],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.gap.full 125x31,button.gap.full 155x31,button.more 53x24",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.gap.full 125x31,button.gap.full 155x31,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.gap.full 140x30,button.gap.full 229x30,button.more 84x24",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.gap.full 149x32,button.gap.full 244x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "scene:class",
+   "vox:answer",
+   "sfx:answer",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-054-say-sara",
+  "desc": "sara say: The answer is 7. Let's check the next one.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [
+    "TIMING: caption in only some variants ar360=false ar390=false en360=true en390=true"
+   ],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:classNote",
+   "sfx:classNote",
+   "scene:decision",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "scene:class",
+   "vox:answer",
+   "sfx:answer",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-055-say-alya-thought",
+  "desc": "alya thought: Okay… but why isn't it 17?",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [
+    "ar360 named \"undefined\" expected \"علياء\""
+   ],
+   "6": [],
+   "7": [
+    "TIMING: caption in only some variants ar360=false ar390=false en360=true en390=true"
+   ],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:soft",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "scene:class",
+   "vox:answer",
+   "sfx:answer",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "W-056-card-less",
+  "desc": "result card (2): The answer is fixed. The thinking isn't.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [
+    "TIMING: caption in only some variants ar360=false ar390=false en360=true en390=true"
+   ],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [
+    "ar360 no sfx:soft (cues: sfx:tap)",
+    "ar390 no sfx:soft (cues: sfx:tap)",
+    "en360 no sfx:soft (cues: sfx:tap)",
+    "en390 no sfx:soft (cues: sfx:tap)"
+   ],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap"
+  ]
+ },
+ {
+  "id": "W-057-cap",
+  "desc": "caption: The student who said 17 looks down. The one who said 7 shrugs.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:decision"
+  ]
+ },
+ {
+  "id": "W-058-decide-rec-c3",
+  "desc": "rec-c3 decision (options q1/q2)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.choice[q1] 336x40,button.choice[q2] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.choice[q2] 336x40",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-060-say-sara",
+  "desc": "sara say: The answer is 7. Let's check the next one.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:classNote",
+   "sfx:saraNote",
+   "sfx:classNote",
+   "sfx:soft",
+   "sfx:tap",
+   "scene:decision",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-061-say-alya-thought",
+  "desc": "alya thought: Okay… but why isn't it 17?",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:soft",
+   "sfx:soft",
+   "sfx:tap",
+   "scene:decision",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "W-062-card-less",
+  "desc": "result card (2): The answer is fixed. The thinking isn't.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [
+    "ar360 no sfx:soft (cues: sfx:tap,scene:decision)",
+    "ar390 no sfx:soft (cues: sfx:tap,scene:decision)",
+    "en360 no sfx:soft (cues: sfx:tap,scene:decision)",
+    "en390 no sfx:soft (cues: sfx:tap,scene:decision)"
+   ],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap",
+   "scene:decision"
+  ]
+ },
+ {
+  "id": "W-063-decide-rec-c3",
+  "desc": "rec-c3 decision (options q1/q2)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.choice[q1] 336x40,button.choice[q2] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.choice[q2] 336x40",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-065-say-sara",
+  "desc": "sara say: How did you get your answer? Walk us through it.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:classNote",
+   "sfx:saraNote",
+   "sfx:classNote",
+   "sfx:soft",
+   "sfx:tap",
+   "scene:decision",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-066-say-alya",
+  "desc": "alya say: Umm… I put the 5 and the 12 together?",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [
+    "ar390 line:لنت"
+   ],
+   "5": [
+    "ar360 named \"undefined\" expected \"علياء\"",
+    "ar390 named \"المعلمة سارة\" expected \"علياء\""
+   ],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:soft",
+   "sfx:tap",
+   "scene:decision",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "W-067-say-sara",
+  "desc": "sara say: Let's check. If x were 17, what is 17 + 5?",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [
+    "ar390 line:22… ول"
+   ],
+   "5": [
+    "ar390 named \"علياء\" expected \"المعلمة سارة\""
+   ],
+   "6": [],
+   "7": [
+    "TIMING: paintings differ between variants ar360=s3-alya-unsure ar390=s4-alya-oops en360=s3-alya-unsure en390=s3-alya-unsure"
+   ],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote",
+   "sfx:tap",
+   "scene:decision",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:classNote",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-068-say-alya",
+  "desc": "alya say: 22… not 12! I added 5 instead of subtracting 5.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [
+    "ar390 named \"undefined\" expected \"علياء\""
+   ],
+   "6": [],
+   "7": [
+    "TIMING: paintings differ between variants ar360=s4-alya-oops ar390=s5-board en360=s4-alya-oops en390=s4-alya-oops"
+   ],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:squeak",
+   "sfx:cheer",
+   "sfx:saraNote",
+   "sfx:classNote",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "W-069-say-sara",
+  "desc": "sara say: That's exactly the thinking we needed to see.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote",
+   "sfx:squeak",
+   "sfx:cheer",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-070-card-ok",
+  "desc": "result card (2): Recovered. The class is back on track.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:squeak"
+  ]
+ },
+ {
+  "id": "W-071-cap",
+  "desc": "caption: Ms. Sara writes the next one the other way round.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "W-072-say-alya",
+  "desc": "alya say: But the answer goes after the equal sign!",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:decision",
+   "sfx:cheer",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:tap",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:squeak",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "W-073-decide-moment",
+  "desc": "moment decision (options o1/o2)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24,button.choice[o1] 336x40,button.choice[o2] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24,button.choice[o2] 336x40",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-075-say-sara",
+  "desc": "sara say: Always write x first, girls.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:classNote",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:squeak",
+   "sfx:classNote",
+   "scene:decision",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-076-say-alya-thought",
+  "desc": "alya thought: Okay… but what does the “=” mean, then?",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:soft",
+   "sfx:squeak",
+   "sfx:classNote",
+   "scene:decision",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "W-077-card-less",
+  "desc": "result card (moment): A rule, not the idea",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [
+    "ar360 no sfx:soft (cues: sfx:tap,scene:decision)",
+    "ar390 no sfx:soft (cues: sfx:tap,scene:decision)",
+    "en360 no sfx:soft (cues: sfx:tap,scene:decision)",
+    "en390 no sfx:soft (cues: sfx:tap,scene:decision)"
+   ],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap",
+   "scene:decision"
+  ]
+ },
+ {
+  "id": "W-078-decide-moment",
+  "desc": "moment decision (options o1/o2)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24,button.choice[o1] 336x40,button.choice.seen[o2] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24,button.choice.seen[o2] 336x40",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-080-say-sara",
+  "desc": "sara say: Picture a balance. Both sides must weigh the same.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:squeak",
+   "sfx:wipe",
+   "sfx:saraNote",
+   "sfx:classNote",
+   "sfx:soft",
+   "sfx:tap",
+   "scene:decision",
+   "sfx:saraNote",
+   "scene:class",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-081-cap",
+  "desc": "caption: Swap the sides. It still balances.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "W-082-say-alya",
+  "desc": "alya say: Oh! It means “the same as”, whichever way round.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:chime",
+   "sfx:saraNote",
+   "sfx:squeak",
+   "sfx:wipe",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "W-083-card-ok",
+  "desc": "result card (moment): Equal means balanced",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap",
+   "sfx:whisper",
+   "scene:class"
+  ]
+ },
+ {
+  "id": "W-084-lower",
+  "desc": "challenge title lower third",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 lower>body:alya,lower>body:shaikha",
+    "en360 lower>body:alya,lower>face:dana"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-085-say-sara-thought",
+  "desc": "sara thought: Three groups. Each needs a different next step.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:decision",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote",
+   "sfx:chime",
+   "sfx:tap",
+   "sfx:whisper",
+   "scene:class",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-086-decide-c4",
+  "desc": "C4 match screen",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 tok[core]>face:sara,tok[core]>face:dana,tok[core]>face:meera,tok[inverse]>face:alya,tok[stretch]>face:alya,tok[stretch]>face:shaikha",
+    "ar390 tok[core]>face:dana,tok[core]>face:meera,tok[inverse]>face:alya,tok[stretch]>face:alya,tok[stretch]>face:shaikha",
+    "en360 tok[core]>face:sara,tok[core]>face:dana,tok[core]>face:meera,tok[inverse]>face:alya,tok[stretch]>face:alya,tok[stretch]>face:shaikha",
+    "en390 tok[core]>face:dana,tok[core]>face:meera,tok[inverse]>face:alya,tok[stretch]>face:alya,tok[stretch]>face:shaikha"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [
+    "ar360 alya under tok,alya under tok",
+    "ar390 alya under tok,alya under tok",
+    "en360 alya under tok,alya under tok",
+    "en390 alya under tok,alya under tok"
+   ],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "W-087-c4-full",
+  "desc": "three groups placed, That's the plan visible",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:page",
+   "scene:class",
+   "sfx:classNote",
+   "sfx:soft"
+  ]
+ },
+ {
+  "id": "W-089-say-alya",
+  "desc": "alya: This is still too hard for me…",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [
+    "ar360 missed(not on screen when sampled)",
+    "ar390 missed(not on screen when sampled)",
+    "en360 missed(not on screen when sampled)",
+    "en390 missed(not on screen when sampled)"
+   ],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "W-090-cap",
+  "desc": "caption The highlighted groups need a response that fits what they showed.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [
+    "ar360 missed(not on screen when sampled)",
+    "ar390 missed(not on screen when sampled)",
+    "en360 missed(not on screen when sampled)",
+    "en390 missed(not on screen when sampled)"
+   ],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "W-091-card-less",
+  "desc": "result card (3): Not every group got what it needs",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "en360 end>face:dana"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [
+    "ar360 no sfx:soft (cues: sfx:tap,scene:decision)",
+    "ar390 no sfx:soft (cues: sfx:tap,scene:decision)",
+    "en360 no sfx:soft (cues: sfx:tap,scene:decision)",
+    "en390 no sfx:soft (cues: sfx:tap,scene:decision)"
+   ],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap",
+   "scene:decision"
+  ]
+ },
+ {
+  "id": "W-092-decide-c4",
+  "desc": "C4 match screen",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "W-093-c4-full",
+  "desc": "three groups placed, That's the plan visible",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.more 53x24",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.more 53x30",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.more 84x24",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.more 84x30"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:page",
+   "scene:class",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "W-095-say-sara",
+  "desc": "sara: Alya, Pathways has practice ready for you. What undoes “+ 5”?",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "en360 mark>face:alya"
+   ],
+   "2": [],
+   "3": [],
+   "4": [
+    "en360 line:Minus 5"
+   ],
+   "5": [
+    "en360 named \"Alya\" expected \"Ms. Sara\""
+   ],
+   "6": [],
+   "7": [
+    "TIMING: paintings differ between variants ar360=undefined ar390=undefined en360=s17-alya-gets-it en390=undefined",
+    "TIMING: caption in only some variants ar360=undefined ar390=undefined en360=false en390=undefined"
+   ],
+   "8": [],
+   "9": [
+    "ar360 missed(not on screen when sampled)",
+    "ar390 missed(not on screen when sampled)",
+    "en390 missed(not on screen when sampled)"
+   ],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote",
+   "sfx:tap",
+   "scene:decision",
+   "sfx:page",
+   "scene:class",
+   "sfx:steps",
+   "sfx:steps",
+   "sfx:saraNote",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-096-say-alya",
+  "desc": "alya say: Minus 5! Okay… I can do these.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "en360 mark>face:dana"
+   ],
+   "2": [],
+   "3": [],
+   "4": [
+    "en360 line:Today's a"
+   ],
+   "5": [
+    "en360 named \"Dana\" expected \"Alya\""
+   ],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:classNote",
+   "sfx:steps",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "W-097-say-dana-thought",
+  "desc": "dana thought: Today's activity… and this time I show my steps.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [
+    "en360 line:Me too. S"
+   ],
+   "5": [
+    "en360 named \"Meera\" expected \"Dana\""
+   ],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:classNote",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "W-098-say-meera",
+  "desc": "meera say: Me too. Step by step.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [
+    "en360 div.mark 453,194,487,228"
+   ],
+   "3": [],
+   "4": [
+    "en360 line:3x + 5 = 20"
+   ],
+   "5": [
+    "en360 named \"Shaikha\" expected \"Meera\""
+   ],
+   "6": [
+    "en360 speaker head not in view",
+    "en360 meera cut by screen edge (head x=-35, app 360, r=32)"
+   ],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:classNote",
+   "sfx:saraNote",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote",
+   "sfx:classNote",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "W-099-say-shaikha",
+  "desc": "shaikha say: 3x + 5 = 20? Finally, a proper fight!",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [
+    "en360 line:Everyo"
+   ],
+   "5": [
+    "en360 named \"Ms. Sara\" expected \"Shaikha\""
+   ],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:cheer",
+   "sfx:saraNote",
+   "vox:oh",
+   "sfx:oh",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote",
+   "sfx:classNote",
+   "sfx:classNote",
+   "sfx:classNote"
+  ]
+ },
+ {
+  "id": "W-100-say-sara",
+  "desc": "sara say: Everyone gets the next step that fits.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [
+    "en360 named \"undefined\" expected \"Ms. Sara\""
+   ],
+   "6": [],
+   "7": [],
+   "8": [
+    "en360 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "scene:payoff",
+   "sfx:win",
+   "sfx:classNote",
+   "sfx:classNote",
+   "sfx:classNote",
+   "sfx:classNote",
+   "sfx:cheer",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-101-card-ok",
+  "desc": "result card (3): Recovered. The class is back on track.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-102-say-sara",
+  "desc": "sara say: A good start. Tomorrow we build on it.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:page",
+   "sfx:classNote",
+   "sfx:classNote",
+   "sfx:classNote",
+   "sfx:cheer",
+   "sfx:saraNote",
+   "sfx:saraNote",
+   "sfx:tap",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-103-recap",
+  "desc": "recap: Challenge 1 · The Bell Has RungMs. Sara paused and put the goal back up in Prese",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 recap>body:shaikha",
+    "en360 recap>body:shaikha"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:page"
+  ]
+ },
+ {
+  "id": "W-104-recap",
+  "desc": "recap: Challenge 2 · Build the Learning SequenceMs. Sara reordered the cards so student",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 recap>body:shaikha",
+    "en360 recap>body:alya,recap>body:shaikha"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:page"
+  ]
+ },
+ {
+  "id": "W-105-recap",
+  "desc": "recap: Challenge 3 · Uncover the MisconceptionMs. Sara changed course and asked student",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:page"
+  ]
+ },
+ {
+  "id": "W-106-recap",
+  "desc": "recap: Challenge 4 · Every Student MattersMs. Sara looked at the evidence again and rem",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:results",
+   "sfx:world",
+   "sfx:bell",
+   "vox:cheer",
+   "sfx:cheer"
+  ]
+ },
+ {
+  "id": "W-107-results",
+  "desc": "results hero",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 hero>face:sara",
+    "en360 hero>face:sara"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [
+    "ar360 sara under hero",
+    "en360 sara under hero"
+   ],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:tap",
+   "scene:campus"
+  ]
+ },
+ {
+  "id": "W-108-campus",
+  "desc": "campus (button \"Enter class\", greeting after run xp 0)",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.pill.lang 66x32,button.room.open.been 43x77",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32,button.pill.lang 66x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32,button.pill.lang 57x32,button.room.open.been 43x77",
+    "en390 #langB.pill 40x32,#snd.pill 61x32,button.pill.lang 57x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:corridor"
+  ]
+ },
+ {
+  "id": "W-109-corridor",
+  "desc": "corridor door shot",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:steps",
+   "sfx:door",
+   "scene:class",
+   "sfx:bell",
+   "vox:chatter",
+   "sfx:chatter"
+  ]
+ },
+ {
+  "id": "W-110-cap",
+  "desc": "caption: The bell rings. Ms. Sara's Grade 7 students open their devices.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [
+    "ar360 div.blob 421,239,455,265",
+    "ar390 div.blob -22,308,12,334;div.blob 528,317,562,343",
+    "en360 div.blob 424,239,458,265",
+    "en390 div.blob -25,313,9,339;div.blob 522,322,556,348"
+   ],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "vox:whisper",
+   "sfx:whisper",
+   "sfx:chair"
+  ]
+ },
+ {
+  "id": "W-111-cap",
+  "desc": "caption: Some students struggle with inverse operations. Others are ready for greater challenge.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ },
+ {
+  "id": "W-112-cap",
+  "desc": "caption: She has ten minutes to prepare them for meaningful learning.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:saraNote",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-113-say-sara",
+  "desc": "sara say: Good morning, girls. Eyes up here for a moment.",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "sfx:bell",
+   "vox:chatter",
+   "sfx:chatter",
+   "vox:whisper",
+   "sfx:whisper",
+   "sfx:chair",
+   "sfx:saraNote",
+   "sfx:saraNote"
+  ]
+ },
+ {
+  "id": "W-114-lower",
+  "desc": "challenge title lower third",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [
+    "ar360 lower>face:alya",
+    "en360 lower>face:dana",
+    "en390 lower>face:dana"
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": [
+   "scene:decision"
+  ]
+ },
+ {
+  "id": "W-115-decide-replay-c1",
+  "desc": "replay: C1 decision with tried moves marked",
+  "cfgs": [
+   "ar360",
+   "ar390",
+   "en360",
+   "en390"
+  ],
+  "rush": false,
+  "res": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": [],
+   "8": [
+    "ar360 #langB.pill 40x32,#snd.pill 59x32,button.choice[b] 336x40,button.choice[d] 336x40",
+    "ar390 #langB.pill 40x32,#snd.pill 59x32",
+    "en360 #langB.pill 40x32,#snd.pill 61x32",
+    "en390 #langB.pill 40x32,#snd.pill 61x32"
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "cues": []
+ }
+]

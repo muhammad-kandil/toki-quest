@@ -1,7 +1,9 @@
 # State of the project (updated 2026-12-06)
 
 ## Hand-over for the next session (written 2026-12-06)
-Only one session edits this branch at a time. The next session starts after the QA pass below has reported and this section says "ready to hand over".
+**Direction under revision: Kandil found no wow factor. Do not build on this mock until the new direction is approved.**
+
+Only one session edits this branch at a time. QA has been stopped and nothing is running: the branch is ready to hand over.
 
 **Branch and commit.** `claude/kind-planck-1qftvy`. Latest mock commit: `788abe3`. Never push `main` (it deploys). No PR is open.
 
@@ -11,7 +13,7 @@ Only one session edits this branch at a time. The next session starts after the 
 - Republish with `publish_files` (slug above, `base_version` = the live version; call `list_files` first). Files that change: `index.html`, `engine.js`, `game.js`, plus `audio.js`/`music.js`/`motion.js` only if rebuilt. A republish makes the viewer reload any open page, so batch changes and republish once.
 
 **Open items and their exact state.**
-1. **QA moment-by-moment pass:** running (qa-lead agent) on `788abe3`. Output will be `docs/quest/qa/M1_MOCK_QA.md` and contact sheets in `docs/quest/qa/sheets/`. The sheets committed so far are from an earlier build and are being rebuilt. Twelve CEO findings are required rows: (a) to (f) from the second playthrough and (1) to (6) from the eye-check. Counts and fail list: not in yet.
+1. **QA moment-by-moment pass: stopped on Kandil's instruction, partial.** See `docs/quest/qa/M1_MOCK_QA.md`: 213 beats captured (188 in all four variants), about 1,095 screenshots, 74 contact sheets, scripted flags on 129 beats (untriaged, no severities), no beat reviewed by eye by QA, no report. Nothing from it was fixed.
 2. **E-036, EN 390 differs from the other three variants:** unanswered. QA was asked whether its capture caught a different moment or the game really differs. No root cause yet.
 3. **Clipboard write when a C2 step is tapped, inside the published artifact viewer:** not reproduced, no root cause. Facts: no `clipboard`, `execCommand` or copy call exists in the mock files or in `gsap.min.js`; copy/cut/dragstart/selectstart are blocked at document level. It has only been seen in the real viewer, which a headless browser here cannot open.
 4. **Playtest items 1 to 3 wait for the directors** (design changes, not to be applied without sign-off): weak-path results make "0 / 100 XP" the hero; C3 reads as a form and its bubble covers Ms. Sara's head; every beat ends in a result card with Readiness and "Simulated". Playtest-lead score is 7/10; the gate is 8.
@@ -36,7 +38,7 @@ Only one session edits this branch at a time. The next session starts after the 
   - `node c2-board.js <en|ar> <width> <height> <outprefix>` checks the C2 board at each step.
   - `node sound-map.js` logs scene, music, ambience, levels and loop points per scene.
   - `node resume-and-c2.js` checks reload-resume, the wrong-order play-out, the hint and the retry label (expects an `fx/` folder for its screenshots).
-- QA driver: written by the qa-lead agent; it will be copied to `tools/quest/mock-audit/qa/` when the pass ends. The page exposes `QALOG` (every line, question, card, pose and sound cue), `keepClear()` and `HANDS` for overlap checks.
+- QA driver: the qa-lead agent's scripts as it left them are in `docs/quest/qa/driver/` (unreviewed). The page exposes `QALOG` (every line, question, card, pose and sound cue), `keepClear()` and `HANDS` for overlap checks.
 
 **What the next session must do first, in this order.**
 1. Read `CLAUDE.md` and `docs/studio/SKILLS.md` (which skill is used at which gate, and the nine rules).

@@ -1,0 +1,213 @@
+E-001-campus | campus (button "Enter class", first visit) | 4cfg | 8:4
+E-002-corridor | corridor door shot | 4cfg | clean
+E-003-cap | caption: The bell rings. Ms. Sara's Grade 7 studen | 4cfg | 2:4
+E-004-cap | caption: Some students struggle with inverse opera | 4cfg | clean
+E-005-cap | caption: She has ten minutes to prepare them for m | 4cfg | clean
+E-006-say-sara | sara say: Good morning, girls. Eyes up here for a  | 4cfg | clean
+E-007-lower | challenge title lower third | 4cfg | 1:3
+E-008-decide-c1 | c1 decision (options a/b/c/d) | 4cfg | 8:4
+E-010-say-sara | sara say: Today's goal: solve one-step equations.  | 4cfg | clean
+E-011-card-ok | result card (0): The class knows the goal | 4cfg | 8:4
+E-012-lower | challenge title lower third | 4cfg | 1:4
+E-013-say-sara-thought | sara thought: Before the new idea… what do they al | 4cfg | clean
+E-014-decide-c2 | C2 order screen | 4cfg | 8:4
+E-015-c2-placed-1 | after placing step 1 | 4cfg | 8:4
+E-016-c2-placed-2 | after placing step 2 | 4cfg | 8:4
+E-017-c2-ordered | four steps placed, Run the lesson visible | 4cfg | 8:4
+E-019-say-sara | sara say: Before we start, solve this one on your  | 4cfg | clean
+E-020-say-sara | sara say: Take a moment to think. Then show me you | 4cfg | clean
+E-021-say-sara | sara say: Now let's talk about how you got there. | 4cfg | clean
+E-022-say-sara-thought | sara thought: 17 on Alya's board… That's where I s | 4cfg | 6:4
+E-023-card-ok | result card (1): Clear evidence, in order | 4cfg | 8:4
+E-024-lower | challenge title lower third | 4cfg | 1:3
+E-025-say-alya | alya say: Miss! x + 5 = 12, so x is 17! | 4cfg | clean
+E-026-say-dana-thought | dana thought: I got 7… I just know it is. | 4cfg | clean
+E-027-decide-c3-step1 | C3 choose Ms. Sara's words (slot 1 phrases) | 4cfg | 1:4 6:3 8:4
+E-028-c3-step2-tq | slot 1 = tq, now slot 2 (students) | 4cfg | 1:4 6:4 8:4
+E-029-c3-ready | both phrases chosen: tq+explain, sentence assemble | 4cfg | 1:4 6:4 8:4
+E-030-say-sara | sara say: Interesting! How did you get 17, Alya? | 4cfg | clean
+E-031-say-alya | alya say: Umm… I put the 5 and the 12 together? | 4cfg | 5:1
+E-032-say-sara | sara say: Let's check. If x were 17, what is 17 +  | 4cfg | clean
+E-033-say-alya | alya say: 22… not 12! I added 5 instead of subtrac | 4cfg | clean
+E-034-say-sara | sara say: That's exactly the thinking we needed to | 4cfg | clean
+E-035-card-ok | result card (2): Misconception uncovered | 4cfg | 8:4
+E-036-cap | caption: Ms. Sara writes the next one the other wa | 4cfg | clean
+E-037-say-alya | alya say: But the answer goes after the equal sign | 4cfg | clean
+E-038-decide-moment | moment decision (options o1/o2) | 4cfg | 8:4
+E-040-say-sara | sara say: Picture a balance. Both sides must weigh | 4cfg | clean
+E-041-cap | caption: Swap the sides. It still balances. | 4cfg | clean
+E-042-say-alya | alya say: Oh! It means “the same as”, whichever wa | 4cfg | clean
+E-043-card-ok | result card (moment): Equal means balanced | 4cfg | 8:4
+E-044-lower | challenge title lower third | 4cfg | 1:3
+E-045-say-sara-thought | sara thought: Three groups. Each needs a different | 4cfg | clean
+E-046-decide-c4 | C4 match screen | 4cfg | 1:4 6:4 8:4
+E-047-c4-full | three groups placed, That's the plan visible | 4cfg | 8:4
+E-049-say-sara | sara: Alya, Pathways has practice ready for you. W | 4cfg | 9:4
+E-050-say-alya | alya say: Minus 5! Okay… I can do these. | 4cfg | 5:1 8:1
+E-051-say-dana | dana: Today's activity… and this time I show my st | 1cfg | 9:1
+E-051-say-dana-thought | dana thought: Today's activity… and this time I sh | 3cfg | clean
+E-052-say-meera | meera: Me too. Step by step. | 4cfg | 7:2 9:1
+E-053-say-shaikha | shaikha: 3x + 5 = 20? Finally, a proper fight! | 4cfg | 7:2 9:1
+E-054-say-sara | sara: Everyone gets the next step that fits. | 4cfg | 7:2 9:1
+E-055-card-ok | result card (3): Support, core and enrichment | 4cfg | 8:4
+E-056-say-sara | sara say: Ten minutes in, and everyone knows their | 4cfg | clean
+E-057-recap | recap: Challenge 1 · The Bell Has RungMs. Sara ope | 4cfg | 1:2
+E-058-recap | recap: Challenge 2 · Build the Learning SequenceMs | 4cfg | 1:2
+E-059-recap | recap: Challenge 3 · Uncover the MisconceptionMs.  | 4cfg | clean
+E-060-recap | recap: Challenge 4 · Every Student MattersMs. Sara | 4cfg | clean
+E-061-results | results hero | 4cfg | 1:2 6:2 8:4
+E-062-campus | campus (button "Enter class", greeting after run x | 4cfg | 8:4
+E-063-corridor | corridor door shot | 4cfg | clean
+E-064-cap | caption: The bell rings. Ms. Sara's Grade 7 studen | 4cfg | 2:4
+E-065-cap | caption: Some students struggle with inverse opera | 4cfg | clean
+E-066-cap | caption: She has ten minutes to prepare them for m | 4cfg | clean
+E-067-say-sara | sara say: Good morning, girls. Eyes up here for a  | 4cfg | clean
+E-068-lower | challenge title lower third | 4cfg | 1:3
+E-069-decide-replay-c1 | replay: C1 decision with tried moves marked | 4cfg | 8:4
+V1-001-campus | campus (button "Continue", resume) | 4cfg | 8:4
+V1-002-resume | QALOG resume event: c1 | 4cfg | clean
+V1-003-decide-c1 | c1 decision (options a/b/c/d) | 4cfg | 8:4
+V1-005-say-sara | sara say: Open Pathways and practise on your own. | 4cfg | clean
+V1-006-say-alya | alya say: What are we expected to learn today? | 4cfg | clean
+V1-007-card-less | result card (0): They started without a goal | 4cfg | 8:4 11:4
+V1-008-cap | caption: Ms. Sara needs to refocus the class befor | 4cfg | clean
+V1-009-decide-rec-c1 | rec-c1 decision (options r1/r2) | 4cfg | 8:4
+V1-011-say-sara | sara say: Today's goal: solve one-step equations.  | 4cfg | clean
+V1-012-card-ok | result card (0): Recovered. The class is back on t | 4cfg | 8:4 11:4
+V2-001-campus | campus (button "Continue", resume) | 4cfg | 8:4
+V2-002-resume | QALOG resume event: c1 | 4cfg | clean
+V2-003-decide-c1 | c1 decision (options a/b/c/d) | 4cfg | 8:4
+V2-005-say-sara | sara say: Right. Step one: subtract from both side | 4cfg | clean
+V2-006-say-alya | alya say: What are we expected to learn today? | 4cfg | clean
+V2-007-card-less | result card (0): They started without a goal | 4cfg | 8:4 11:4
+V2-008-cap | caption: Ms. Sara needs to refocus the class befor | 4cfg | clean
+V2-009-decide-rec-c1 | rec-c1 decision (options r1/r2) | 4cfg | 8:4
+V2-011-say-sara | sara say: Today's goal: solve one-step equations.  | 4cfg | clean
+V2-012-card-ok | result card (0): Recovered. The class is back on t | 4cfg | 8:4 11:4
+V3-001-campus | campus (button "Continue", resume) | 3cfg | 8:3
+V3-002-resume | QALOG resume event: c2 | 3cfg | clean
+V3-003-say-sara-thought | sara thought: Before the new idea… what do they al | 3cfg | clean
+V4-001-campus | campus (button "Continue", resume) | 1cfg | 8:1
+V4-002-resume | QALOG resume event: c3 | 1cfg | clean
+V4-003-say-alya | alya say: Miss! x + 5 = 12, so x is 17! | 1cfg | clean
+V4-004-say-dana | dana: I got 7… I just know it is. | 1cfg | 9:1
+V4-005-decide-c3-step1 | C3 choose Ms. Sara's words (slot 1 phrases) | 1cfg | 1:1 6:1 8:1
+V4-006-c3-repick-tq | slot 1 phrase "tq" tried, then reopened | 1cfg | 1:1 6:1 8:1
+V4-007-c3-repick-dc | slot 1 phrase "dc" tried, then reopened | 1cfg | 1:1 6:1 8:1
+V4-008-c3-step2-ip | slot 1 = ip, now slot 2 (students) | 1cfg | 1:1 6:1 8:1
+V4-009-c3-ready | both phrases chosen: ip+more, sentence assembled | 1cfg | 1:1 6:1 8:1
+V4-010-say-sara | sara say: Let's do more questions like this one. | 1cfg | clean
+V4-011-say-alya-thought | alya thought: Okay… but why isn't it 17? | 1cfg | clean
+V4-012-card-less | result card (2): The answer is fixed. The thinking | 1cfg | 8:1 11:1
+V4-013-cap | caption: The student who said 17 looks down. The o | 1cfg | clean
+V4-014-decide-rec-c3 | rec-c3 decision (options q1/q2) | 1cfg | 8:1
+V4-016-say-sara | sara say: How did you get your answer? Walk us thr | 1cfg | clean
+V4-017-say-alya | alya say: Umm… I put the 5 and the 12 together? | 1cfg | clean
+V4-018-say-sara | sara say: Let's check. If x were 17, what is 17 +  | 1cfg | clean
+V4-019-say-alya | alya say: 22… not 12! I added 5 instead of subtrac | 1cfg | clean
+V4-020-say-sara | sara say: That's exactly the thinking we needed to | 1cfg | clean
+V4-021-card-ok | result card (2): Recovered. The class is back on t | 1cfg | 8:1 11:1
+W-001-campus | campus (button "Enter class", first visit) | 4cfg | 8:4
+W-002-corridor | corridor door shot | 4cfg | clean
+W-003-cap | caption: The bell rings. Ms. Sara's Grade 7 studen | 4cfg | 2:4
+W-004-cap | caption: Some students struggle with inverse opera | 4cfg | clean
+W-005-cap | caption: She has ten minutes to prepare them for m | 4cfg | 7:2 9:1
+W-006-say-sara | sara say: Good morning, girls. Eyes up here for a  | 4cfg | clean
+W-007-lower | challenge title lower third | 4cfg | 1:3
+W-008-decide-c1 | c1 decision (options a/b/c/d) | 4cfg | 8:4
+W-010-say-sara | sara say: Log in and start the activity, please. | 4cfg | clean
+W-011-say-alya | alya say: What are we expected to learn today? | 4cfg | clean
+W-012-card-less | result card (0): They started without a goal | 4cfg | 8:4 11:4
+W-013-cap | caption: Ms. Sara needs to refocus the class befor | 4cfg | clean
+W-014-decide-rec-c1 | rec-c1 decision (options r1/r2) | 4cfg | 8:4
+W-016-say-sara | sara say: Keep going. You'll see the goal from the | 4cfg | clean
+W-017-say-alya-thought | alya thought: Wait… what are we doing? | 4cfg | 5:2
+W-018-card-less | result card (0): They started without a goal | 4cfg | 8:4 11:4
+W-019-decide-rec-c1 | rec-c1 decision (options r1/r2) | 4cfg | 8:4
+W-021-say-sara | sara say: Today's goal: solve one-step equations.  | 4cfg | clean
+W-022-card-ok | result card (0): Recovered. The class is back on t | 4cfg | 8:4
+W-023-lower | challenge title lower third | 4cfg | 1:4
+W-024-say-sara-thought | sara thought: Before the new idea… what do they al | 4cfg | clean
+W-025-decide-c2 | C2 order screen | 4cfg | 1:4 8:4
+W-026-c2-placed-1 | after placing step 1 | 4cfg | 8:4
+W-027-c2-placed-2 | after placing step 2 | 4cfg | 8:4
+W-028-c2-ordered | four steps placed, Run the lesson visible | 4cfg | 1:4 8:4
+W-030-cap | caption: Discuss students' reasoning and responses | 4cfg | 2:3
+W-031-cap | caption: Present a prerequisite problem using Pres | 4cfg | clean
+W-032-cap | caption: Identify gaps in prerequisite knowledge. | 4cfg | clean
+W-033-cap | caption: Give students time to think and respond. | 4cfg | clean
+W-034-cap | caption: Answers arrive all at once. Some students | 4cfg | 2:4
+W-035-say-meera-thought | meera thought: I haven't finished… | 4cfg | clean
+W-036-cap | caption The evidence is incomplete and hard to rea | 4cfg | 9:4
+W-037-card-less | result card (1): Too fast to read | 4cfg | 7:1 8:4 11:4
+W-038-decide-c2-retry | C2 order screen (retry) | 4cfg | 7:1 8:4
+W-039-c2-placed-1 | after placing step 1 | 4cfg | 7:1 8:4
+W-040-c2-placed-2 | after placing step 2 | 4cfg | 7:1 8:4
+W-041-c2-ordered | four steps placed, Run the lesson visible | 4cfg | 7:1 8:4
+W-043-say-sara | sara say: Before we start, solve this one on your  | 4cfg | 7:1
+W-044-say-sara | sara say: Take a moment to think. Then show me you | 4cfg | 7:1
+W-045-say-sara | sara say: Now let's talk about how you got there. | 4cfg | 7:1
+W-046-say-sara-thought | sara thought: 17 on Alya's board… That's where I s | 4cfg | 6:2 7:1
+W-047-card-ok | result card (1): Recovered. The class is back on t | 4cfg | 1:1 7:1 8:4
+W-048-lower | challenge title lower third | 4cfg | 1:3 7:1
+W-049-say-alya | alya say: Miss! x + 5 = 12, so x is 17! | 4cfg | 7:1
+W-050-say-dana-thought | dana thought: I got 7… I just know it is. | 4cfg | 7:1
+W-051-decide-c3-step1 | C3 choose Ms. Sara's words (slot 1 phrases) | 4cfg | 1:3 6:2 7:1 8:4
+W-052-c3-step2-dc | slot 1 = dc, now slot 2 (students) | 4cfg | 1:4 6:4 7:1 8:4
+W-053-c3-ready | both phrases chosen: dc+mem, sentence assembled | 4cfg | 1:4 2:1 6:4 7:1 8:4
+W-054-say-sara | sara say: The answer is 7. Let's check the next on | 4cfg | 7:1
+W-055-say-alya-thought | alya thought: Okay… but why isn't it 17? | 4cfg | 5:1 7:1
+W-056-card-less | result card (2): The answer is fixed. The thinking | 4cfg | 7:1 8:4 11:4
+W-057-cap | caption: The student who said 17 looks down. The o | 4cfg | clean
+W-058-decide-rec-c3 | rec-c3 decision (options q1/q2) | 4cfg | 8:4
+W-060-say-sara | sara say: The answer is 7. Let's check the next on | 4cfg | clean
+W-061-say-alya-thought | alya thought: Okay… but why isn't it 17? | 4cfg | clean
+W-062-card-less | result card (2): The answer is fixed. The thinking | 4cfg | 8:4 11:4
+W-063-decide-rec-c3 | rec-c3 decision (options q1/q2) | 4cfg | 8:4
+W-065-say-sara | sara say: How did you get your answer? Walk us thr | 4cfg | clean
+W-066-say-alya | alya say: Umm… I put the 5 and the 12 together? | 4cfg | 4:1 5:2
+W-067-say-sara | sara say: Let's check. If x were 17, what is 17 +  | 4cfg | 4:1 5:1 7:1
+W-068-say-alya | alya say: 22… not 12! I added 5 instead of subtrac | 4cfg | 5:1 7:1
+W-069-say-sara | sara say: That's exactly the thinking we needed to | 4cfg | clean
+W-070-card-ok | result card (2): Recovered. The class is back on t | 4cfg | 8:4
+W-071-cap | caption: Ms. Sara writes the next one the other wa | 4cfg | clean
+W-072-say-alya | alya say: But the answer goes after the equal sign | 4cfg | clean
+W-073-decide-moment | moment decision (options o1/o2) | 4cfg | 8:4
+W-075-say-sara | sara say: Always write x first, girls. | 4cfg | clean
+W-076-say-alya-thought | alya thought: Okay… but what does the “=” mean, th | 4cfg | clean
+W-077-card-less | result card (moment): A rule, not the idea | 4cfg | 8:4 11:4
+W-078-decide-moment | moment decision (options o1/o2) | 4cfg | 8:4
+W-080-say-sara | sara say: Picture a balance. Both sides must weigh | 4cfg | clean
+W-081-cap | caption: Swap the sides. It still balances. | 4cfg | clean
+W-082-say-alya | alya say: Oh! It means “the same as”, whichever wa | 4cfg | clean
+W-083-card-ok | result card (moment): Equal means balanced | 4cfg | 8:4
+W-084-lower | challenge title lower third | 4cfg | 1:2
+W-085-say-sara-thought | sara thought: Three groups. Each needs a different | 4cfg | clean
+W-086-decide-c4 | C4 match screen | 4cfg | 1:4 6:4 8:4
+W-087-c4-full | three groups placed, That's the plan visible | 4cfg | 8:4
+W-089-say-alya | alya: This is still too hard for me… | 4cfg | 9:4
+W-090-cap | caption The highlighted groups need a response tha | 4cfg | 9:4
+W-091-card-less | result card (3): Not every group got what it needs | 4cfg | 1:1 8:4 11:4
+W-092-decide-c4 | C4 match screen | 4cfg | 8:4
+W-093-c4-full | three groups placed, That's the plan visible | 4cfg | 8:4
+W-095-say-sara | sara: Alya, Pathways has practice ready for you. W | 4cfg | 1:1 4:1 5:1 7:2 9:3
+W-096-say-alya | alya say: Minus 5! Okay… I can do these. | 4cfg | 1:1 4:1 5:1
+W-097-say-dana-thought | dana thought: Today's activity… and this time I sh | 4cfg | 4:1 5:1
+W-098-say-meera | meera say: Me too. Step by step. | 4cfg | 2:1 4:1 5:1 6:2
+W-099-say-shaikha | shaikha say: 3x + 5 = 20? Finally, a proper fight! | 4cfg | 4:1 5:1
+W-100-say-sara | sara say: Everyone gets the next step that fits. | 4cfg | 5:1 8:1
+W-101-card-ok | result card (3): Recovered. The class is back on t | 4cfg | 8:4
+W-102-say-sara | sara say: A good start. Tomorrow we build on it. | 4cfg | clean
+W-103-recap | recap: Challenge 1 · The Bell Has RungMs. Sara pau | 4cfg | 1:2
+W-104-recap | recap: Challenge 2 · Build the Learning SequenceMs | 4cfg | 1:2
+W-105-recap | recap: Challenge 3 · Uncover the MisconceptionMs.  | 4cfg | clean
+W-106-recap | recap: Challenge 4 · Every Student MattersMs. Sara | 4cfg | clean
+W-107-results | results hero | 4cfg | 1:2 6:2 8:4
+W-108-campus | campus (button "Enter class", greeting after run x | 4cfg | 8:4
+W-109-corridor | corridor door shot | 4cfg | clean
+W-110-cap | caption: The bell rings. Ms. Sara's Grade 7 studen | 4cfg | 2:4
+W-111-cap | caption: Some students struggle with inverse opera | 4cfg | clean
+W-112-cap | caption: She has ten minutes to prepare them for m | 4cfg | clean
+W-113-say-sara | sara say: Good morning, girls. Eyes up here for a  | 4cfg | clean
+W-114-lower | challenge title lower third | 4cfg | 1:3
+W-115-decide-replay-c1 | replay: C1 decision with tried moves marked | 4cfg | 8:4
