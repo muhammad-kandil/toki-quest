@@ -82,6 +82,7 @@
     'UI.c4Let': d('Let go to hand it over', 'أفلِت الخطة لتسلّمها'),
     'UI.again': d('Play again to see the other paths', 'العب مجددًا لتشاهد المسارات الأخرى'),
     'UI.againPlain': d('Play again', 'العب مجددًا'),
+    'UI.greet': d('Good morning, Mr. Saeed!', 'صباح الخير يا أستاذ!'),
     'UI.seenAll': d('Every path discovered', 'اكتشفتَ المسارات كلّها'),
     /* the unused branching events (M.branches): Mr. Saeed and masculine verbs, so they are safe if ever turned on */
     'M.branches.0.choice.prompt': d('How does Mr. Saeed respond?', 'كيف يستجيب المعلم سعيد؟'),

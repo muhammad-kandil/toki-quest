@@ -607,23 +607,30 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 @media (max-height:700px){.choose{padding-top:calc(56px + var(--sat))}.choose h1{font-size:30px}.choose .q{font-size:16px;margin-bottom:12px}.clsc{padding:12px 12px 10px}.clsc b{font-size:32px}.clsc .ar{font-size:18px}.choose .what{margin-top:10px;padding:9px 12px}.choose .what p{font-size:13px}.title .clsb{min-height:30px;margin-top:2px}}
 
 /* ---- entry door (Claude Design mock "Entry 1 · tap the door"): flat, code-drawn ---- */
-.entry{position:absolute;inset:0;overflow:hidden;background:#FBF3E4;--dh:min(470px,56vh);--dw:calc(var(--dh) * .468)}
+.entry{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#FBF3E4 0%,#FBE6BC 45%,#F6C973 78%,#F2B441 100%);--dh:min(470px,56vh);--dw:calc(var(--dh) * .468)}
 .entry .efloor{position:absolute;left:0;right:0;bottom:0;height:18%;background:#B8553A;box-shadow:0 -10px 0 #7E3726}
-.eway{position:absolute;left:50%;bottom:calc(18% + 10px);width:var(--dw);height:var(--dh);margin-left:calc(var(--dw) / -2);border-radius:calc(var(--dw) / 2) calc(var(--dw) / 2) 0 0;box-shadow:0 0 0 14px #4A2A52;background:#2A1F24;perspective:900px;cursor:pointer}
-.eway .elight{position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 80% at 50% 60%,#FFE7A8 0%,#F2B441 55%,#D9922A 100%);opacity:0}
-.edoor{position:absolute;inset:0;border-radius:inherit;background:#1F4F4D;transform-origin:left center;box-shadow:inset -10px 0 18px rgba(0,0,0,.18);touch-action:manipulation}
+.emash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.eway{position:absolute;left:50%;bottom:calc(18% + 10px);width:var(--dw);height:var(--dh);margin-left:calc(var(--dw) / -2);perspective:900px;cursor:pointer}
+.eway .eroom{position:absolute;inset:0;background:#2A1F24}
+.eway .elight{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 60%,#FFE7A8 0%,#F2B441 55%,#D9922A 100%);opacity:0}
+.eframe{position:absolute;left:-20px;top:-20px;overflow:visible;pointer-events:none}
+.edoor{position:absolute;inset:0;background:#1F4F4D;transform-origin:left center;box-shadow:inset -10px 0 18px rgba(0,0,0,.18);touch-action:manipulation}
 [dir=rtl] .edoor{transform-origin:right center;box-shadow:inset 10px 0 18px rgba(0,0,0,.18)}
 .edoor:focus-visible{outline:3px solid #F2B441;outline-offset:6px}
-.eplate{position:absolute;left:50%;top:15%;transform:translateX(-50%);background:#FBF3E4;border-radius:8px;padding:8px 14px;text-align:center;white-space:nowrap;display:flex;flex-direction:column;gap:2px}
-.eplate small{font:800 11px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#B8553A}
-[dir=rtl] .eplate small{letter-spacing:0;font-size:12px}
-.eplate b{font:600 18px/1.2 "Fraunces",serif;color:#2A1F24}
-[dir=rtl] .eplate b{font-family:var(--serif)}
-.eslit{position:absolute;right:-2px;top:0;bottom:0;width:8px;background:#F2B441;box-shadow:0 0 24px 6px rgba(242,180,65,.55);opacity:1}
-[dir=rtl] .eslit{right:auto;left:-2px}
-.ehalo{position:absolute;right:12%;top:53%;width:46px;height:46px;margin-top:-23px;border-radius:50%;background:rgba(242,180,65,.35);display:flex;align-items:center;justify-content:center}
+.eplate{position:absolute;left:50%;top:27%;transform:translateX(-50%);background:#FBF3E4;border-radius:6px;padding:7px 12px 8px;text-align:center;white-space:nowrap;display:flex;flex-direction:column;gap:1px;box-shadow:0 0 0 2px #4A2A52,0 0 0 4px #FBF3E4}
+.eplate small{font:800 10px/1.25 "Nunito",sans-serif;font-variant-numeric:lining-nums;letter-spacing:.08em;text-transform:uppercase;color:#B8553A}
+.eplate small[lang=ar]{font:600 12px/1.35 "Noto Naskh Arabic",serif;letter-spacing:0}
+.eplate b{font:600 15px/1.15 "Fraunces",serif;color:#2A1F24}
+.eplate b[lang=ar]{font:600 17px/1.3 "Noto Naskh Arabic",serif;margin-top:4px}
+.eslit{position:absolute;right:0;top:0;bottom:0;width:6px;background:linear-gradient(90deg,transparent,#F2B441 40%);opacity:1}
+[dir=rtl] .eslit{right:auto;left:0;background:linear-gradient(270deg,transparent,#F2B441 40%)}
+.ehalo{position:absolute;right:12%;top:60%;width:46px;height:46px;margin-top:-23px;border-radius:50%;background:rgba(242,180,65,.35);display:flex;align-items:center;justify-content:center}
 [dir=rtl] .ehalo{right:auto;left:12%}
 .ehalo i{width:22px;height:22px;border-radius:50%;background:#F2B441;box-shadow:0 0 0 4px #FBF3E4}
+.egreet{position:absolute;left:0;right:0;bottom:calc(18% + 10px + var(--dh) * .62);margin:0;display:flex;justify-content:center;pointer-events:none;opacity:0}
+.egreet span{position:relative;background:#FBF3E4;color:#4A2A52;border-radius:16px;padding:9px 16px;font:600 19px/1.2 "Fraunces",serif;box-shadow:0 0 0 2.5px #4A2A52,0 8px 20px rgba(74,42,82,.25);white-space:nowrap}
+[dir=rtl] .egreet span{font:700 19px/1.4 "Noto Naskh Arabic",serif}
+.egreet span::after{content:"";position:absolute;left:50%;bottom:-9px;width:16px;height:16px;margin-left:-8px;background:#FBF3E4;transform:rotate(45deg);box-shadow:2.5px 2.5px 0 0 #4A2A52;border-bottom-right-radius:3px}
 .ecap{position:absolute;left:0;right:0;bottom:calc(6% + var(--sab));margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;pointer-events:none}
 .ecap .eline{font:600 26px/1.15 "Caveat","Playpen Sans Arabic",cursive;color:#FBF3E4}
 [dir=rtl] .ecap .eline{font-size:20px}
@@ -632,7 +639,7 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 .eflood{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 55%,#FFE7A8,#F2B441 60%,rgba(242,180,65,.85));opacity:0;pointer-events:none}
 
 /* ---- chapter transition (Claude Design mock "Chapter · lesson clock") ---- */
-.chap{position:absolute;inset:0;z-index:66;background:#F2B441;color:#4A2A52;display:flex;flex-direction:column;align-items:center;padding:calc(62px + var(--sat)) 22px calc(20px + var(--sab));overflow:hidden;touch-action:manipulation;cursor:pointer}
+.chap{position:absolute;inset:0;z-index:66;background:#F2B441 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='12'%3E%3Cpath d='M0 0l9 6 9-6M0 6l9 6 9-6' fill='none' stroke='%234A2A52' stroke-width='2.2' opacity='.06'/%3E%3C/svg%3E");color:#4A2A52;display:flex;flex-direction:column;align-items:center;padding:calc(62px + var(--sat)) 22px calc(20px + var(--sab));overflow:hidden;touch-action:manipulation;cursor:pointer}
 .cbars{display:flex;gap:8px}
 .cbars i{width:34px;height:6px;border-radius:3px;background:rgba(74,42,82,.25)}
 .cbars i.done{background:#4A2A52}.cbars i.on{background:#FBF3E4}
@@ -647,7 +654,7 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 [dir=rtl] .cpol{left:auto;right:22px;transform:rotate(4deg)}
 .cpol img{display:block;width:84px;height:84px;object-fit:cover;object-position:50% 28%}
 .cpol figcaption{text-align:center;font:600 16px/1.05 "Caveat","Playpen Sans Arabic",cursive;color:#4A2A52}
-[dir=rtl] .cpol figcaption{font-size:12px}
+[dir=rtl] .cpol figcaption{font:700 17px/1.1 "Aref Ruqaa",serif}
 @media (max-height:700px){.chap{padding-top:calc(48px + var(--sat))}.chap h2{font-size:30px}[dir=rtl] .chap h2{font-size:27px}.cpol{bottom:calc(18px + var(--sab))}.cpol img{width:66px;height:66px}.chap .cskip{margin-top:8px}}
 
 /* C3 plan card: no speech tail (it is the player's plan, not someone speaking) */
@@ -660,3 +667,5 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 .clsc b[lang=ar]{font:700 40px/1.1 "Noto Naskh Arabic",serif}
 .clsc .ar[lang=en]{font:600 20px/1.2 "Fraunces",serif}
 @media (max-height:700px){.clsc b[lang=ar]{font-size:32px}.clsc .ar[lang=en]{font-size:17px}}
+@font-face{font-family:"Aref Ruqaa";font-weight:700;font-display:block;src:url(fonts/aref-ruqaa-arabic-700-normal.woff2) format("woff2")}
+@media (max-height:700px){.eplate{top:24%;padding:5px 9px 6px}.eplate small{font-size:9px}.eplate small[lang=ar]{font-size:11px}.eplate b{font-size:13px}.eplate b[lang=ar]{font-size:14px;margin-top:2px}.egreet span{font-size:16px}[dir=rtl] .egreet span{font-size:16px}}
