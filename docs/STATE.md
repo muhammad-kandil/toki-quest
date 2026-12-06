@@ -38,11 +38,22 @@ Only one session edits this branch at a time. The next session starts after the 
   - `node resume-and-c2.js` checks reload-resume, the wrong-order play-out, the hint and the retry label (expects an `fx/` folder for its screenshots).
 - QA driver: written by the qa-lead agent; it will be copied to `tools/quest/mock-audit/qa/` when the pass ends. The page exposes `QALOG` (every line, question, card, pose and sound cue), `keepClear()` and `HANDS` for overlap checks.
 
-**First three things the next session must do.**
-1. Load `superpowers:using-superpowers` (the plugin was not visible in the session that wrote this).
-2. Run `superpowers:systematic-debugging` on the two unresolved items: the clipboard write in the artifact viewer (item 3) and E-036 (item 2). Root cause first, no guessed fixes.
-3. Use `superpowers:verification-before-completion` on every "fixed" claim: name the command or screenshot looked at, per item.
-Then, in order: `superpowers:requesting-code-review` on `engine.js` and `game.js`; when Kandil approves the mock, `superpowers:writing-plans` for the full Maths journey and `superpowers:test-driven-development` for the build. Nothing is built in `src/quest` before that approval.
+**What the next session must do first, in this order.**
+1. Read `CLAUDE.md` and `docs/studio/SKILLS.md` (which skill is used at which gate, and the nine rules).
+2. Confirm which of the skills named there are visible in the session, and say so. The session that wrote this could see none of the new plugins.
+3. Load `superpowers:using-superpowers`.
+4. `superpowers:systematic-debugging` on the two unresolved items: the clipboard write in the artifact viewer (item 3) and E-036 (item 2). Root cause first, no guessed fixes.
+5. `superpowers:verification-before-completion` on every claim: name the command or screenshot looked at, per item.
+6. `design-arena` (run BEFORE building; six candidates, judged) on C1, C3 and the result cards, for the directors.
+7. `design:design-critique` and `design:accessibility-review` on the decision screens and result cards, from QA's screenshots.
+8. `audit-suite:web-animation-design` plus `hzblj-skills:gsap-timelines` on Ms. Sara's walks and the camera moves.
+Later: `superpowers:requesting-code-review` on `engine.js` and `game.js`; when Kandil approves the mock, `superpowers:writing-plans` for the full Maths journey and `superpowers:test-driven-development` for the build. Nothing is built in `src/quest` before that approval.
+
+**Rules that bite (full list in `docs/studio/SKILLS.md`).**
+- Never use `audit-suite:web-design-guidelines`: it downloads its rules at run time.
+- From `hzblj-skills` use only the motion skills. Never its agents, code-style skills or scripts.
+- Alef's content is outside every skill: no skill rewrites scenarios, questions, options or answer keys.
+- A skill gives options and findings. The directors decide, and the decision is recorded in `docs/quest/M1_VISION.md`.
 
 ## What is live
 - Site: https://muhammad-kandil.github.io/toki-quest/ (bot: @TokiQuestBot). Default opens the **coach game**.
