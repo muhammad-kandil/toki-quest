@@ -8,10 +8,11 @@
 - **What plays:** opening (campus, corridor, bell), four challenges in the face, hands, room, face, "try this tomorrow"
   loop (deal a card, arrange the panels, finish her sentence, hand it out), wrong paths with recovery and Rewind,
   the ending with the Copy card. EN and AR, reduced motion, sound with mute.
-- **Not done / to check on a real phone:** the eight close-up paintings (the game shows labelled placeholder crops
-  until they are in `public/quest/art/closeups/math/`; rebuild after adding them); sound levels have not been
-  judged by ear; `c4-desks-top` is not wired (C4 draws three desks in CSS, since Alef has three groups);
-  the private artifact copy was not republished; branch events (`math-b1..b4`) are not in v2.
+- **Art:** the Venba-inspired v2 paintings in `public/quest/art/v2/math/` only (Kandil's choice, 2026-12-06). No old
+  soft-storybook frame appears in this page. UI uses the paintings' palette, flat shapes and grain.
+- **Not done / to check on a real phone:** `k3-before`, `k3-after` (Alya) and `w4-explain` are pending repaint, so C3
+  shows labelled placeholder crops; push them, rebuild, publish (no code change). Sound levels have not been judged
+  by ear. The private artifact copy was not republished. Branch events (`math-b1..b4`) are not in v2.
 - **Draft text awaiting review:** four face lines and four "Try this tomorrow" lines, EN and AR, in `data.js`.
 - The old React Maths mission (`?mode=quest`) is unchanged and is now the previous version.
 

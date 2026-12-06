@@ -12,20 +12,21 @@ Nothing outside `public/play/maths/` is served by this page, and it does not tou
 `data.js` staging (faces, frames, cameras, team-written lines, UI strings) · `stage.js` shots and camera ·
 `tasks.js` the four finger tasks · `game.js` the flow · `audio.js` sound · `style.css`.
 
-## Close-ups
-The build lists whatever is in `public/quest/art/closeups/math/` (jpg, webp or png) and uses a painting when its
-name matches; otherwise it shows a crop of an approved frame with a "placeholder art" label. The game expects:
+## Art
+The page uses only the v2 paintings in `public/quest/art/v2/math/` (bold graphic style; rules in that folder's README).
+The build lists the folder in `content.js`; a painting that is not there yet falls back to a labelled crop of a wide.
 
-| File | Girl (as staged now) | Moment |
+| Challenge | Face | Wides used |
 |---|---|---|
-| `c1-before` / `c1-after` | Shaikha (glasses) | device open, waiting / knows what today is for |
-| `c2-before` / `c2-after` | Meera | unsure about last term's work / mini-whiteboard up |
-| `c3-before` / `c3-after` | Alya | holding up "17" (blank board, the game writes it) / the moment it clicks |
-| `c4-before` / `c4-after` | Dana | finished early, looking round / working on something that fits |
+| C1 | Dana, `k1-before` / `k1-after` | `room`, `w1-goal` (effective), `w2-lost` (less effective, recovery) |
+| C2 | Meera, `k2-before` / `k2-after` | `room` + board text, `w1-goal`, `w3-boards` with answers written on; `w2-lost` for the stumble |
+| C3 | Alya, `k3-before` / `k3-after` **pending**: placeholder crops of `w3-boards` and `w6-end` | `room`, `w4-explain` **pending** (falls back to `w1-goal`), `w2-lost` |
+| C4 | Shaikha, `k4-before` / `k4-after` | `k4-tables` is the play surface (top, middle, bottom table = Alef's three groups in order) |
+| Ending | | `w6-end` |
 
-If the folder README names a different girl for a challenge, change `who` and `line` for that challenge in `data.js`.
-The wrong-path face reuses the `-before` painting. `c4-desks-top` is not wired: C4 draws its three desks in CSS
-(Alef's content has three groups, not four).
+When `k3-*` and `w4-explain` are pushed, run the build and publish: no code change is needed.
+Before/after pairs swap in place with a pop on the pay-off. The opening is a colour-block title and wipe into `room`.
+The old soft-storybook frames (s0 to s17, corridor, campus, lesson-end) are not used anywhere in this page.
 
 ## Team-written text (all flagged `draft: true` in `data.js`)
 The four face lines, the four "Try this tomorrow" lines (drafted from Alef's "effective" text) and the UI strings,

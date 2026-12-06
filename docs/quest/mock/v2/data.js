@@ -3,107 +3,108 @@
 (function () {
   var d = function (en, ar) { return { en: en, ar: ar, draft: true }; };
   var ART = '../../quest/art/';
-  window.PATHS = { scenes: ART + 'scenes/math/', places: ART + 'places/', closeups: ART + 'closeups/math/', audio: '../../audio/' };
+  window.PATHS = { art: ART + 'v2/math/', audio: '../../audio/' };
 
-  /* wide cameras [x, y, zoom, anchorY] */
+  /* The v2 paintings (public/quest/art/v2/math, see its README). All wides share one camera.
+     Cameras are [x, y, zoom, anchorY] in image px. */
   var CAM = {
-    wide: [445, 660, 1.18, 0.4], task: [430, 640, 1.22, 0.26], board: [470, 590, 1.5, 0.36],
-    sara: [330, 590, 1.6, 0.36], alya: [470, 690, 1.7, 0.4], saraAlya: [410, 650, 1.55, 0.38],
-    shaikha: [640, 700, 1.7, 0.4], meera: [150, 690, 1.6, 0.4], left: [230, 680, 1.5, 0.4], right: [640, 680, 1.45, 0.4]
+    wide: [448, 600, 1.02, 0.5], task: [500, 430, 1.18, 0.24], board: [500, 330, 1.7, 0.32],
+    sara: [570, 340, 1.75, 0.34], alya: [535, 570, 1.9, 0.42], cls: [440, 640, 1.3, 0.46],
+    left: [240, 600, 1.5, 0.42], right: [640, 610, 1.5, 0.42], boards: [420, 640, 1.3, 0.46]
   };
   window.CAM = CAM;
 
-  /* close-ups: the painting name in closeups/math, and a labelled placeholder crop until it lands */
-  var face = function (art, frame, cam) { return { art: art, ph: { frame: frame, cam: cam } }; };
+  /* close-ups: the painting's name, and a labelled placeholder crop of a wide until it is painted */
+  var face = function (art, frame, cam, minis) { return { art: art, ph: { frame: frame, cam: cam, minis: minis } }; };
 
   window.STAGING = [
     { /* C1 */
-      who: d('Shaikha', 'شيخة'),
-      before: face('c1-before', 's6-bell-chatter', [668, 712, 2.5, 0.42]),
-      after: face('c1-after', 's5-board', [668, 712, 2.5, 0.42]),
-      badFace: face('c1-before', 's7-class-lost', [660, 712, 2.5, 0.42]),
-      line: d('Shaikha’s device is open. She is waiting to find out what today is for.', 'جهاز شيخة مفتوح، وهي تنتظر أن تعرف غاية حصة اليوم.'),
-      taskFrame: 's6-bell-chatter', taskCam: CAM.task,
+      who: d('Dana', 'دانة'),
+      before: face('k1-before', 'room', [318, 540, 2.3, 0.42]),
+      after: face('k1-after', 'w1-goal', [318, 540, 2.3, 0.42]),
+      badFace: face('k1-before', 'w2-lost', [318, 540, 2.3, 0.42]),
+      line: d('Dana’s device is open. She is waiting to find out what today is for.', 'جهاز دانة مفتوح، وهي تنتظر أن تعرف غاية حصة اليوم.'),
+      taskFrame: 'room', taskCam: CAM.task,
       tomorrow: d('Before any task, show the learning intention and success criteria, and give the class a moment to read them.', 'قبل أي نشاط: عرض هدف التعلّم ومعايير النجاح، وترك لحظة للصف لقراءتها.'),
       good: [
-        { frame: 's2-sara-asks', cam: CAM.saraAlya, dur: 1.5, sfx: 'hush' },
-        { frame: 's5-board', cam: CAM.board, dur: 3.2, board: 'goal', sfx: 'chime', drift: -14 },
-        { frame: 's1-alya-hand', cam: CAM.wide, dur: 2.2, sfx: 'answer', drift: 18 }
+        { frame: 'room', cam: CAM.sara, dur: 1.4, sfx: 'hush' },
+        { frame: 'w1-goal', cam: CAM.board, dur: 3.0, sfx: 'chime', drift: 14 },
+        { frame: 'w1-goal', cam: CAM.cls, dur: 2.2, sfx: 'answer', drift: -18 }
       ],
       badBy: {
-        a: [{ frame: 's8-think-time', cam: CAM.wide, dur: 2.0, sfx: 'tap', drift: 16 }, { frame: 's7-class-lost', cam: CAM.right, dur: 2.4, sfx: 'whisper' }],
-        c: [{ frame: 's8-think-time', cam: CAM.left, dur: 2.0, sfx: 'tap', drift: 16 }, { frame: 's7-class-lost', cam: CAM.right, dur: 2.4, sfx: 'whisper' }],
-        d: [{ frame: 's13-sara-writes-a', cam: CAM.board, dur: 2.0, sfx: 'marker', drift: -12 }, { frame: 's7-class-lost', cam: CAM.right, dur: 2.4, sfx: 'whisper' }]
+        a: [{ frame: 'room', cam: CAM.cls, dur: 2.0, sfx: 'tap', drift: 16 }, { frame: 'w2-lost', cam: CAM.right, dur: 2.4, sfx: 'whisper' }],
+        c: [{ frame: 'room', cam: CAM.left, dur: 2.0, sfx: 'tap', drift: 16 }, { frame: 'w2-lost', cam: CAM.right, dur: 2.4, sfx: 'whisper' }],
+        d: [{ frame: 'room', cam: CAM.board, dur: 2.0, sfx: 'marker', board: 'steps', drift: -12 }, { frame: 'w2-lost', cam: CAM.right, dur: 2.4, sfx: 'whisper' }]
       },
-      recover: { frame: 's7-class-lost', cam: CAM.alya }
+      recover: { frame: 'w2-lost', cam: CAM.alya }
     },
     { /* C2 */
       who: d('Meera', 'ميرة'),
-      before: face('c2-before', 's0-base', [92, 700, 2.4, 0.42]),
-      after: face('c2-after', 's9-boards-up', [96, 690, 2.2, 0.46]),
-      badFace: face('c2-before', 's7-class-lost', [86, 700, 2.4, 0.42]),
+      before: face('k2-before', 'room', [140, 600, 2.2, 0.42]),
+      after: face('k2-after', 'w3-boards', [150, 620, 2.1, 0.42]),
+      badFace: face('k2-before', 'w2-lost', [140, 600, 2.2, 0.42]),
       line: d('Meera met inverse operations last term. Ms. Sara is not sure they stayed.', 'تعلّمت ميرة العمليات العكسية في الفصل الماضي، والمعلمة سارة ليست متأكدة من أنها ما زالت تتقنها.'),
-      taskFrame: 's0-base', taskCam: CAM.task,
+      taskFrame: 'room', taskCam: CAM.task,
       tomorrow: d('Show one prerequisite problem, give silent thinking time, then discuss before deciding who needs what.', 'عرض مسألة واحدة من المتطلبات السابقة، ثم وقت هادئ للتفكير، ثم نقاش قبل تحديد ما يحتاجه كل طالب.'),
       panels: {
-        present: { frame: 's5-board', crop: [250, 450, 400, 300], beat: { frame: 's5-board', cam: CAM.board, dur: 2.4, board: 'eq', sfx: 'chime', drift: -12 } },
-        think: { frame: 's8-think-time', crop: [330, 560, 400, 300], beat: { frame: 's8-think-time', cam: CAM.wide, dur: 2.6, sfx: 'pencil', drift: 16 } },
-        discuss: { frame: 's10-pair-talk', crop: [330, 500, 400, 300], beat: { frame: 's10-pair-talk', cam: CAM.saraAlya, dur: 2.4, sfx: 'answer', drift: 10 } },
-        gaps: { frame: 's9-boards-up', crop: [30, 500, 520, 390], beat: { frame: 's9-boards-up', cam: [300, 640, 1.4, 0.36], dur: 2.8, minis: true, sfx: 'paper', drift: 20 } }
+        present: { frame: 'w3-boards', crop: [330, 180, 400, 300], beat: { frame: 'room', cam: CAM.board, dur: 2.4, board: 'eq', sfx: 'chime', drift: 12 } },
+        think: { frame: 'room', crop: [60, 440, 480, 360], beat: { frame: 'room', cam: CAM.cls, dur: 2.6, sfx: 'pencil', drift: 16 } },
+        discuss: { frame: 'w1-goal', crop: [400, 440, 480, 360], beat: { frame: 'w1-goal', cam: [640, 700, 1.7, 0.44], dur: 2.4, sfx: 'answer', drift: -10 } },
+        gaps: { frame: 'w3-boards', crop: [150, 500, 600, 450], beat: { frame: 'w3-boards', cam: CAM.boards, dur: 2.8, minis: true, sfx: 'paper', drift: 20 } }
       },
-      stumble: { frame: 's7-class-lost', cam: CAM.wide, dur: 2.2, sfx: 'whisper' },
-      recover: { frame: 's7-class-lost', cam: CAM.right }
+      stumble: { frame: 'w2-lost', cam: CAM.wide, dur: 2.2, sfx: 'whisper' },
+      recover: { frame: 'w2-lost', cam: CAM.right }
     },
-    { /* C3 */
+    { /* C3: k3-before / k3-after and w4-explain are still being repainted; placeholders are crops of the wides */
       who: d('Alya', 'علياء'),
-      before: { art: 'c3-before', ph: { frame: 's9-boards-up', cam: [490, 640, 2.3, 0.44], minis: true } },
-      after: face('c3-after', 's17-alya-gets-it', [470, 690, 2.2, 0.42]),
-      badFace: face('c3-before', 's3-alya-unsure', [488, 690, 2.5, 0.42]),
+      before: face('k3-before', 'w3-boards', [535, 590, 2.2, 0.42], true),
+      after: face('k3-after', 'w6-end', [520, 560, 2.2, 0.42]),
+      badFace: face('k3-before', 'w2-lost', [530, 560, 2.2, 0.42]),
       line: d('Alya wrote 17, and she is sure of it.', 'كتبت علياء 17، وهي واثقة من إجابتها.'),
-      setup: { frame: 's9-boards-up', cam: [330, 640, 1.42, 0.4], minis: true, text: 'evidence', drift: 30 },
-      taskFrame: 's3-alya-unsure', taskCam: [400, 640, 1.5, 0.24],
+      setup: { frame: 'w3-boards', cam: CAM.boards, minis: true, text: 'evidence', drift: 24 },
+      taskFrame: 'room', taskCam: [540, 400, 1.35, 0.22],
       tomorrow: d('When an answer is wrong, or right with no reason, ask “How did you get that?” before you correct it.', 'عند إجابة خاطئة، أو صحيحة بلا تفسير: السؤال أولًا «كيف توصّلت إلى ذلك؟» قبل التصحيح.'),
       good: [
-        { frame: 's2-sara-asks', cam: CAM.saraAlya, dur: 2.0, sfx: 'hush' },
-        { frame: 's16-sara-kneels-alya', cam: CAM.saraAlya, dur: 2.6, sfx: 'steps', drift: 10 },
-        { frame: 's17-alya-gets-it', cam: CAM.alya, dur: 2.4, sfx: 'answer' }
+        { frame: 'room', cam: CAM.sara, dur: 2.0, sfx: 'hush' },
+        { frame: 'w4-explain', alt: 'w1-goal', cam: CAM.alya, dur: 2.6, sfx: 'answer', drift: 10 }
       ],
       bad: [
-        { frame: 's14-sara-writes-b', cam: CAM.board, dur: 2.0, sfx: 'marker', board: 'x7' },
-        { frame: 's4-alya-oops', cam: CAM.alya, dur: 2.4, sfx: 'whisper' }
+        { frame: 'room', cam: CAM.board, dur: 2.0, sfx: 'marker', board: 'x7' },
+        { frame: 'w2-lost', cam: CAM.alya, dur: 2.4, sfx: 'whisper' }
       ],
-      recover: { frame: 's4-alya-oops', cam: CAM.saraAlya }
+      recover: { frame: 'w2-lost', cam: [430, 580, 1.5, 0.42] }
     },
     { /* C4 */
-      who: d('Dana', 'دانة'),
-      before: face('c4-before', 's8-think-time', [228, 730, 2.4, 0.42]),
-      after: face('c4-after', 's10-pair-talk', [225, 735, 2.4, 0.42]),
-      badFace: face('c4-before', 's7-class-lost', [222, 730, 2.4, 0.42]),
-      line: d('Dana finished early. Two desks away, someone is still stuck on the first step.', 'أنهت دانة مبكرًا، وعلى بُعد مقعدين ما زالت زميلة لها عالقة في الخطوة الأولى.'),
-      taskFrame: 's0-base', taskCam: CAM.task,
+      who: d('Shaikha', 'شيخة'),
+      before: face('k4-before', 'room', [760, 620, 2.2, 0.42]),
+      after: face('k4-after', 'w6-end', [760, 640, 2.2, 0.42]),
+      badFace: face('k4-before', 'w2-lost', [760, 620, 2.2, 0.42]),
+      line: d('Shaikha finished early. Two desks away, someone is still stuck on the first step.', 'أنهت شيخة مبكرًا، وعلى بُعد مقعدين ما زالت زميلة لها عالقة في الخطوة الأولى.'),
+      taskFrame: 'k4-tables', tables: [[268, 215, 360, 153], [272, 474, 356, 240], [270, 820, 358, 234]],
       tomorrow: d('After the check, plan three next steps: support, core and stretch, matched to what students showed.', 'بعد التحقق: التخطيط لثلاث خطوات تالية، دعم وتعلّم أساسي وإثراء، وفق ما أظهره الطلبة.'),
       good: [
-        { frame: 's11-sara-helps-meera', cam: CAM.left, dur: 2.4, sfx: 'steps', drift: 12 },
-        { frame: 's10-pair-talk', cam: CAM.saraAlya, dur: 2.2, sfx: 'answer' },
-        { frame: 's17-alya-gets-it', cam: CAM.wide, dur: 2.4, sfx: 'cheer', drift: -16 }
+        { frame: 'k4-tables', cam: [448, 250, 1.5, 0.4], dur: 1.8, sfx: 'paper' },
+        { frame: 'k4-tables', cam: [448, 590, 1.5, 0.45], dur: 1.8, sfx: 'tap' },
+        { frame: 'k4-tables', cam: [448, 930, 1.5, 0.5], dur: 2.0, sfx: 'answer' }
       ],
       bad: [
-        { frame: 's8-think-time', cam: CAM.wide, dur: 2.0, sfx: 'pencil', drift: 14 },
-        { frame: 's7-class-lost', cam: CAM.right, dur: 2.4, sfx: 'whisper' }
+        { frame: 'k4-tables', cam: [448, 590, 1.3, 0.45], dur: 2.0, sfx: 'pencil', drift: 14 },
+        { frame: 'w2-lost', cam: CAM.wide, dur: 2.4, sfx: 'whisper' }
       ],
-      recover: { frame: 's9-boards-up', cam: [300, 640, 1.4, 0.36], minis: true }
+      recover: { frame: 'w3-boards', cam: CAM.boards, minis: true }
     }
   ];
 
-  /* text the game writes on the board (never painted) */
+  /* text the game writes on the board (never painted): the blank board in room.jpg, left of Ms. Sara */
   window.BOARDS = {
-    goal: { rect: [428, 522, 186, 92], lit: true, lines: function (M, L) { return [L(M.topic), '✓  ✓  ✓']; } },
-    eq: { rect: [428, 522, 186, 92], lit: true, lines: function () { return ['x + 5 = 12']; } },
-    x7: { rect: [470, 548, 140, 60], lit: false, lines: function () { return ['x = 7']; } }
+    eq: { rect: [350, 250, 190, 110], lines: function () { return ['x + 5 = 12']; } },
+    x7: { rect: [350, 250, 190, 110], lines: function () { return ['x = 7']; } },
+    steps: { rect: [350, 250, 190, 110], lines: function () { return ['x + 5 = 12', '− 5      − 5']; } }
   };
+  /* the mini-whiteboards in w3-boards (blank in the painting): [x, y, w, h, text, tilt] */
   window.MINIS = [
-    { rect: [447, 557, 78, 57], text: '17' }, { rect: [66, 582, 62, 54], text: '7' },
-    { rect: [585, 609, 60, 40], text: 'x = 7' }, { rect: [767, 610, 52, 36], text: '7' }
+    { rect: [468, 625, 125, 80], text: '17' }, { rect: [305, 602, 100, 78], text: '7' },
+    { rect: [205, 700, 92, 80], text: 'x = 7', rot: -9 }, { rect: [590, 700, 88, 90], text: '7', rot: 7 }
   ];
 
   /* UI strings: team-written */

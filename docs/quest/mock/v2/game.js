@@ -75,8 +75,9 @@
   /* ---- the room plays out a list of beats ---- */
   function playBeats(beats) {
     var first = true;
-    return beats.reduce(function (p, b) {
+    return beats.reduce(function (p, b0) {
       return p.then(function () {
+        var b = Stage.has(b0.frame) || !b0.alt ? b0 : Object.assign({}, b0, { frame: b0.alt });
         var go = first ? Stage.cut(b.frame, b.cam, { push: 1.04, drift: b.drift || 0, dur: b.dur + 2, quiet: false }) : Stage.frame(b.frame).then(function () { Stage.clearBoard(); return Stage.camTo(b.cam, 0.7); }).then(function () { Stage.hold({ push: 1.04, drift: b.drift || 0, dur: b.dur + 2 }); });
         first = false;
         return go.then(function () {
@@ -150,7 +151,9 @@
     });
     function attempt() {
       hideCaption(); hideKicker(); $('stamp').hidden = true; Stage.grade(null);
-      return Stage.cut(st.taskFrame, st.taskCam, { push: 1.03, drift: 10, dur: 30 }).then(function () {
+      var vhh = Stage.vh(), fit = st.tables ? { s: Math.min(0.56, (vhh - 92 - 112) / 1200), top: 92 } : null;
+      api.fit = fit;
+      return Stage.cut(st.taskFrame, st.taskCam, fit ? { fit: fit } : { push: 1.03, drift: 10, dur: 30 }).then(function () {
         return Tasks[ch.kind](ch, st, api);
       }).then(function (a) {
         var ok = grade(ch, a);
@@ -159,9 +162,9 @@
         return playBeats(beatsFor(ch, st, a, ok)).then(function () { clearHands(); return ok; });
       }).then(function (ok) {
         if (ok) {
-          Stage.grade('warm');
-          return Stage.closeup(st.after).then(function () {
-            Snd.sfx('warm');
+          var paired = Stage.has(st.before.art) && Stage.has(st.after.art);
+          return (paired ? Stage.closeup(st.before).then(function () { return wait(RM() ? 0.2 : 0.55); }).then(function () { Snd.sfx('snap'); return Stage.pop(st.after.art); }) : Stage.closeup(st.after)).then(function () {
+            Stage.grade('warm'); Snd.sfx('warm');
             caption(L(ch.effective));
             return wait(RM() ? 0.3 : 1.0);
           }).then(function () {
@@ -207,27 +210,37 @@
   function titleScreen() {
     hud(false); hideCaption(); clearHands(); Stage.grade(null);
     var o = $('overlay');
-    o.innerHTML = '<div class="title"><button class="langb" type="button">' + esc(L(UI.lang)) + '</button><small>' + esc(L(UI.subject)) + '</small><h1>' + esc(L(M.title)) + '</h1><p class="sub">' + esc(L(M.topic)) + '</p><button class="btn" type="button" id="go">' + esc(L(UI.start)) + '</button><p class="priv">' + esc(L(UI.privacy)) + '</p></div>';
+    o.innerHTML = '<div class="title"><div class="blocks"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="sun"></i></div><button class="langb" type="button">' + esc(L(UI.lang)) + '</button><small>' + esc(L(UI.subject)) + '</small><h1>' + esc(L(M.title)) + '</h1><p class="sub">' + esc(L(M.topic)) + '</p><button class="btn" type="button" id="go">' + esc(L(UI.start)) + '</button><p class="priv">' + esc(L(UI.privacy)) + '</p></div>';
     o.querySelector('.langb').onclick = function () { setLang(lang === 'ar' ? 'en' : 'ar'); titleScreen(); };
-    Stage.cut('campus-map', [420, 470, 1, 0.36], { quiet: true, push: 1.1, dur: 16 });
+    if (!RM()) {
+      gsap.from('.blocks i', { yPercent: 120, rotation: -8, duration: 0.9, ease: 'expo.out', stagger: 0.07 });
+      gsap.from('.title > *:not(.blocks):not(.langb)', { y: 24, opacity: 0, duration: 0.6, ease: 'expo.out', stagger: 0.07, delay: 0.35 });
+      gsap.to('.sun', { scale: 1.06, duration: 3, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1 });
+    }
     $('go').onclick = function () { Snd.unlock(); $('go').disabled = true; opening(); };
   }
   function newRun() { run = { i: 0, xp: 0, ready: 40, res: [] }; $('xpN').textContent = '0'; gsap.set('#meterFill', { scaleX: 0.4 }); }
+  /* colour-block wipe: three flat panels cross the screen; the room is there when they leave */
+  function wipe(mid) {
+    var w = document.createElement('div'); w.className = 'wipe'; w.innerHTML = '<i></i><i></i><i></i>'; $('app').appendChild(w);
+    if (RM()) { w.remove(); return Promise.resolve(mid()); }
+    return new Promise(function (ok) {
+      var dir = lang === 'ar' ? -1 : 1;
+      gsap.timeline({ onComplete: function () { w.remove(); ok(); } })
+        .fromTo(w.children, { xPercent: -110 * dir }, { xPercent: 0, duration: 0.42, ease: 'power3.inOut', stagger: 0.07 })
+        .add(function () { mid(); })
+        .to(w.children, { xPercent: 110 * dir, duration: 0.46, ease: 'power3.inOut', stagger: 0.07 }, '+=0.12');
+    });
+  }
   function opening() {
-    newRun();
-    Snd.corridor();
-    gsap.to('.title', { opacity: 0, duration: 0.35, onComplete: function () { $('overlay').innerHTML = ''; } });
-    Stage.camTo([394, 545, 2.3, 0.45], RM() ? 0.2 : 1.3).then(function () {
-      return Stage.cut('corridor-door', [452, 640, 1, 0.5], { push: 1, dur: 1 });
+    newRun(); Snd.sfx('flick');
+    wipe(function () {
+      $('overlay').innerHTML = '';
+      Snd.sfx('bell'); Snd.room(40);
+      Stage.cut('room', CAM.wide, { push: 1.06, drift: 26, dur: 14, quiet: true });
+      hud(true); pips();
     }).then(function () {
-      Snd.sfx('steps'); gsap.delayedCall(0.9, function () { Snd.sfx('steps', { rate: 1.05 }); });
-      return Stage.camTo([452, 640, 2.6, 0.5], RM() ? 0.3 : 2.5);
-    }).then(function () {
-      Snd.sfx('bell'); Stage.flash('#fff8e6', 0.7);
-      Snd.room(40);
-      return Stage.cut('s6-bell-chatter', CAM.wide, { push: 1.05, drift: 22, dur: 12, quiet: true });
-    }).then(function () {
-      hud(true); pips(); Snd.sfx('chatter');
+      Snd.sfx('chatter');
       return M.intro.reduce(function (p, ln) { return p.then(function () { caption(L(ln)); return beat(readTime(L(ln)) + 0.6); }); }, Promise.resolve());
     }).then(function () { return playAll(0); });
   }
@@ -238,7 +251,7 @@
     hud(false); hideCaption(); clearHands(); run.i = 99;
     var good = run.xp >= 75, warm = Math.max(0, (run.ready - 40) / 60);
     var seen = M.challenges.filter(function (c) { return SAVE.seen[c.id]; }).length;
-    Stage.cut('lesson-end', [448, 700, 1.3, 0.2], { push: 1.06, drift: 20, dur: 18 }).then(function () {
+    Stage.cut('w6-end', [448, 520, 1.1, 0.12], { push: 1.04, drift: 16, dur: 18 }).then(function () {
       $('grade').className = 'warm'; gsap.to('#grade', { opacity: warm * 0.9, duration: 1.2 });
       Snd.sfx('done'); Snd.room(run.ready);
       var lines = STAGING.map(function (s) { return L(s.tomorrow); });
@@ -256,8 +269,8 @@
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(okd, fallback); else fallback();
       };
       $('again').onclick = function () {
-        $('overlay').innerHTML = ''; newRun(); Stage.grade(null); Snd.sfx('bell');
-        Stage.cut('s6-bell-chatter', CAM.wide, { push: 1.05, drift: 22, dur: 8 }).then(function () { Snd.room(40); hud(true); return wait(0.8); }).then(function () { return playAll(0); });
+        newRun(); Snd.sfx('flick');
+        wipe(function () { $('overlay').innerHTML = ''; Stage.grade(null); Snd.sfx('bell'); Snd.room(40); Stage.cut('room', CAM.wide, { push: 1.05, drift: 22, dur: 8, quiet: true }); hud(true); pips(); }).then(function () { return wait(0.5); }).then(function () { return playAll(0); });
       };
     });
   }
@@ -268,13 +281,10 @@
     Stage.init(); setLang(lang); muteBtn();
     document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     var jump = q.get('c'); /* dev: ?c=2 starts at challenge 2, ?c=end at the ending */
-    Stage.ensure('campus-map').then(function () {
-      if (!jump) titleScreen();
-      /* warm the cache in play order, quietly */
-      var names = ['corridor-door', 's6-bell-chatter', 's2-sara-asks', 's5-board', 's1-alya-hand', 's7-class-lost', 's8-think-time', 's13-sara-writes-a', 's0-base', 's9-boards-up', 's10-pair-talk', 's3-alya-unsure', 's4-alya-oops', 's14-sara-writes-b', 's16-sara-kneels-alya', 's17-alya-gets-it', 's11-sara-helps-meera', 'lesson-end'];
-      names.reduce(function (p, n) { return p.then(function () { return Stage.ensure(n); }); }, Promise.resolve());
-      STAGING.forEach(function (s) { ['before', 'after', 'badFace'].forEach(function (k) { Stage.probeCloseup(s[k].art); }); });
-    });
+    if (!jump) titleScreen();
+    /* warm the cache in play order, quietly */
+    (window.ART || []).map(function (f) { return f.replace('.jpg', ''); }).sort(function (x, y) { return (x === 'room' ? -1 : 0) - (y === 'room' ? -1 : 0); })
+      .reduce(function (p, n) { return p.then(function () { return Stage.ensure(n); }); }, Promise.resolve());
     if (jump) { $('overlay').innerHTML = ''; newRun(); if (jump === 'end') { run.xp = +(q.get('xp') || 75); run.ready = 85; setTimeout(ending, 300); } else setTimeout(function () { $('overlay').innerHTML = ''; hud(true); playAll(+jump - 1); }, 300); }
   }
   window.G = { get tw() { return tapWaiters.length; }, get run() { return run; }, get lang() { return lang; } };

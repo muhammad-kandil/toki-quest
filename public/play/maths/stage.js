@@ -5,7 +5,7 @@
   var W = 896, H = 1200;
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (/[?&]rm=1/.test(location.search)) RM = true;
-  var plate, imgA, imgB, top = 'A', cam = { x: 448, y: 600, z: 1, a: 0.42 }, camTween = null, cache = {}, closeups = {};
+  var fitted = null, current = null, plate, imgA, imgB, top = 'A', cam = { x: 448, y: 600, z: 1, a: 0.42 }, camTween = null, cache = {}, closeups = {};
   var vw = 390, vh = 844;
 
   function size() { var r = $('app').getBoundingClientRect(); vw = r.width; vh = r.height; apply(); }
@@ -15,14 +15,11 @@
     tx = Math.min(0, Math.max(vw - W * s, tx)); ty = Math.min(0, Math.max(vh - H * s, ty));
     return { tx: tx, ty: ty, s: s };
   }
-  function apply() { if (!plate) return; var t = xf(cam); plate.style.transform = 'translate3d(' + t.tx.toFixed(2) + 'px,' + t.ty.toFixed(2) + 'px,0) scale(' + t.s.toFixed(4) + ')'; }
+  function apply() { if (!plate) return; if (fitted) return applyFit(); var t = xf(cam); plate.style.transform = 'translate3d(' + t.tx.toFixed(2) + 'px,' + t.ty.toFixed(2) + 'px,0) scale(' + t.s.toFixed(4) + ')'; }
   function toScreen(x, y) { var t = xf(cam); return [t.tx + x * t.s, t.ty + y * t.s]; }
 
-  function url(name) {
-    if (name.indexOf('/') >= 0) return name;
-    if (name === 'campus-map' || name === 'corridor-door' || name === 'lesson-end') return PATHS.places + name + '.jpg';
-    return PATHS.scenes + name + '.jpg';
-  }
+  function has(name) { return (window.ART || []).indexOf(name + '.jpg') >= 0; }
+  function url(name) { return name.indexOf('/') >= 0 ? name : PATHS.art + name + '.jpg'; }
   function ensure(name) {
     var u = url(name);
     if (cache[u]) return cache[u];
@@ -32,15 +29,8 @@
     });
     return cache[u];
   }
-  /* the painted close-up, if the build found it in closeups/math (listed in content.js) */
-  function probeCloseup(art) {
-    if (closeups[art] === undefined) {
-      var f = (window.CLOSEUPS || []).filter(function (n) { return n.replace(/\.[a-z]+$/i, '') === art; })[0];
-      closeups[art] = f ? PATHS.closeups + f : null;
-    }
-    if (!closeups[art]) return Promise.resolve(null);
-    return ensure(closeups[art]);
-  }
+  /* the painted close-up, if it is in the art folder (the build lists the folder in content.js) */
+  function probeCloseup(art) { return has(art) ? ensure(art) : Promise.resolve(null); }
 
   function killCam() { if (camTween) { camTween.kill(); camTween = null; } }
   function setCam(c) { cam.x = c[0]; cam.y = c[1]; cam.z = c[2]; cam.a = c[3] == null ? 0.42 : c[3]; apply(); }
@@ -60,27 +50,37 @@
   }
   function show(u) {
     var on = top === 'A' ? imgA : imgB, off = top === 'A' ? imgB : imgA;
-    gsap.killTweensOf([imgA, imgB]);
+    gsap.killTweensOf([imgA, imgB]); current = u;
     on.src = u; on.style.opacity = 1; on.style.zIndex = 2; off.style.opacity = 0; off.style.zIndex = 1;
   }
   /* HARD CUT to a painting. Lands on a sound, with a small punch so the cut is felt. */
   function cut(name, c, opt) {
     opt = opt || {};
     return ensure(name).then(function (u) {
-      clearBoard();
+      clearBoard(); fitted = null;
       if (u) show(u);
-      setCam(c || [448, 600, 1, 0.5]);
+      if (opt.fit) { killCam(); fitted = opt.fit; applyFit(); } else setCam(c || [448, 600, 1, 0.5]);
       $('ph').hidden = !opt.placeholder;
       if (!opt.quiet) Snd.sfx('cut');
       if (!RM) gsap.fromTo('#stage', { scale: 1.035 }, { scale: 1, duration: 0.32, ease: 'power3.out', overwrite: true });
       else gsap.fromTo('#stage', { opacity: 0.6 }, { opacity: 1, duration: 0.15, overwrite: true });
-      hold({ push: opt.push == null ? 1.05 : opt.push, drift: opt.drift || 0, dur: opt.dur || 9 });
+      if (!opt.fit) hold({ push: opt.push == null ? 1.05 : opt.push, drift: opt.drift || 0, dur: opt.dur || 9 });
+    });
+  }
+  /* the whole painting, scaled down and placed (C4 plays on the top-down tables) */
+  function applyFit() { plate.style.transform = 'translate3d(' + ((vw - W * fitted.s) / 2).toFixed(2) + 'px,' + fitted.top + 'px,0) scale(' + fitted.s + ')'; }
+  /* swap a before/after pair in place, with a pop (never a cross-fade) */
+  function pop(name) {
+    return ensure(name).then(function (u) {
+      if (!u) return; show(u);
+      if (!RM) gsap.fromTo('#stage', { scale: 1.06 }, { scale: 1, duration: 0.5, ease: 'elastic.out(1,0.5)', overwrite: true });
     });
   }
   /* inside the room: the next painted moment dissolves in fast (people move, the room does not) */
   function frame(name, dur) {
     return ensure(name).then(function (u) {
-      if (!u) return;
+      if (!u || u === current) return;
+      current = u;
       var on = top === 'A' ? imgB : imgA, off = top === 'A' ? imgA : imgB;
       top = top === 'A' ? 'B' : 'A';
       on.src = u; on.style.zIndex = 2; off.style.zIndex = 1;
@@ -90,7 +90,7 @@
   }
   function closeup(f, opt) {
     return probeCloseup(f.art).then(function (u) {
-      if (u) return cut(u, [448, 560, 1, 0.5], Object.assign({ push: 1.06, dur: 10 }, opt || {}));
+      if (u) return cut(f.art, [448, 600, 1, 0.5], Object.assign({ push: 1.06, dur: 10 }, opt || {}));
       return cut(f.ph.frame, f.ph.cam, Object.assign({ push: 1.06, dur: 10, placeholder: true }, opt || {})).then(function () { if (f.ph.minis) minis(); });
     });
   }
@@ -111,7 +111,7 @@
     var el = $('minis'); el.innerHTML = '';
     MINIS.forEach(function (m, i) {
       var s = document.createElement('span'); s.textContent = m.text; s.dir = 'ltr';
-      s.style.cssText = 'left:' + m.rect[0] + 'px;top:' + m.rect[1] + 'px;width:' + m.rect[2] + 'px;height:' + m.rect[3] + 'px;font-size:' + Math.min(m.rect[3] * 0.62, m.rect[2] / (m.text.length * 0.62)) + 'px';
+      s.style.cssText = 'transform:rotate(' + (m.rot || 0) + 'deg);left:' + m.rect[0] + 'px;top:' + m.rect[1] + 'px;width:' + m.rect[2] + 'px;height:' + m.rect[3] + 'px;font-size:' + Math.min(m.rect[3] * 0.62, m.rect[2] / (m.text.length * 0.62)) + 'px';
       el.appendChild(s);
       gsap.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.3, delay: 0.3 + i * 0.18 });
     });
@@ -129,5 +129,5 @@
     plate = $('plate'); imgA = $('imgA'); imgB = $('imgB');
     size(); addEventListener('resize', size);
   }
-  window.Stage = { init: init, ensure: ensure, cut: cut, frame: frame, closeup: closeup, camTo: camTo, hold: hold, setCam: setCam, board: board, minis: minis, clearBoard: clearBoard, grade: grade, flash: flash, toScreen: toScreen, probeCloseup: probeCloseup, get RM() { return RM; }, vw: function () { return vw; }, vh: function () { return vh; }, url: url };
+  window.Stage = { has: has, pop: pop, init: init, ensure: ensure, cut: cut, frame: frame, closeup: closeup, camTo: camTo, hold: hold, setCam: setCam, board: board, minis: minis, clearBoard: clearBoard, grade: grade, flash: flash, toScreen: toScreen, probeCloseup: probeCloseup, get RM() { return RM; }, vw: function () { return vw; }, vh: function () { return vh; }, url: url };
 })();
