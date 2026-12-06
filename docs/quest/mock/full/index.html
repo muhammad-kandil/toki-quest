@@ -152,20 +152,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #plan4 .row.in b{background:var(--gold);border-color:var(--gold);color:#2a1d00} #plan4 .row span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}
 .opts.ord .choice{touch-action:none} .opts .choice.drag{z-index:9;box-shadow:0 14px 30px rgba(0,0,0,.45)}
 .tease{margin:8px 0 2px;font-size:13px;opacity:.8}
-/* one accent: the room stays calm (slightly muted) and gold floods in only on pay-offs; the less-effective path mutes further */
-#grade{position:absolute;inset:0;pointer-events:none;background:#807a86;mix-blend-mode:saturation;opacity:.14;transition:opacity 1.2s}
-#app.warm #grade{opacity:0} #app.flat #grade{opacity:.5}
-#wash{position:absolute;inset:0;pointer-events:none;opacity:0;--x:50%;--y:50%;--r:0%;mix-blend-mode:soft-light;
-  background:radial-gradient(circle at var(--x) var(--y),rgba(255,196,60,.95) 0,rgba(255,205,90,.6) calc(var(--r)*.55),rgba(255,205,90,0) var(--r))}
-.fx{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:30}
-.end h3 .w{display:inline-block} .end h3 .ul{display:block;height:6px;margin-top:2px}
 </style>
 </head>
 <body>
 <div id="app" dir="ltr">
   <div id="stage"><canvas id="cv" width="896" height="1200" role="img" aria-label="Ms. Sara's Grade 7 maths classroom"></canvas><canvas id="focus" width="448" height="600"></canvas>
     <div class="board" id="board"></div><div id="minis"></div></div>
-  <div id="grade"></div><div id="wash"></div><div id="light"></div><div id="vignette"></div><div id="floor"></div><div id="lbT"></div><div id="lbB"></div>
+  <div id="light"></div><div id="vignette"></div><div id="floor"></div><div id="lbT"></div><div id="lbB"></div>
   <div class="hud"><span><span class="pill" id="where"></span></span>
     <span><button class="pill" id="langB" type="button"></button><button class="pill" id="snd" type="button" aria-pressed="true"></button><span class="pill">★ <b id="xp">0</b></span></span></div>
   <div id="marks"></div><div class="bubble t" id="build"></div><div id="plan4"></div>

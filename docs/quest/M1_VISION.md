@@ -75,7 +75,13 @@ The first mock was not approved: Kandil asked for a full one. This one runs star
 - **Recon (docs/studio/recon/florence-duolingo.md), all eight applied:** 1 moves rise from Ms. Sara and one tap plays them; 2 C2 steps are dragged (or tapped) onto the board with a rising note; 3 C3 assembles Ms. Sara's bubble from Alef's phrases and she acts when it is complete; 4 in C4 the girl reacts on the drop; 5 one signature reaction per girl (Alya bounce, Dana slow nod, Shaikha lean, Meera shy tilt); 6 blur-and-dim focus with a push-in replaces the ring; 7 cross-fades, drift, breathing, warm/dim grading; 8 ambience bed, one sampled note for Ms. Sara and one for the class, a played closing scene, one celebration, next-class tease, no streak.
 - **Limits:** the two "instruments" are repo samples (`device-chime`, `glass-clink`) played at pitch, not real instrument recordings; Alef's C3 sentence is third person, so the bubble holds the plan and Ms. Sara then speaks a team line; sound still not heard; no real phone test; playtest-lead has not scored it. CEO score 8/10.
 
-## Full mock, fourth pass (2026-12-06): vector motion and one accent
-- Non-character motion is vector animation in code (GSAP on inline SVG): XP burst, button ripple, results confetti, title reveal with a drawn underline, badge burst. No painted assets for these. Characters stay painted.
-- One accent: the room is slightly muted by default; a gold wash spreads from Alya on her pay-offs (C3, the classroom moment, C4) and from Ms. Sara on a Purposeful Launch; the less-effective path mutes further until the moment is recovered.
-- Scope is now "Maths, complete game" (see `docs/STATE.md`). The mock covers the class itself; opening, campus, take-aways and saving exist only in the current build.
+## Design sign-off rule (Kandil, 2026-12-06)
+Nothing that changes the design goes into the mock without a director's sign-off recorded here: who decided, why, and what was rejected.
+- **Approved and in the mock:** the approved frames s12 to s17 and the eight recon recommendations (third pass above).
+- **Proposals awaiting the game designer and art director, NOT in the mock:** (a) vector animation in code for non-character motion (XP burst, celebration, title reveal, badge and button feedback); (b) one accent colour flooding in on pay-offs, with a muted less-effective path; (c) the seven Florence gameplay-frame points in `docs/studio/recon/florence-duolingo.md`.
+- (a) and (b) were applied and published for a short time on 2026-12-06 (commit f1e6cfd), then reverted on Kandil's process correction. (c) was coded but never committed or published. The mock is back at the third pass (commit 845ccc6).
+
+### Sign-off log
+| Date | Change | Decided by | Why | Rejected |
+|---|---|---|---|---|
+| (none yet) | | | | |

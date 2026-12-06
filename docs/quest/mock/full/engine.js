@@ -246,29 +246,3 @@ function loop(k, vol, fade) { if (!A.ctx) return; (A.all || Promise.resolve()).t
   if (!l) { const s = A.ctx.createBufferSource(), g = A.ctx.createGain(); s.buffer = A.buf[k]; s.loop = true; g.gain.value = 0; s.connect(g).connect(A.master); s.start(); l = A.loops[k] = g; }
   l.gain.cancelScheduledValues(A.ctx.currentTime); l.gain.setTargetAtTime(vol, A.ctx.currentTime, (fade || 1) / 3); }); }
 function soundOn(on) { A.on = on; if (A.master) A.master.gain.setTargetAtTime(on ? 1 : 0, A.ctx.currentTime, .05); }
-
-/* ---------- vector motion in code (GSAP on inline SVG): bursts, ripples, confetti, the gold wash. Characters stay painted. ---------- */
-const NS = 'http://www.w3.org/2000/svg';
-function svgAt(x, y) { const s = document.createElementNS(NS, 'svg'); s.setAttribute('class', 'fx'); s.setAttribute('width', 1); s.setAttribute('height', 1); s.style.transform = `translate(${x}px,${y}px)`; app.appendChild(s); return s; }
-const mk = (svg, tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; };
-const at = el => { const a = app.getBoundingClientRect(), r = el.getBoundingClientRect(); return [r.left - a.left + r.width / 2, r.top - a.top + r.height / 2]; };
-/** Rays and a ring from a point: XP, badge, a landed drop. */
-function burst(x, y, o) { if (REDUCE) return; o = o || {}; const s = svgAt(x, y), n = o.n || 9, R0 = o.r || 16, R1 = o.R || 44, col = o.color || '#f2b632';
-  const ring = mk(s, 'circle', { r: R0, fill: 'none', stroke: col, 'stroke-width': 3 }), rays = [];
-  for (let i = 0; i < n; i++) { const a = i / n * 6.283 + .3; rays.push(mk(s, 'line', { x1: Math.cos(a) * R0, y1: Math.sin(a) * R0, x2: Math.cos(a) * (R0 + 2), y2: Math.sin(a) * (R0 + 2), stroke: i % 2 ? col : (o.color2 || '#5b2d90'), 'stroke-width': 3, 'stroke-linecap': 'round' })); }
-  gsap.timeline({ onComplete: () => s.remove() }).to(ring, { attr: { r: R1 }, opacity: 0, duration: .55, ease: 'power2.out' }, 0)
-    .to(rays, { attr: { x2: i => Math.cos(i / n * 6.283 + .3) * R1, y2: i => Math.sin(i / n * 6.283 + .3) * R1 }, duration: .28, ease: 'power2.out' }, 0)
-    .to(rays, { attr: { x1: i => Math.cos(i / n * 6.283 + .3) * R1, y1: i => Math.sin(i / n * 6.283 + .3) * R1 }, opacity: 0, duration: .32, ease: 'power2.in' }, .24); }
-/** Button feedback: a soft ripple where the finger lands. */
-app.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b || REDUCE) return; const a = app.getBoundingClientRect(), s = svgAt(e.clientX - a.left, e.clientY - a.top), c = mk(s, 'circle', { r: 6, fill: 'none', stroke: 'rgba(242,182,50,.9)', 'stroke-width': 2.5 });
-  gsap.to(c, { attr: { r: 30, 'stroke-width': .5 }, opacity: 0, duration: .45, ease: 'power2.out', onComplete: () => s.remove() }); });
-/** Results celebration: vector confetti in the two brand colours. */
-function confetti() { if (REDUCE) return; const s = svgAt(0, 0), vw = app.clientWidth, vh = app.clientHeight, cols = ['#f2b632', '#5b2d90', '#ffd978', '#2aa79b', '#fff'];
-  const bits = []; for (let i = 0; i < 46; i++) { const c = i % 3 ? mk(s, 'rect', { width: 7, height: 11, rx: 2, fill: cols[i % 5] }) : mk(s, 'circle', { r: 4, fill: cols[i % 5] }); gsap.set(c, { x: vw * (.1 + .8 * Math.random()), y: -20 - Math.random() * 120, rotation: Math.random() * 360 }); bits.push(c); }
-  gsap.to(bits, { y: () => vh * (.5 + Math.random() * .5), x: '+=' + 0, rotation: () => '+=' + (200 + Math.random() * 500), duration: () => 1.6 + Math.random() * 1.4, ease: 'power1.in', stagger: .02 });
-  gsap.to(bits, { x: () => '+=' + (Math.random() * 80 - 40), duration: 1.2, ease: 'sine.inOut', yoyo: true, repeat: 1 });
-  gsap.to(s, { opacity: 0, duration: .6, delay: 2.6, onComplete: () => s.remove() }); }
-/** The one accent: gold spreads from a character on a pay-off, then settles. */
-function wash(who) { const w = $('wash'), h = headNow(who), p = scr(h[0], h[1] + 30); w.style.setProperty('--x', p[0] + 'px'); w.style.setProperty('--y', p[1] + 'px'); gsap.killTweensOf(w);
-  if (REDUCE) { gsap.set(w, { '--r': '160%', opacity: .5 }); return gsap.to(w, { opacity: 0, duration: .1, delay: 1.5 }); }
-  gsap.timeline().set(w, { '--r': '0%', opacity: 1 }).to(w, { '--r': '170%', duration: 1.5, ease: 'power2.out' }).to(w, { opacity: 0, duration: 2.2, ease: 'sine.inOut' }, '-=.2'); }

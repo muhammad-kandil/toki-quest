@@ -43,3 +43,15 @@ Public sources only (articles and interviews; no gameplay video watched, no code
 - https://developer.apple.com/news/?id=jhkvppla
 - https://blog.duolingo.com/how-duolingo-streak-builds-habit
 - https://forsythiaproductions.itch.io/of-sense-and-soul/devlog/480454/sprites-camera-action-vn-cinematography-in-of-sense-and-soul
+
+## Gameplay frames (Florence, 2026-12-06)
+Eight frames of a full playthrough video (frames only, no sound, about the first 14 minutes).
+1. **No HUD during play.** Only a tiny home icon top-right and one small next arrow bottom-right. No score, XP or progress bar.
+2. **Layout.** The scene sits in a framed panel with generous empty space; the thing you touch sits below it in the thumb zone.
+3. **Chapter cards.** Each chapter opens on a clean card ("chapter 4. crash") with one small illustration. Pace is about 85 seconds per chapter (chapter 4 at 5:30, chapter 10 at 13:40).
+4. **The speech puzzle.** An empty dashed bubble outline with visible slots at the bottom, filled with pieces. The other person's bubbles are plain colour blobs with no words, one colour per speaker.
+5. **Plain choices** (the phone call with her mother) are two in-character lines placed between the two characters' panels, not a list under a question.
+6. **One tiny new way to touch per chapter** (collage from shapes, shaking a photo).
+7. **Quiet beats.** A still frame of her at a table where nothing happens for a moment.
+
+**Status:** proposals only. Not applied to the mock. The game designer and art director are reviewing them; only a signed-off list recorded in `docs/quest/M1_VISION.md` gets built.

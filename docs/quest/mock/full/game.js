@@ -100,7 +100,7 @@ function ask(kicker, html, sub, doc) { const a = $('ask'), open = a.classList.co
   a.innerHTML = `<small>${kicker}</small><h2>${html}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}${doc ? `<button class="more" type="button" aria-expanded="${open}">${T(UI.alef)}</button><p class="doc">${doc}</p>` : ''}`;
   a.classList.toggle('open', open); const m = a.querySelector('.more'); if (m) m.onclick = () => m.setAttribute('aria-expanded', a.classList.toggle('open'));
   if (a.style.visibility !== 'visible') ui(a, true, -12); }
-function clearUI() { app.classList.remove('flat'); G.redraw = null; ui($('ask'), false); ui($('opts'), false); ui($('slots'), false); app.classList.remove('dim'); ring(null); Match.off(); }
+function clearUI() { G.redraw = null; ui($('ask'), false); ui($('opts'), false); ui($('slots'), false); app.classList.remove('dim'); ring(null); Match.off(); }
 /** Aim the camera so the named heads sit between the question and the choices. */
 function frameOn(names, zoom, dx) { const top = $('ask').getBoundingClientRect().bottom - app.getBoundingClientRect().top;
   const low = [$('opts'), $('slots')].filter(e => e.style.visibility === 'visible' || e.dataset.live).map(e => e.getBoundingClientRect().top - app.getBoundingClientRect().top)[0] || app.clientHeight * .7;
@@ -118,10 +118,10 @@ function choose(list, o) { return new Promise(res => { let first = true, done = 
 function card(ok, title, text, hint, btn) { return new Promise(res => { const e = $('end'); e.className = 'end' + (ok ? '' : ' miss');
   const draw = () => { e.innerHTML = `<small>${T(ok ? UI.eff : UI.less)}</small><h3>${T(title)}</h3><p>${T(text)}${hint ? `<i>${T(UI.hint)}: ${T(hint)}</i>` : ''}</p><button type="button">${T(btn)}</button>`;
     e.querySelector('button').onclick = () => { G.redraw = null; ui(e, false); sfx('tap', .4); res(); }; };
-  draw(); G.redraw = draw; watching(false); app.classList.toggle('flat', !ok); if (!ok) sfx('soft', .35); ui(e, true, 24); }); }
+  draw(); G.redraw = draw; watching(false); if (!ok) sfx('soft', .35); ui(e, true, 24); }); }
 function toast(html) { const t = $('toast'); t.innerHTML = html; gsap.killTweensOf(t); gsap.timeline().fromTo(t, { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: .35, ease: 'back.out(2)' }).to(t, { opacity: 0, duration: .4 }, '+=2.2'); }
-function score(i, ok) { G.res[i] = ok ? 'ok' : 'less'; const r0 = G.ready, x0 = G.xp; if (ok) G.xp = Math.min(100, G.xp + 25); G.ready += ok ? 15 : 3; where(); app.classList.toggle('flat', !ok);
-  return () => { if (ok) { sfx('chime', .8); burst(...at($('xp')), { n: 10, R: 40 }); const o = { v: x0 }; gsap.to(o, { v: G.xp, duration: .8, onUpdate: () => $('xp').textContent = Math.round(o.v) }); gsap.fromTo($('xp'), { scale: 1.6 }, { scale: 1, duration: .6, ease: 'elastic.out(1,.5)' }); }
+function score(i, ok) { G.res[i] = ok ? 'ok' : 'less'; const r0 = G.ready, x0 = G.xp; if (ok) G.xp = Math.min(100, G.xp + 25); G.ready += ok ? 15 : 3; where();
+  return () => { if (ok) { sfx('chime', .8); const o = { v: x0 }; gsap.to(o, { v: G.xp, duration: .8, onUpdate: () => $('xp').textContent = Math.round(o.v) }); gsap.fromTo($('xp'), { scale: 1.6 }, { scale: 1, duration: .6, ease: 'elastic.out(1,.5)' }); }
     toast(`${ok ? '<span class="xp">+25 XP</span>' : ''}<span>${T(UI.ready)} ${r0}% → ${G.ready}%</span>`); }; }
 const girls = (kind, list) => (list || ['alya', 'dana', 'meera', 'shaikha']).forEach((c, i) => setTimeout(() => gesture(c, kind), i * 130 / SPEED));
 /** A doc recovery decision (two options). Loops until the effective one is chosen. */
@@ -222,7 +222,7 @@ async function c3Fix(skipAsk) {
   if (!skipAsk) { await pose(2, { dur: .45, from: [-10, 0] }); cam('sara+alya', 1.2); await say('sara', LN.howDid); }
   await pose(3, { dur: .5 }); react('alya', '?'); await say('alya', LN.together);
   gesture('sara', 'nod'); await say('sara', LN.check);
-  await pose(4, { dur: .4, from: [0, 8] }); cam('alya', 1.1); react('alya', '!'); sfx('answer', .3); wash('alya');
+  await pose(4, { dur: .4, from: [0, 8] }); cam('alya', 1.1); react('alya', '!'); sfx('answer', .3);
   const own = quoted(c3.recovery.variants[0].scene[0]); await say('alya', L(LN.not12.en + ' ' + own.en, LN.not12.ar + ' ' + own.ar));
   await pose(5, { dur: .55 }); cam('board', 1.3); await board({ eq: 'x = 7', ok: 1 }, true); app.classList.add('warm'); girls('hop'); sfx('cheer', .4); await wait(1500);
   cam('wide', 1.4); await say('sara', LN.thinking);
@@ -280,7 +280,7 @@ async function Moment() {
     if (opt.effective) {
       await pose(2, { dur: .45 }); cam('sara+alya', 1.1); await say('sara', LN.balance);
       cam('board', 1.2); await wait(700); await board({ eq: 'x + 5 = 12', ok: 0 }, true); cap(LN.swap); sfx('wipe', .5); await wait(2300); cap(null);
-      await pose(4, { dur: .45, from: [0, 8] }); cam('alya', 1.1); react('alya', '!'); wash('alya'); await say('alya', LN.sameAs);
+      await pose(4, { dur: .45, from: [0, 8] }); cam('alya', 1.1); react('alya', '!'); await say('alya', LN.sameAs);
       app.classList.add('warm'); cam('wide', 1.3); girls('nod'); sfx('chime', .6);
       await card(true, LN.t.brok, opt.feedback, null, UI.next); return C4();
     }
@@ -340,7 +340,7 @@ async function C4() {
     const ok = !wrong.length, pay = first ? score(3, ok) : () => { };
     if (ok) {
       await play('toAlya'); app.classList.add('warm'); cam('sara+alya', .9);
-      await say('sara', LN.practice); await play('gotIt'); wash('alya'); react('alya', '!'); sfx('answer', .3); await say('alya', LN.minus5);
+      await say('sara', LN.practice); await play('gotIt'); react('alya', '!'); sfx('answer', .3); await say('alya', LN.minus5);
       cam('dana+meera', 1.2); react('dana', '✓', 'nod'); await say('dana', LN.mySteps, 'thought'); cam('meera', .9); react('meera', null, 'nod'); await say('meera', LN.meToo);
       cam('shaikha', 1.1); react('shaikha', '!'); await say('shaikha', LN.fight);
       cam('wide', 1.4); girls('sig'); sfx('cheer', .4); await say('sara', LN.fits); pay();
@@ -362,9 +362,9 @@ async function Results() {
   await pose(5, { dur: .6 }); board({ eq: 'x = 7', ok: 1 }); cam('wide', 1.8); app.classList.toggle('warm', good); loop('music', .2, 2);
   await say('sara', good ? LN.resGood : LN.resDev);
   await pose(10, { dur: .9 }); cam('wide', 2.4); sfx('whisper', .45); sfx('tap', .4); girls('sig'); cap(LN.underWay); await wait(2800); cap(null); watching(false);
-  if (good) { sfx('win', .7); girls('hop'); wash('sara'); confetti(); setTimeout(() => sfx('cheer', .5), 500 / SPEED); }
+  if (good) { sfx('win', .7); girls('hop'); setTimeout(() => sfx('cheer', .5), 500 / SPEED); }
   const e = $('end'); e.className = 'end res';
-  const draw = () => { e.innerHTML = `<small>${T(M.title)} · ${T(UI.results)}</small><h3>${T(good ? UI.purposeful : UI.developing).split(' ').map(w => `<span class="w">${w}</span>`).join(' ')}<svg class="ul" viewBox="0 0 200 6" preserveAspectRatio="none" aria-hidden="true"><path d="M2 4 Q50 0 100 3 T198 3" fill="none" stroke="${good ? '#f2b632' : '#b9add6'}" stroke-width="3" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg></h3>
+  const draw = () => { e.innerHTML = `<small>${T(M.title)} · ${T(UI.results)}</small><h3>${T(good ? UI.purposeful : UI.developing)}</h3>
     <div class="big"><b id="rxp">${G.xp}</b><span>/ 100 XP</span></div>
     <div class="row"><span>${T(UI.ready)}</span><b id="rr">${G.ready}%</b></div><div class="bar"><i id="rbar" style="width:${G.ready}%"></i></div><p class="fine">${T(UI.readyNote)}</p>
     ${M.challenges.map((c, i) => `<div class="row"><span>${T(c.title)}</span><b class="${G.res[i] === 'ok' ? '' : 'l'}">${T(G.res[i] === 'ok' ? UI.first : UI.rec)}</b></div>`).join('')}
@@ -374,9 +374,8 @@ async function Results() {
     <button type="button">${T(UI.replay)}</button>`;
     e.querySelector('button').onclick = () => { G.redraw = null; ui(e, false); G.xp = 0; G.ready = 40; G.res = [null, null, null, null]; $('xp').textContent = 0; app.classList.remove('warm'); intro(); }; };
   draw(); G.redraw = draw; ui(e, true, 30);
-  if (!REDUCE) { gsap.from(e.querySelectorAll('h3 .w'), { y: 20, opacity: 0, duration: .5, stagger: .14, ease: 'back.out(2)', delay: .25 }); } gsap.to(e.querySelector('h3 path'), { strokeDashoffset: 0, duration: REDUCE ? 0 : .7, delay: REDUCE ? 0 : .7, ease: 'power2.out' });
   const o = { x: 0, r: 40 }; gsap.to(o, { x: G.xp, r: G.ready, duration: 1.4, ease: 'power2.out', onUpdate: () => { const a = $('rxp'), b = $('rbar'), c = $('rr'); if (a) { a.textContent = Math.round(o.x); b.style.width = o.r + '%'; c.textContent = Math.round(o.r) + '%'; } } });
-  if (good) { setTimeout(() => { sfx('badge', .7); const a = document.querySelector('.ach svg'); if (a) burst(...at(a), { n: 12, r: 14, R: 38 }); }, 1300 / SPEED); gsap.from('.ach', { scale: .7, opacity: 0, duration: .6, ease: 'back.out(2.5)', delay: 1.2 }); }
+  if (good) { setTimeout(() => sfx('badge', .7), 1300 / SPEED); gsap.from('.ach', { scale: .7, opacity: 0, duration: .6, ease: 'back.out(2.5)', delay: 1.2 }); }
 }
 
 /* ---------- language, sound, start ---------- */
