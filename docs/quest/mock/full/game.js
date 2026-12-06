@@ -116,9 +116,10 @@ function choose(list, o) { return new Promise(res => { let first = true, done = 
   const draw = () => { el.className = 'opts ' + (o.side || 't'); el.dataset.live = 1;
     el.innerHTML = `<div class="step">${T(o.label || UI.sara)}</div>` + list.map(c => `<button class="choice ${SAVE.tried[(o.key || 'x') + ':' + c.id] ? 'seen' : ''}" data-id="${c.id}" type="button"><span>${T(c.text)}</span></button>`).join('');
     el.querySelectorAll('.choice').forEach(b => press(b, () => { if (done) return; done = true; if (o.key) tried(o.key + ':' + b.dataset.id); b.classList.add('sel'); sfx('saraNote', .4, 1.12); gesture('sara', 'nod');
-      gsap.to([...el.querySelectorAll('.choice')].filter(x => x !== b), { opacity: .25, duration: .2 }); setTimeout(() => { delete el.dataset.live; res(b.dataset.id); }, 380 / SPEED); }));
+      gsap.to([...el.querySelectorAll('.choice')].filter(x => x !== b), { opacity: .25, duration: .2 }); setTimeout(() => { delete el.dataset.live; res(b.dataset.id); }, 380 / SPEED); },
+      () => { if (!done && o.preview && o.preview[b.dataset.id] != null) { o.back = R.cur; pose(o.preview[b.dataset.id], { dur: .3 }); gesture('sara', 'nod'); } }, () => { if (!done && o.back != null) pose(o.back, { dur: .3 }); }));
     if (first) { first = false; ui(el, true); const a = app.getBoundingClientRect(), h = headNow('sara'), p = scr(h[0], h[1]);
-      [...el.children].forEach((c, i) => { const r = c.getBoundingClientRect(); gsap.from(c, { x: a.left + p[0] - (r.left + r.width / 2), y: a.top + p[1] - r.top, scale: .25, opacity: 0, duration: .5, delay: i * .08, ease: 'back.out(1.3)' }); }); } };
+      [...el.children].forEach((c, i) => { const r = c.getBoundingClientRect(); gsap.from(c, { x: a.left + p[0] - (r.left + r.width / 2), y: a.top + p[1] - r.top, scale: .25, opacity: 0, duration: .5, delay: i * .12, ease: 'back.out(1.3)' }); }); } };
   G.redraw = () => { o.head(); draw(); }; o.head(); draw(); o.frame && o.frame(); }); }
 function card(ok, title, text, hint, btn) { return new Promise(res => { const e = $('end'), g = G.gain; G.gain = null; e.className = 'end' + (ok ? '' : ' miss');
   const draw = () => { e.innerHTML = `<small>${T(ok ? UI.eff : UI.less)}</small><h3>${T(title)}</h3>
@@ -168,7 +169,7 @@ async function c1Good() {
 }
 async function C1() {
   where(0); watching(true); await pose(0); board(null); cam('sara', 1.6); await lower(0); watching(false); app.classList.add('dim'); ring('sara');
-  const id = await choose(c1.options, { key: 'c1', head: () => ask(kick(c1), T(c1.prompt)), frame: () => frameOn(['sara'], 1.3, 60) });
+  const id = await choose(c1.options, { key: 'c1', preview: { a: 's15-sara-comes-back', b: 's12-sara-walks', c: 's15-sara-comes-back', d: 's13-sara-writes-a' }, head: () => ask(kick(c1), T(c1.prompt)), frame: () => frameOn(['sara', 'alya'], 1.3, -30) });
   clearUI(); watching(true); const ok = id === c1.correct, pay = score(0, ok);
   if (ok) { await c1Good(); pay(); await card(true, LN.t.c1ok, c1.effective, null, UI.next); checkpoint('c2'); return C2(); }
   await pose(0); cam('sara', 1.1);
@@ -185,11 +186,11 @@ async function C1() {
 }
 
 /* ---------- C2: Build the Learning Sequence (order) ---------- */
-function orderUI() { return new Promise(res => { let seq = [], first = true; const el = $('opts'), bp = $('plan4'), PRE = { present: 's14-sara-writes-b', think: 8, discuss: 10, gaps: 9 }, NOTE = [1, 1.122, 1.26, 1.498];
+function orderUI() { return new Promise(res => { let seq = [], first = true; const el = $('opts'), bp = $('board'), PRE = { present: 's14-sara-writes-b', think: 8, discuss: 2, gaps: 3 }, NOTE = [1, 1.122, 1.26, 1.498];
   const head = () => ask(kick(c2), T(LN.c2head), T(seq.length === 4 ? LN.c2full : LN.c2sub), T(c2.prompt));
-  const list = () => { bp.innerHTML = [0, 1, 2, 3].map(i => { const c = c2.cards.find(c => c.id === seq[i]); return `<div class="row ${c ? 'in' : ''}"><b>${i + 1}</b><span>${c ? T(c.text) : ''}</span></div>`; }).join(''); };
-  const place = id => { seq.push(id); sfx('saraNote', .5, NOTE[seq.length - 1]); sfx('pen', .4); const p = PRE[id]; pose(p, { dur: .45 }).then(() => { if (p === 9) minis(); }); gesture('sara', 'nod');
-    head(); draw(); gsap.from(bp.children[seq.length - 1], { scale: 1.25, duration: .35, ease: 'back.out(3)' }); };
+  const list = () => board({ steps: [0, 1, 2, 3].map(i => { const c = c2.cards.find(c => c.id === seq[i]); return c ? c.text : null; }), r: LIST });
+  const place = id => { seq.push(id); sfx('saraNote', .5, NOTE[seq.length - 1]); sfx('pen', .4); pose(PRE[id], { dur: .45 }); gesture('sara', 'nod');
+    head(); draw(); listCam(.5); const row = bp.children[seq.length - 1], rtl = lang === 'ar'; if (row && !REDUCE) gsap.fromTo(row, { clipPath: rtl ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0%)', duration: .7, ease: 'none', clearProps: 'clipPath' }); };
   const draw = () => { const old = {}; el.querySelectorAll('.choice').forEach(b => old[b.dataset.id] = b.getBoundingClientRect().top);
     const cards = seq.map(id => c2.cards.find(c => c.id === id)).concat(c2.cards.filter(c => !seq.includes(c.id)));
     el.className = 'opts t ord'; el.dataset.live = 1; list();
@@ -203,10 +204,11 @@ function orderUI() { return new Promise(res => { let seq = [], first = true; con
         if (over(e)) place(id); else gsap.to(b, { x: 0, y: 0, scale: 1, duration: .3, ease: 'back.out(1.8)' }); };
       b.onpointerup = up; b.onpointercancel = up;
       b.onclick = () => { if (moved) { moved = false; return; } const k = seq.indexOf(id); if (k >= 0) { seq.splice(k, 1); sfx('page', .5); head(); draw(); } else place(id); }; });
-    const go = el.querySelector('.go'); if (go) { gsap.from(go, { scale: .8, opacity: 0, duration: .3, ease: 'back.out(2)' }); go.onclick = () => { sfx('page', .6); delete el.dataset.live; gsap.to(bp, { opacity: 0, duration: .3 }); bp.dataset.on = ''; res(seq); }; }
+    const go = el.querySelector('.go'); if (go) { gsap.from(go, { scale: .8, opacity: 0, duration: .3, ease: 'back.out(2)' }); go.onclick = () => { sfx('page', .6); delete el.dataset.live; bp.classList.remove('hot'); board(null); res(seq); }; }
     if (first) { first = false; ui(el, true); gsap.from(el.children, { y: 18, opacity: 0, duration: .35, stagger: .07, ease: 'back.out(1.6)' }); } };
-  G.redraw = () => { head(); draw(); }; board(null); head(); draw(); bp.dataset.on = 1; gsap.fromTo(bp, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(2)' }); frameOn(['sara', 'alya'], 1.2, 40); }); }
-F.hooks.push(() => { const bp = $('plan4'); if (!bp.dataset.on) return; const p = scr(525, 512), w = bp.offsetWidth / 2 + 8; gsap.set(bp, { x: Math.min(V.vw - w, Math.max(w, p[0])), y: Math.max($('ask').offsetHeight + 62, p[1]), xPercent: -50 }); });
+  G.redraw = () => { head(); draw(); listCam(0); }; head(); draw(); gsap.fromTo(bp, { opacity: 0 }, { opacity: 1, duration: .4 }); listCam(1.1); }); }
+/* C2 camera: the painted board sits right under the question with Ms. Sara beside it; the list is written on the board itself */
+function listCam(dur) { const a = $('ask'), top = a.offsetTop + a.offsetHeight; return cam({ fit: [252, 644], at: 506, y: top + 8 }, dur); }
 async function c2Good() {
   await pose(0); board(null); cam('teach', 1.5); await play('toBoard');
   await board({ eq: EQ, motion: 'write' }, true); await say('sara', LN.warmUp);
@@ -288,7 +290,7 @@ async function Moment() {
   cam('shaikha', 1); react('shaikha', '?'); await wait(1100);
   for (; ;) {
     watching(false); app.classList.add('dim'); ring('sara');
-    const id = await choose(BR.choice.options, { key: 'br', head: () => ask(T(UI.moment), T(BR.choice.prompt), T(LN.thinksEq), T(BR.text)), frame: () => frameOn(['sara'], 1.3, 120) });
+    const id = await choose(BR.choice.options, { key: 'br', head: () => ask(T(UI.moment), T(BR.choice.prompt), T(LN.thinksEq), T(BR.text)), preview: { o1: 2, o2: 5 }, frame: () => frameOn(['sara', 'alya'], 1.3, -20) });
     clearUI(); watching(true); const opt = BR.choice.options.find(o => o.id === id);
     if (opt.effective) {
       await pose(2, { dur: .45 }); cam('sara+alya', 1.1); await say('sara', LN.balance);
@@ -326,7 +328,7 @@ const Match = { on: false, at: {}, sel: null, toks: [],
     document.querySelectorAll('.slot').forEach(s => { const g = Object.keys(this.at).find(k => this.at[k] === s.dataset.s), seat = s.firstChild; s.classList.toggle('full', !!g);
       s.querySelector('.tx').textContent = T(c4.responses.find(r => r.id === s.dataset.s).text); seat.innerHTML = '';
       if (g) GROUPS.find(x => x.id === g).who.forEach(w => { const i = document.createElement('i'); this.face(i, w, 38); seat.appendChild(i); }); });
-    const p = $('plan'), full = Object.keys(this.at).length === 3; if (p) { p.textContent = T(UI.plan); if (p.hidden && full) gsap.from(p, { scale: .8, opacity: 0, duration: .3, ease: 'back.out(2)' }); p.hidden = !full; } },
+    const p = $('plan'), full = Object.keys(this.at).length === 3; if (p) { p.textContent = T(UI.plan); const was = p.hidden; if (p.hidden && full) gsap.from(p, { scale: .8, opacity: 0, duration: .3, ease: 'back.out(2)' }); p.hidden = !full; if (was !== p.hidden) matchCam(.6); } },
   follow() { for (const t of Match.toks) { const Hd = headsOf(R.cur), x = t.g.who.reduce((s, w) => s + Hd[w][0], 0) / t.g.who.length, y = t.g.who.reduce((s, w) => s + Hd[w][1], 0) / t.g.who.length, [sx, sy] = scr(x, y);
     gsap.set(t.el, { x: Math.min(V.vw - 62, Math.max(62, sx)) + t.dx, y: sy + 26 + t.dy, yPercent: -100 }); } },
   drag(t) { const b = t.el; let sx = null, sy, moved, hot;
@@ -340,8 +342,8 @@ const Match = { on: false, at: {}, sel: null, toks: [],
       const h = over(e.clientX, e.clientY); hot = null; if (h) { t.dx = t.dy = 0; Match.put(t.g.id, h.dataset.s); } else gsap.to(t, { dx: 0, dy: 0, duration: .4, ease: 'back.out(1.8)' }); };
     b.onpointerup = up; b.onpointercancel = up; } };
 F.hooks.push(() => Match.on && Match.follow());
-function matchCam() { const r = app.getBoundingClientRect(), top = $('ask').getBoundingClientRect().bottom - r.top, low = $('slots').getBoundingClientRect().top - r.top, S = app.clientWidth / 700;
-  return cam({ fit: [28, 728], at: 702, y: Math.min(low - 44, top - 64 + 702 * S) }, 1.5); }
+function matchCam(dur) { const r = app.getBoundingClientRect(), top = $('ask').getBoundingClientRect().bottom - r.top, low = $('slots').getBoundingClientRect().top - r.top, S = app.clientWidth / 700;
+  return cam({ fit: [36, 716], at: 700, y: Math.max(top + 96, Math.min(low - 118, top + 200)) }, dur == null ? 1.5 : dur); }
 async function C4() {
   where(3); watching(true); app.classList.remove('warm'); await pose(10, { dur: .6 }); board({ eq: 'x = 7', ok: 1 }); cam('wide', 1.6); sfx('whisper', .4); chatter(null, 2); await lower(3);
   cam('sara', 1.1); gesture('sara', 'tilt'); await say('sara', LN.groups, 'thought');
@@ -416,12 +418,13 @@ function Campus() { const c = $('campus'); c.style.setProperty('--sheet', Math.m
 /** Entry: the camera pushes through Ms. Sara's door into the classroom (corridor-door painting). */
 async function enterClass() { const d = $('door'), c = $('campus'), D = MOTION.door; started = true;
   d.style.backgroundImage = 'url(img/corridor-door.jpg)'; d.innerHTML = STAND_ART.includes('corridor-door') ? `<span class="frame" style="left:${D.at[0]}%;top:${D.at[1]}%"></span><span class="stand">stand-in art</span>` : '';
-  gsap.set(d, { visibility: 'visible', opacity: 0, scale: D.from || 1, transformOrigin: '50% 50%' }); sfx('steps', .5); loop('room', .3, 1);
+  await doorReady; gsap.set(d, { visibility: 'visible', opacity: 0, scale: D.from || 1, transformOrigin: '50% 50%' }); loop('room', .3, 1);
   await gsap.to(d, { opacity: 1, duration: REDUCE ? 0 : .5 }); gsap.set(c, { visibility: 'hidden', opacity: 0 });
   const r = SAVE.run, jump = r && { c2: C2, c3: C3, moment: Moment, c4: C4 }[r.next] || { c2: C2, c3: C3, moment: Moment, c4: C4, results: Results }[new URLSearchParams(location.search).get('at')];
   if (r && jump) { G.xp = r.xp; G.ready = r.ready; G.res = r.res.slice(); } else { G.xp = 0; G.ready = 40; G.res = [null, null, null, null]; }
   app.classList.remove('warm35'); pose(0, { dur: 0 }); board(null); cam(jump ? 'wide' : 'left', 0); where(jump ? undefined : 'intro'); watching(true);
-  if (!REDUCE) await gsap.to(d, { scale: D.zoom, duration: 1.5, ease: 'power2.in' }); await gsap.to(d, { opacity: 0, duration: REDUCE ? 0 : .7, ease: 'sine.inOut' }); gsap.set(d, { visibility: 'hidden' });
+  if (REDUCE) await wait(2200); else { await wait(D.hold * 1000); sfx('steps', .5); await gsap.to(d, { scale: D.zoom, duration: D.push, ease: 'power2.inOut' }); }
+  sfx('door', .7); await gsap.to(d, { opacity: 0, duration: REDUCE ? 0 : D.fade, ease: 'sine.inOut' }); gsap.set(d, { visibility: 'hidden' });
   if (jump) { loop('room', .55, 2); jump(); } else intro(); }
 
 /* ---------- language, sound, start ---------- */

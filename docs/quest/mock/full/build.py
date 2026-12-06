@@ -17,7 +17,7 @@ SOUNDS = {'bell': 'amb/bell', 'room': 'amb/class-quiet', 'chatter': 'items/chatt
           'squeak': 'items/marker-squeak', 'chime': 'items/points-chime', 'steps': 'items/footsteps-class',
           'cheer': 'items/kids-cheer-soft', 'answer': 'items/kids-answer', 'tap': 'items/tablet-tap', 'chair': 'items/chair-scrape',
           'wipe': 'items/whiteboard-wipe', 'pen': 'items/pen-click', 'page': 'items/paper-flick', 'soft': 'items/buzzer-soft',
-          'tick': 'items/stopwatch-tick', 'saraNote': 'items/device-chime', 'classNote': 'items/glass-clink', 'win': 'music/level-complete', 'badge': 'music/badge', 'music': 'music/warm'}
+          'tick': 'items/stopwatch-tick', 'door': 'items/door-close', 'saraNote': 'items/device-chime', 'classNote': 'items/glass-clink', 'win': 'music/level-complete', 'badge': 'music/badge', 'music': 'music/warm'}
 
 PLACES = os.path.join(ROOT, 'public/quest/art/places')
 if os.path.exists(os.path.join(PLACES, 'lesson-end.jpg')): NAMES[90] = 'lesson-end'   # lines up with s0: a state like the others

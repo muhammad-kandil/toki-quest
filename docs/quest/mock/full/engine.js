@@ -25,7 +25,7 @@ const HEADS = {
   11: { sara: [398, 620], alya: [512, 695], dana: [222, 715], meera: [85, 685], shaikha: [665, 705] },
 };
 const BOARD = [436, 552, 178, 58];
-const BOARDS = { 5: { r: [428, 522, 186, 92], lit: 1 }, 9: { r: null }, 10: { r: [478, 530, 136, 60] }, 11: { r: [462, 535, 150, 60] } };
+const BOARDS = { 1: { r: [452, 552, 162, 58] }, 5: { r: [428, 522, 186, 92], lit: 1 }, 9: { r: null }, 10: { r: [478, 530, 136, 60] }, 11: { r: [462, 535, 150, 60] } };
 const MINIS = [[447, 557, 78, 57, '17'], [66, 582, 62, 54, '7'], [585, 609, 60, 40, 'x = 7'], [767, 610, 52, 36, '7']];
 /* frames are data: STATES (content.js, found by build.py) names every painting; MOTION (motion.js) gives the new frames'
    heads and the list of frames per motion */
@@ -33,6 +33,9 @@ const FID = {}; Object.keys(STATES).forEach(n => FID[STATES[n]] = +n);
 const fid = x => typeof x === 'number' ? x : FID[x];
 const headsOf = n => Object.assign({}, B0, HEADS[n], MOTION.frames[STATES[n]]);
 const boardOf = n => BOARDS[n] || { r: BOARD };
+/* everything the game writes sits inside the painted blackboard: the state's own rect, or the rect a spec asks for (the C2 list) when the state has a board in view */
+const LIST = [426, 517, 190, 104];
+const brect = () => { const b = boardOf(R.cur).r; return b && boardSpec && boardSpec.r || b; };
 const NAMES = { sara: { en: 'Ms. Sara', ar: 'المعلمة سارة' }, alya: { en: 'Alya', ar: 'علياء' }, dana: { en: 'Dana', ar: 'دانة' }, meera: { en: 'Meera', ar: 'ميرة' }, shaikha: { en: 'Shaikha', ar: 'شيخة' } };
 const CAST = Object.keys(B0);
 
@@ -60,8 +63,9 @@ function pose(n, o) {
 /** Play a motion from MOTION.moves: each step is a frame (cross-fade), optional footsteps, camera move and hold. */
 async function play(name) {
   for (const st of (MOTION.moves[name] || [])) { if (fid(st.f) == null) continue;
-    if (st.cam) cam(st.cam, st.camDur || 1.3); if (st.steps) walkBob(st.steps);
-    await pose(st.f, { dur: st.dur == null ? .5 : st.dur, from: st.from }); if (st.hold) await wait(st.hold); }
+    if (st.steps) walkBob(st.steps); const done = pose(st.f, { dur: st.dur == null ? .6 : st.dur, from: st.from, ease: 'sine.inOut' });
+    if (st.cam) cam(st.cam, st.camDur || (st.dur || .6) + .3, 'sine.inOut');   // after pose(): the target is her head in the NEW frame
+    await done; if (st.hold) await wait(st.hold); }
 }
 function headNow(c) { const a = headsOf(R.prev)[c], b = headsOf(R.cur)[c], t = sm(0, 1, R.mix); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
 
@@ -153,10 +157,11 @@ function frame(t, dtms) {
     gsap.set(bubEl, { x: bx, y: by }); bubEl.style.setProperty('--tail', Math.min(88, Math.max(12, 50 + (x - bx) / w * 100)) + '%'); bubRect = [bx - w / 2, by - hh, w, hh]; }
   drawFocus();
   for (const m of F.marks) { const h = headNow(m.who), [x, y] = scr(h[0] + 36, h[1] - 54); gsap.set(m.el, { x, y }); }
-  const b = boardOf(R.cur).r;
+  const b = brect();
   if (b) { const [x, y] = scr(b[0], b[1]), w = b[2] * S, hh = b[3] * S;
     const out = x < 2 || x + w > vw - 2 || y < 0 || y + hh > vh, hit = bubRect && x < bubRect[0] + bubRect[2] && x + w > bubRect[0] && y < bubRect[1] + bubRect[3] && y + hh > bubRect[1];
-    boardEl.classList.toggle('hid', !!(out || hit)); }
+    let cov = false; const A = app.getBoundingClientRect(); for (const e of document.querySelectorAll('#build,.tok .tag')) { if (!e.offsetWidth || getComputedStyle(e).visibility !== 'visible' || +getComputedStyle(e).opacity < .3) continue; const q = e.getBoundingClientRect(); if (x < q.right - A.left && x + w > q.left - A.left && y < q.bottom - A.top && y + hh > q.top - A.top) cov = true; }
+    boardEl.classList.toggle('hid', !!(out || hit || cov)); }
   for (const h of F.hooks) h(t);
 }
 ready.then(() => { compose(); cam('wide', 0); gsap.ticker.add(frame); });
@@ -165,18 +170,23 @@ ready.then(() => { compose(); cam('wide', 0); gsap.ticker.add(frame); });
 let boardSpec = null;
 let writing = false;
 function layBoard() {
-  const b = boardOf(R.cur);
-  if (!b.r) { boardEl.style.display = 'none'; } else { boardEl.style.display = ''; Object.assign(boardEl.style, { left: b.r[0] + 'px', top: b.r[1] + 'px', width: b.r[2] + 'px', height: b.r[3] + 'px' }); boardEl.classList.toggle('lit', !!b.lit); }
+  const b = boardOf(R.cur), r = brect();
+  if (!r) { boardEl.style.display = 'none'; } else { boardEl.style.display = ''; Object.assign(boardEl.style, { left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px' }); boardEl.classList.toggle('lit', !!b.lit); }
   if (boardSpec && boardSpec.text && !writing) drawBoard(false);
   document.querySelectorAll('.mini').forEach(m => { if (R.cur !== 9) gsap.to(m, { opacity: 0, duration: .2 }); });
 }
 /** spec: null | {eq:'x + 5 = 12', ok} | {text:L, ticks}. write: the text is written on, left to right, with the marker. */
-function board(spec, write) { boardSpec = spec; return drawBoard(write); }
+function board(spec, write) { boardSpec = spec; layRect(); return drawBoard(write); }
+function layRect() { const r = brect(); if (r) Object.assign(boardEl.style, { left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px' }); }
+/** the text never leaves the painted board: shrink it until it fits the rect */
+function fitBoard(max) { let f = max; boardEl.style.fontSize = f + 'px'; while (f > 6 && (boardEl.scrollHeight > boardEl.clientHeight + 1 || boardEl.scrollWidth > boardEl.clientWidth + 1)) { f -= .5; boardEl.style.fontSize = f + 'px'; } }
 function drawBoard(write) {
   const s = boardSpec, lit = boardEl.classList.contains('lit');
   if (!s) { gsap.to(boardEl, { opacity: 0, duration: .3 }); return Promise.resolve(); }
   const html = s.eq ? `<span class="${s.ok ? 'ok' : ''}">${s.eq}${s.ok ? ' ✓' : ''}</span>` : `<span>${T(s.text)}</span>${s.ticks ? '<span class="ticks ok">' + '✓'.repeat(s.ticks) + '</span>' : ''}`;
-  boardEl.innerHTML = html; boardEl.classList.toggle('ar', !s.eq && lang === 'ar'); boardEl.style.fontSize = s.eq ? '25px' : lit ? '19px' : '14px'; boardEl.style.whiteSpace = s.eq ? 'nowrap' : 'normal';
+  boardEl.classList.toggle('list', !!s.steps); boardEl.classList.toggle('ar', !s.eq && lang === 'ar'); boardEl.style.whiteSpace = s.eq ? 'nowrap' : 'normal';
+  if (s.steps) { boardEl.innerHTML = s.steps.map((l, i) => `<div class="row ${l ? 'in' : ''}"><b>${i + 1}</b><span>${l ? T(l) : ''}</span></div>`).join(''); fitBoard(13); gsap.killTweensOf(boardEl); gsap.set(boardEl, { opacity: 1, clipPath: 'none' }); return Promise.resolve(); }
+  boardEl.innerHTML = html; fitBoard(s.eq ? 25 : lit ? 19 : 14);
   gsap.killTweensOf(boardEl); gsap.set(boardEl, { opacity: 1, clipPath: 'none' });
   if (!write || REDUCE) return gsap.fromTo(boardEl, { opacity: 0 }, { opacity: 1, duration: .35 }).then(() => { });
   const rtl = !s.eq && lang === 'ar', dur = Math.max(.8, boardEl.textContent.length * .06);
@@ -221,7 +231,7 @@ function react(who, mark, kind) {
 const capEl = $('cap');
 function cap(l) { if (!l) return gsap.to(capEl, { opacity: 0, duration: .3 }); capEl.textContent = T(l); gsap.fromTo(capEl, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .45 }); }
 /** Focus: the room blurs and darkens and only the decider stays sharp (replaces the old ring). Reduced motion: a cut. */
-const fcv = $('focus'), fctx = fcv.getContext('2d'), ftmp = document.createElement('canvas'); ftmp.width = 112; ftmp.height = 150; const ftx = ftmp.getContext('2d');
+const fcv = $('focus'), fctx = fcv.getContext('2d'), ftmp = document.createElement('canvas'); ftmp.width = 224; ftmp.height = 300; const ftx = ftmp.getContext('2d');
 const FO = { a: 0 };
 function ring(target, d) { gsap.killTweensOf(FO);
   if (!target) { F.ring = null; return REDUCE ? (FO.a = 0) : gsap.to(FO, { a: 0, duration: .35 }); }
@@ -229,9 +239,9 @@ function ring(target, d) { gsap.killTweensOf(FO);
   if (REDUCE) FO.a = 1; else { gsap.to(FO, { a: 1, duration: .6, ease: 'power2.out' }); gsap.to(C, { push: 1, duration: .9, ease: 'sine.out', overwrite: 'auto' }); } }
 function drawFocus() {
   fcv.style.opacity = FO.a; if (FO.a <= 0 || !F.ring) return;
-  const p = F.ring.who ? headNow(F.ring.who) : F.ring.pt, body = !!F.ring.who, rx = (F.ring.d || (body ? 230 : 120)) / 4, ry = body ? rx * 1.9 : rx, cx = p[0] / 2, cy = (p[1] + (body ? 95 : 0)) / 2;
-  ftx.drawImage(cv, 0, 0, 112, 150); fctx.globalCompositeOperation = 'source-over'; fctx.imageSmoothingQuality = 'high'; fctx.drawImage(ftmp, 0, 0, 448, 600);
-  fctx.fillStyle = 'rgba(22,12,48,.42)'; fctx.fillRect(0, 0, 448, 600);
+  const p = F.ring.who ? headNow(F.ring.who) : F.ring.pt, body = !!F.ring.who, rx = (F.ring.d || (body ? 330 : 120)) / 4, ry = body ? rx * 1.9 : rx, cx = p[0] / 2, cy = (p[1] + (body ? 95 : 0)) / 2;
+  ftx.drawImage(cv, 0, 0, 224, 300); fctx.globalCompositeOperation = 'source-over'; fctx.imageSmoothingQuality = 'high'; fctx.drawImage(ftmp, 0, 0, 448, 600);
+  fctx.fillStyle = 'rgba(22,12,48,.16)'; fctx.fillRect(0, 0, 448, 600);
   fctx.globalCompositeOperation = 'destination-out'; fctx.save(); fctx.translate(cx, cy); fctx.scale(1, ry / rx);
   const g = fctx.createRadialGradient(0, 0, rx * .55, 0, 0, rx * 1.25); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); fctx.fillStyle = g; fctx.fillRect(-rx * 1.3, -rx * 1.3, rx * 2.6, rx * 2.6); fctx.restore();
 }
@@ -266,8 +276,19 @@ function wash(who) { washWho = who; gsap.killTweensOf(washEl); gsap.killTweensOf
   gsap.timeline().to(cv, { filter: 'brightness(1.06)', duration: .7 }).to(cv, { filter: 'brightness(1)', duration: 1.2, clearProps: 'filter' }, '+=1.5'); }
 F.hooks.push(() => { if (!washWho) return; const h = headNow(washWho), p = scr(h[0], h[1]); washEl.style.setProperty('--x', p[0] + 'px'); washEl.style.setProperty('--y', p[1] + 'px'); });
 /** Press-and-release: the choice arms on press and fires only if the finger lifts on it, so a mis-tap cannot cost 25 XP. */
-function press(el, fn) { let armed = false; const off = () => { armed = false; el.classList.remove('armed'); };
-  el.addEventListener('pointerdown', e => { armed = true; el.classList.add('armed'); try { el.setPointerCapture(e.pointerId); } catch (_) { } });
+function press(el, fn, onArm, onOff) { let armed = false; const off = () => { if (armed && onOff) onOff(); armed = false; el.classList.remove('armed'); };
+  el.addEventListener('pointerdown', e => { armed = true; el.classList.add('armed'); onArm && onArm(); try { el.setPointerCapture(e.pointerId); } catch (_) { } });
   el.addEventListener('pointermove', e => { if (!armed) return; const r = el.getBoundingClientRect(); if (e.clientX < r.left - 6 || e.clientX > r.right + 6 || e.clientY < r.top - 6 || e.clientY > r.bottom + 6) off(); });
-  el.addEventListener('pointerup', () => { if (armed) { off(); fn(); } }); el.addEventListener('pointercancel', off);
+  el.addEventListener('pointerup', () => { if (armed) { armed = false; el.classList.remove('armed'); fn(); } }); el.addEventListener('pointercancel', off);
   el.addEventListener('click', e => { if (e.detail === 0) fn(); }); }   // keyboard
+
+const doorImg = new Image(); doorImg.src = 'img/corridor-door.jpg'; const doorReady = doorImg.decode ? doorImg.decode().catch(() => { }) : Promise.resolve();
+/* The mock never writes to the clipboard. These guards also stop the browser's own copy or drag of page text. */
+['copy', 'cut', 'dragstart', 'selectstart'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), true));
+
+/* ---------- fit any viewport from 320x560: size from the visual viewport, go compact when short ---------- */
+function fit() { const v = window.visualViewport, h = v ? v.height : innerHeight, w = v ? v.width : innerWidth;
+  app.style.height = h + 'px'; app.style.top = (v ? v.offsetTop : 0) + 'px'; app.style.width = Math.min(w, h * .62 < 320 ? w : h * .62) + 'px';
+  app.classList.toggle('short', h < 700); app.style.setProperty('--scene', (h < 620 ? 96 : h < 700 ? 120 : 150) + 'px'); }
+fit(); addEventListener('resize', fit); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+F.hooks.push(() => { const a = $('ask'); app.style.setProperty('--askH', (a.style.visibility === 'visible' ? a.offsetTop + a.offsetHeight : 50) + 'px'); });
