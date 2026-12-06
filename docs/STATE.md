@@ -38,6 +38,7 @@ Then: mock → Kandil approves → build → playtest ≥ 8/10 → QA → Kandil
 - Full mock: `docs/quest/mock/full/` (intro, C1 to C4, classroom moment, results; EN/AR; real repo sounds; uses the new frames
   s12 to s16). Details, test hooks and honest limits: `docs/quest/M1_VISION.md`, last section.
 - Third pass: approved frames s12 to s17 as final Maths art, frames as data (`motion.js`), all eight recon recommendations applied.
+- Fourth pass: the signed-off list, campus, corridor entry, played recap, results hero, saving after every challenge.
 - CEO score 8/10. Not done: playtest-lead score, hearing the sound, a real phone. Nothing is built in `src/quest` yet.
 - Kandil's standing instruction: launch things right away, do not wait for permission.
 
@@ -52,6 +53,12 @@ only the eight fixes. After the mock is approved, the Maths build must cover the
 6. The reason to come back.
 7. Replay, EN/AR, sound, and saving.
 Gates are unchanged: mock approved, build, playtest 8/10 or more, QA, Kandil.
+
+### Decided 2026-12-06 (Kandil said proceed; directors' recommendations; log in `docs/quest/M1_VISION.md`)
+- **Scoring:** the first decision on a challenge sets its 25 XP. Recovery is always offered and played, but unscored. Replaying the mission can raise the best score.
+- **Takeaway:** one "try this tomorrow" line per challenge, from Alef's own tool and wording, shown as a played recap, not a score table.
+- **Reason to return:** the campus remembers (lit door, the girls greet by what happened last time, replay opens the paths not taken). No streaks, no daily nudges.
+- Twelve director-signed design items and the three place paintings (`public/quest/art/places/`) are in the mock. No open decisions remain from that list.
 
 ## After Kandil approves Maths end to end: the other five classes
 One at a time, same pipeline: Science G8 (Mr. Omar, boys),

@@ -12,6 +12,12 @@ window.MOTION = {
     's16-sara-kneels-alya': { sara: [350, 576], alya: [500, 660] },
     's17-alya-gets-it': { sara: [360, 584], alya: [490, 660], shaikha: [680, 690] },
   },
+  /* place paintings (public/quest/art/places, rules in its README.md). Percent of the painting. */
+  campus: { sheetAt: 470 / 390, bay: [12, 16],   // sheet starts 470 px down at 390 wide; hit area = the whole arch bay
+    rooms: { science: [18, 48], english: [30, 46], math: [44, 45], arabic: [57, 45], social: [70, 46], islamic: [82, 48] } },
+  door: { at: [50.7, 55], from: 1.05, zoom: 2.6 },   // push starts at 1.05x centred on the door, then cross-fades into s0-base
+  results: 'lesson-end',   // results hero: a state that lines up with s0; card in the top 38%
+  recap: { c1: 's5-board', c2: 's9-boards-up', c3: 's4-alya-oops', c4: 's17-alya-gets-it' },   // the frame each challenge is remembered by
   moves: {
     toBoard: [{ f: 's12-sara-walks', steps: 2, dur: .45, hold: 320 }, { f: 's13-sara-writes-a', dur: .45 }],
     write: [{ f: 's14-sara-writes-b', dur: .5 }],

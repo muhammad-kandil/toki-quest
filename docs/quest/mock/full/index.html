@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ms. Sara's Class: full mock</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Noto+Naskh+Arabic:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Noto+Naskh+Arabic:wght@600;700&display=swap">
 <style>
 /* Full mock of the Maths mission (Milestone 1). The room is one canvas: s0 plus a masked overlay per pose,
    cross-faded; each character also gets a small living patch (breath, sway, nods, hops). UI is DOM over it. */
@@ -152,6 +152,62 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #plan4 .row.in b{background:var(--gold);border-color:var(--gold);color:#2a1d00} #plan4 .row span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}
 .opts.ord .choice{touch-action:none} .opts .choice.drag{z-index:9;box-shadow:0 14px 30px rgba(0,0,0,.45)}
 .tease{margin:8px 0 2px;font-size:13px;opacity:.8}
+/* ---- signed-off (M1_VISION sign-off log): HUD, lower third, C3 wells and chips, chatter, pay-off light, journey screens ---- */
+.home{pointer-events:auto;width:44px;height:44px;border-radius:50%;background:var(--glass-dk);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);display:grid;place-items:center}
+.pips{display:inline-flex;gap:6px;opacity:.6;margin-inline-start:6px} .pips i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45)}
+.pips i.now{background:#fff} .pips i.ok{background:#E9B949} .pips i.less{background:#b9a6e6}
+.tools{transition:opacity .3s} #app.play .tools{opacity:0} #app.play .tools button{pointer-events:none}
+#tap{inset-inline-end:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:40px;height:40px;border-radius:50%;background:rgba(250,248,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.35);display:grid;place-items:center;font-size:0;opacity:0;transition:opacity .2s}
+#tap.on{opacity:1} #tap[hidden]{display:none} #app[dir=rtl] #tap svg{transform:scaleX(-1)}
+.choice.armed{transform:scale(.97);box-shadow:0 0 0 3px var(--gold),0 8px 24px rgba(0,0,0,.3)} .choice.seen::after{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#b9a6e6}
+#lower{position:absolute;inset-inline-start:0;bottom:30%;z-index:6;padding:12px 22px 14px 18px;background:var(--glass);color:var(--ink);border-start-end-radius:16px;border-end-end-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:86%;visibility:hidden;pointer-events:none;text-align:start}
+#lower small{display:block;font:600 11px var(--body);letter-spacing:1.2px;text-transform:uppercase;color:#5a4a80}
+#lower b{display:block;font:600 30px/1.12 var(--display);color:var(--purple);margin:3px 0 8px} #app[dir=rtl] #lower b{line-height:1.4;font-size:27px}
+#lower i{display:block;width:40px;height:2px;background:#4B2E83}
+#build{pointer-events:auto;max-width:min(316px,88%);font-size:15px;line-height:1.75;z-index:7;transform-origin:50% 100%;background:rgba(250,248,255,.92)}
+#build .gap{display:inline-block;min-width:76px;min-height:30px;margin:2px 1px;padding:3px 10px;border-radius:14px;background:#E9F1FC;border:1.5px dashed rgba(62,111,184,.35);font:600 14.5px/1.35 var(--body);color:var(--ink);animation:none;vertical-align:middle}
+#build .gap.now{border-color:rgba(62,111,184,.8)} #build .gap.full{background:#FBF9FE;border:1.5px solid rgba(75,46,131,.3);box-shadow:0 2px 6px rgba(60,40,100,.15)}
+.opts.chips .choice{background:#FBF9FE}
+.blob{position:absolute;left:0;top:0;z-index:5;min-width:34px;height:26px;margin:-13px 0 0 -17px;padding:0 9px;border-radius:13px;background:rgba(250,248,255,.92);color:#4b2e83;font:700 15px/26px var(--body);text-align:center;opacity:0;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+#wash{position:absolute;inset:0;pointer-events:none;opacity:0;--x:50%;--y:50%;mix-blend-mode:soft-light;background:radial-gradient(circle at var(--x) var(--y),#FFF4D6 0,rgba(255,244,214,.6) 22%,rgba(255,244,214,0) 62%)}
+.end .gain{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:13px;color:#3b2f57}
+.end .gain b{font:700 24px/1 var(--display);color:#E9B949;-webkit-text-stroke:.4px #b98a16} .end .gain em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;background:#ebe5f7;color:#5a4a80;border-radius:999px;padding:3px 8px}
+#recap{position:absolute;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:8;background:var(--glass);color:var(--ink);border-radius:20px;padding:14px 16px 15px;box-shadow:0 14px 40px rgba(0,0,0,.4);visibility:hidden;opacity:0;text-align:start}
+#recap small{display:block;font:700 11px var(--body);letter-spacing:1px;text-transform:uppercase;color:#5a4a80} #recap p{margin:4px 0 10px;font:600 15.5px/1.45 var(--body)}
+#recap .tm{border-inline-start:3px solid #E9B949;padding-inline-start:10px} #recap .tm small{color:#9a6b00} #recap .tm p{margin:2px 0 0;font-weight:500;font-size:14.5px}
+#hero,#door,#campus{position:absolute;inset:0;z-index:12;background:#120a24 center/cover no-repeat;visibility:hidden;opacity:0}
+#hero .end{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));bottom:auto;visibility:visible}
+#hero .stand,#campus .stand,#door .stand{position:absolute;inset-inline-end:10px;bottom:8px;font-size:10px;color:#fff;opacity:.55}
+#door{z-index:14;will-change:transform} #door .frame{position:absolute;width:34%;aspect-ratio:.52;border-radius:8px 8px 0 0;border:5px solid #6b4bb0;background:radial-gradient(circle at 50% 40%,#ffe9b0,#c9a45a);transform:translate(-50%,-50%);box-shadow:0 0 50px rgba(255,220,150,.5)}
+#campus{z-index:13;display:flex;flex-direction:column;justify-content:flex-end}
+#campus .top{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;text-align:start}
+#campus h1{margin:0;font:600 30px/1.1 var(--display);color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)} #campus .top p{margin:6px 0 0;font-size:13.5px;line-height:1.45;color:#e9e2fb;max-width:26ch;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.room{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;background:none;color:#fff;font:600 12px var(--body);text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.room i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.4)} .room em{font-style:normal;font-size:10px;opacity:.75}
+.room.open i{width:54px;height:54px;background:radial-gradient(circle,#fff4d6,#E9B949);border:3px solid #fff;box-shadow:0 0 0 0 rgba(233,185,73,.6);animation:lit 2.4s ease-in-out infinite} .room.open{font-size:14px}
+.room.open.been i{box-shadow:0 0 34px 10px rgba(255,214,120,.75);animation:none}
+@keyframes lit{50%{box-shadow:0 0 0 16px rgba(233,185,73,0)}}
+#campus .sheet{position:relative;margin:0 12px calc(16px + env(safe-area-inset-bottom,0px));background:var(--glass);color:var(--ink);border-radius:20px;padding:14px 16px 16px;text-align:start}
+#campus .sheet small{display:block;font:700 11px var(--body);letter-spacing:1px;text-transform:uppercase;color:var(--teal)} #campus .sheet h2{margin:3px 0 4px;font:700 20px/1.25 var(--display);color:var(--purple)}
+#campus .sheet p{margin:0 0 10px;font-size:13.5px;line-height:1.45;color:#3b2f57} #campus .sheet .go{width:100%;background:var(--purple);color:#fff}
+#campus .hi{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px} #campus .hi .face{flex:none;width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 4px #E9B949}
+#campus .hi q{quotes:none;background:#FBF9FE;border-radius:4px 14px 14px 14px;padding:8px 11px;font-size:14px;line-height:1.45} #campus .hi q b{display:block;font-size:11px;color:var(--teal);text-transform:uppercase;letter-spacing:.8px}
+@media (prefers-reduced-motion:reduce){.room.open i{animation:none}}
+.simt{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;background:#ebe5f7;color:#5a4a80;border-radius:999px;padding:2px 7px;margin-inline-start:4px}
+/* place paintings: the art director's usage rules (public/quest/art/places/README.md) */
+#door{background-size:cover;background-position:50.7% 55%} #hero{background:none;pointer-events:none} #hero>*{pointer-events:auto}
+#hero .end{top:calc(58px + env(safe-area-inset-top,0px));max-height:calc(38% - 58px);padding:11px 15px 12px;overflow:hidden}
+#hero .end h3{margin:2px 0 2px;font-size:20px} #hero .res .big{margin:0 0 4px} #hero .res .big b{font-size:32px} #hero .res .ach{margin:8px 0 0;padding:7px 10px;font-size:13px}
+#hero .back{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));min-width:220px;min-height:50px;border-radius:16px;background:var(--purple);color:#fff;font:700 15px var(--body);box-shadow:0 10px 28px rgba(0,0,0,.4)}
+#app.warm35 #light{opacity:.35}
+#campus{background:#2a1c4a;display:block} #campus .map{position:absolute;left:0;top:0;width:100%;aspect-ratio:896/1200;background:url(img/campus-map.jpg) top/100% auto no-repeat}
+#campus .sheet{position:absolute;left:12px;right:12px;margin:0;top:calc(var(--sheet) + 0px);max-height:calc(100% - var(--sheet) - 12px);overflow:auto}
+.room{width:12%;height:16%;justify-content:flex-end;font-size:9.5px;line-height:1.15;gap:1px;border-radius:40% 40% 6px 6px} .room i{display:none} .room em{font-size:8.5px}
+.room span{transform:translateY(calc(100% + 4px));max-width:60px;text-align:center} .room:nth-child(odd) span{transform:translateY(calc(100% + 26px))}
+.room.open{font-size:12px;font-weight:700;animation:lit2 2.4s ease-in-out infinite} .room.open span{transform:translateY(calc(100% + 4px));background:var(--purple);padding:3px 9px;border-radius:999px;max-width:none}
+.room.open.been{animation:none;box-shadow:0 0 30px 12px rgba(255,220,140,.75),inset 0 0 22px rgba(255,236,180,.8)}
+@keyframes lit2{50%{box-shadow:0 0 24px 6px rgba(255,220,140,.6)}}
+#campus .top{z-index:2} #campus .sheet{z-index:2}
 </style>
 </head>
 <body>
@@ -159,8 +215,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <div id="stage"><canvas id="cv" width="896" height="1200" role="img" aria-label="Ms. Sara's Grade 7 maths classroom"></canvas><canvas id="focus" width="448" height="600"></canvas>
     <div class="board" id="board"></div><div id="minis"></div></div>
   <div id="light"></div><div id="vignette"></div><div id="floor"></div><div id="lbT"></div><div id="lbB"></div>
-  <div class="hud"><span><span class="pill" id="where"></span></span>
-    <span><button class="pill" id="langB" type="button"></button><button class="pill" id="snd" type="button" aria-pressed="true"></button><span class="pill">★ <b id="xp">0</b></span></span></div>
+  <div class="hud"><span><button class="home" id="home" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3.2 2.8 11h2.4v8.6a.9.9 0 0 0 .9.9h3.8v-5.6h4.2v5.6h3.8a.9.9 0 0 0 .9-.9V11h2.4z" fill="#fff"/></svg></button><span class="pips" id="where"></span></span>
+    <span class="tools"><button class="pill" id="langB" type="button"></button><button class="pill" id="snd" type="button" aria-pressed="true"></button></span></div>
   <div id="marks"></div><div class="bubble t" id="build"></div><div id="plan4"></div>
   <div class="bubble" id="bub" aria-live="polite"><span class="who" id="who"></span><span id="line"></span></div>
   <div class="caption" id="cap" aria-live="polite"></div>
@@ -168,13 +224,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <div class="opts" id="opts"></div>
   <div id="toks"></div>
   <div class="slots" id="slots"></div>
-  <div class="toast" id="toast"></div>
+  
   <div class="end" id="end"></div>
   <div class="tap" id="tap" hidden></div>
-  <div class="start" id="start"></div>
+  <div id="wash"></div><div id="lower"></div><div id="recap"></div><div id="hero"></div><div id="door"></div><div id="campus"></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="content.js"></script><script src="motion.js"></script>
+<script src="content.js"></script><script src="motion.js"></script><script src="tx.js"></script>
 <script src="audio.js"></script>
 <script src="engine.js"></script>
 <script src="game.js"></script>

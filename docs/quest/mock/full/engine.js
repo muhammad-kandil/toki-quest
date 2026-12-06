@@ -70,16 +70,17 @@ const PW = 184, PH = 272, PY = 190;     // patch size; PY = head centre to the p
 const pc = document.createElement('canvas'); pc.width = PW; pc.height = PH; const pctx = pc.getContext('2d');
 const feather = document.createElement('canvas'); feather.width = PW; feather.height = PH;
 (() => { const f = feather.getContext('2d'); f.scale(1, PH / PW); const g = f.createRadialGradient(PW / 2, PW / 2, PW * .3, PW / 2, PW / 2, PW / 2); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); f.fillStyle = g; f.fillRect(0, 0, PW, PW); })();
+let BREATH = ['sara', 'alya'];
 const LIFE = {}; CAST.forEach((c, i) => LIFE[c] = { ph: i * 1.7, per: 3.3 + i * .41, talk: 0, hop: 0, dx: 0, tilt: 0, look: 0 });
 function drawPatch(c, t) {
   const h = headNow(c), a = LIFE[c], k = sm(.6, 1, R.mix);
-  const br = Math.sin(t * 6.283 / a.per + a.ph), sway = Math.sin(t * 6.283 / (a.per * 2.3) + a.ph * 2);
-  const rot = ((sway * .75 + br * .2) * k + a.tilt + a.look + a.talk * Math.sin(t * 12.5) * 1.1) * Math.PI / 180;
+  const br = BREATH.includes(c) ? .004 * (1 - Math.cos(IT * 6.283 / a.per + a.ph)) * k : 0;   // idle: breathing only, two figures at most
+  const rot = (a.tilt + a.look + a.talk * Math.sin(t * 12.5) * 1.1) * Math.PI / 180;
   const dy = -a.hop - a.talk * Math.abs(Math.sin(t * 8.5)) * 2.2;
   const sx = Math.round(h[0] - PW / 2), sy = Math.round(h[1] - 72), py = 72 + PY;
   pctx.globalCompositeOperation = 'copy'; pctx.drawImage(comp, sx, sy, PW, PH, 0, 0, PW, PH);
   pctx.globalCompositeOperation = 'destination-in'; pctx.drawImage(feather, 0, 0);
-  ctx.save(); ctx.translate(sx + PW / 2 + a.dx, sy + py + dy); ctx.rotate(rot); ctx.scale(1, 1 + (br * .009 + .009) * k); ctx.drawImage(pc, -PW / 2, -py); ctx.restore();
+  ctx.save(); ctx.translate(sx + PW / 2 + a.dx, sy + py + dy); ctx.rotate(rot); ctx.scale(1, 1 + br); ctx.drawImage(pc, -PW / 2, -py); ctx.restore();
 }
 /** A visible gesture: hop (got it!), shake (confused), tilt (thinking), nod. */
 const SIG = { alya: 'hop', dana: 'slow', shaikha: 'lean', meera: 'shy', sara: 'nod' };   // one signature reaction per girl
@@ -96,11 +97,11 @@ function gesture(c, kind) {
 /* window light and dust */
 const MOTES = Array.from({ length: 26 }, (_, i) => ({ x: 40 + Math.random() * 520, y: 380 + Math.random() * 700, v: .1 + Math.random() * .18, ph: i, r: .8 + Math.random() * 1.5 }));
 const beam = document.createElement('canvas'); beam.width = 56; beam.height = 75;
-(() => { const g = beam.getContext('2d'), k = 56 / W, gr = g.createLinearGradient(0, 380 * k, 560 * k, 1150 * k); gr.addColorStop(0, 'rgba(255,234,186,1)'); gr.addColorStop(1, 'rgba(255,234,186,0)'); g.fillStyle = gr;
-  g.beginPath(); g.moveTo(0, 320 * k); g.lineTo(118 * k, 318 * k); g.lineTo(760 * k, H * k); g.lineTo(150 * k, H * k); g.lineTo(0, 800 * k); g.fill(); })();
-function drawLight(t, dt) {
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true;
-  ctx.globalAlpha = .1 + .045 * Math.sin(t * .5); ctx.drawImage(beam, Math.sin(t * .23) * 22 - 8, 0, W + 16, H);
+(() => { const g = beam.getContext('2d'), gr = g.createRadialGradient(2, 30, 0, 2, 30, 46); gr.addColorStop(0, 'rgba(255,238,196,1)'); gr.addColorStop(1, 'rgba(255,238,196,0)'); g.fillStyle = gr; g.fillRect(0, 0, 56, 75); })();
+function drawLight(dt) {
+  ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.imageSmoothingEnabled = true;
+  ctx.globalAlpha = .25 + .05 * (1 - Math.cos(IT * 6.283 / 16)); ctx.drawImage(beam, 0, 0, W, H);   // .25 to .35 over 8 s and back
+  ctx.globalCompositeOperation = 'lighter'; const t = IT;
   ctx.fillStyle = '#fff1cc';
   for (const m of MOTES) { m.y -= m.v * dt * 60 * .35; m.x += Math.sin(t * .6 + m.ph) * .12; if (m.y < 360) { m.y = 1100; m.x = 40 + Math.random() * 520; }
     ctx.globalAlpha = .16 + .22 * (.5 + .5 * Math.sin(t * 1.3 + m.ph * 2.1)); ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 6.283); ctx.fill(); }
@@ -131,14 +132,16 @@ addEventListener('resize', () => cam(camReq, 0));
 const F = { bub: null, ring: null, marks: [], hooks: [] };
 const bubEl = $('bub'), boardEl = $('board');
 gsap.set(bubEl, { xPercent: -50, yPercent: -100 });
+let IT = 0;   // idle clock: only runs between cross-fades
 function frame(t, dtms) {
-  const dt = Math.min(.05, dtms / 1000);
+  const dt = Math.min(.05, dtms / 1000), idle = !REDUCE && R.mix >= 1; if (idle) IT += dt;
   if (R.mix < 1 || R.dirty) compose();
   ctx.drawImage(comp, 0, 0);
-  if (!REDUCE) { for (const c of CAST) drawPatch(c, t); drawLight(t, dt); }
+  if (!REDUCE) { for (const c of CAST) drawPatch(c, t); drawLight(idle ? dt : 0); }
   // camera: the tweened target plus a slow handheld drift
   const vw = app.clientWidth, vh = app.clientHeight, dr = REDUCE ? 0 : 1;
-  let S = C.S * (1 + .03 * C.push) * (1 + dr * .006 * (1 + Math.sin(t * .37))), tx = C.tx + dr * Math.sin(t * .31) * 3 - (S - C.S) * W / 2, ty = C.ty + dr * Math.cos(t * .27) * 2 + C.bob - (S - C.S) * H / 2;
+  /* idle drift: 1.00 to 1.03 over 14 s and back, at most 1.5% translate, clamped below */
+  let S = C.S * (1 + .03 * C.push) * (1 + dr * .015 * (1 - Math.cos(IT * 6.283 / 28))), tx = C.tx + dr * Math.sin(IT * .19) * vw * .012 - (S - C.S) * W / 2, ty = C.ty + dr * Math.cos(IT * .15) * vh * .008 + C.bob - (S - C.S) * H / 2;
   if (W * S >= vw) tx = Math.min(0, Math.max(vw - W * S, tx));
   if (H * S >= vh && !C.free) ty = Math.min(0, Math.max(vh - H * S, ty));
   V.tx = tx; V.ty = ty; V.S = S; V.vw = vw; V.vh = vh;
@@ -188,12 +191,14 @@ function minis() { gsap.fromTo('.mini', { opacity: 0, scale: .5 }, { opacity: 1,
 
 /* ---------- time, speech, reactions ---------- */
 let skipFn = null;
-const wait = ms => new Promise(r => { const done = () => { clearTimeout(t); if (skipFn === done) skipFn = null; r(); }; const t = setTimeout(done, (REDUCE ? Math.min(ms, 350) : ms) / SPEED); skipFn = done; });
+const tapEl = $('tap');
+const wait = ms => new Promise(r => { const chev = ms >= 700 && setTimeout(() => tapEl.classList.add('on'), 200 / SPEED); const done = () => { clearTimeout(t); clearTimeout(chev); tapEl.classList.remove('on'); if (skipFn === done) skipFn = null; r(); }; const t = setTimeout(done, (REDUCE ? Math.min(ms, 350) : ms) / SPEED); skipFn = done; });
 app.addEventListener('click', e => { if (e.target.closest('button')) return; skipFn && skipFn(); });
 const VOICE = { alya: 1.5, dana: 1, meera: 1.19, shaikha: 1.335 };
 async function say(who, l, kind, dx) {
   const text = T(l), L = $('line'), thought = kind === 'thought', hs = headsOf(R.cur);
   if (!REDUCE) { CAST.forEach(c => { if (c !== who) gsap.to(LIFE[c], { look: thought ? 0 : Math.sign(hs[who][0] - hs[c][0]) * 1.6, duration: .5, ease: 'power2.out' }); });
+    BREATH = who === 'sara' ? ['sara', 'alya'] : [who, 'sara'];
     gsap.timeline({ overwrite: false }).to(C, { push: 0, duration: .35, ease: 'sine.inOut', overwrite: 'auto' }).to(C, { push: 1, duration: 1.2 + text.length * .05, ease: 'sine.out' }); }
   bubEl.className = 'bubble ' + (who === 'sara' ? 't' : 's') + (thought ? ' thought' : ''); $('who').textContent = T(NAMES[who]);
   L.textContent = text; F.bub = { who, dx: dx || 0, w: bubEl.offsetWidth, h: bubEl.offsetHeight }; L.textContent = '';
@@ -246,3 +251,23 @@ function loop(k, vol, fade) { if (!A.ctx) return; (A.all || Promise.resolve()).t
   if (!l) { const s = A.ctx.createBufferSource(), g = A.ctx.createGain(); s.buffer = A.buf[k]; s.loop = true; g.gain.value = 0; s.connect(g).connect(A.master); s.start(); l = A.loops[k] = g; }
   l.gain.cancelScheduledValues(A.ctx.currentTime); l.gain.setTargetAtTime(vol, A.ctx.currentTime, (fade || 1) / 3); }); }
 function soundOn(on) { A.on = on; if (A.master) A.master.gain.setTargetAtTime(on ? 1 : 0, A.ctx.currentTime, .05); }
+
+/* ---------- signed-off additions (docs/quest/M1_VISION.md, sign-off log) ---------- */
+/** Background chatter: wordless light-glass bubbles with a glyph, 70% opacity, two at once at most. Evidence lines stay worded and named. */
+function chatter(list, pairs) { if (REDUCE) return; list = list || ['alya', 'dana', 'meera', 'shaikha']; const GL = ['…', '?', '=', 'x'];
+  for (let p = 0; p < (pairs || 3); p++) for (let j = 0; j < 2; j++) setTimeout(() => { const who = list[(p * 2 + j) % list.length], el = document.createElement('div'); el.className = 'blob'; el.textContent = GL[(p * 3 + j) % 4];
+    $('marks').appendChild(el); const m = { who, el }; F.marks.push(m);
+    gsap.timeline({ onComplete: () => { el.remove(); F.marks.splice(F.marks.indexOf(m), 1); } }).fromTo(el, { opacity: 0, scale: .8 }, { opacity: .7, scale: 1, duration: .22, ease: 'power2.out' }).to(el, { opacity: 0, duration: .25 }, '+=.45'); }, (p * 1000 + j * 150) / SPEED); }
+/** Pay-off light: radial #FFF4D6, soft-light, 0 to .45 over 700 ms on the character's head; brightness 1 to 1.06. */
+const washEl = $('wash'); let washWho = null;
+function wash(who) { washWho = who; gsap.killTweensOf(washEl); gsap.killTweensOf(cv);
+  if (REDUCE) { gsap.set(washEl, { opacity: .45 }); gsap.set(washEl, { opacity: 0, delay: 1.6 }); return; }
+  gsap.timeline({ onComplete: () => { washWho = null; } }).to(washEl, { opacity: .45, duration: .7, ease: 'power2.out' }).to(washEl, { opacity: 0, duration: 1.2, ease: 'sine.inOut' }, '+=1.5');
+  gsap.timeline().to(cv, { filter: 'brightness(1.06)', duration: .7 }).to(cv, { filter: 'brightness(1)', duration: 1.2, clearProps: 'filter' }, '+=1.5'); }
+F.hooks.push(() => { if (!washWho) return; const h = headNow(washWho), p = scr(h[0], h[1]); washEl.style.setProperty('--x', p[0] + 'px'); washEl.style.setProperty('--y', p[1] + 'px'); });
+/** Press-and-release: the choice arms on press and fires only if the finger lifts on it, so a mis-tap cannot cost 25 XP. */
+function press(el, fn) { let armed = false; const off = () => { armed = false; el.classList.remove('armed'); };
+  el.addEventListener('pointerdown', e => { armed = true; el.classList.add('armed'); try { el.setPointerCapture(e.pointerId); } catch (_) { } });
+  el.addEventListener('pointermove', e => { if (!armed) return; const r = el.getBoundingClientRect(); if (e.clientX < r.left - 6 || e.clientX > r.right + 6 || e.clientY < r.top - 6 || e.clientY > r.bottom + 6) off(); });
+  el.addEventListener('pointerup', () => { if (armed) { off(); fn(); } }); el.addEventListener('pointercancel', off);
+  el.addEventListener('click', e => { if (e.detail === 0) fn(); }); }   // keyboard

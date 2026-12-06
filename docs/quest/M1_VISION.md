@@ -84,4 +84,26 @@ Nothing that changes the design goes into the mock without a director's sign-off
 ### Sign-off log
 | Date | Change | Decided by | Why | Rejected |
 |---|---|---|---|---|
-| (none yet) | | | | |
+| 2026-12-06 | 1. No HUD during scenes: 44 px dark-glass home circle, four 6 px pips at 60%, 40 px glass chevron 200 ms after a line ends. XP per challenge (25), counted up on the result card in #E9B949 over 1.2 s. Readiness keeps "Simulated". | Game designer + art director | The class is the screen; a score in view turns it into a test | Persistent XP pill, progress pill, "Tap to skip" text |
+| 2026-12-06 | 2. C3: the teacher fills Ms. Sara's light-glass bubble with Alef's phrases verbatim; two sky wells, lilac-paper chips, 260 ms back.out(1.6). Tested at 390 px in Arabic RTL. | same | Alef's wording stays exact and the act is hers | Dashed wireframe bubble |
+| 2026-12-06 | 3. Background chatter: wordless light-glass bubbles with glyphs (…, ?, =, x), 70%, two at once at most, 150 ms stagger. Evidence lines stay worded and named. | same | Life without fake dialogue | One colour per girl |
+| 2026-12-06 | 4. Alef's challenge title as a 1.6 s lower third over the live scene. | same | Never leave the room | A separate chapter card |
+| 2026-12-06 | 5. Quiet pause: 0.8 s at most, once per challenge at most, skippable, off in reduced motion (used once, after the C3 decision). | same | A breath, not a stall | Longer stills |
+| 2026-12-06 | 6. Plain choices are Ms. Sara's moves in Alef's exact wording; press-and-release selection. | same | A mis-tap must not cost 25 XP | Rewriting options as spoken lines; instant tap |
+| 2026-12-06 | 7. Non-character motion: GSAP on DOM/SVG only. | same | Weight and consistency | Lottie, outlined icons, line confetti |
+| 2026-12-06 | 8. Pay-off light: radial #FFF4D6 soft-light 0 to .45 over 700 ms on Alya's head, brightness 1 to 1.06. Less-effective path gets no heavier; the girls' reactions carry it. | same | One accent, only on pay-offs | Desaturating the less-effective path |
+| 2026-12-06 | 9. Full-bleed painting stays. | same | The painting is the game | Framed scene panel with a touch sheet |
+| 2026-12-06 | 10. Idle life limits: drift 1.00 to 1.03 over 14 s, at most 1.5% translate; window light .25 to .35 over 8 s; breathing 1.000 to 1.008 inside figure masks, two figures at most; all idle stops in cross-fades and reduced motion. | same | Alive, never swimming | Whole-painting breathing, head sway |
+| 2026-12-06 | 11. 85 to 120 s per challenge is a target, never a visible timer; save after every challenge. | same | Pace is ours to keep, not the player's to watch | On-screen timer |
+| 2026-12-06 | 12. Ending: one celebration that includes the title moment at 75 XP or more; no streak; next class teased only if it has a date. | same | One earned moment | Streak counter, undated tease |
+| 2026-12-06 | A. Scoring: the first decision sets a challenge's 25 XP; recovery is always offered and played, unscored; replaying the mission can raise the best score. | Kandil, on the designer's recommendation | Matches Alef's doc ("Each correct challenge earns 25 XP"; "Incorrect choice: offer recovery") and keeps the title meaningful | XP for recovery |
+| 2026-12-06 | B. Takeaway: one "try this tomorrow" line per challenge, from Alef's own tool and wording, as a played recap. Lines by content-lead through natural-dialogue, EN/AR, draft. | Kandil, on the directors' recommendation | Practical value the teacher can use the next day | A score table |
+| 2026-12-06 | C. Reason to return: the campus remembers (lit door, a girl greets by what happened last time, untried moves are marked). | Kandil, on the directors' recommendation | Return for the class, not for points | Streaks, daily nudges |
+| 2026-12-06 | Place paintings corridor-door, lesson-end, campus-map used under the rules in `public/quest/art/places/README.md`. | Art director | Her binding usage rules | Cover-cropping or panning the campus; repainting warmth |
+
+### Where the mock departs from the letter of the list (for the directors)
+- The home circle follows the reading direction (top-right in Arabic). It reloads to the campus, which resumes from the last saved challenge.
+- Language and sound buttons appear only at decisions and cards, not while a scene plays.
+- Plain choices still rise from Ms. Sara into the lower part of the painting; they are not placed between the characters.
+- Pace has not been timed against the 85 to 120 s target.
+- The C3 helper line ("Build Ms. Sara's move from Alef's phrases") from the third pass is still shown.
