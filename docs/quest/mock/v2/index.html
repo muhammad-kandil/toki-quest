@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1b1430">
+<title>The Equation Challenge</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage" aria-hidden="true">
+    <div id="plate"><img id="imgA" alt="" draggable="false"><img id="imgB" alt="" draggable="false"><div id="boardtext"></div><div id="minis"></div></div>
+    <div id="grade"></div><div id="vig"></div><div id="flash"></div>
+  </div>
+  <div id="ph">placeholder art</div>
+  <header id="hud" hidden>
+    <div class="meter" id="meter"><span class="meter-l" id="meterL"></span><div class="meter-bar"><i id="meterFill"></i></div></div>
+    <div class="pips" id="pips"></div>
+    <div class="xp" id="xp"><b id="xpN">0</b> XP</div>
+  </header>
+  <button id="mute" class="round" aria-label="Sound"></button>
+  <div id="kicker"></div>
+  <div id="bubble" class="bubble" hidden></div>
+  <div id="hands"></div>
+  <div id="low">
+    <div id="caption" hidden><span id="capK"></span><p id="capText"></p></div>
+    <div id="tomorrow" hidden><span id="tmrK"></span><p id="tmrT"></p></div>
+    <div id="tap" hidden></div>
+  </div>
+  <div id="stamp" hidden><b></b><span>XP</span></div>
+  <div id="cta"></div>
+  <div id="overlay"></div>
+  <div id="live" class="sr" aria-live="polite"></div>
+</div>
+<script src="gsap.min.js"></script>
+<script src="content.js"></script>
+<script src="data.js"></script>
+<script src="audio.js"></script>
+<script src="stage.js"></script>
+<script src="tasks.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
