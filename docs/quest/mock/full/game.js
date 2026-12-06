@@ -104,8 +104,8 @@ const kick = c => `${slotOf(c)} ${T(UI.min)} · ${T(c.title)}`;
 function ask(kicker, html, sub, doc) { const a = $('ask'), open = a.classList.contains('open') && a.dataset.k === kicker; a.dataset.k = kicker;
   a.innerHTML = `<small>${kicker}</small><h2>${html}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}${doc ? `<button class="more" type="button" aria-expanded="${open}">${T(UI.alef)}</button><p class="doc">${doc}</p>` : ''}`;
   a.classList.toggle('open', open); const m = a.querySelector('.more'); if (m) m.onclick = () => m.setAttribute('aria-expanded', a.classList.toggle('open'));
-  if (a.style.visibility !== 'visible') ui(a, true, -12); }
-function clearUI() { G.redraw = null; ui($('ask'), false); ui($('opts'), false); ui($('slots'), false); app.classList.remove('dim'); ring(null); Match.off(); }
+  if (a.style.visibility !== 'visible') ui(a, true, -12); if (A.scene !== 'results') scene('decision'); }
+function clearUI() { G.redraw = null; if (A.scene === 'decision') scene('class'); ui($('ask'), false); ui($('opts'), false); ui($('slots'), false); app.classList.remove('dim'); ring(null); Match.off(); }
 /** Aim the camera so the named heads sit between the question and the choices. */
 function frameOn(names, zoom, dx) { const top = $('ask').getBoundingClientRect().bottom - app.getBoundingClientRect().top;
   const low = [$('opts'), $('slots')].filter(e => e.style.visibility === 'visible' || e.dataset.live).map(e => e.getBoundingClientRect().top - app.getBoundingClientRect().top)[0] || app.clientHeight * .7;
@@ -144,7 +144,9 @@ async function recover(rec, o) {
 }
 
 /* ---------- Alef's challenge title: a 1.6 s lower third over the live scene, during the opening camera push ---------- */
-function lower(i) { const e = $('lower'), c = M.challenges[i]; e.innerHTML = `<small>${fill(TX.ui.challenge, { n: i + 1 })}</small><b>${T(c.title)}</b><i></i>`;
+/** Alya's pay-off: the warm light, her own "oh!", the stinger and the warm music */
+function payoff() { wash('alya'); vox('oh', .9, 1.06); scene('payoff'); }
+function lower(i) { scene('class'); const e = $('lower'), c = M.challenges[i]; e.innerHTML = `<small>${fill(TX.ui.challenge, { n: i + 1 })}</small><b>${T(c.title)}</b><i></i>`;
   if (REDUCE) { gsap.set(e, { visibility: 'visible', clipPath: 'none' }); return wait(1600).then(() => gsap.set(e, { visibility: 'hidden' })); }
   const rtl = lang === 'ar', shut = rtl ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)';
   gsap.set(e, { visibility: 'visible' }); gsap.fromTo(e, { clipPath: shut }, { clipPath: 'inset(0 0% 0 0%)', duration: .5, ease: 'expo.out' });
@@ -152,9 +154,9 @@ function lower(i) { const e = $('lower'), c = M.challenges[i]; e.innerHTML = `<s
 
 /* ---------- intro ---------- */
 async function intro() {
-  where('intro'); watching(true); board(null); loop('room', .55, 2);
-  sfx('bell', .8); cam('right', 7, 'sine.inOut'); await wait(900); pose(6, { dur: .6 }); sfx('chatter', .6); chatter(null, 3); cap(M.intro[0]); await wait(1700); sfx('whisper', .5); await wait(2200);
-  await pose(0, { dur: .7 }); sfx('chair', .5); girls('nod');
+  where('intro'); watching(true); board(null); scene('class');
+  bell(.8); cam('right', 7, 'sine.inOut'); await wait(900); pose(6, { dur: .6 }); vox('chatter', .6); chatter(null, 3); cap(M.intro[0]); await wait(1700); await wait(2200);
+  await pose(0, { dur: .7 }); vox('whisper', .5); sfx('chair', .4); girls('nod');
   cam('wide', 1.8); cap(M.intro[1]); await wait(3600);
   cam('sara', 1.5); cap(M.intro[2]); await wait(2900); cap(null);
   gesture('sara', 'nod'); await say('sara', LN.morning);
@@ -164,7 +166,7 @@ async function intro() {
 /* ---------- C1: The Bell Has Rung (mcq) ---------- */
 async function c1Good() {
   cam('teach', 1.7); await play('toBoard'); await board({ text: INTENT, ticks: 3, motion: 'write' }, true); await wait(500);
-  await pose(5, { dur: .55 }); app.classList.add('warm'); sfx('answer', .35); girls('nod');
+  await pose(5, { dur: .55 }); app.classList.add('warm'); vox('hmm', .8, 1.04); girls('nod');
   await say('sara', LN.goal); cam('wide', 1.4); await wait(600);
 }
 async function C1() {
@@ -215,7 +217,7 @@ async function c2Good() {
   await pose(8, { dur: .6 }); cam('wide', 1.5); sfx('tick', .3); girls('tilt'); await say('sara', LN.thinkFirst); await wait(900);
   await pose(9, { dur: .45 }); sfx('answer', .5); minis(); girls('hop'); await wait(2300);
   await pose(10, { dur: .6 }); cam('sara+alya', 1.3); sfx('whisper', .5); chatter(['dana', 'shaikha'], 2); await say('sara', LN.discuss);
-  await pose(9, { dur: .5 }); minis(); cam([486, 610, 1.5, .42], 1.3); await wait(900); ring([486, 585], 96); gesture('sara', 'tilt');
+  await pose(9, { dur: .5 }); minis(); cam([486, 610, 1.5, .42], 1.3); await wait(900); ring([486, 585], 96); gesture('sara', 'tilt'); vox('oh2', .7, 1);
   await say('sara', LN.spot, 'thought'); ring(null);
 }
 async function C2() {
@@ -237,7 +239,7 @@ async function c3Fix(skipAsk) {
   if (!skipAsk) { await pose(2, { dur: .45, from: [-10, 0] }); cam('sara+alya', 1.2); await say('sara', LN.howDid); }
   await pose(3, { dur: .5 }); react('alya', '?'); await say('alya', LN.together);
   gesture('sara', 'nod'); await say('sara', LN.check);
-  await pose(4, { dur: .4, from: [0, 8] }); cam('alya', 1.1); react('alya', '!'); sfx('answer', .3); wash('alya');
+  await pose(4, { dur: .4, from: [0, 8] }); cam('alya', 1.1); react('alya', '!'); payoff();
   const own = quoted(c3.recovery.variants[0].scene[0]); await say('alya', L(LN.not12.en + ' ' + own.en, LN.not12.ar + ' ' + own.ar));
   await pose(5, { dur: .55 }); cam('board', 1.3); await board({ eq: 'x = 7', ok: 1 }, true); app.classList.add('warm'); girls('hop'); sfx('cheer', .4); await wait(1500);
   cam('wide', 1.4); await say('sara', LN.thinking);
@@ -268,7 +270,7 @@ async function C3() {
   await say('alya', LN.alya17, null, 62);
   cam('dana+meera', 1.2); gesture('dana', 'tilt'); await say('dana', LN.dana7, 'thought');
   watching(false); await pose(0); app.classList.add('dim');
-  const picks = await c3UI(); clearUI(); watching(true); if (!REDUCE) await wait(800);
+  const picks = await c3UI(); clearUI(); watching(true); vox('answer', .5); if (!REDUCE) await wait(800);
   const ok = picks[0] === c3.slots[0].correct && picks[1] === c3.slots[1].correct, pay = score(2, ok);
   if (ok) { await c3Fix(); pay(); await card(true, LN.t.c3ok, c3.effective, null, UI.next); checkpoint('moment'); return Moment(); }
   const tell = quoted(c3.recovery.choice.options.find(o => !o.effective).text);
@@ -295,7 +297,7 @@ async function Moment() {
     if (opt.effective) {
       await pose(2, { dur: .45 }); cam('sara+alya', 1.1); await say('sara', LN.balance);
       cam('board', 1.2); await wait(700); await board({ eq: 'x + 5 = 12', ok: 0 }, true); cap(LN.swap); sfx('wipe', .5); await wait(2300); cap(null);
-      await pose(4, { dur: .45, from: [0, 8] }); cam('alya', 1.1); react('alya', '!'); wash('alya'); await say('alya', LN.sameAs);
+      await pose(4, { dur: .45, from: [0, 8] }); cam('alya', 1.1); react('alya', '!'); payoff(); await say('alya', LN.sameAs);
       app.classList.add('warm'); cam('wide', 1.3); girls('nod'); sfx('chime', .6);
       G.gain = false; await card(true, LN.t.brok, opt.feedback, null, UI.next); checkpoint('c4'); return C4();
     }
@@ -321,7 +323,7 @@ const Match = { on: false, at: {}, sel: null, toks: [],
     this.paint(); ui(S, true); gsap.from(S.children, { y: 18, opacity: 0, duration: .35, stagger: .07, ease: 'back.out(1.6)' }); },
   off() { this.on = false; $('toks').innerHTML = ''; this.toks = []; },
   put(g, s) { const prev = Object.keys(this.at).find(k => this.at[k] === s); if (prev && prev !== g) delete this.at[prev]; this.at[g] = s; this.sel = null; sfx('tap', .6); sfx('pen', .5);
-    const el = document.querySelector(`.slot[data-s="${s}"]`); this.paint(); gsap.fromTo(el, { scale: 1.06 }, { scale: 1, duration: .35, ease: 'back.out(3)' }); girls('sig', GROUPS.find(x => x.id === g).who); sfx('classNote', .3, { core: 1, inverse: 1.5, stretch: 1.335 }[g]); },
+    const el = document.querySelector(`.slot[data-s="${s}"]`); this.paint(); gsap.fromTo(el, { scale: 1.06 }, { scale: 1, duration: .35, ease: 'back.out(3)' }); girls('sig', GROUPS.find(x => x.id === g).who); { const v = { core: ['hmm', 1], inverse: ['oh', 1.06], stretch: ['oh2', .95] }[g]; vox(v[0], .8, v[1]); } },
   paint() { if (!this.on) return; this.head();
     this.toks.forEach(t => { const grp = c4.groups.find(x => x.id === t.g.id); t.el.classList.toggle('gone', !!this.at[t.g.id]); t.el.classList.toggle('sel', this.sel === t.g.id);
       t.el.querySelector('.tag b').textContent = t.g.who.map(w => T(NAMES[w])).join(T(UI.and)); t.el.querySelector('.tag span').textContent = T(grp.text); t.el.setAttribute('aria-label', t.el.textContent); });
@@ -355,7 +357,7 @@ async function C4() {
     const ok = !wrong.length, pay = first ? score(3, ok) : () => { };
     if (ok) {
       await play('toAlya'); app.classList.add('warm'); cam('sara+alya', .9);
-      await say('sara', LN.practice); await play('gotIt'); wash('alya'); react('alya', '!'); sfx('answer', .3); await say('alya', LN.minus5);
+      await say('sara', LN.practice); await play('gotIt'); payoff(); react('alya', '!'); await say('alya', LN.minus5);
       cam('dana+meera', 1.2); react('dana', '✓', 'nod'); await say('dana', LN.mySteps, 'thought'); cam('meera', .9); react('meera', null, 'nod'); await say('meera', LN.meToo);
       cam('shaikha', 1.1); react('shaikha', '!'); await say('shaikha', LN.fight);
       cam('wide', 1.4); girls('sig'); sfx('cheer', .4); await say('sara', LN.fits); pay();
@@ -383,17 +385,17 @@ async function Results() {
   gsap.set(rc, { visibility: 'hidden' }); watching(false);
   SAVE.runs++; SAVE.best = Math.max(SAVE.best, G.xp); SAVE.last = { xp: G.xp, res: G.res.slice() }; SAVE.run = null; save();
   const h = $('hero'); app.classList.remove('warm'); app.classList.add('warm35'); cam({ fit: [0, 896], at: 600, y: app.clientHeight * .5 }, 0); await pose(MOTION.results, { dur: 1 }); cam('wide', 6, 'sine.inOut');   // open wide, push in; warmth in code at .35
-  gsap.set(h, { visibility: 'visible' }); gsap.to(h, { opacity: 1, duration: .5 }); loop('room', .25, 2); loop('music', .2, 2);
+  gsap.set(h, { visibility: 'visible' }); gsap.to(h, { opacity: 1, duration: .5 }); scene('results'); bell(.5); vox('cheer', .5);
   const draw = () => { h.innerHTML = `<div class="end res"><small>${T(M.title)} · ${T(UI.results)}</small><h3>${T(good ? UI.purposeful : UI.developing).split(' ').map(w => `<span class="w" style="display:inline-block">${w}</span>`).join(' ')}</h3>
     <div class="big"><b id="rxp">${G.xp}</b><span>/ 100 XP</span></div>
     <div class="row"><span>${T(UI.ready)} <em class="simt">${T(UI.sim)}</em></span><b id="rr">${G.ready}%</b></div><div class="bar" style="margin-bottom:0"><i id="rbar" style="width:${G.ready}%"></i></div>
     <div class="ach ${good ? '' : 'locked'}"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="13" r="9" fill="${good ? '#E9B949' : '#b9add6'}"/><path d="M10 20l-2 9 8-4 8 4-2-9" fill="${good ? '#c98a00' : '#9d8fc0'}"/><path d="M16 8l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fff"/></svg>
       <span>${good ? T(UI.ach) + ': ' : ''}${T(M.achievement)}${good ? '' : ' · ' + T(UI.achLocked)}</span></div>
     </div><button class="back" type="button">${T(TX.ui.backToCampus)}</button>`;
-    h.querySelector('button').onclick = () => { G.redraw = null; sfx('tap', .4); gsap.to(h, { opacity: 0, duration: .4, onComplete: () => gsap.set(h, { visibility: 'hidden' }) }); loop('music', 0, 1); app.classList.remove('warm35'); Campus(); }; };
+    h.querySelector('button').onclick = () => { G.redraw = null; sfx('tap', .4); gsap.to(h, { opacity: 0, duration: .4, onComplete: () => gsap.set(h, { visibility: 'hidden' }) }); app.classList.remove('warm35'); Campus(); }; };
   draw(); G.redraw = draw; gsap.from(h.firstChild, { y: -24, opacity: 0, duration: .5, delay: .5 });
   const o = { x: 0, r: 40 }; gsap.to(o, { x: G.xp, r: G.ready, duration: 1.2, delay: .6, ease: 'power2.out', onUpdate: () => { const a = $('rxp'), b = $('rbar'), c = $('rr'); if (a) { a.textContent = Math.round(o.x); b.style.width = o.r + '%'; c.textContent = Math.round(o.r) + '%'; } } });
-  if (good) { setTimeout(() => { sfx('win', .7); sfx('cheer', .45); }, 900 / SPEED);   // one celebration, with the title moment
+  if (good) { setTimeout(() => vox('clap', .5), 900 / SPEED);   // one celebration, with the title moment
     if (!REDUCE) { gsap.from(h.querySelectorAll('h3 .w'), { y: 22, opacity: 0, scale: .8, duration: .55, stagger: .16, ease: 'back.out(2)', delay: .9 }); gsap.from(h.querySelector('.ach'), { scale: .7, opacity: 0, duration: .6, ease: 'back.out(2.5)', delay: 1.7 }); } setTimeout(() => sfx('badge', .6), 1800 / SPEED); }
 }
 
@@ -414,18 +416,19 @@ function Campus() { const c = $('campus'); c.style.setProperty('--sheet', Math.m
     c.querySelector('.lang').onclick = () => setLang(lang === 'ar' ? 'en' : 'ar');
     const go = async () => { c.querySelectorAll('button').forEach(b => b.disabled = true); await audioInit(); await ready; G.redraw = null; enterClass(); };
     c.querySelector('.go').onclick = go; c.querySelector('.room.open').onclick = go; };
-  draw(); G.redraw = draw; gsap.set(c, { visibility: 'visible' }); gsap.to(c, { opacity: 1, duration: started ? .5 : 0 }); }
+  draw(); G.redraw = draw; gsap.set(c, { visibility: 'visible' }); gsap.to(c, { opacity: 1, duration: started ? .5 : 0 }); scene('campus'); }
+document.addEventListener('pointerdown', () => audioInit(), { once: true, capture: true });
 /** Entry: the camera pushes through Ms. Sara's door into the classroom (corridor-door painting). */
 async function enterClass() { const d = $('door'), c = $('campus'), D = MOTION.door; started = true;
   d.style.backgroundImage = 'url(img/corridor-door.jpg)'; d.innerHTML = STAND_ART.includes('corridor-door') ? `<span class="frame" style="left:${D.at[0]}%;top:${D.at[1]}%"></span><span class="stand">stand-in art</span>` : '';
-  await doorReady; gsap.set(d, { visibility: 'visible', opacity: 0, scale: D.from || 1, transformOrigin: '50% 50%' }); loop('room', .3, 1);
+  await doorReady; gsap.set(d, { visibility: 'visible', opacity: 0, scale: D.from || 1, transformOrigin: '50% 50%' }); scene('corridor');
   await gsap.to(d, { opacity: 1, duration: REDUCE ? 0 : .5 }); gsap.set(c, { visibility: 'hidden', opacity: 0 });
   const r = SAVE.run, jump = r && { c2: C2, c3: C3, moment: Moment, c4: C4 }[r.next] || { c2: C2, c3: C3, moment: Moment, c4: C4, results: Results }[new URLSearchParams(location.search).get('at')];
   if (r && jump) { G.xp = r.xp; G.ready = r.ready; G.res = r.res.slice(); } else { G.xp = 0; G.ready = 40; G.res = [null, null, null, null]; }
   app.classList.remove('warm35'); pose(0, { dur: 0 }); board(null); cam(jump ? 'wide' : 'left', 0); where(jump ? undefined : 'intro'); watching(true);
   if (REDUCE) await wait(2200); else { await wait(D.hold * 1000); sfx('steps', .5); await gsap.to(d, { scale: D.zoom, duration: D.push, ease: 'power2.inOut' }); }
   sfx('door', .7); await gsap.to(d, { opacity: 0, duration: REDUCE ? 0 : D.fade, ease: 'sine.inOut' }); gsap.set(d, { visibility: 'hidden' });
-  if (jump) { loop('room', .55, 2); jump(); } else intro(); }
+  if (jump) { scene('class'); jump(); } else intro(); }
 
 /* ---------- language, sound, start ---------- */
 function setLang(l) { lang = l; app.dir = l === 'ar' ? 'rtl' : 'ltr'; document.documentElement.lang = l;
@@ -433,6 +436,7 @@ function setLang(l) { lang = l; app.dir = l === 'ar' ? 'rtl' : 'ltr'; document.d
   $('tap').innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8.5 4.5 16 12l-7.5 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'; $('home').setAttribute('aria-label', T(TX.ui.backToCampus));
   where(); if (boardSpec) drawBoard(false); G.redraw && G.redraw(); }
 $('langB').onclick = () => setLang(lang === 'ar' ? 'en' : 'ar');
+$('snd').setAttribute('aria-pressed', A.on);
 $('snd').onclick = () => { soundOn(!A.on); $('snd').textContent = T(A.on ? UI.sndOn : UI.sndOff); $('snd').setAttribute('aria-pressed', A.on); };
 $('home').onclick = () => location.reload();   // progress is saved after every challenge; the campus resumes it
 setLang(new URLSearchParams(location.search).get('lang') === 'ar' ? 'ar' : 'en');

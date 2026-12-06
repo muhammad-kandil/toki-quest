@@ -107,3 +107,35 @@ Nothing that changes the design goes into the mock without a director's sign-off
 - Plain choices still rise from Ms. Sara into the lower part of the painting; they are not placed between the characters.
 - Pace has not been timed against the 85 to 120 s target.
 - The C3 helper line ("Build Ms. Sara's move from Alef's phrases") from the third pass is still shown.
+
+## CEO playthrough fixes and the board rule (2026-12-06)
+CEO played the published mock: 7/10, below the gate. Fixed in `docs/quest/mock/full/` (decided by the CEO; Kandil added items 8 to 10 and the board rule from his own screenshot):
+- Corridor is seen: 0.7 s hold, 1.9 s push, door sound, 0.8 s cross-fade.
+- Decision screens dim the room less; C4 frames the three groups above the slots.
+- C1 and the classroom moment: options rise from Ms. Sara one at a time (120 ms) and preview her pose on press.
+- Walks use two frames each (s12 then s13 to the board, s15 then s16 to Alya) with a camera follow.
+- Clipboard report: no copy or clipboard call exists in the mock or in GSAP; copy, cut, drag and select are now blocked at document level. Not reproduced here.
+- Campus sheet is anchored to the bottom. Alya's "22... not 12!" lead-in stays (content-lead: clear, keeps Alef's line intact).
+- Layout fits 320x568 and up: sized from the visual viewport, compact under 700 px tall, lists scroll inside themselves with the confirm pinned.
+- **Board rule (Kandil):** everything the game writes on the board sits inside the painted blackboard rect for the current state and camera, clipped to it, shrunk to fit, with no panel, border or shadow, and never over a person. The four C2 steps are written on the board itself (rect 426,517,190,104) with the camera framing the board under the question and Ms. Sara beside it. While ordering, Ms. Sara previews with s14, s8, s2 and s3 (the frames that leave that rect clear); s10 and s9 still play in the lesson itself. Board writing hides whenever a speech bubble, the C3 bubble or a group tag would cover it. Rejected: a floating step panel; short labels in place of Alef's wording.
+- Checked by script at 488x753, 390x844, 360x640 and 320x568, EN and AR, both paths: nothing clipped, no board text over a head. At 320 wide the board text is about 10 to 11 px.
+
+## Audio decision for Maths (2026-12-06)
+Who: sound designer and game designer consulted, CEO decided. Why: in C3 the player authors Ms. Sara's words, so a recorded voice would make them someone else's. Rejected: spoken dialogue in Maths.
+- **Voice:** no spoken dialogue. Wordless voiced reactions only: opening (murmur settling as she steps forward), C1 (a thinking "hmm"), C2 (a small "oh" on the last correct step), C3 (the class answering together after the assembled line), C4 (each girl's own reaction on her drop), pay-off (Alya's "oh!" with the warm light), closing (cheer and the bell).
+- **Rule:** sound never gates progress; every reaction is under 1.2 s, plays over the motion, and a tap cuts it. Captions always on; no information in audio only.
+- **Music map:** campus = music/map; corridor = amb/corridor alone; class = amb/class-working + music/thoughtful; decision = music/serious; pay-off = level-complete stinger then music/warm; results = world-complete then title. Levels: music 0.18, ambience 0.10, SFX 0.5. Cross-fade 1.2 s, in 1.5 s, out 0.8 s; loop points from `public/audio/music/loops.json`. Not used: amb/staffroom, amb/playground.
+- **UX:** one Sound button, 0.2 s ramp, aria-pressed, choice kept in localStorage (try/catch); audio suspends when the page is hidden; silent looping clip unlocks iPhones on silent.
+- **In the mock:** all of the above is wired (`engine.js` sound section, `build.py`; beds and music load after the first tap from `music.js`). The "hmm" and "oh" are rendered with tools/audio's English Kokoro voice, pitched up (`docs/quest/mock/full/react/`).
+- **Departures and open points:** (1) the C2 "oh" plays in the lesson play-out, when Ms. Sara spots the gap, not while the player is ordering, so sound cannot give away the answer before the plan is run; (2) we own no laughter recording, so the closing uses kids-cheer-soft with the bell; (3) amb/bell: by measurement the file is one continuous 5.8 s ring, so the game plays only its first 1.4 s with a fade; (4) nobody has heard any of this yet: it was built in a session with no audio output, so levels, the reactions and the bell need a human ear before the build.
+- **Separate trial:** `docs/quest/audio-trial/` holds sample spoken lines for judging later; they are not in the game. English is rendered; Arabic is blocked here (model host not reachable).
+
+## Playtest-lead score after the fixes (2026-12-06): 7/10, gate not passed
+Played at real speed at 390x844 (effective EN, less-effective AR with every recovery), C2 also at 488x753 and 360x640. No errors, nothing clipped. Sections: corridor 7.5, C1 7.5, C2 6.5, C3 6, classroom moment 8, C4 8, results 6.5, campus return 7.5. Sound not judged (no audio in the session).
+Top problems, in order of cost. Items marked (D) change the design and need the directors' sign-off before anyone applies them:
+1. (D) Weak-path results make a giant "0 / 100 XP" the hero after every recovery was played, over the same happy room as a 100 XP run.
+2. (D) C3 reads as a form: three stacked panels, Ms. Sara's bubble covers her own head and speaks of her in the third person.
+3. (D) Every beat ends in a white result card with Readiness and "Simulated"; the weak path gets two per challenge and the hint gives the answer.
+4. C2: the steps show twice (small on the board, again in the list); at 360x640 the room is a 230 px strip; Alya looks anxious (s3) before anything has happened; the wrong order plays out on the same "17" image as the right one.
+5. Motion: walks are dissolves with a doubled Ms. Sara; Alya's whiteboard pops up, down, up; the board flips from blackboard to lit screen.
+Also: the AR recovery card uses the masculine dual for two girls; the first-run campus sheet has about 180 px of empty space; on replay the "tried" dot gives away the right answer after a perfect run.

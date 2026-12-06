@@ -248,19 +248,50 @@ function drawFocus() {
 /** Ms. Sara walks: the camera follows with a step bob and the footsteps play. */
 function walkBob(steps) { if (REDUCE) return; sfx('steps', .55); gsap.to(C, { bob: -4, duration: .17, yoyo: true, repeat: steps * 2 - 1, ease: 'sine.inOut', onComplete: () => { C.bob = 0; } }); }
 
-/* ---------- sound: the repo's CC0 files, decoded by WebAudio after the first tap ---------- */
-const A = { ctx: null, buf: {}, master: null, loops: {}, on: true };
-function decode(k) { const bin = atob(AUDIO[k]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+/* ---------- sound (audio decision, docs/quest/M1_VISION.md): no spoken dialogue; wordless reactions; a music and ambience map.
+   Sound never gates progress: nothing awaits it, every reaction is under 1.2 s and a tap cuts it. ---------- */
+const LV = { music: .18, amb: .10, sfx: .5 }, XF = { cross: 1.2, in: 1.5, out: .8 };
+const SCENES = { campus: { music: 'map' }, corridor: { amb: 'corridor' }, class: { amb: 'classbed', music: 'thoughtful' }, decision: { amb: 'classbed', music: 'serious' },
+  payoff: { amb: 'classbed', music: 'warm', sting: 'win' }, results: { music: 'title', sting: 'world' } };
+let soundPref = true; try { soundPref = localStorage.getItem('tq_mock_sound') !== 'off'; } catch (e) { }
+const A = { ctx: null, buf: {}, master: null, bus: {}, bed: { music: null, amb: null }, want: {}, scene: null, vox: [], on: soundPref, hush: null };
+function decodeB64(k, b64) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   return new Promise(r => { try { A.ctx.decodeAudioData(u.buffer, b => { A.buf[k] = b; r(); }, () => r()); } catch (e) { r(); } }); }
+const decode = k => decodeB64(k, AUDIO[k]);
 async function audioInit() {
-  try { A.ctx = new (window.AudioContext || window.webkitAudioContext)(); A.master = A.ctx.createGain(); A.master.connect(A.ctx.destination); A.ctx.resume && A.ctx.resume();
-    await decode('bell'); A.all = Promise.all(Object.keys(AUDIO).filter(k => k !== 'bell').map(decode)); } catch (e) { A.ctx = null; }
+  if (A.ctx) return;
+  try { A.ctx = new (window.AudioContext || window.webkitAudioContext)(); A.master = A.ctx.createGain(); A.master.gain.value = A.on ? 1 : 0; A.master.connect(A.ctx.destination);
+    for (const k in LV) { A.bus[k] = A.ctx.createGain(); A.bus[k].gain.value = LV[k]; A.bus[k].connect(A.master); }
+    A.ctx.resume && A.ctx.resume(); hush();
+    await decode('bell'); A.all = Promise.all(Object.keys(AUDIO).filter(k => k !== 'bell').map(decode));
+    /* beds and music arrive after the first tap; whatever the scene wants starts when its file is decoded */
+    window.bedsReady = () => Object.keys(BEDS).forEach(k => decodeB64(k, BEDS[k]).then(() => { for (const b of ['music', 'amb']) if (A.want[b] === k) bed(b, k); }));
+    if (window.BEDS) bedsReady(); else { const sc = document.createElement('script'); sc.src = 'music.js'; sc.async = true; document.head.appendChild(sc); }
+  } catch (e) { A.ctx = null; }
 }
-function sfx(k, vol, rate) { if (!A.ctx || !A.buf[k]) return; try { const s = A.ctx.createBufferSource(), g = A.ctx.createGain(); s.buffer = A.buf[k]; s.playbackRate.value = rate || 1; g.gain.value = vol == null ? 1 : vol; s.connect(g).connect(A.master); s.start(); } catch (e) { } }
-function loop(k, vol, fade) { if (!A.ctx) return; (A.all || Promise.resolve()).then(() => { if (!A.buf[k]) return; let l = A.loops[k];
-  if (!l) { const s = A.ctx.createBufferSource(), g = A.ctx.createGain(); s.buffer = A.buf[k]; s.loop = true; g.gain.value = 0; s.connect(g).connect(A.master); s.start(); l = A.loops[k] = g; }
-  l.gain.cancelScheduledValues(A.ctx.currentTime); l.gain.setTargetAtTime(vol, A.ctx.currentTime, (fade || 1) / 3); }); }
-function soundOn(on) { A.on = on; if (A.master) A.master.gain.setTargetAtTime(on ? 1 : 0, A.ctx.currentTime, .05); }
+/* iPhones on silent mute WebAudio unless a media element is playing: a silent looping clip unlocks it */
+function hush() { try { if (!A.hush) { A.hush = new Audio('data:audio/mpeg;base64,' + AUDIO.silence); A.hush.loop = true; A.hush.setAttribute('playsinline', ''); A.hush.volume = .01; }
+  const p = A.on && !document.hidden ? A.hush.play() : A.hush.pause(); p && p.catch && p.catch(() => { }); } catch (e) { } }
+function sfx(k, vol, rate) { if (!A.ctx || !A.buf[k]) return null; try { const s = A.ctx.createBufferSource(), g = A.ctx.createGain(); s.buffer = A.buf[k]; s.playbackRate.value = rate || 1; g.gain.value = vol == null ? 1 : vol; s.connect(g).connect(A.bus.sfx); s.start(); return { s, g }; } catch (e) { return null; } }
+/** A voiced reaction: wordless, at most 1.2 s, plays over the motion, cut by the next tap. */
+function vox(k, vol, rate) { const v = sfx(k, vol, rate); if (!v) return; const t = A.ctx.currentTime; v.g.gain.setValueAtTime(vol == null ? 1 : vol, t + 1.05); v.g.gain.linearRampToValueAtTime(0, t + 1.2); v.s.stop(t + 1.22); A.vox.push(v); v.s.onended = () => { A.vox = A.vox.filter(x => x !== v); }; }
+function cutVox() { if (!A.ctx) return; const t = A.ctx.currentTime; for (const v of A.vox) { try { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, .02); v.s.stop(t + .12); } catch (e) { } } A.vox = []; }
+document.addEventListener('pointerdown', cutVox, true);
+/** The school bell: the first 1.4 s of the recording only (the full file is a continuous ring that reads as an alarm). */
+function bell(vol) { const v = sfx('bell', vol); if (!v) return; const t = A.ctx.currentTime; v.g.gain.setValueAtTime(vol, t + .9); v.g.gain.linearRampToValueAtTime(0, t + 1.4); v.s.stop(t + 1.45); }
+/** One looping bed per bus (music, amb): cross-fade 1.2 s between scenes, 1.5 s in from silence, 0.8 s out. */
+function bed(b, k) { A.want[b] = k; if (!A.ctx) return; const cur = A.bed[b], t = A.ctx.currentTime; if (cur && cur.k === k) return; if (k && !A.buf[k]) k = null;
+  if (cur) { const d = k ? XF.cross : XF.out; cur.g.gain.cancelScheduledValues(t); cur.g.gain.setValueAtTime(cur.g.gain.value, t); cur.g.gain.linearRampToValueAtTime(0, t + d); try { cur.s.stop(t + d + .05); } catch (e) { } A.bed[b] = null; }
+  if (!k) return; const s = A.ctx.createBufferSource(), g = A.ctx.createGain(), L = window.LOOPS && LOOPS[k]; s.buffer = A.buf[k]; s.loop = true;
+  if (L && L.loopStart + L.period <= s.buffer.duration) { s.loopStart = L.loopStart; s.loopEnd = L.loopStart + L.period; }
+  const d = cur ? XF.cross : XF.in, at = t + (A.stingUntil > t && b === 'music' ? A.stingUntil - t : 0); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(1, at + d); s.connect(g).connect(A.bus[b]); s.start(at); A.bed[b] = { k, s, g }; }
+/** The audio map: which music and ambience a place or beat has. A stinger plays first, then its music. */
+function scene(name) { if (A.scene === name) return; A.scene = name; const sc = SCENES[name] || {};
+  if (sc.sting && A.ctx && A.buf[sc.sting]) { bed('music', null); A.bed.music = null; sfx(sc.sting, 1.2); A.stingUntil = A.ctx.currentTime + Math.min(A.buf[sc.sting].duration * .7, 3); } else A.stingUntil = 0;
+  bed('music', sc.music || null); bed('amb', sc.amb || null); }
+/** One Sound button for everything: 0.2 s ramp, the choice is kept. */
+function soundOn(on) { A.on = on; try { localStorage.setItem('tq_mock_sound', on ? 'on' : 'off'); } catch (e) { } if (A.master) { const t = A.ctx.currentTime; A.master.gain.cancelScheduledValues(t); A.master.gain.setValueAtTime(A.master.gain.value, t); A.master.gain.linearRampToValueAtTime(on ? 1 : 0, t + .2); } hush(); }
+document.addEventListener('visibilitychange', () => { if (!A.ctx) return; try { document.hidden ? A.ctx.suspend() : A.ctx.resume(); } catch (e) { } hush(); });
 
 /* ---------- signed-off additions (docs/quest/M1_VISION.md, sign-off log) ---------- */
 /** Background chatter: wordless light-glass bubbles with a glyph, 70% opacity, two at once at most. Evidence lines stay worded and named. */

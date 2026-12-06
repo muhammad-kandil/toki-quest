@@ -8,6 +8,12 @@
 - Private previews (claude.ai artifacts, Kandil's account): full Maths mission
   `https://claude.ai/artifact/VtKnRMDG2nWJjuhUWCCg2B`; approved one-minute mock `https://claude.ai/artifact/Y7UwG8Xm4JugGrHDZi78v8`.
 
+## Full Maths mock: gate 2, not passed yet (2026-12-06)
+- Link (private): https://claude.ai/artifact/45oXQCLbr5kipkGUeSEFEz. Source: `docs/quest/mock/full/`.
+- CEO 7/10, fixes applied, then playtest-lead 7/10. The gate is 8. The list of what costs the score, and which items need the directors, is at the end of `docs/quest/M1_VISION.md`.
+- Audio decision for Maths is recorded there too and wired into the mock. Nobody has heard it yet.
+- Next: directors rule on results framing, the C3 bubble and the result cards; fix C2 and motion; a person listens to the sound.
+
 ## Alef Classroom Quest: where it stands
 - **Design source:** `docs/quest/source/` (two Alef docs + storyboards). Six subjects, each
   "Mission 01 – The First 10 Minutes", four challenges (MCQ, order, drop-downs, match), 25 XP each.
