@@ -88,7 +88,7 @@
       hands.append(scrim, zone, ask, fan);
       var playB = button(L(UI.play), 'c1play'); api.cta.append(playB); gsap.set(playB, { autoAlpha: 0, y: 20 });
       var cards = [], sel = -1, locked = false, n = ch.options.length;
-      var rest = function (i) { var k = i - (n - 1) / 2; return { x: k * 68, y: k * k * 5, rotation: k * 6, scale: 1, rotationY: 0 }; };
+      var rest = function (i) { var k = (i - (n - 1) / 2) * (isAr() ? -1 : 1); /* AR: the fan runs from the right, أ first */ return { x: k * 68, y: k * k * 5, rotation: k * 6, scale: 1, rotationY: 0 }; };
       var sunk = function (i) { var r = rest(i), h = cards[0] ? cards[0].offsetHeight : 236; r.y += h - (vh < 700 ? 96 : 112); r.rotation *= 0.4; return r; };
       var up = function () { return { x: 0, y: -Math.min(300, vh * 0.37), rotation: 0, scale: vh < 700 ? 1.12 : 1.2 }; };
       ch.options.forEach(function (o, i) {
