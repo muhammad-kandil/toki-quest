@@ -3,6 +3,9 @@
 ## Maths v2 is built and live for the team test (2026-12-07)
 - **Link for the team:** https://muhammad-kandil.github.io/toki-quest/play/maths/ (`?lang=ar` for Arabic). A static page
   under `public/play/maths/`; it does not change the bot default or the coach game.
+- **Phase 2 (art director approved), done:** close-ups k1-k4 blink and glance, drawn in code (no new art). EYES map in data.js
+  (per file, % of image; almond lids with crease-to-cheek colour on k1/k2), blink 60/40/80 ms every 3-5 s with occasional doubles,
+  glance 4-6 px + 0.5 deg to the right once per hold at most; off under reduced motion. Phase 3 (layered hands) not started.
 - **Phase 1 (approved mockups), done:** C4 tables per mockup (faces on the table edge, drop slots, plum tray),
   Present Mode title slide (no invented goal lines) and Present Mode frame once it is used, C1 card pictures, speech bubbles
   (typed, Ms. Sara teal, girls cream, never over a face), idle breathing on every painting, sound pass, optional anonymous

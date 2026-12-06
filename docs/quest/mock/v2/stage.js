@@ -23,8 +23,8 @@
   var lidN = 0, lidG = [], blinkT = null, glanceT = null, eyesFor = null;
   function lidPath(e) {
     var x0 = (e.x - e.w / 2) / 100 * W, y0 = (e.y - e.h / 2) / 100 * H, w = e.w / 100 * W, h = e.h / 100 * H, top = [], bot = [], N = 24, i, t, yc;
-    for (i = 0; i <= N; i++) { t = i / N; yc = y0 + h * (e.lc + (e.rc - e.lc) * t); top.push((x0 + w * t).toFixed(1) + ' ' + (yc - h * 0.66 * Math.pow(Math.sin(Math.PI * t), 0.55)).toFixed(1)); }
-    for (i = N; i >= 0; i--) { t = i / N; yc = y0 + h * (e.lc + (e.rc - e.lc) * t); bot.push((x0 + w * t).toFixed(1) + ' ' + (yc + h * 0.5 * Math.pow(Math.sin(Math.PI * t), 0.7)).toFixed(1)); }
+    for (i = 0; i <= N; i++) { t = i / N; yc = y0 + h * (e.lc + (e.rc - e.lc) * t); top.push((x0 + w * t).toFixed(1) + ' ' + (yc - h * (e.al ? 0.72 : 0.66) * Math.pow(Math.sin(Math.PI * t), e.al ? 0.8 : 0.55)).toFixed(1)); }
+    for (i = N; i >= 0; i--) { t = i / N; yc = y0 + h * (e.lc + (e.rc - e.lc) * t); bot.push((x0 + w * t).toFixed(1) + ' ' + (yc + h * 0.5 * Math.pow(Math.sin(Math.PI * t), e.al ? 0.8 : 0.7)).toFixed(1)); }
     return { lid: 'M' + top.join(' L') + ' L' + bot.join(' L') + 'Z', lash: 'M' + bot.join(' L'), ox: x0 + w / 2, oy: y0 };
   }
   function eyesOff() {
@@ -36,16 +36,16 @@
     eyesOff(); var list = (window.EYES || {})[name]; if (!list || RM) return;
     var host = $('eyes'), ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', W); svg.setAttribute('height', H);
-    svg.innerHTML = '<defs><filter id="lidf" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="1.8"/></filter></defs>';
+    svg.innerHTML = '<defs><filter id="lidf" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="1.8"/></filter><filter id="lidf2" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="2.3"/></filter></defs>';
     list.forEach(function (e) {
       var p = lidPath(e), gEl = document.createElementNS(ns, 'g'), lid = document.createElementNS(ns, 'path'), lash = document.createElementNS(ns, 'path');
       lid.setAttribute('d', p.lid); lid.setAttribute('fill', e.c);
       if (e.c2) { /* crease shadow above, cheek tone below */
         var gid = 'lg' + (++lidN), lg = document.createElementNS(ns, 'linearGradient');
         lg.setAttribute('id', gid); lg.setAttribute('x1', 0); lg.setAttribute('y1', 0); lg.setAttribute('x2', 0); lg.setAttribute('y2', 1);
-        lg.innerHTML = '<stop offset="0.15" stop-color="' + e.c2 + '"/><stop offset="0.8" stop-color="' + e.c + '"/>';
+        lg.innerHTML = '<stop offset="' + (e.al ? 0.2 : 0.15) + '" stop-color="' + e.c2 + '"/><stop offset="' + (e.al ? 0.7 : 0.8) + '" stop-color="' + e.c + '"/>';
         svg.querySelector('defs').appendChild(lg); lid.setAttribute('fill', 'url(#' + gid + ')');
-      } lid.setAttribute('filter', 'url(#lidf)');
+      } lid.setAttribute('filter', e.al ? 'url(#lidf2)' : 'url(#lidf)');
       lash.setAttribute('d', p.lash); lash.setAttribute('fill', 'none'); lash.setAttribute('stroke', '#2a1630'); lash.setAttribute('stroke-width', '2.6'); lash.setAttribute('stroke-linecap', 'round');
       gEl.append(lid, lash); svg.appendChild(gEl); lidG.push(gEl);
       gsap.set(gEl, { scaleY: 0, svgOrigin: p.ox + ' ' + p.oy });
