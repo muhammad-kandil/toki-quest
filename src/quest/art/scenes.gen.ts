@@ -189,6 +189,86 @@ export const SCENE_STATES: Record<string, SceneFolder> = {
           0.8108
         ],
         "changed": 36.3
+      },
+      "s12-sara-steps": {
+        "mask": "s12-sara-steps.mask.png",
+        "box": [
+          0,
+          0.2258,
+          1,
+          0.6717
+        ],
+        "focus": [
+          0.1752,
+          0.3933,
+          0.8248,
+          0.4867
+        ],
+        "changed": 4.54
+      },
+      "s13-sara-writes-a": {
+        "mask": "s13-sara-writes-a.mask.png",
+        "box": [
+          0,
+          0.1175,
+          1,
+          0.8167
+        ],
+        "focus": [
+          0,
+          0.3933,
+          1,
+          0.535
+        ],
+        "changed": 5.898
+      },
+      "s14-sara-writes-b": {
+        "mask": "s14-sara-writes-b.mask.png",
+        "box": [
+          0,
+          0.0483,
+          1,
+          0.9517
+        ],
+        "focus": [
+          0,
+          0.3933,
+          1,
+          0.5683
+        ],
+        "changed": 8.647
+      },
+      "s15-sara-kneels-alya": {
+        "mask": "s15-sara-kneels-alya.mask.png",
+        "box": [
+          0,
+          0.0492,
+          1,
+          0.9508
+        ],
+        "focus": [
+          0,
+          0.3767,
+          1,
+          0.6208
+        ],
+        "changed": 13.334
+      },
+      "s16-alya-gets-it": {
+        "mask": "s16-alya-gets-it.mask.png",
+        "box": [
+          0,
+          0.0483,
+          1,
+          0.9517
+        ],
+        "focus": [
+          0,
+          0.1867,
+          1,
+          0.8133
+        ],
+        "changed": 18.966
       }
     }
   }
