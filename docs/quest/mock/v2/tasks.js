@@ -162,15 +162,17 @@
     var L = api.L, hands = api.hands, vh = Stage.vh();
     return new Promise(function (done) {
       var PH = vh < 700 ? 74 : 88, GAP = 12, n = ch.cards.length, stripH = n * PH + (n - 1) * GAP;
-      var scrim = el('div', 'scrim full dense'), ask = el('div', 'ask small', '<h2>' + esc(L(ch.prompt)) + '</h2><p>' + esc(L(UI.c2Hint)) + '</p>');
+      var scrim = el('div', 'scrim full dense'), ask = el('div', 'ask small solid', '<h2>' + esc(L(ch.prompt)) + '</h2><p>' + esc(L(UI.c2Hint)) + '</p>');
       var strip = el('div', 'strip'); strip.style.setProperty('--ph', PH + 'px');
       strip.style.height = stripH + 'px'; strip.style.bottom = 'calc(96px + var(--sab))';
       hands.append(scrim, ask, strip);
       ask.style.bottom = 'calc(' + (96 + stripH + 18) + 'px + var(--sab))';
       var runB = button(L(UI.run)); api.cta.append(runB);
-      var order = ch.cards.map(function (c) { return c.id; }), nodes = {}, picked = null, locked = false;
+      /* after Rewind the cards come back in the player's own order, not shuffled back */
+      var last = api.last && api.last.length === ch.cards.length ? api.last : null;
+      var order = last ? last.slice() : ch.cards.map(function (c) { return c.id; }), nodes = {}, picked = null, locked = false;
       var yOf = function (i) { return i * (PH + GAP); };
-      ch.cards.forEach(function (c, i) {
+      order.map(function (id) { return ch.cards.filter(function (c) { return c.id === id; })[0]; }).forEach(function (c, i) {
         var p = el('div', 'panel', '<div class="pic"></div><div class="tx">' + esc(L(c.text)) + '</div><div class="grip">≡</div><span class="no"></span>');
         p.setAttribute('role', 'button'); p.tabIndex = 0;
         cropBg(p.firstChild, st.panels[c.id].frame, st.panels[c.id].crop, PH * 1.3); if (st.panels[c.id].pm) pmThumb(p.firstChild); if (st.panels[c.id].gap) gapThumb(p.firstChild);
@@ -237,7 +239,7 @@
     return new Promise(function (done) {
       var scrim = el('div', 'scrim full'), parts = L(ch.template).split(/\{[12]\}/), order = L(ch.template).match(/\{([12])\}/g).map(function (m) { return +m[1] - 1; });
       var say = el('div', 'say'), gaps = [], tray = el('div', 'tray'), homes = {}, placed = [null, null], locked = false;
-      say.append(el('span', 'who', esc(L(api.M.teacher.name))));
+      say.classList.add('plan'); say.append(el('span', 'who', esc(L(UI.c3Who)))); /* a plan card, not a speech bubble: the template speaks of the teacher in the third person */
       parts.forEach(function (t, i) {
         var tail = i > 0 && t.trim().length <= 2;
         if (!tail) say.append(document.createTextNode(t));
@@ -352,7 +354,8 @@
         if (!RMo()) gsap.from(it, { y: 40, opacity: 0, duration: 0.5, delay: 0.35 + i * 0.08, ease: 'expo.out' });
         drag(it, {
           start: function () {
-            if (locked) return; unpick(); it.classList.add('lift'); var t = it.closest('.c4t'); if (t) t.classList.add('lifting');
+            if (locked) return; gsap.killTweensOf(it); gsap.set(it, { opacity: 1 }); /* a drag during the entry wins over it */
+            unpick(); it.classList.add('lift'); var t = it.closest('.c4t'); if (t) t.classList.add('lifting');
             Snd.sfx('pick'); gsap.to(it, { scale: 1.03, rotation: -2, duration: 0.14, ease: 'power2.out' });
           },
           move: function (dx, dy, e) { if (locked) return; gsap.set(it, { x: dx, y: dy }); var g = hit(e); Object.keys(tbl).forEach(function (k) { tbl[k].classList.toggle('hot', k === g); }); },
@@ -377,7 +380,11 @@
       if (!api.wrongBefore) {
         var intro = el('div', 'c4intro', '<div class="ask small"><h2>' + esc(L(ch.prompt)) + '</h2></div><span class="go">' + esc(L(UI.tap)) + '</span>');
         api.hands.append(intro);
-        intro.addEventListener('pointerup', function () { gsap.to(intro, { autoAlpha: 0, duration: 0.25, onComplete: function () { intro.remove(); } }); });
+        /* it covers the tables only: the tray stays live from the start, and any touch clears the prompt */
+        var hb = api.hands.getBoundingClientRect(), tb = tray.getBoundingClientRect();
+        if (tb.height) intro.style.bottom = Math.max(0, hb.bottom - tb.top) + 'px';
+        var clear = function () { api.hands.removeEventListener('pointerdown', clear, true); intro.style.pointerEvents = 'none'; gsap.to(intro, { autoAlpha: 0, duration: 0.25, onComplete: function () { intro.remove(); } }); };
+        api.hands.addEventListener('pointerdown', clear, true);
       }
       function hit(e) { var f = null; Object.keys(tbl).forEach(function (k) { if (inside(tbl[k].getBoundingClientRect(), e.clientX, e.clientY, 10)) f = k; }); return f; }
       function where(id) { var f = null; Object.keys(at).forEach(function (g) { if (at[g] === id) f = g; }); return f; }

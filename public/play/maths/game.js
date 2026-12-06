@@ -73,7 +73,8 @@
   function say(line, who) {
     var q = quoteOf(line) || { lead: '', text: line }, b = $('bubble'), vw = Stage.vw(), vh = Stage.vh();
     var text = lang === 'ar' ? toArabicMaths(q.text) : q.text, sara = who === 'sara';
-    var tag = q.lead && !SARA.test(q.lead) ? q.lead : (sara ? L(UI.sara) : '');
+    var KID = { dana: 0, meera: 1, alya: 2, shaikha: 3 };
+    var tag = q.lead && !SARA.test(q.lead) ? q.lead : (sara ? L(UI.sara) : (who in KID ? L(STAGING[KID[who]].who) : ''));
     hideCaption(); $('live').textContent = lang === 'ar' ? toArabicMaths(line) : line;
     b.className = 'bubble ' + (sara ? 'sara' : 'kid'); b.dir = lang === 'ar' ? 'rtl' : 'ltr';
     b.innerHTML = (tag ? '<small>' + escText(lang === 'ar' ? toArabicMaths(tag) : tag) + '</small>' : '') + '<p><span class="full">' + escText(text) + '</span><span class="typed"></span></p><i class="tail"></i>';
@@ -288,6 +289,7 @@
       if (st.tables) { hud(false); Snd.sfx('cut'); }
       return (st.tables ? Promise.resolve() : Stage.cut(st.taskFrame, st.taskCam, { push: 1.03, drift: 10, dur: 30 })).then(function () {
         if (st.taskWrite) Stage.write(st.taskWrite, { instant: true });
+        api.last = Array.isArray(lastA) ? lastA : null;
         api.wrongBefore = lastA && ch.pairs ? ch.groups.filter(function (g) { return lastA[g.id] !== ch.pairs[g.id]; }).map(function (g) { return g.id; }) : null;
         return Tasks[ch.kind](ch, st, api);
       }).then(function (a) {
@@ -378,7 +380,7 @@
   function chooseScreen() {
     hud(false); hideCaption(); clearHands(); Stage.grade(null);
     var C = Cls.CH, o = $('overlay'), cur = Cls.known() ? Cls.get() : null;
-    var card = function (c, big, ar, sub) { return '<button type="button" class="clsc' + (cur === c ? ' on' : '') + '" data-c="' + c + '" aria-pressed="' + (cur === c) + '"><b dir="ltr">' + big + '</b><span class="ar" lang="ar">' + ar + '</span><small>' + esc(L(sub)) + '</small></button>'; };
+    var card = function (c, big, ar, sub) { return '<button type="button" class="clsc' + (cur === c ? ' on' : '') + '" data-c="' + c + '" aria-pressed="' + (cur === c) + '">' + (lang === 'ar' ? '<b dir="rtl" lang="ar">' + ar + '</b><span class="ar" dir="ltr" lang="en">' + big + '</span>' : '<b dir="ltr">' + big + '</b><span class="ar" lang="ar">' + ar + '</span>') + '<small>' + esc(L(sub)) + '</small></button>'; };
     o.innerHTML = '<div class="choose"><button class="langb" type="button">' + esc(L(UI.lang)) + '</button>' +
       '<small class="k">' + esc(L(C.kicker)) + '</small><h1>' + esc(L(C.h)) + '</h1><p class="q">' + esc(L(C.q)) + '</p>' +
       '<div class="clscs">' + card('f', 'Ms.', 'أستاذة', C.msSub) + card('m', 'Mr.', 'أستاذ', C.mrSub) + '</div>' +
@@ -387,7 +389,7 @@
     o.querySelector('.langb').onclick = function () { setLang(lang === 'ar' ? 'en' : 'ar'); chooseScreen(); };
     [].forEach.call(o.querySelectorAll('.clsc'), function (b) {
       b.onclick = function () {
-        Snd.unlock(); Snd.sfx('snap'); Cls.set(b.dataset.c); warm();
+        Snd.unlock(); Snd.sfx('snap'); Cls.set(b.dataset.c); setLang(lang); /* re-draw the class-dependent UI (tap, try-this-tomorrow) */ warm();
         [].forEach.call(o.querySelectorAll('.clsc'), function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
         gsap.delayedCall(RM() ? 0 : 0.35, titleScreen);
       };
@@ -575,7 +577,7 @@
       o.innerHTML = '<div class="end"><div class="sp"></div><small>' + esc(L(M.title)) + '</small><h1>' + esc(L(good ? UI.purposeful : UI.developing)) + '</h1><div class="tot"><bdi dir="' + (lang === 'ar' ? 'rtl' : 'ltr') + '"><span id="endXp">' + numL(0) + '</span> / ' + numL(100) + '</bdi> ' + esc(L(UI.xp)) + '</div>' +
         (good ? '<div class="ach">★ ' + esc(L(M.achievement)) + '</div>' : '<div class="ach"></div>') +
         '<div class="notes"><h3><span>' + esc(L(UI.tomorrow)) + '</span><button class="copyb" type="button">' + esc(L(UI.copy)) + '</button></h3><ol>' + lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>' +
-        feedbackHtml() + '<div class="row"><button class="btn" type="button" id="again">' + esc(L(UI.again)) + '</button><div class="seen">' + esc(seen >= M.challenges.length ? L(UI.seenAll) : L(UI.seen).replace('{n}', M.challenges.length - seen)) + '</div><div class="soon">' + esc(L(UI.soon)) + '</div></div></div>';
+        feedbackHtml() + '<div class="row"><button class="btn" type="button" id="again">' + esc(L(seen >= M.challenges.length ? UI.againPlain : UI.again)) + '</button><div class="seen">' + esc(seen >= M.challenges.length ? L(UI.seenAll) : L(UI.seen).replace('{n}', M.challenges.length - seen)) + '</div><div class="soon">' + esc(L(UI.soon)) + '</div></div></div>';
       /* the ending always opens at the top: photo, then the title */
       o.scrollTop = 0; [].forEach.call(o.querySelectorAll('.end'), function (e) { e.scrollTop = 0; }); window.scrollTo(0, 0);
       var n = { v: 0 }; gsap.to(n, { v: run.xp, duration: 1.1, delay: 0.5, ease: 'power1.out', onUpdate: function () { $('endXp').textContent = numL(Math.round(n.v)); } });
@@ -589,7 +591,10 @@
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(okd, fallback); else fallback();
       });
       feedbackWire(o);
-      $('again').onclick = function () { $('again').disabled = true; Stage.grade(null); opening(); }; /* the classroom opening again; the title is skipped */
+      /* the mute button sits over the notes once the card scrolls: hide it until back at the top */
+      var sc = function () { var t = Math.max(o.scrollTop, (o.querySelector('.end') || o).scrollTop); $('mute').classList.toggle('gone', t > 20); };
+      o.addEventListener('scroll', sc, { passive: true }); [].forEach.call(o.querySelectorAll('.end'), function (e) { e.addEventListener('scroll', sc, { passive: true }); });
+      $('again').onclick = function () { $('again').disabled = true; $('mute').classList.remove('gone'); Stage.grade(null); opening(); }; /* the classroom opening again; the title is skipped */
     });
   }
 
@@ -600,7 +605,7 @@
     document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     var jump = q.get('c'); /* dev: ?c=2 starts at challenge 2, ?c=end at the ending */
     /* first launch: who do you teach? (saved locally, or in Telegram's CloudStorage on another device) */
-    if (!jump) { if (Cls.known()) titleScreen(); else Cls.load().then(function (c) { if (c) { Cls.apply(c); warm(); titleScreen(); } else chooseScreen(); }); }
+    if (!jump) { if (Cls.known()) titleScreen(); else Cls.load().then(function (c) { if (c) { Cls.apply(c); setLang(lang); warm(); titleScreen(); } else chooseScreen(); }); }
     if (jump || Cls.known()) warm();
     if (jump) { $('overlay').innerHTML = ''; newRun(); if (jump === 'end') { run.xp = +(q.get('xp') || 75); run.ready = 85; setTimeout(ending, 300); } else setTimeout(function () { $('overlay').innerHTML = ''; hud(true); playAll(+jump - 1); }, 300); }
   }

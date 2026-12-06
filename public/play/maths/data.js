@@ -134,7 +134,7 @@
   /* what is written. Maths lines are the same in both languages; prose lines are team-written drafts. */
   window.WRITES = {
     goal: [{ board: 'big', ink: 'teal', lines: [
-      { t: d('Today: solve one-step equations', 'اليوم: حل المعادلات ذات الخطوة الواحدة'), head: true },
+      { t: d('Today: solve one-step equations', 'اليوم: حلّ المعادلات ذات الخطوة الواحدة'), head: true },
       { t: d('1. I use the inverse operation', '١. أستخدم العملية العكسية') },
       { t: d('2. I keep both sides balanced', '٢. أحافظ على توازن الطرفين') },
       { t: d('3. I check my answer', '٣. أتحقق من إجابتي') }] }],
@@ -260,6 +260,9 @@
     seenAll: d('Every path discovered', 'تم اكتشاف كل المسارات'),
     xp: d('XP', 'نقطة'),
     soon: d('The next door opens soon', 'الباب التالي يُفتح قريبًا'),
+    againPlain: d('Play again', 'اللعب مجددًا'),
+    recoveredN: d('{n} of 4 moments recovered', 'لحظات استُعيدت: {n} من 4'),
+    c3Who: d('Your plan', 'خطتك'),
     lang: d('العربية', 'English'),
     skip: d('Skip', 'تخطٍّ'),
     challenge: d('Challenge', 'التحدي')

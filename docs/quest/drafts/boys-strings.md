@@ -10,6 +10,7 @@ When the player picks **Mr. · أستاذ**, these strings replace the girls' cl
 
 All Arabic here needs a native review before release.
 
+
 ## 1. Alef strings (teacher's name and agreement only)
 
 | Key | Girls' Arabic (today) | Boys' Arabic | Boys' English |
@@ -33,6 +34,13 @@ All Arabic here needs a native review before release.
 | `M.challenges.2.recovery.variants.1.choice.prompt` | كيف تساعد المعلمة سارة الطالب على تبرير إجابته؟ | كيف يساعد المعلم سعيد الطالب على تبرير إجابته؟ | How does Mr. Saeed help the student justify the answer? |
 | `M.challenges.3.recovery.scene.0` | تعود المعلمة سارة إلى الأدلة على السبورة. | يعود المعلم سعيد إلى الأدلة على السبورة. | Mr. Saeed looks again at the whiteboard evidence. |
 | `ST.0.who` | دانة | راشد | Rashid |
+| `ST.0.state` | مستعدة | مستعد | (same) |
+| `ST.1.state` | هل تتذكّر؟ | هل يتذكّر؟ | (same) |
+| `ST.2.state` | واثقة من 17 | واثق من 17 | (same) |
+| `ST.3.state` | أنهت مبكرًا | أنهى مبكرًا | (same) |
+| `UI.doorTap` | لمس المقبض | المس المقبض | (same) |
+| `UI.doorOpen` | فتح باب الصف | افتح باب الصف | (same) |
+| `UI.chSkip` | اللمس للتخطي | المس للتخطي | (same) |
 | `ST.0.nudge` | قبل أن تبدأ أي طالبة: ماذا تحتاج الطالبات إلى معرفته عن حصة اليوم؟ | قبل أن يبدأ أحد: ماذا يحتاج الطلبة إلى معرفته عن حصة اليوم؟ | (same) |
 | `ST.0.line` | دانة مستعدة، وهي تنتظر أن تعرف غاية حصة اليوم. | راشد مستعد، وهو ينتظر أن يعرف غاية حصة اليوم. | Rashid is ready. He is waiting to find out what today is for. |
 | `ST.0.tomorrow` | قبل أي نشاط: عرض هدف التعلّم ومعايير النجاح، وترك لحظة للصف لقراءتها. | قبل أي نشاط، اعرض هدف التعلّم ومعايير النجاح، وامنح الصف لحظة لقراءتها. | (same) |
@@ -44,11 +52,11 @@ All Arabic here needs a native review before release.
 | `ST.2.nudge` | ما الذي يكشف لك كيف توصّلت علياء إلى 17؟ | ما الذي يكشف لك كيف توصّل علي إلى 17؟ | What would show you how Ali got 17? |
 | `ST.2.recEdit.A.scene.0` | ما زالت لوحة علياء تقول 17. | ما زالت لوحة علي تقول 17. | Ali’s board still says 17. |
 | `ST.2.recEdit.A.options.a1.text` | «كيف توصّلتِ إلى 17؟» | «كيف توصّلتَ إلى 17؟» | (same) |
-| `ST.2.recEdit.A.options.a1.feedback` | السؤال المفتوح يتيح لعلياء أن تعرض خطواتها، فيظهر المفهوم الخاطئ بكلماتها. | السؤال المفتوح يتيح لعلي أن يعرض خطواته، فيظهر المفهوم الخاطئ بكلماته. | An open question lets Ali show his own steps, so the misconception comes out in his words. |
+| `ST.2.recEdit.A.options.a1.feedback` | السؤال المفتوح يتيح لعلياء أن تعرض خطواتها، فيظهر المفهوم الخاطئ بكلماتها. | السؤال المفتوح يتيح لعليٍّ أن يعرض خطواته، فيظهر المفهوم الخاطئ بكلماته. | An open question lets Ali show his own steps, so the misconception comes out in his words. |
 | `ST.2.recEdit.B.before.0` | المعلمة سارة: «كيف توصّلتِ إلى 7؟» | المعلم سعيد: «كيف توصّلتَ إلى 7؟» | Mr. Saeed: “How did you get 7?” |
 | `ST.2.good.0.line` | «أضفتُ ٥، لكن عليّ أن أطرح ٥ من الطرفين ليبقى الميزان متوازنًا.» | «أضفتُ ٥، لكن يجب أن أطرح ٥ من الطرفين ليبقى الميزان متوازنًا.» | (same) |
 | `ST.2.line` | كتبت علياء 17، وهي واثقة من إجابتها. | كتب علي 17، وهو واثق من إجابته. | Ali wrote 17, and he is sure of it. |
-| `ST.2.tomorrow` | عند إجابة خاطئة، أو صحيحة بلا تفسير: السؤال أولًا «كيف توصّلت إلى ذلك؟» قبل التصحيح. | عند إجابة خاطئة، أو صحيحة بلا تفسير، اسأل أولًا «كيف توصّلت إلى ذلك؟» قبل أن تصحّح. | (same) |
+| `ST.2.tomorrow` | عند إجابة خاطئة، أو صحيحة بلا تفسير: السؤال أولًا «كيف توصّلت إلى ذلك؟» قبل التصحيح. | عند إجابة خاطئة، أو صحيحة بلا تفسير، اسأل أولًا «كيف توصّلتَ إلى ذلك؟» قبل أن تصحّح. | (same) |
 | `ST.3.who` | شيخة | سيف | Saif |
 | `ST.3.nudge` | النظر مجددًا إلى ما أظهرته كل مجموعة على سبوراتها. | انظر مجددًا إلى ما أظهرته كل مجموعة على سبوراتها. | (same) |
 | `ST.3.line` | أنهت شيخة مبكرًا، وعلى بُعد مقعدين ما زالت زميلة لها عالقة في الخطوة الأولى. | أنهى سيف مبكرًا، وعلى بُعد مقعدين ما زال زميل له عالقًا في الخطوة الأولى. | Saif finished early. Two desks away, someone is still stuck on the first step. |
@@ -66,33 +74,37 @@ All Arabic here needs a native review before release.
 | `UI.handOut` | تسليمها | سلّمها | (same) |
 | `UI.rewind` | إعادة المحاولة | أعد المحاولة | (same) |
 | `UI.rewindNote` | لمشاهدة ما قد يحدث بطريقة أخرى. | شاهد ما قد يحدث بطريقة أخرى. | (same) |
-| `UI.hint` | لحظة تفكير | فكّر في ذلك | (same) |
+| `UI.hint` | لحظة تفكير | تلميح | (same) |
 | `UI.tomorrow` | للتجربة غدًا | جرّب هذا غدًا | (same) |
 | `UI.youChose` | اختيارك | اخترتَ | (same) |
 | `UI.c4Tray` | خططك · سحب خطة إلى طاولة | خططك · اسحب خطة إلى طاولة | (same) |
-| `UI.c4Let` | إفلات الخطة لتسليمها | اترك الخطة لتسليمها | (same) |
+| `UI.c4Let` | إفلات الخطة لتسليمها | أفلِت الخطة لتسلّمها | (same) |
 | `UI.again` | اللعب مجددًا لمشاهدة المسارات الأخرى | العب مجددًا لتشاهد المسارات الأخرى | (same) |
+| `UI.againPlain` | اللعب مجددًا | العب مجددًا | (same) |
+| `UI.seenAll` | تم اكتشاف كل المسارات | اكتشفتَ المسارات كلّها | (same) |
+| `M.branches.0.choice.prompt` | كيف تستجيب المعلمة سارة؟ | كيف يستجيب المعلم سعيد؟ | How does Mr. Saeed respond? |
+| `M.branches.0.choice.options.0.text` | تطلب من الطالب التعويض بالعدد 13 في المعادلة والتحقق. | يطلب من الطالب التعويض بالعدد 13 في المعادلة والتحقق. | (same) |
+| `M.branches.0.choice.options.1.text` | تكتب الخطوات على سبورة الطالب. | يكتب الخطوات على سبورة الطالب. | (same) |
+| `M.branches.1.choice.prompt` | ماذا تفعل المعلمة سارة؟ | ماذا يفعل المعلم سعيد؟ | What does Mr. Saeed do? |
+| `M.branches.1.choice.options.0.text` | تطلب من الطالب شرح إجابته لزميله خطوة بخطوة. | يطلب من الطالب شرح إجابته لزميله خطوة بخطوة. | (same) |
+| `M.branches.1.choice.options.1.text` | تنتقل إلى ما بعده، فالإجابة صحيحة. | ينتقل إلى ما بعده، فالإجابة صحيحة. | (same) |
+| `M.branches.2.choice.prompt` | كيف تستجيب المعلمة سارة؟ | كيف يستجيب المعلم سعيد؟ | How does Mr. Saeed respond? |
+| `M.branches.2.choice.options.0.text` | تستخدم نموذج الميزان: يجب أن يتساوى الطرفان. | يستخدم نموذج الميزان: يجب أن يتساوى الطرفان. | (same) |
+| `M.branches.2.choice.options.1.text` | تطلب من الطلبة كتابة س أولًا دائمًا. | يطلب من الطلبة كتابة س أولًا دائمًا. | (same) |
+| `M.branches.3.choice.prompt` | ماذا تخطط لهم المعلمة سارة؟ | ماذا يخطط لهم المعلم سعيد؟ | What does Mr. Saeed plan for them? |
 | `UI.skip` | تخطٍّ | تخطَّ | (same) |
 | `UI.fbH` | رأيك في التجربة | أخبرنا كيف كانت التجربة | (same) |
 | `UI.fbQ2` | هل من رغبة في لعب الحصة التالية؟ | هل ستلعب الحصة التالية؟ | (same) |
 | `UI.fbQ3` | ما الذي يستحق التغيير؟ | ما الذي تودّ تغييره؟ | (same) |
-| `UI.fbFoot` | لا اسم ولا نتيجة مرفقة. لا يُرسل أي شيء عنك. | لا اسم ولا نتيجة مرفقة. لا يُرسل أي شيء عنك. | (same) |
 | `T.alya` | علياء | علي | Ali |
 | `T.shaikha` | شيخة | سيف | Saif |
-| `ST.0.state` | مستعدة | مستعد | (same) |
-| `ST.1.state` | هل تتذكّر؟ | هل يتذكّر؟ | (same) |
-| `ST.2.state` | واثقة من 17 | واثق من 17 | (same) |
-| `ST.3.state` | أنهت مبكرًا | أنهى مبكرًا | (same) |
-| `UI.doorTap` | لمس المقبض | المس المقبض | (same) |
-| `UI.doorOpen` | فتح باب الصف | افتح باب الصف | (same) |
-| `UI.chSkip` | اللمس للتخطي | المس للتخطي | (same) |
 
 ## 3. Choose screen (new)
 
 | Key | Arabic | English |
 |---|---|---|
 | `CH.kicker` | الرياضيات · الصف السابع | Maths · Grade 7 |
-| `CH.h` | أهلًا وسهلًا | Welcome, teacher |
+| `CH.h` | أهلًا بك | Welcome, teacher |
 | `CH.q` | كيف نخاطبكم؟ | How should we address you? |
 | `CH.msSub` | أدرّس صفًّا للبنات | You teach a girls’ class |
 | `CH.mrSub` | أدرّس صفًّا للبنين | You teach a boys’ class |
@@ -103,6 +115,32 @@ All Arabic here needs a native review before release.
 | `CH.foot` | يمكن تغيير هذا الاختيار في أي وقت. لا يُرفع أي تقرير عنكم. | You can change this any time. Nothing about you is reported. |
 | `CH.change` | تغيير الصف | Change class |
 
+## 4. Alef wording: suggestions for sign-off (not changed in the game)
+
+These are Alef's own Arabic strings, kept word for word on both paths. A playtester flagged them; we suggest the changes below and wait for Alef before touching them.
+
+| Key | Today (Alef) | Suggested | Why |
+|---|---|---|---|
+| `M.challenges.1.prompt` | ترتيب البطاقات الآتية في التسلسل الأنسب. | رتّب البطاقات الآتية في التسلسل الأنسب. | An instruction to the player reads better as an imperative than a verbal noun. |
+| `M.challenges.3.prompt` | مطابقة كل مجموعة مع الاستجابة التعليمية الأنسب. | طابِق كل مجموعة مع الاستجابة التعليمية الأنسب. | Same: imperative for the instruction. |
+| `M.challenges.2.recovery.variants.0.choice.prompt` | استخدام الأسئلة الموجّهة لكشف المفهوم الخاطئ: … | استخدم الأسئلة الموجّهة لكشف المفهوم الخاطئ: … | Same: imperative for the instruction. |
+
+On the Mr. path the imperatives would be masculine (رتّب، طابِق، استخدم are the same written form); on the Ms. path the girls' class keeps the neutral wording until Alef decides.
+
+### Missing shadda in Alef strings (listed, not changed)
+
+| Key | Today (Alef) | With shadda |
+|---|---|---|
+| `M.topic` | حل المعادلات الخطية ذات الخطوة الواحدة | حلّ المعادلات الخطية ذات الخطوة الواحدة |
+| `M.challenges.0.options.3` | البدء بشرح خطوات حل المعادلات | البدء بشرح خطوات حلّ المعادلات |
+| `M.challenges.2.slots.1.options.2` | حل مزيد من الأسئلة | حلّ مزيد من الأسئلة |
+| `M.challenges.3.lessEffective` | قد لا تلبي … | قد لا تلبّي … |
+
+The team's own copies of these words now carry the shadda: the board goal (اليوم: حلّ المعادلات …) and the device screens' lesson and topic titles (حلّ المعادلات).
+
 Note: Arabic unchanged (English only differs): `UI.fbFoot`
 
-Note: `ST.2.good.0.line` uses «يجب» because «عليّ» ("I must") reads like the name Ali (علي) in his own bubble.
+Notes:
+- `ST.2.good.0.line` uses «يجب» because «عليّ» ("I must") reads like the name Ali (علي) in his own bubble. It was missing from the earlier list.
+- `M.branches.*` (the four branching events) are not switched on in the game. Their Arabic drafts now write س instead of x on both paths, and the Mr. path carries Mr. Saeed and masculine verbs, so they are ready if Alef turns them on. Their `text` lines are Alef's and are unchanged.
+- `CH.h` is neutral («أهلًا بك») because the player has not chosen yet on that screen.

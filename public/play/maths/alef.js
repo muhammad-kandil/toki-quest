@@ -7,7 +7,7 @@
     cls: { en: 'Grade 7 · Class B', ar: 'الصف السابع · ب' },
     forYou: { en: 'For You', ar: 'مقترح لك', needsNativeReview: true },
     latest: { en: 'Latest Assigned Tasks', ar: 'أحدث المهام المسندة' },
-    lesson: { en: 'Solving Equations', ar: 'حل المعادلات' },
+    lesson: { en: 'Solving Equations', ar: 'حلّ المعادلات' },
     math: { en: 'Maths', ar: 'الرياضيات' },
     start: { en: 'Start', ar: 'ابدأ' },
     q: { en: 'Solve for x:', ar: 'أوجد قيمة س:' },
@@ -24,7 +24,7 @@
     rec: { en: 'Practice recommended', ar: 'يوصى بالتدريب' },
     chal: { en: 'Challenge', ar: 'تحدٍّ' },
     mastered: { en: 'Mastered', ar: 'متقن' },
-    topic: { en: 'Solving One-Step Linear Equations', ar: 'حل المعادلات الخطية ذات الخطوة الواحدة' },
+    topic: { en: 'Solving One-Step Linear Equations', ar: 'حلّ المعادلات الخطية ذات الخطوة الواحدة' },
     pm: { en: 'Present Mode', ar: 'وضع العرض' },
     kicker: { en: 'Grade 7 · Maths', ar: 'الصف السابع · الرياضيات' }
   };

@@ -273,7 +273,7 @@ export const math: Mission = {
       id: 'math-b1',
       draft: true,
       text: tr('A student adds instead of subtracting when solving an equation.', 'يجمع أحد الطلبة بدلًا من أن يطرح عند حل معادلة.'),
-      scene: lines(['A mini-whiteboard reads: x + 3 = 10, so x = 13.', 'على إحدى السبورات الصغيرة: x + 3 = 10، إذن x = 13.']),
+      scene: lines(['A mini-whiteboard reads: x + 3 = 10, so x = 13.', 'على إحدى السبورات الصغيرة: س + 3 = 10، إذن س = 13.']),
       choice: choice(
         ['How does Ms. Sara respond?', 'كيف تستجيب المعلمة سارة؟'],
         [
@@ -302,7 +302,7 @@ export const math: Mission = {
       id: 'math-b2',
       draft: true,
       text: tr('A student answers correctly but cannot explain the reasoning.', 'يجيب أحد الطلبة إجابة صحيحة، لكنه لا يستطيع تفسير طريقة تفكيره.'),
-      scene: lines(['A student calls out: “x = 7. I just knew it.”', 'يقول أحد الطلبة: «x = 7. عرفتُ ذلك فحسب».']),
+      scene: lines(['A student calls out: “x = 7. I just knew it.”', 'يقول أحد الطلبة: «س = 7. عرفتُ ذلك فحسب».']),
       choice: choice(
         ['What does Ms. Sara do?', 'ماذا تفعل المعلمة سارة؟'],
         [
@@ -336,7 +336,7 @@ export const math: Mission = {
       ),
       scene: lines([
         'A student frowns at 12 = x + 5: “But the answer goes after the equal sign!”',
-        'يتأمل أحد الطلبة 12 = x + 5 مستغربًا: «لكن الإجابة تُكتب بعد علامة المساواة!»',
+        'يتأمل أحد الطلبة 12 = س + 5 مستغربًا: «لكن الإجابة تُكتب بعد علامة المساواة!»',
       ]),
       choice: choice(
         ['How does Ms. Sara respond?', 'كيف تستجيب المعلمة سارة؟'],
@@ -353,7 +353,7 @@ export const math: Mission = {
           [
             'o2',
             false,
-            ['Tell students to always write x first.', 'تطلب من الطلبة كتابة x أولًا دائمًا.'],
+            ['Tell students to always write x first.', 'تطلب من الطلبة كتابة س أولًا دائمًا.'],
             [
               'A layout rule avoids the confusion for now, but the idea of equality stays unclear. A balance model builds it.',
               'قاعدة الكتابة تتجنب الالتباس مؤقتًا، لكن مفهوم المساواة يبقى غامضًا. نموذج الميزان يبنيه.',
@@ -373,7 +373,7 @@ export const math: Mission = {
           [
             'o1',
             true,
-            ['Equations like 3x + 5 = 20, justifying each step.', 'معادلات مثل 3x + 5 = 20، مع تبرير كل خطوة.'],
+            ['Equations like 3x + 5 = 20, justifying each step.', 'معادلات مثل 3س + 5 = 20، مع تبرير كل خطوة.'],
             [
               'Two-step equations stretch them while keeping the focus on reasoning, not speed.',
               'المعادلات ذات الخطوتين تمثّل تحديًا لهم، مع إبقاء التركيز على التفكير لا السرعة.',

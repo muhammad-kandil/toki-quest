@@ -82,6 +82,12 @@
 
   function has(name) { return (window.ART || []).indexOf(name + '.jpg') >= 0; }
   /* ARTMAP (class.js, boys' class only) maps a scene name to its file when the file is named differently */
+  /* the scene a painting plays (w4-explain), even when the class's file has another name (w4-crouch): faces, boards and devices are keyed by scene */
+  function sceneName() {
+    var f = current ? current.split('/').pop().replace('.jpg', '') : '', m = window.ARTMAP || {};
+    for (var k in m) if (m[k] === f) return k;
+    return f;
+  }
   function url(name) { return name.indexOf('/') >= 0 ? name : PATHS.art + ((window.ARTMAP && ARTMAP[name]) || name) + '.jpg'; }
   function ensure(name) {
     var u = url(name);
@@ -115,7 +121,7 @@
   var scr = null;
   function screen(kind) {
     if (scr && scr.dataset.k === kind) return; screenOff();
-    scr = window.Alef ? Alef.onPainting(wrap, current ? current.split('/').pop().replace('.jpg', '') : '', kind) : null;
+    scr = window.Alef ? Alef.onPainting(wrap, sceneName(), kind) : null;
     if (scr) { scr.dataset.k = kind; if (!RM) gsap.from(scr, { opacity: 0, duration: 0.35 }); }
   }
   function screenOff() { if (scr) { scr.remove(); scr = null; } }
@@ -222,7 +228,7 @@
     if (key === 'pre') boardState = 'pm'; /* the prerequisite problem is always presented in Present Mode, in any order */
     pmFrame();
     if (!specs) return Promise.resolve();
-    var name = current ? current.split('/').pop().replace('.jpg', '') : '', rects = BOARD_RECTS[name] || {};
+    var name = sceneName(), rects = BOARD_RECTS[name] || {};
     if (pmOn() && rects.big) rects = Object.assign({}, rects, { big: [PMC[0] / W * 100, PMC[1] / H * 100, PMC[2] / W * 100, PMC[3] / H * 100, 0] });
     var tl = gsap.timeline(); writeTl = tl; var t = 0.25, wrote = false;
     specs.forEach(function (sp) {
@@ -299,13 +305,13 @@
     });
   }
   function face(who) {
-    var name = current ? current.split('/').pop().replace('.jpg', '') : '', f = (window.FACES[name] || {})[who];
+    var name = sceneName(), f = (window.FACES[name] || {})[who];
     if (!f || fitted) return null;
     var t = xf(cam), x = t.tx + f[0] * t.s, y = t.ty + f[1] * t.s, r = f[2] * t.s;
     if (x < -r * 0.3 || x > vw + r * 0.3) return null;
     return { x: x, y: y, r: r };
   }
-  function faces() { var name = current ? current.split('/').pop().replace('.jpg', '') : ''; return Object.keys(window.FACES[name] || {}).map(face).filter(Boolean); }
+  function faces() { var name = sceneName(); return Object.keys(window.FACES[name] || {}).map(face).filter(Boolean); }
   /* colour of the light: warm for a pay-off, cool when it goes wrong */
   function grade(kind) {
     var g = $('grade'); g.className = kind || ''; var lt = $('light'); lt.classList.remove('warm', 'cool'); if (kind) lt.classList.add(kind);

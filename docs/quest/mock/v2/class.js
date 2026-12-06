@@ -50,12 +50,12 @@
     'ST.2.nudge': d('What would show you how Ali got 17?', 'ما الذي يكشف لك كيف توصّل علي إلى 17؟'),
     'ST.2.recEdit.A.scene.0': d('Ali’s board still says 17.', 'ما زالت لوحة علي تقول 17.'),
     'ST.2.recEdit.A.options.a1.text': d('“How did you get 17?”', '«كيف توصّلتَ إلى 17؟»'),
-    'ST.2.recEdit.A.options.a1.feedback': d('An open question lets Ali show his own steps, so the misconception comes out in his words.', 'السؤال المفتوح يتيح لعلي أن يعرض خطواته، فيظهر المفهوم الخاطئ بكلماته.'),
+    'ST.2.recEdit.A.options.a1.feedback': d('An open question lets Ali show his own steps, so the misconception comes out in his words.', 'السؤال المفتوح يتيح لعليٍّ أن يعرض خطواته، فيظهر المفهوم الخاطئ بكلماته.'),
     'ST.2.recEdit.B.before.0': d('Mr. Saeed: “How did you get 7?”', 'المعلم سعيد: «كيف توصّلتَ إلى 7؟»'),
     /* «عليّ» ("I must") reads like the name Ali (علي) in his own bubble: reworded with «يجب» */
     'ST.2.good.0.line': d('“I added 5, but I should take 5 away from both sides so it stays balanced.”', '«أضفتُ ٥، لكن يجب أن أطرح ٥ من الطرفين ليبقى الميزان متوازنًا.»'),
     'ST.2.line': d('Ali wrote 17, and he is sure of it.', 'كتب علي 17، وهو واثق من إجابته.'),
-    'ST.2.tomorrow': d('When an answer is wrong, or right with no reason, ask “How did you get that?” before you correct it.', 'عند إجابة خاطئة، أو صحيحة بلا تفسير، اسأل أولًا «كيف توصّلت إلى ذلك؟» قبل أن تصحّح.'),
+    'ST.2.tomorrow': d('When an answer is wrong, or right with no reason, ask “How did you get that?” before you correct it.', 'عند إجابة خاطئة، أو صحيحة بلا تفسير، اسأل أولًا «كيف توصّلتَ إلى ذلك؟» قبل أن تصحّح.'),
     'ST.3.who': d('Saif', 'سيف'),
     'ST.3.nudge': d('Look again at what each group showed on their boards.', 'انظر مجددًا إلى ما أظهرته كل مجموعة على سبوراتها.'),
     'ST.3.line': d('Saif finished early. Two desks away, someone is still stuck on the first step.', 'أنهى سيف مبكرًا، وعلى بُعد مقعدين ما زال زميل له عالقًا في الخطوة الأولى.'),
@@ -75,12 +75,25 @@
     'UI.handOut': d('Hand them out', 'سلّمها'),
     'UI.rewind': d('Rewind', 'أعد المحاولة'),
     'UI.rewindNote': d('See what else could happen.', 'شاهد ما قد يحدث بطريقة أخرى.'),
-    'UI.hint': d('Think about it', 'فكّر في ذلك'),
+    'UI.hint': d('Think about it', 'تلميح'),
     'UI.tomorrow': d('Try this tomorrow', 'جرّب هذا غدًا'),
     'UI.youChose': d('You chose', 'اخترتَ'),
     'UI.c4Tray': d('Your plans · drag one to a table', 'خططك · اسحب خطة إلى طاولة'),
-    'UI.c4Let': d('Let go to hand it over', 'اترك الخطة لتسليمها'),
+    'UI.c4Let': d('Let go to hand it over', 'أفلِت الخطة لتسلّمها'),
     'UI.again': d('Play again to see the other paths', 'العب مجددًا لتشاهد المسارات الأخرى'),
+    'UI.againPlain': d('Play again', 'العب مجددًا'),
+    'UI.seenAll': d('Every path discovered', 'اكتشفتَ المسارات كلّها'),
+    /* the unused branching events (M.branches): Mr. Saeed and masculine verbs, so they are safe if ever turned on */
+    'M.branches.0.choice.prompt': d('How does Mr. Saeed respond?', 'كيف يستجيب المعلم سعيد؟'),
+    'M.branches.0.choice.options.0.text': d('Ask the student to substitute 13 back into the equation and check.', 'يطلب من الطالب التعويض بالعدد 13 في المعادلة والتحقق.'),
+    'M.branches.0.choice.options.1.text': d("Write the steps on the student's board.", 'يكتب الخطوات على سبورة الطالب.'),
+    'M.branches.1.choice.prompt': d('What does Mr. Saeed do?', 'ماذا يفعل المعلم سعيد؟'),
+    'M.branches.1.choice.options.0.text': d('Ask the student to explain the answer to a partner, step by step.', 'يطلب من الطالب شرح إجابته لزميله خطوة بخطوة.'),
+    'M.branches.1.choice.options.1.text': d('Move on, since the answer is right.', 'ينتقل إلى ما بعده، فالإجابة صحيحة.'),
+    'M.branches.2.choice.prompt': d('How does Mr. Saeed respond?', 'كيف يستجيب المعلم سعيد؟'),
+    'M.branches.2.choice.options.0.text': d('Use a balance model: both sides must weigh the same.', 'يستخدم نموذج الميزان: يجب أن يتساوى الطرفان.'),
+    'M.branches.2.choice.options.1.text': d('Tell students to always write x first.', 'يطلب من الطلبة كتابة س أولًا دائمًا.'),
+    'M.branches.3.choice.prompt': d('What does Mr. Saeed plan for them?', 'ماذا يخطط لهم المعلم سعيد؟'),
     'UI.skip': d('Skip', 'تخطَّ'),
     'UI.fbH': d('Tell us how it went', 'أخبرنا كيف كانت التجربة'),
     'UI.fbQ2': d('Would you play the next class?', 'هل ستلعب الحصة التالية؟'),
@@ -95,7 +108,7 @@
   /* the class choice screen (team copy, draft; Arabic for native review) */
   var CH = {
     kicker: d('Maths · Grade 7', 'الرياضيات · الصف السابع'),
-    h: d('Welcome, teacher', 'أهلًا وسهلًا'),
+    h: d('Welcome, teacher', 'أهلًا بك'),
     q: d('How should we address you?', 'كيف نخاطبكم؟'),
     msSub: d('You teach a girls’ class', 'أدرّس صفًّا للبنات'),
     mrSub: d('You teach a boys’ class', 'أدرّس صفًّا للبنين'),
@@ -125,6 +138,14 @@
     'k4-before': [{ x: 46.3, y: 37.2, w: 7.0, h: 2.8, lc: 0.62, rc: 0.62, c: '#dd8c5c' }, { x: 60.6, y: 37.4, w: 9.4, h: 3.0, lc: 0.62, rc: 0.62, c: '#da8858' }],
     'k4-after': [{ x: 45.9, y: 37.8, w: 7.6, h: 3.0, lc: 0.62, rc: 0.62, c: '#d98f60' }, { x: 60.4, y: 37.65, w: 9.6, h: 2.8, lc: 0.62, rc: 0.62, c: '#da895d' }]
   };
+  /* the boys' w3 painting has a different boy holding the 17 board, so on the Mr. path the "board still says 17" shots
+     use w4, where Ali (boy-k3) holds his own board; the task shot pulls back so no single wrong face leads */
+  var C = window.CAM;
+  var STAGE_BOYS = {
+    'ST.2.recover': { frame: 'w4-explain', cam: C.twoBoard, write: 'w4wrong', speaker: 'alya' },
+    'ST.2.recoverBy.A': { frame: 'w4-explain', cam: C.twoBoard, write: 'w4wrong', speaker: 'alya' },
+    'ST.2.taskCam': [448, 640, 1.1, 0.4]
+  };
   var orig = null, cls = null, girlsArt = null, girlsEyes = null, girlsFaces = null;
   function walk(path) {
     var p = path.split('.'), o = roots()[p[0]];
@@ -134,8 +155,9 @@
   /* m = boys, f = girls (the original data) */
   function apply(c) {
     c = c === 'm' ? 'm' : 'f';
-    if (!orig) { orig = {}; Object.keys(BOYS).forEach(function (k) { var w = walk(k); if (w.o) orig[k] = w.o[w.k]; }); girlsArt = PATHS.art; girlsEyes = window.EYES; girlsFaces = window.FACES['w3-boards']; }
-    Object.keys(BOYS).forEach(function (k) { var w = walk(k); if (w.o && k in orig) w.o[w.k] = c === 'm' ? BOYS[k] : orig[k]; });
+    var ALL = Object.assign({}, BOYS, STAGE_BOYS);
+    if (!orig) { orig = {}; Object.keys(ALL).forEach(function (k) { var w = walk(k); if (w.o) orig[k] = w.o[w.k]; }); girlsArt = PATHS.art; girlsEyes = window.EYES; girlsFaces = window.FACES['w3-boards']; }
+    Object.keys(ALL).forEach(function (k) { var w = walk(k); if (w.o && k in orig) w.o[w.k] = c === 'm' ? ALL[k] : orig[k]; });
     PATHS.art = c === 'm' ? girlsArt.replace(/math\/$/, 'math-boys/') : girlsArt;
     window.ARTMAP = c === 'm' ? ARTMAP : null;
     /* blinks: each class has its own measured eyes and skin tones */
@@ -184,7 +206,11 @@
     forced: forced,
     known: function () { return !!(forced || local()); },
     load: load,
-    set: function (c) { apply(c); if (!forced) save(c); },
+    /* a choice made by hand always wins: it is saved, and a ?class= test override leaves the address, so a reload keeps it */
+    set: function (c) {
+      apply(c); save(c);
+      if (forced) { forced = null; window.Cls.forced = null; try { var u = new URL(location.href); u.searchParams.delete('class'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) { } }
+    },
     apply: apply,
     CH: CH,
     BOYS: BOYS
