@@ -168,7 +168,9 @@
 
   /* REAL WRITING on the painted boards: handwriting font, revealed stroke by stroke (each letter or
      word is unmasked along the writing direction), placed in image px so it rides the camera. */
-  var writeTl = null, boardState = 'title';
+  var writeTl = null, writeDone = null, boardState = 'title';
+  /* a tap during writing: the board shows everything at once (no burst of marker sounds) */
+  function finishWrite() { if (writeTl) writeTl.progress(1, true); if (writeDone) { var f = writeDone; writeDone = null; f(); } }
   function setBoard(s) { boardState = s; }
   function boardDefault(name) { if (name === 'w1-goal') titleSlide(); }
   /* the screen in Present Mode: our own generic frame and pill (not Alef's real screens) */
@@ -274,7 +276,7 @@
       if (widest > w) box.style.fontSize = (parseFloat(box.style.fontSize) * w / widest).toFixed(1) + 'px';
     });
     if (RM) gsap.fromTo(host.children, { opacity: 0 }, { opacity: 1, duration: 0.15 });
-    return new Promise(function (ok) { if (!wrote) return ok(); tl.add(ok, t); });
+    return new Promise(function (ok) { if (!wrote) return ok(); writeDone = ok; tl.add(ok, t); });
   }
   function seats(list) {
     var host = $('boardtext');
@@ -317,5 +319,5 @@
     wrap = document.createElement('div'); wrap.id = 'idle'; plate.insertBefore(wrap, plate.firstChild); var ey = document.createElement('div'); ey.id = 'eyes'; wrap.append(imgA, imgB, ey, $('boardtext')); gsap.set(wrap, { transformOrigin: '50% 100%' });
     size(); addEventListener('resize', size);
   }
-  window.Stage = { screen: screen, screenOff: screenOff, has: has, pop: pop, init: init, ensure: ensure, cut: cut, frame: frame, closeup: closeup, lidsAt: lidsAt, face: face, faces: faces, camTo: camTo, hold: hold, setCam: setCam, write: write, seats: seats, setBoard: setBoard, highlight: highlight, clearBoard: clearBoard, grade: grade, flash: flash, toScreen: toScreen, probeCloseup: probeCloseup, get RM() { return RM; }, vw: function () { return vw; }, vh: function () { return vh; }, url: url };
+  window.Stage = { finishWrite: finishWrite, screen: screen, screenOff: screenOff, has: has, pop: pop, init: init, ensure: ensure, cut: cut, frame: frame, closeup: closeup, lidsAt: lidsAt, face: face, faces: faces, camTo: camTo, hold: hold, setCam: setCam, write: write, seats: seats, setBoard: setBoard, highlight: highlight, clearBoard: clearBoard, grade: grade, flash: flash, toScreen: toScreen, probeCloseup: probeCloseup, get RM() { return RM; }, vw: function () { return vw; }, vh: function () { return vh; }, url: url };
 })();

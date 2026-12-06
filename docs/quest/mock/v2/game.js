@@ -43,7 +43,8 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { if (document.activeElement && document.activeElement.closest('button,[role=button]')) return; var w = tapWaiters; tapWaiters = []; w.forEach(function (f) { f(); }); } });
   function tapped(guard) { return wait(guard == null ? 0.4 : guard).then(function () { return new Promise(function (ok) { tapWaiters.push(ok); }); }); }
-  function beat(sec) { return Promise.race([wait(sec), tapped(0.35)]); }
+  /* resolves 'tap' when the player tapped, 'time' when the beat ran its course */
+  function beat(sec) { return Promise.race([wait(sec).then(function () { return 'time'; }), tapped(0.35).then(function () { return 'tap'; })]); }
   function needTap() { $('tap').hidden = false; return tapped(0.45).then(function () { $('tap').hidden = true; }); }
   var readTime = function (t) { return Math.max(2.2, Math.min(6.5, 1.1 + t.length * (lang === 'ar' ? 0.06 : 0.05))); };
 
@@ -169,9 +170,10 @@
           Snd.sfx(b.sfx);
           if (b.cap) caption(b.cap, b.capOpt);
           var hold = beat(b.cap ? Math.max(b.dur, readTime(b.cap)) : b.dur);
-          if (b.line) hold = (wr ? Promise.all([wr, hold]) : hold).then(function () { return say(L(b.line), b.speaker); });
-          if (wr && b.waitWrite) return Promise.all([wr, hold]).then(function () { return beat(2.2); });
-          return wr ? Promise.race([Promise.all([wr, hold]), hold.then(function () { return wait(1.5); })]) : hold;
+          if (b.line) hold = hold.then(function (how) { if (wr && how === 'tap') Stage.finishWrite(); return wr; }).then(function () { return say(L(b.line), b.speaker); });
+          /* a tap finishes the writing at once; the next tap moves on */
+          if (wr && b.waitWrite) return Promise.race([Promise.all([wr, hold]), hold.then(function (how) { if (how === 'tap') Stage.finishWrite(); return wr; })]).then(function () { return beat(2.2); });
+          return wr ? hold.then(function (how) { if (how === 'tap') { Stage.finishWrite(); return; } return Promise.race([wr, wait(1.5)]); }) : hold;
         });
       });
     }, Promise.resolve());
@@ -339,10 +341,10 @@
       return (paired ? Stage.closeup(st.before).then(function () { return wait(RM() ? 0.2 : 0.55); }).then(function () { Snd.sfx('snap'); return Stage.pop(st.after.art); }).then(function () { if (st.afterWrite) Stage.write(st.afterWrite); }) : Stage.closeup(st.after)).then(function () {
         Stage.grade('warm'); Snd.sfx('warm');
         caption(L(ch.effective));
-        return wait(RM() ? 0.3 : 1.0);
+        return beat(RM() ? 0.3 : 1.0);
       }).then(function () {
         tomorrow(L(st.tomorrow));
-        return wait(0.45);
+        return beat(0.45);
       }).then(function () {
         if (firstTime) { stamp('\u200e+' + numL(25)); Snd.sfx('thump'); xpTo(run.xp); } else stamp(L(UI.recovered), true);
         pips(); if (firstTime) gsap.delayedCall(0.5, function () { meterTo(run.ready); });

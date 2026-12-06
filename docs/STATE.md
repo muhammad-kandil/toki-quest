@@ -3,6 +3,10 @@
 ## Maths v2 is built and live for the team test (2026-12-07)
 - **Link for the team:** https://muhammad-kandil.github.io/toki-quest/play/maths/ (`?lang=ar` for Arabic). A static page
   under `public/play/maths/`; it does not change the bot default or the coach game.
+- **Playtest round 3, Daniel (EN, 7/10), items 14-16 done:** C4 placed plans carry a neutral "handed out" paper mark; right
+  (tick) or wrong (cross) shows only after Hand them out. C4 Rewind nudge no longer gives the answer away (draft, EN/AR). Pacing: a tap
+  finishes typing or board writing at once and the next tap moves on; pay-off holds can be tapped through. Item 17 (recovery options)
+  is a proposal only: `docs/quest/drafts/recovery-options-v2.md` (options are Alef's text; needs Alef's agreement).
 - **Playtest round 3 (Fatima AR 8/10, Huda 7.5/10), 13 items done:** C3 right path: Alya says the both-sides method in her own
   bubble (draft), her 17 fades to grey (no strike), then she writes the working; C2 present step and thumbnail show the prerequisite
   12 − 5 = ? (x + 5 = 12 stays the lesson's new concept); C4 recovery outlines only the tables that got the wrong plan and a caption

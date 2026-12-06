@@ -571,3 +571,11 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 #xp.none{visibility:hidden}
 .say .gap{vertical-align:baseline;transition:width .25s ease-out}
 .scrim.full.dense{background:linear-gradient(rgba(36,18,42,.55),rgba(36,18,42,.86) 14%,rgba(36,18,42,.95) 40%,rgba(36,18,42,.97))}
+/* C4: a neutral "handed out" mark; right or wrong only after Hand them out */
+.c4c .tk{background:#4A2A52;color:#FBF3E4;display:none;place-items:center}
+.c4c .tk::after{display:none}
+.c4c.placed .tk{display:grid}
+.c4c .tk svg{width:12px;height:12px}
+.c4c.right .tk{background:#1F4F4D}.c4c.right .tk svg{display:none}.c4c.right .tk::after{display:block}
+.c4c.wrong .tk{background:#B8553A}.c4c.wrong .tk svg{display:none}.c4c.wrong .tk::after{display:block;content:"";left:8px;top:3px;width:2px;height:12px;border:0;background:#FBF3E4;transform:rotate(45deg);box-shadow:none}
+.c4c.wrong .tk::before{content:"";position:absolute;left:8px;top:3px;width:2px;height:12px;background:#FBF3E4;transform:rotate(-45deg)}

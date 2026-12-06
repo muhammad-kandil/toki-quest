@@ -346,7 +346,7 @@
       if (api.wrongBefore) api.wrongBefore.forEach(function (g) { tbl[g].classList.add('again'); });
       var rs = ch.responses.slice(1).concat(ch.responses.slice(0, 1));
       rs.forEach(function (r, i) {
-        var it = el('div', 'c4c', '<i class="tk" aria-hidden="true"></i><span class="alth" aria-hidden="true">' + Alef.box(PLAN[r.id]) + '</span><span>' + esc(L(r.text)) + '</span>');
+        var it = el('div', 'c4c', '<i class="tk" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M4 2.5h5.5L12 5v8.5H4z"/><path d="M9.5 2.5V5H12M6 8h4M6 10.5h4"/></svg></i><span class="alth" aria-hidden="true">' + Alef.box(PLAN[r.id]) + '</span><span>' + esc(L(r.text)) + '</span>');
         it.style.setProperty('--ic', COL[i]); it.setAttribute('role', 'button'); it.tabIndex = 0; it.dataset.id = r.id;
         list.append(it); items[r.id] = it; order.push(r.id);
         if (!RMo()) gsap.from(it, { y: 40, opacity: 0, duration: 0.5, delay: 0.35 + i * 0.08, ease: 'expo.out' });
@@ -414,9 +414,10 @@
       }
       goB.addEventListener('click', function () {
         if (locked || !ch.groups.every(function (g) { return at[g.id]; })) return; locked = true; unpick(); Snd.sfx('paper');
-        var out = {}; ch.groups.forEach(function (g) { out[g.id] = at[g.id]; });
+        var out = {}; ch.groups.forEach(function (g) { out[g.id] = at[g.id]; items[at[g.id]].classList.add(ch.pairs[g.id] === at[g.id] ? 'right' : 'wrong'); });
         gsap.to(goB, { autoAlpha: 0, duration: 0.2 });
-        gsap.to(B.root, { opacity: 0, duration: 0.3, delay: 0.3, onComplete: function () { done(out); } });
+        if (!RMo()) gsap.fromTo(B.root.querySelectorAll('.c4c .tk'), { scale: 0.5 }, { scale: 1, duration: 0.35, ease: 'back.out(2.4)', stagger: 0.08 });
+        gsap.to(B.root, { opacity: 0, duration: 0.3, delay: 1.1, onComplete: function () { done(out); } });
       });
     });
   }

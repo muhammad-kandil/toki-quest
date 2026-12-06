@@ -95,7 +95,7 @@
       recoverBy: { A: { frame: 'w3-boards', cam: CAM.alyaBoard, write: 'minis', speaker: 'alya' }, B: { frame: 'w3-boards', cam: CAM.danaTalk, write: 'minis', speaker: 'dana' } }
     },
     { /* C4: Shaikha */
-      who: d('Shaikha', 'شيخة'), nudge: d('Which group needs the gap closed first, and which is ready to go further?', 'أي مجموعة تحتاج إلى سدّ الفجوة أولًا، وأيها مستعدة للتقدّم أكثر؟'),
+      who: d('Shaikha', 'شيخة'), nudge: d('Look again at what each group showed on their boards.', 'النظر مجددًا إلى ما أظهرته كل مجموعة على سبوراتها.'),
       before: face('k4-before'), after: face('k4-after'), badFace: face('k4-before'),
       line: d('Shaikha finished early. Two desks away, someone is still stuck on the first step.', 'أنهت شيخة مبكرًا، وعلى بُعد مقعدين ما زالت زميلة لها عالقة في الخطوة الأولى.'),
       taskFrame: TABLES, tables: TB,
