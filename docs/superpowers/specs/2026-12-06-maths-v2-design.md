@@ -27,7 +27,7 @@ Wrong choice: steps 3 and 4 still play, showing what goes wrong (Alef's "less ef
 | C1 | MCQ | **Deal a card** | Four cards fan out at the bottom like a hand. Drag one up onto the room (or tap, then tap "Play"). The card flips and the room does it. |
 | C2 | Order | **Arrange the panels** | Four comic panels, each a crop of a real frame with Alef's step text. Drag to reorder, press Play, and the room runs the panels in that order. A wrong order plays until the first step that is out of place, stumbles, and offers Rewind. |
 | C3 | Two gaps | **Finish her sentence** | Ms. Sara's speech bubble with two holes. Bubble-shaped pieces sit below; drag a piece into each hole, it snaps, and she says the line. |
-| C4 | Match | **Hand it out** | Top-down view of four desks. Drag each of the four items to the right desk; it lands with a soft thud and the girl's hand takes it. |
+| C4 | Match | **Hand it out** | Top-down view of three group tables (Alef has three groups and three responses). Drag each response onto the right table; it lands with a soft thud and a girl's hand takes it. |
 
 Every drag also works as tap-to-pick then tap-to-place (accessibility, and safety inside Telegram). Call `Telegram.WebApp.disableVerticalSwipes()` when available and set `touch-action: none` on draggables.
 
@@ -49,7 +49,7 @@ Existing repo sounds. Bell at the door, a sound on every cut, pick-up and drop s
 
 ## Art needed (painted by the CEO seat in Gemini, approved by the art director before use)
 Full-frame close-ups, portrait 896x1200, same girls as `s0-base`, in `public/quest/art/closeups/math/`:
-`c1-before` / `c1-after`, `c2-before` / `c2-after`, `c3-before` / `c3-after`, `c4-before` / `c4-after`, plus `c4-desks-top` (top-down four desks). Which girl is in each is chosen to fit Alef's text for that challenge and recorded in the folder README. Until a painting arrives the build uses a labelled placeholder crop so work never waits on art.
+`c1-before` / `c1-after`, `c2-before` / `c2-after`, `c3-before` / `c3-after`, `c4-before` / `c4-after`, plus `c4-tables-top` (top-down, three group tables). Casting: C1 Dana (does not know what today is for, then does), C2 Meera (given time to think), C3 Alya (says 17, then explains her way to 7), C4 Shaikha (ready for more, then stretched). Recorded in the folder README. Until a painting arrives the build uses a labelled placeholder crop so work never waits on art.
 
 ## Where it lives
 - Source: `docs/quest/mock/v2/`. Reuse from `mock/full/` anything that works (content build, saving, EN/AR, audio, frames-as-data). Rebuild the staging.
