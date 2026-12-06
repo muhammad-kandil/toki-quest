@@ -16,3 +16,14 @@ the Gemini app), Gemini API billing, OpenArt or Higgsfield connectors (image-to-
 
 **Skill safety:** downloaded skills can hide malicious instructions or scripts. The pipeline-engineer reads every
 file before install and refuses anything that runs scripts, calls the network or carries hidden instructions.
+
+## Installed studio skills (`.claude/skills/`)
+Written by the studio, text only, no scripts or downloads:
+- `design-arena`: several different candidates, judged in rounds, one winner. Use before any mock.
+- `natural-dialogue`: makes team-written lines sound like real people, EN and AR.
+- `reference-recon`: studies a reference game for patterns under a clean-room rule.
+
+The public originals (Arena, Humanizer, Replica) were **not** installed: they come from authors we
+can't vouch for and could not be read in full from the build environment. Kandil can install them
+himself if he wants the originals. HyperFrames (official plugin) is added from the Plugins page when
+we make a trailer.
