@@ -42,13 +42,12 @@ Passing tests is not the bar. "Would a teacher enjoy this?" is the bar.
 - **Releases:** `main` deploys to the live site on push. The bot's default stays the
   coach game until Kandil says to switch. Check what a merge contains before pushing main.
 
-## Models
-Use the cheapest model that does the job well:
-- Judgement (direction, game design, playtest verdicts, final review): the main session's model.
-- Building (engine, art direction): opus.
-- Writing, QA runs, layout checks: sonnet.
-- Mechanical work (builds, file handling, image cutting): haiku.
-Each agent file sets its own model. Do not spawn agents with nothing to do.
+## Models and the bar
+Kandil's instruction: **only the best of the best.** Every role runs on the session's
+model (set the session to the strongest available, currently Fable), except the
+pipeline engineer's mechanical work (sonnet). Each agent file states the standard it
+is held to. Quality comes first; save tokens by not spawning agents with nothing to do
+and by never building before a mock is approved, not by using weaker models.
 
 ## Tech
 - React 19 + TypeScript + Vite, base `/toki-quest/`. Three apps picked in `src/main.tsx`:
