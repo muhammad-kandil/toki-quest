@@ -102,7 +102,7 @@
       Snd.sfx('bpop');
       lastTick = 0; tw = setInterval(function () {
         n++; typed.textContent = text.slice(0, n);
-        if (/\S/.test(text[n - 1] || '') && lastTick++ % 3 === 0) Snd.sfx('tick'); /* one tick every 3rd character */
+        if (/\S/.test(text[n - 1] || '') && lastTick++ % 5 === 0) Snd.sfx('tick'); /* one tick every 5th character */
         if (n >= text.length) finish();
       }, 1000 / 35);
     }
