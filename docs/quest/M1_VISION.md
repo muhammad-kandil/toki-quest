@@ -1,0 +1,60 @@
+# Milestone 1 vision: decide in the room (Maths, Ms. Sara)
+
+Gate 1 brief, 2026-12-06. Mock (gate 2): `docs/quest/mock/m1/index.html`. Nothing is built until Kandil approves the mock.
+
+## What the player feels and does
+The teacher stays inside Ms. Sara's classroom the whole time. They watch a girl get it wrong, decide
+what Ms. Sara does by touching things in the room, and then watch the class react. No screen looks
+like a test paper. Alef's questions, options and answers are unchanged.
+
+## The three moments in the mock
+1. **C3, Uncover the Misconception.** Alef's sentence ("Ms. Sara should use … to encourage students to …")
+   sits over the ceiling with two gaps. First gap: the camera holds on Ms. Sara and her three options rise as
+   her bubbles; picking one changes her pose at once. Second gap: the camera pans to the girls and their three
+   options rise. A gold phrase can be tapped to change it. "Ms. Sara does it" plays the result in the room.
+2. **Classroom moment.** Ms. Sara writes 12 = x + 5. Alya says the doc's line out loud in her own bubble.
+   The two doc options rise as Ms. Sara's bubbles. The good one is played on the board (the sides swap).
+3. **C4, Every Student Matters.** Three portraits sit on the girls' heads, each tagged with Alef's group text.
+   The player drags each girl to one of Alef's three responses (or taps the girl, then the step).
+   The result visits each girl: Ms. Sara kneels by Alya, Dana and Shaikha each react differently.
+
+## How the design was chosen (design-arena, text only)
+Brief: feel like running a class, not filling a form; touch the room; Alef's content fixed.
+
+**C3 (6 candidates):** A sentence built from bubbles in the room · B tap a student, then pick Ms. Sara's quoted
+words · C swipe cards · D tap Alya's whiteboard to "press" the evidence · E the two drop-downs (today) ·
+F every option plays a short preview of the room.
+B rewrites Alef's options as quotes, so it fails on faithfulness. C and E are still forms. F gives the answer away.
+**Winner A**, with F's preview kept for Ms. Sara's pose only, and D's ring on whoever the gap is about.
+Risk: it is still two taps on lists; the life comes from the camera and the pose change.
+
+**C4 (6 candidates):** A drag the girls to the steps · B drag the steps onto the girls · C visit each girl and
+pick her step · D move girls between labelled tables · E tap-to-pair list (today) · F Ms. Sara hands out tablets.
+B hides the girls under a thumb-sized text card. C turns one match into three quizzes. D and F need new art.
+**Winner A**, with E's tap-tap kept as the accessible path and C's visit used for the result.
+Risk: on a phone one girl stands for a group, and only three girls fit in frame (Meera is off screen).
+
+**Classroom moment (3):** student speaks in the room (winner) · narrator caption · portrait cut-in.
+
+## Covered by the mock, against the eight fixes in STATE.md
+| Fix | In the mock |
+|---|---|
+| 1. Decisions feel like a form | C3 and C4 as above |
+| 2. Branch moment is a text card | A student says it; the board shows it |
+| 3. C4 shows initials | Portraits cut from the painting |
+| 4. Ring misses Ms. Sara | Ring is placed from her head in the live camera |
+| 6. Good choices look the same | Three different pay-offs: lit board, swapped equation, a visit to each girl; small reaction marks |
+| 7. Sound | Placeholder synth only (bell, bubble pop, chimes), with a mute button |
+| 8. Prompts read like a test | Scene line leads; "Alef's wording" opens the doc prompt |
+
+## Not in the mock
+- **5. New Ms. Sara poses** (walking, writing on the board, kneeling by a desk). They need Gemini on
+  Kandil's laptop. The mock reuses the twelve existing paintings.
+- **Real sound.** Freesound needs a login to download, so Kandil has to fetch the CC0 files or sign in himself.
+- Arabic. The mock is English only, like the approved one. Team-written lines are drafts for Hessa.
+- C1 and C2 are unchanged from the current build.
+
+## Known weak spots (CEO playthrough at 390×844 and 360×640)
+- In C4 Dana sits at the left edge of the frame, so her portrait partly covers her. On a 360×640 phone her tag touches the first step card.
+- "I can already do these…" and the other miss lines are team-written and need a natural-dialogue pass in Arabic.
+- The synth sounds are stand-ins, not the target quality.

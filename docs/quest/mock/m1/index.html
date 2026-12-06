@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ms. Sara's Class: Milestone 1 mock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;600;700&display=swap">
+<style>
+/* Milestone 1 mock: decisions made in the room (C3 sentence built from bubbles, C4 girls dragged to their next step),
+   and the classroom moment spoken by a student. Same scene engine as the approved mock (../index.html). */
+:root{
+  --ink:#1d1236; --glass:rgba(250,248,255,.94); --glass-dk:rgba(32,20,62,.78);
+  --purple:#4b2e83; --teal:#008c8a; --gold:#f2b632; --rose:#c2577a; --paper:#f2eefa;
+  --display:"Fraunces",Georgia,serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#0c0618;overflow:hidden;font-family:var(--body);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+#app{position:fixed;top:0;bottom:0;left:50%;width:min(100vw,62vh);transform:translateX(-50%);overflow:hidden;background:#120a24;-webkit-user-select:none;user-select:none}
+#stage{position:absolute;left:0;top:0;width:896px;height:1200px;transform-origin:0 0;will-change:transform;transition:transform 1.5s cubic-bezier(.45,.05,.2,1)}
+#stage img{position:absolute;left:0;top:0;width:896px;height:1200px;transition:opacity .55s ease;pointer-events:none}
+#drift{position:absolute;inset:0;animation:drift 11s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(-6px,-4px) scale(1.012)}}
+.board{position:absolute;display:flex;align-items:center;justify-content:center;font:600 25px/1.1 var(--body);color:#d9fff8;text-shadow:0 0 8px rgba(120,255,230,.75),0 0 18px rgba(60,220,200,.45);mix-blend-mode:screen;letter-spacing:.5px;white-space:nowrap;transition:opacity .4s}
+.board .ok{color:#9dffcf}
+.board.hid{opacity:0!important}
+.board.lit{mix-blend-mode:normal;color:#0c4f4b;text-shadow:0 0 8px rgba(255,255,255,.9);font-weight:700}
+.board.lit .ok{color:#007a73}
+#vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 40%,transparent 55%,rgba(10,5,25,.55))}
+#floor{position:absolute;left:0;right:0;bottom:0;height:62%;pointer-events:none;opacity:0;transition:opacity .5s;background:linear-gradient(180deg,rgba(18,10,36,0),rgba(18,10,36,.7) 45%,rgba(18,10,36,.92))}
+#app.dim #floor{opacity:1}
+#light{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .9s;background:radial-gradient(70% 45% at 55% 45%,rgba(255,226,160,.38),transparent 70%);mix-blend-mode:soft-light}
+#app.warm #light{opacity:1}
+
+.hud{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:8;pointer-events:none}
+.pill{white-space:nowrap;background:var(--glass-dk);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:12px;font-weight:600;letter-spacing:.3px;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.15)}
+.pill b{color:var(--gold)}
+#snd{pointer-events:auto;min-width:44px;min-height:32px}
+
+/* speech */
+.bubble{position:absolute;z-index:6;max-width:250px;background:var(--glass);color:var(--ink);border-radius:18px;padding:10px 14px 11px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:16px;line-height:1.38;transform:translate(-50%,-100%) scale(.85);opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.3),opacity .25s;pointer-events:none}
+.bubble.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
+.bubble::after{content:"";position:absolute;left:var(--tail,50%);bottom:-8px;width:18px;height:18px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:3px}
+.bubble .who{display:block;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:2px}
+.bubble.t .who{color:var(--purple)} .bubble.s .who{color:var(--teal)}
+.bubble.thought{background:rgba(255,255,255,.84);font-style:italic}
+.caption{position:absolute;left:50%;bottom:calc(30px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:86%;text-align:center;color:#fff;font-size:14px;font-weight:600;pointer-events:none;z-index:6;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+.react{position:absolute;z-index:5;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--gold);color:var(--ink);font:700 20px/34px var(--display);text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.4);opacity:0;pointer-events:none}
+.react.on{animation:react 1.5s ease-out forwards}
+@keyframes react{0%{opacity:0;transform:translateY(10px) scale(.4)}18%{opacity:1;transform:translateY(-6px) scale(1.15)}30%{transform:translateY(0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.ring{position:absolute;z-index:4;border-radius:50%;border:3px solid rgba(242,182,50,.9);box-shadow:0 0 24px rgba(242,182,50,.6),inset 0 0 18px rgba(242,182,50,.25);opacity:0;pointer-events:none;transition:opacity .4s,left .6s,top .6s}
+.ring.on{opacity:1;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.1)}}
+.tap{position:absolute;right:14px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;font-size:11px;color:#fff;opacity:.6;pointer-events:none}
+
+/* the question, over the ceiling */
+.ask{position:absolute;z-index:7;top:calc(52px + env(safe-area-inset-top,0px));left:12px;right:12px;background:var(--glass-dk);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:11px 14px 12px;color:#fff;opacity:0;transform:translateY(-12px);transition:.4s;pointer-events:none}
+.ask.on{opacity:1;transform:none;pointer-events:auto}
+.ask small{display:block;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.ask h2{margin:0;font:700 19px/1.32 var(--display);text-wrap:pretty}
+.ask .sub{margin:5px 0 0;font-size:13px;line-height:1.4;color:#ddd3f5}
+.ask .more{margin-top:6px;padding:6px 0;min-height:32px;background:none;font-size:12px;font-weight:600;color:#c9b8f0;text-decoration:underline;text-underline-offset:3px}
+.ask .doc{margin:2px 0 0;font-size:12.5px;line-height:1.45;color:#e9e2fb;display:none}
+.ask.open .doc{display:block}
+.gap{display:inline-block;min-width:74px;min-height:30px;margin:2px 1px;padding:2px 10px;border-radius:10px;background:rgba(255,255,255,.12);border:2px dashed rgba(255,255,255,.45);font:700 16px/1.3 var(--body);color:var(--gold);vertical-align:baseline}
+.gap.full{background:rgba(242,182,50,.16);border:2px solid rgba(242,182,50,.7)}
+.gap.now{border-color:var(--gold);animation:gap 1.2s ease-in-out infinite}
+@keyframes gap{50%{background:rgba(242,182,50,.3)}}
+
+/* choices rise over the floor */
+.opts{position:absolute;z-index:7;left:14px;right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:9px;opacity:0;transform:translateY(16px);transition:.35s;pointer-events:none}
+.opts.on{opacity:1;transform:none;pointer-events:auto}
+.opts .step{font-size:12px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.opts .step.t{color:#d9c8ff}.opts .step.s{color:#9ff0e6}
+.choice{position:relative;text-align:left;background:var(--glass);border-radius:16px;padding:12px 14px;min-height:50px;font:600 15px/1.3 var(--body);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.choice:active{transform:scale(.97)}
+.choice.sel{outline:3px solid var(--gold)}
+.choice.say::before{content:"";position:absolute;top:-7px;left:34px;width:16px;height:16px;background:inherit;transform:rotate(45deg);border-radius:3px}
+.opts.s .choice.say::before{left:auto;right:60px}
+.go{min-height:52px;border-radius:16px;background:var(--gold);color:var(--ink);font:700 16px var(--body);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.note{font-size:12px;color:#fff;opacity:.8;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* C4: the girls and their next steps */
+.tok{position:absolute;z-index:7;width:120px;margin-left:-60px;margin-top:-32px;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;touch-action:none;opacity:0;transition:opacity .3s}
+.tok.on{opacity:1}
+.tok .face{width:64px;height:64px;border-radius:50%;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.45);background-repeat:no-repeat;background-color:#2a1a4d;transition:transform .2s,border-color .2s,box-shadow .2s}
+.tok .tag{background:var(--glass);color:var(--ink);border-radius:10px;padding:4px 7px 5px;font-size:10.5px;line-height:1.25;font-weight:600;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.tok .tag b{display:block;font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:var(--teal)}
+.tok.sel .face,.tok.drag .face{border-color:var(--gold);box-shadow:0 0 0 4px rgba(242,182,50,.35),0 12px 28px rgba(0,0,0,.5);transform:scale(1.1)}
+.tok.drag{z-index:9;transition:none}
+.tok.back{transition:transform .3s cubic-bezier(.2,.9,.3,1.2)}
+.tok.gone{opacity:0;pointer-events:none}
+.slots{position:absolute;z-index:7;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;opacity:0;transform:translateY(16px);transition:.35s;pointer-events:none}
+.slots.on{opacity:1;transform:none;pointer-events:auto}
+.slot{display:flex;align-items:center;gap:10px;text-align:left;min-height:56px;padding:7px 12px 7px 8px;border-radius:16px;background:var(--glass);color:var(--ink);font:600 14px/1.28 var(--body);box-shadow:0 8px 24px rgba(0,0,0,.3);border:2px solid transparent;transition:border-color .15s,transform .15s}
+.slot .seat{flex:0 0 42px;width:42px;height:42px;border-radius:50%;border:2px dashed #9d8fc0;background-repeat:no-repeat;background-color:var(--paper)}
+.slot.full .seat{border:2px solid var(--purple)}
+.slot.hot{border-color:var(--gold);transform:scale(1.02)}
+.slot.ok .seat{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,140,138,.3)}
+
+.toast{position:absolute;left:50%;top:calc(60px + env(safe-area-inset-top,0px));z-index:8;transform:translate(-50%,-10px);opacity:0;transition:.4s;display:flex;gap:10px;align-items:center;background:var(--glass);color:var(--ink);padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);white-space:nowrap;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast .xp{color:#9a6b00}
+.end{position:absolute;left:14px;right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:9;background:var(--glass);border-radius:22px;padding:18px;color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.4);opacity:0;transform:translateY(20px);transition:.5s;pointer-events:none}
+.end.on{opacity:1;transform:none;pointer-events:auto}
+.end small{display:block;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--teal)}
+.end h3{margin:4px 0 6px;font:700 22px/1.2 var(--display);color:var(--purple)}
+.end p{margin:0 0 12px;font-size:14px;line-height:1.45;color:#3b2f57}
+.end p i{display:block;margin-top:6px;color:#5a4a80}
+.end button{width:100%;min-height:48px;border-radius:14px;background:var(--purple);color:#fff;font:700 15px var(--body)}
+.end.miss small{color:var(--rose)}
+.start{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:flex-end;padding:0 18px calc(28px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,rgba(18,10,36,.94) 20%,rgba(18,10,36,.25) 58%,transparent);transition:opacity .6s}
+.start.off{opacity:0;pointer-events:none}
+.start small{color:#c9b8f0;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
+.start h1{color:#fff;font:700 32px/1.1 var(--display);margin:6px 0 8px;text-wrap:balance}
+.start p{color:#ddd3f5;font-size:15px;line-height:1.45;margin:0 0 18px;max-width:36ch}
+.start button{min-height:52px;border-radius:16px;background:#fff;color:var(--purple);font:700 16px var(--body)}
+@media (prefers-reduced-motion:reduce){#stage{transition:none}#drift,.ring.on,.gap.now{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"><div id="drift">
+    <img id="imA" src="img/s0.jpg" alt="Ms. Sara's Grade 7 maths class">
+    <img id="imB" src="img/s0.jpg" alt="" style="opacity:0">
+    <div class="board" id="board"></div>
+  </div></div>
+  <div id="light"></div><div id="vignette"></div><div id="floor"></div>
+  <div class="hud"><span class="pill" id="where">Maths · Challenge 3</span><span style="display:flex;gap:6px"><button class="pill" id="snd" type="button" aria-pressed="true">Sound on</button><span class="pill">★ <b id="xp">50</b> XP</span></span></div>
+  <div class="ring" id="ring"></div>
+  <div class="react" id="react"></div>
+  <div class="bubble" id="bub" aria-live="polite"><span class="who" id="who"></span><span id="line"></span></div>
+  <div class="caption" id="cap" aria-live="polite"></div>
+  <div class="ask" id="ask"></div>
+  <div class="opts" id="opts"></div>
+  <div id="toks"></div>
+  <div class="slots" id="slots"></div>
+  <div class="toast" id="toast"><span class="xp">+25 XP</span><span id="toastT"></span></div>
+  <div class="end" id="end"><small id="endk"></small><h3 id="endh"></h3><p id="endp"></p><button id="endb" type="button"></button></div>
+  <div class="tap" id="tap" hidden>Tap to skip</div>
+  <div class="start" id="start">
+    <small>Milestone 1 mock · about 3 minutes</small>
+    <h1>Decide in the room</h1>
+    <p>Three moments from Ms. Sara's class: uncover a misconception, answer a student, then give each group its next step.</p>
+    <button id="go" type="button">Enter the classroom</button>
+  </div>
+</div>
+
+<script>
+/* ---------- the room (image px of the 896x1200 paintings; from src/quest/scene/states.ts) ---------- */
+const BASE={sara:[305,535],alya:[492,665],dana:[220,718],meera:[88,685],shaikha:[668,695]};
+const STATES={
+  0:{}, 1:{h:{alya:[490,670]}}, 2:{h:{sara:[325,545],alya:[490,670]}}, 3:{h:{sara:[320,555],alya:[488,670]}},
+  4:{h:{sara:[318,545],alya:[482,670]}}, 5:{h:{sara:[312,555],alya:[495,670]},b:[428,522,186,92],lit:true},
+  7:{h:{sara:[318,545],alya:[488,670],dana:[222,715],shaikha:[665,695]}},
+  10:{h:{sara:[420,565],alya:[512,680],dana:[225,720],shaikha:[655,700]},b:[478,530,136,60]},
+  11:{h:{sara:[398,620],alya:[512,695],dana:[222,715],shaikha:[665,705]},b:[462,535,150,60]},
+};
+const BOARD=[436,552,178,58];
+const P={wide:[445,680,1.25,.4],board:[470,600,1.5],ask3:[455,650,1.3,.5],girls:[360,690,1.3,.5],match:[444,690,1.08,.4]};
+const NAME={sara:'Ms. Sara',alya:'Alya',dana:'Dana',meera:'Meera',shaikha:'Shaikha'};
+
+/* ---------- Alef's content, verbatim (src/quest/data/missions/math.ts) ---------- */
+const C3={
+  doc:'Several students provide incorrect answers; others answer correctly but cannot explain their reasoning.',
+  slots:[
+    {opts:[['tq','Targeted questioning'],['ip','Independent practice'],['dc','Direct correction']],correct:'tq'},
+    {opts:[['mem','Memorize the correct answer'],['explain','Explain their mathematical reasoning'],['more','Complete more questions']],correct:'explain'}],
+  ok:'Students explain their thinking, helping reveal the misconception.',
+  less:'Correcting an answer alone may hide the misconception.',
+  hint:'Ask students to explain the reasoning behind their answers.'};
+const BR={
+  doc:'Students believe the equal sign indicates where to write the answer.',
+  q:'How does Ms. Sara respond?',
+  opts:[['o1','Use a balance model: both sides must weigh the same.',true,'The balance shows the equal sign means “the same as”, so the equation works in either direction.'],
+        ['o2','Tell students to always write x first.',false,'A layout rule avoids the confusion for now, but the idea of equality stays unclear. A balance model builds it.']]};
+const C4={
+  doc:'Based on the classroom discussion, Ms. Sara identifies three groups of students. Match each group with the most appropriate instructional response.',
+  groups:[{id:'core',who:'dana',text:'Expected prerequisite understanding'},
+          {id:'inverse',who:'alya',text:'Struggling with inverse operations'},
+          {id:'stretch',who:'shaikha',text:'Ready for greater challenge'}],
+  steps:[['pw-prereq','Targeted prerequisite practice through Alef Pathways'],['ncle','Planned NCLE activity'],['pw-enrich','Challenging enrichment activities through Alef Pathways']],
+  pairs:{inverse:'pw-prereq',core:'ncle',stretch:'pw-enrich'},
+  ok:'You have planned support, core learning, and enrichment based on readiness.',
+  less:'The planned response may not fully address different learning needs.',
+  hint:'Match prerequisite support, core learning, and enrichment to students’ demonstrated readiness while maintaining the intended learning outcome.'};
+
+/* ---------- engine ---------- */
+const $=id=>document.getElementById(id), app=$('app'), stage=$('stage');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cam=P.wide, curImg='A', curState=0, skip=null, ringWho=null, xp=50;
+const heads=()=>Object.assign({},BASE,(STATES[curState]||{}).h);
+function camT(p){const vw=app.clientWidth,vh=app.clientHeight,s=Math.max(vw/896,vh/1200),S=s*p[2];
+  let tx=vw/2-p[0]*S,ty=vh*(p[3]==null?.42:p[3])-p[1]*S;
+  tx=Math.min(0,Math.max(vw-896*S,tx));ty=Math.min(0,Math.max(vh-1200*S,ty));return{tx,ty,S,vw,vh}}
+function camOf(c){if(Array.isArray(c))return c;if(P[c])return P[c];const H=heads();
+  if(c.includes('+')){const[a,b]=c.split('+');return[(H[a][0]+H[b][0])/2,(H[a][1]+H[b][1])/2+40,1.35]}
+  return[H[c][0],H[c][1]+28,1.5]}
+function setCam(c){cam=camOf(c);const t=camT(cam);stage.style.transform=`translate(${t.tx}px,${t.ty}px) scale(${t.S})`;place();seeBoard()}
+function scr(x,y){const t=camT(cam);return[t.tx+x*t.S,t.ty+y*t.S,t]}
+function scene(n){curState=n;const a=$('imA'),b=$('imB'),show=curImg==='A'?b:a,hide=curImg==='A'?a:b;
+  const go=()=>{show.style.opacity=1;hide.style.opacity=0};curImg=curImg==='A'?'B':'A';show.onload=null;show.src='img/s'+n+'.jpg';
+  if(show.complete)go();else show.onload=go;layBoard()}
+function layBoard(){const st=STATES[curState]||{},r=st.b||BOARD,el=$('board');
+  el.style.left=r[0]+'px';el.style.top=r[1]+'px';el.style.width=r[2]+'px';el.style.height=r[3]+'px';el.classList.toggle('lit',!!st.lit);seeBoard()}
+function seeBoard(){const r=(STATES[curState]||{}).b||BOARD,t=camT(cam),x=t.tx+r[0]*t.S,y=t.ty+r[1]*t.S;
+  $('board').classList.toggle('hid',x<4||x+r[2]*t.S>t.vw-4||y<0||y+r[3]*t.S>t.vh)}
+function board(html){const el=$('board');el.style.opacity=0;setTimeout(()=>{el.innerHTML='<span>'+html+'</span>';el.style.opacity=1},reduce?0:300)}
+const wait=ms=>new Promise(r=>{const t=setTimeout(r,reduce?Math.min(ms,400):ms);skip=()=>{clearTimeout(t);r()}});
+async function say(who,text,kind){
+  const b=$('bub'),H=heads()[who],[x,y,t]=scr(H[0],H[1]-46);
+  const bx=Math.min(t.vw-133,Math.max(133,x));b.style.left=bx+'px';b.style.top=Math.max(118,y)+'px';
+  b.style.setProperty('--tail',Math.min(88,Math.max(12,50+((x-bx)/250)*100))+'%');
+  b.className='bubble '+(who==='sara'?'t':'s')+(kind==='thought'?' thought':'');$('who').textContent=NAME[who];
+  const r=(STATES[curState]||{}).b||BOARD,[rx,ry]=scr(r[0],r[1]),top=Math.max(118,y);
+  const hit=!$('board').classList.contains('hid')&&rx<bx+130&&rx+r[2]*t.S>bx-130&&ry<top&&ry+r[3]*t.S>top-120;if(hit)$('board').classList.add('hid');
+  const L=$('line');L.textContent='';requestAnimationFrame(()=>b.classList.add('on'));sfx.pop();
+  if(reduce)L.textContent=text;else await new Promise(r=>{let i=0;const iv=setInterval(()=>{L.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(iv);r()}},28);skip=()=>{clearInterval(iv);L.textContent=text;r()}});
+  await wait(1100+text.length*26);b.classList.remove('on');if(hit)seeBoard();await wait(220)}
+function react(who,mark){const H=heads()[who],[x,y]=scr(H[0]+34,H[1]-52),el=$('react');el.textContent=mark;el.style.left=x+'px';el.style.top=y+'px';el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
+function cap(t){$('cap').textContent=t||''}
+function ring(who){ringWho=who;$('ring').classList.toggle('on',!!who);place()}
+function place(){
+  if(ringWho){const H=heads()[ringWho],[x,y,t]=scr(H[0],H[1]+18),d=118*t.S,r=$('ring');r.style.width=r.style.height=d+'px';r.style.left=(x-d/2)+'px';r.style.top=(y-d/2)+'px'}
+  if(M.on)M.place()}
+function watching(on){$('tap').hidden=!on}
+function toast(text){$('toastT').textContent=text;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),2600)}
+function addXp(){xp+=25;$('xp').textContent=xp}
+function ask(kicker,html,sub,doc){const a=$('ask');a.classList.remove('open');
+  a.innerHTML=`<small>${kicker}</small><h2>${html}</h2>${sub?`<p class="sub">${sub}</p>`:''}${doc?`<button class="more" type="button" aria-expanded="false">Alef's wording</button><p class="doc">${doc}</p>`:''}`;
+  const m=a.querySelector('.more');if(m)m.onclick=()=>{m.setAttribute('aria-expanded',a.classList.toggle('open'))};a.classList.add('on')}
+function clearUI(){$('ask').classList.remove('on');$('opts').classList.remove('on');$('slots').classList.remove('on');app.classList.remove('dim');ring(null);M.hide()}
+function end(ok,title,text,hint,btn,next){const e=$('end');e.classList.toggle('miss',!ok);
+  $('endk').textContent=ok?'Effective decision':'Less effective';$('endh').textContent=title;
+  $('endp').innerHTML=text+(hint?`<i>Hint: ${hint}</i>`:'');const b=$('endb');b.textContent=btn;
+  b.onclick=()=>{e.classList.remove('on');next()};watching(false);(ok?sfx.good:sfx.soft)();setTimeout(()=>e.classList.add('on'),200)}
+app.addEventListener('click',e=>{if(e.target.closest('button'))return;skip&&skip()});
+addEventListener('resize',()=>{stage.style.transition='none';setCam(cam);requestAnimationFrame(()=>stage.style.transition='')});
+
+/* ---------- sound: synthesised placeholders (bell, bubble pop, chimes); real CC0 recordings come at build ---------- */
+let AC=null,soundOn=true;
+function tone(f,at,d,type,g){if(!AC||!soundOn)return;try{const o=AC.createOscillator(),v=AC.createGain(),t=AC.currentTime+at;o.type=type||'sine';o.frequency.value=f;
+  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g||.1,t+.012);v.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(v).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const sfx={
+  bell(){[[1318,0],[1046,.42]].forEach(([f,a])=>{tone(f,a,1.5,'sine',.13);tone(f*2.01,a,.9,'sine',.04)})},
+  pop(){tone(540,0,.07,'triangle',.05)}, pick(){tone(720,0,.06,'triangle',.06)}, drop(){tone(430,0,.1,'triangle',.08);tone(645,.05,.12,'sine',.05)},
+  good(){[523,659,784,1046].forEach((f,i)=>tone(f,i*.09,.55,'sine',.09))}, soft(){[392,330].forEach((f,i)=>tone(f,i*.2,.55,'sine',.07))}};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',soundOn);if(soundOn)sfx.pick()};
+
+/* ---------- Challenge 3: the sentence is built from bubbles in the room ---------- */
+let picks=[null,null];
+const POSE={tq:2,ip:0,dc:5};
+function textOf(i){const o=C3.slots[i].opts.find(o=>o[0]===picks[i]);return o?o[1]:'…'}
+function sentence(now){return `Ms. Sara should use <button class="gap ${picks[0]?'full':''} ${now===0?'now':''}" data-i="0" type="button">${textOf(0)}</button> to encourage students to <button class="gap ${picks[1]?'full':''} ${now===1?'now':''}" data-i="1" type="button">${textOf(1)}</button>.`}
+async function c3intro(){
+  $('where').textContent='Maths · Challenge 3';watching(true);
+  scene(0);setCam('wide');board('x + 5 = 12');await wait(1300);
+  cap('Every girl has her mini-whiteboard up.');await wait(1900);cap();
+  scene(1);setCam('sara+alya');await wait(900);react('alya','!');
+  await say('alya','Miss! x + 5 = 12, so x is 17!');
+  setCam('dana');await wait(900);
+  await say('dana','I got 7… I just know it is.','thought');
+  c3decide()}
+function c3decide(){picks=[null,null];watching(false);scene(0);app.classList.add('dim');c3step(0)}
+function c3ask(now){ask('Alya says 17. Dana wrote 7 but can’t say why.',sentence(now),null,C3.doc);
+  $('ask').querySelectorAll('.gap').forEach(g=>g.onclick=()=>c3step(+g.dataset.i))}
+function c3step(i){
+  c3ask(i);const o=$('opts');o.className='opts on '+(i?'s':'t');
+  if(i===0){setCam('ask3');ring('sara')}else{setCam('girls');ring('alya')}
+  o.innerHTML=`<div class="step ${i?'s':'t'}">${i?'…so that the students':'Ms. Sara uses'}</div>`+
+    C3.slots[i].opts.map(([id,t])=>`<button class="choice say ${picks[i]===id?'sel':''}" data-id="${id}" type="button">${t}</button>`).join('');
+  o.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{picks[i]=b.dataset.id;sfx.pick();
+    if(i===0)scene(POSE[picks[0]]);
+    const other=1-i;if(!picks[other])c3step(other);else c3ready()})}
+function c3ready(){c3ask(-1);setCam('ask3');ring('sara');const o=$('opts');o.className='opts on';
+  o.innerHTML='<button class="go" type="button">Ms. Sara does it</button><div class="note">Tap a gold phrase to change it</div>';
+  o.querySelector('.go').onclick=()=>{clearUI();watching(true);sfx.drop();
+    (picks[0]===C3.slots[0].correct&&picks[1]===C3.slots[1].correct)?c3good():c3miss()}}
+async function c3good(){
+  scene(2);setCam('sara+alya');await wait(900);
+  await say('sara','Interesting! How did you get 17, Alya?');
+  scene(3);await wait(600);react('alya','?');
+  await say('alya','Umm… I put the 5 and the 12 together?');
+  await say('sara','Let’s check. If x were 17, what is 17 + 5?');
+  scene(4);setCam('alya');await wait(800);react('alya','!');
+  await say('alya','22… not 12! I added 5 instead of subtracting 5.');
+  scene(5);setCam('board');board('x = <span class="ok">7 ✓</span>');app.classList.add('warm');sfx.good();await wait(1900);
+  setCam('wide');addXp();toast('Misconception uncovered');
+  await say('sara','That’s exactly the thinking we needed to see.');
+  end(true,'Misconception uncovered',C3.ok,null,'Next: a classroom moment',branch)}
+async function c3miss(){
+  const line=picks[0]==='dc'?'The answer is 7. Let’s check the next one.':picks[1]==='mem'?'Remember this answer: x = 7.':'Let’s do more questions like this one.';
+  scene(picks[0]==='dc'?5:0);setCam('sara+alya');await wait(900);
+  await say('sara',line);
+  scene(3);setCam('alya');await wait(700);react('alya','?');
+  await say('alya','Okay… but why isn’t it 17?','thought');
+  setCam('wide');end(false,'The answer is fixed. The thinking isn’t.',C3.less,C3.hint,'Try another move',()=>{board('x + 5 = 12');c3decide()})}
+
+/* ---------- Classroom moment: the student says it in the room ---------- */
+async function branch(){
+  $('where').textContent='Classroom moment';app.classList.remove('warm');watching(true);
+  scene(0);setCam('board');board('12 = x + 5');await wait(1700);
+  cap('Ms. Sara writes the next one the other way round.');await wait(1900);cap();
+  scene(7);setCam('alya');await wait(900);react('alya','?');
+  await say('alya','But the answer goes after the equal sign!');
+  setCam('shaikha');await wait(700);react('shaikha','?');await wait(900);
+  branchDecide()}
+function branchDecide(){watching(false);app.classList.add('dim');setCam('ask3');ring('sara');
+  ask('Classroom moment',BR.q,'The class thinks “=” means “write the answer here”.',BR.doc);
+  const o=$('opts');o.className='opts on t';
+  o.innerHTML='<div class="step t">Ms. Sara</div>'+BR.opts.map(([id,t])=>`<button class="choice say" data-id="${id}" type="button">${t}</button>`).join('');
+  o.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{const opt=BR.opts.find(x=>x[0]===b.dataset.id);clearUI();watching(true);sfx.drop();opt[2]?branchGood(opt):branchMiss(opt)})}
+async function branchGood(opt){
+  scene(2);setCam('sara+alya');await wait(900);
+  await say('sara','Picture a balance. Both sides must weigh the same.');
+  setCam('board');board('12 <span class="ok">=</span> x + 5');await wait(1300);
+  board('x + 5 <span class="ok">=</span> 12');cap('Swap the sides. It still balances.');await wait(2100);cap();
+  scene(4);setCam('alya');await wait(800);react('alya','!');
+  await say('alya','Oh! It means “the same as”, whichever way round.');
+  app.classList.add('warm');setCam('wide');
+  end(true,'Equal means balanced',opt[3],null,'Next: every student matters',c4intro)}
+async function branchMiss(opt){
+  scene(0);setCam('sara+alya');await wait(900);
+  await say('sara','Always write x first, girls.');
+  scene(3);setCam('alya');await wait(700);
+  await say('alya','Okay… but what does the “=” mean, then?','thought');
+  setCam('wide');end(false,'A rule, not the idea',opt[3],null,'Try another move',()=>{scene(7);branchDecide()})}
+
+/* ---------- Challenge 4: drag each girl to her group's next step ---------- */
+const M={on:false,at:{},sel:null,
+  face(el,who,size,k){const h=BASE[who];el.style.backgroundImage='url(img/s0.jpg)';el.style.backgroundSize=`${896*k}px ${1200*k}px`;el.style.backgroundPosition=`${-(h[0]*k-size/2)}px ${-(h[1]*k-size/2+2)}px`},
+  show(){this.on=true;this.sel=null;const T=$('toks');T.innerHTML='';
+    C4.groups.forEach(g=>{const b=document.createElement('button');b.type='button';b.className='tok';b.dataset.g=g.id;
+      b.setAttribute('aria-label',`${NAME[g.who]}'s group: ${g.text}`);
+      b.innerHTML=`<span class="face"></span><span class="tag"><b>${NAME[g.who]}’s group</b>${g.text}</span>`;this.face(b.firstChild,g.who,58,.8);T.appendChild(b);this.drag(b,g)});
+    const S=$('slots');S.innerHTML=C4.steps.map(([id,t])=>`<button class="slot" data-s="${id}" type="button"><span class="seat"></span><span>${t}</span></button>`).join('')+'<button class="go" id="plan" type="button" hidden>That’s the plan</button>';
+    S.querySelectorAll('.slot').forEach(s=>s.onclick=()=>{const cur=Object.keys(this.at).find(g=>this.at[g]===s.dataset.s);
+      if(this.sel)this.put(this.sel,s.dataset.s);else if(cur){delete this.at[cur];sfx.pick();this.paint()}});
+    $('plan').onclick=()=>c4play();S.classList.add('on');this.paint();this.place();requestAnimationFrame(()=>T.querySelectorAll('.tok').forEach(t=>t.classList.add('on')))},
+  hide(){this.on=false;$('toks').innerHTML=''},
+  place(){document.querySelectorAll('.tok').forEach(b=>{const g=C4.groups.find(g=>g.id===b.dataset.g),h=heads()[g.who],[x,y,t]=scr(h[0],h[1]);
+    b.style.left=Math.min(t.vw-62,Math.max(62,x))+'px';b.style.top=y+'px'})},
+  put(g,s){const prev=Object.keys(this.at).find(k=>this.at[k]===s);if(prev&&prev!==g)delete this.at[prev];this.at[g]=s;this.sel=null;sfx.drop();this.paint()},
+  paint(){document.querySelectorAll('.tok').forEach(b=>{b.classList.toggle('gone',!!this.at[b.dataset.g]);b.classList.toggle('sel',this.sel===b.dataset.g)});
+    document.querySelectorAll('.slot').forEach(s=>{const g=Object.keys(this.at).find(k=>this.at[k]===s.dataset.s),seat=s.firstChild;s.classList.toggle('full',!!g);
+      if(g){const grp=C4.groups.find(x=>x.id===g);this.face(seat,grp.who,38,.55);s.setAttribute('aria-label',`${s.lastChild.textContent}. ${NAME[grp.who]}'s group is here. Tap to send her back.`)}
+      else{seat.style.backgroundImage='none';s.removeAttribute('aria-label')}});
+    const full=Object.keys(this.at).length===3;$('plan').hidden=!full;
+    $('ask').querySelector('.sub').textContent=full?'Happy with it? Tap a step to send a girl back.':this.sel?'Now tap her next step.':'Drag each girl to the next step that fits her group.'},
+  drag(b,g){let sx,sy,moved,hot;
+    const over=(x,y)=>[...document.querySelectorAll('.slot')].find(s=>{const r=s.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top-6&&y<=r.bottom+6});
+    b.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;moved=false;b.setPointerCapture(e.pointerId);b.classList.remove('back')};
+    b.onpointermove=e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)<8)return;
+      if(!moved){moved=true;b.classList.add('drag');sfx.pick()}b.style.transform=`translate(${dx}px,${dy}px)`;
+      const h=over(e.clientX,e.clientY);if(h!==hot){hot&&hot.classList.remove('hot');h&&h.classList.add('hot');hot=h}};
+    const up=e=>{if(sx==null)return;sx=null;b.classList.remove('drag');hot&&hot.classList.remove('hot');
+      if(!moved){this.sel=this.sel===g.id?null:g.id;sfx.pick();this.paint();return}
+      const h=over(e.clientX,e.clientY);hot=null;b.classList.add('back');b.style.transform='';if(h)this.put(g.id,h.dataset.s)};
+    b.onpointerup=up;b.onpointercancel=up}};
+async function c4intro(){
+  $('where').textContent='Maths · Challenge 4';app.classList.remove('warm');watching(true);M.at={};
+  scene(10);setCam('wide');board('x = <span class="ok">7 ✓</span>');await wait(1500);
+  setCam('sara');await wait(800);
+  await say('sara','Three groups. Each needs a different next step.','thought');
+  c4decide()}
+function c4decide(){watching(false);scene(0);app.classList.add('dim');
+  ask('Every student matters','Three groups, three next steps.','Drag each girl to the next step that fits her group.',C4.doc);M.show();setCam(matchCam())}
+function matchCam(){const vw=app.clientWidth,vh=app.clientHeight,s=Math.max(vw/896,vh/1200),top=$('slots').getBoundingClientRect().top-app.getBoundingClientRect().top,
+  low=$('ask').getBoundingClientRect().bottom-app.getBoundingClientRect().top+44;return[444,700,Math.max(1,vw/520/s),Math.max(low,top-120)/vh]}
+async function c4play(){
+  const at=Object.assign({},M.at),wrong=C4.groups.filter(g=>at[g.id]!==C4.pairs[g.id]);clearUI();watching(true);sfx.drop();
+  if(wrong.length){const g=wrong.find(g=>g.id==='inverse')||wrong[0];
+    const line={inverse:'This is still too hard for me…',stretch:'I can already do these…',core:at.core==='pw-enrich'?'I’m not sure where to start…':'We’ve done these already…'}[g.id];
+    scene(g.who==='alya'?3:0);setCam(g.who);await wait(900);react(g.who,'?');
+    await say(g.who,line,'thought');setCam('wide');
+    return end(false,'Not every group got what it needs',C4.less,C4.hint,'Try another move',()=>{M.at=at;c4decide()})}
+  scene(11);app.classList.add('warm');setCam('sara+alya');await wait(1000);
+  await say('sara','Alya, Pathways has practice ready for you. What undoes “+ 5”?');
+  await say('alya','Minus 5! Okay… I can do these.');
+  setCam('dana');await wait(800);react('dana','✓');
+  await say('dana','Today’s activity… and this time I show my steps.','thought');
+  setCam('shaikha');await wait(800);react('shaikha','!');
+  await say('shaikha','3x + 5 = 20? Finally, a proper fight!');
+  setCam('wide');addXp();toast('Everyone has a next step');
+  await say('sara','Everyone gets the next step that fits.');
+  end(true,'Support, core and enrichment',C4.ok,null,'Play the mock again',()=>{xp=50;$('xp').textContent=xp;app.classList.remove('warm');c3intro()})}
+
+/* ---------- start ---------- */
+[0,1,2,3,4,5,7,10,11].forEach(n=>{new Image().src='img/s'+n+'.jpg'});
+layBoard();setCam('wide');
+$('go').onclick=()=>{try{AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){AC=null}
+  sfx.bell();$('start').classList.add('off');
+  const jump={'#moment':branch,'#c4':c4intro}[location.hash];(jump||c3intro)()};
+</script>
+</body>
+</html>
