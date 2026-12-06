@@ -22,6 +22,9 @@ Every feature goes through six gates, in order:
 
 Passing tests is not the bar. "Would a teacher enjoy this?" is the bar.
 
+**Skills.** Each gate has named skills that must be used at it: see `docs/studio/SKILLS.md`
+(what is installed, which skill at which gate, and the safety rules). Read it at the start of every session.
+
 ## Fixed rules
 - **Content is Alef's.** The scenarios, questions, options, answer keys, orders,
   pairs, branching events and achievements in `docs/quest/source/` are kept exactly.
