@@ -110,7 +110,16 @@
       camTween = gsap.to(cam, { x: c[0], y: c[1], z: c[2], a: c[3] == null ? 0.42 : c[3], duration: dur || 1.1, ease: 'power2.inOut', onUpdate: apply, onComplete: ok });
     });
   }
+  /* an Alef screen lit on a device in the painting (alef.js); it goes when the painting changes */
+  var scr = null;
+  function screen(kind) {
+    if (scr && scr.dataset.k === kind) return; screenOff();
+    scr = window.Alef ? Alef.onPainting(wrap, current ? current.split('/').pop().replace('.jpg', '') : '', kind) : null;
+    if (scr) { scr.dataset.k = kind; if (!RM) gsap.from(scr, { opacity: 0, duration: 0.35 }); }
+  }
+  function screenOff() { if (scr) { scr.remove(); scr = null; } }
   function show(u) {
+    if (u !== current) screenOff();
     var on = top === 'A' ? imgA : imgB, off = top === 'A' ? imgB : imgA;
     gsap.killTweensOf([imgA, imgB]); current = u;
     on.src = u; on.style.opacity = 1; on.style.zIndex = 2; off.style.opacity = 0; off.style.zIndex = 1;
@@ -298,5 +307,5 @@
     wrap = document.createElement('div'); wrap.id = 'idle'; plate.insertBefore(wrap, plate.firstChild); var ey = document.createElement('div'); ey.id = 'eyes'; wrap.append(imgA, imgB, ey, $('boardtext')); gsap.set(wrap, { transformOrigin: '50% 100%' });
     size(); addEventListener('resize', size);
   }
-  window.Stage = { has: has, pop: pop, init: init, ensure: ensure, cut: cut, frame: frame, closeup: closeup, lidsAt: lidsAt, face: face, faces: faces, camTo: camTo, hold: hold, setCam: setCam, write: write, seats: seats, setBoard: setBoard, highlight: highlight, clearBoard: clearBoard, grade: grade, flash: flash, toScreen: toScreen, probeCloseup: probeCloseup, get RM() { return RM; }, vw: function () { return vw; }, vh: function () { return vh; }, url: url };
+  window.Stage = { screen: screen, screenOff: screenOff, has: has, pop: pop, init: init, ensure: ensure, cut: cut, frame: frame, closeup: closeup, lidsAt: lidsAt, face: face, faces: faces, camTo: camTo, hold: hold, setCam: setCam, write: write, seats: seats, setBoard: setBoard, highlight: highlight, clearBoard: clearBoard, grade: grade, flash: flash, toScreen: toScreen, probeCloseup: probeCloseup, get RM() { return RM; }, vw: function () { return vw; }, vh: function () { return vh; }, url: url };
 })();

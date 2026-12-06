@@ -36,7 +36,9 @@ in English and Arabic. Everything else on screen is Alef's wording from `math.ts
 `?c=3` starts at challenge 3, `?c=end&xp=75` shows the ending, `?rm=1` forces reduced motion, `?lang=ar|en`.
 
 ## Real writing on boards
-The paintings' boards are empty. `Stage.write(key)` writes on them: `BOARD_RECTS` in `data.js` holds each board's rectangle in percent of the image, `WRITES` holds the lines. Maths lines are written once; in AR they go through `toArabicMaths()` (data.js) and are written right to left. Prose lines are team drafts. Fonts: Caveat and Playpen Sans Arabic (OFL), in `fonts/`.
+The paintings' boards are empty. `Stage.write(key)` writes on them: `BOARD_RECTS` in `data.js` holds each board's rectangle in percent of the image, `WRITES` holds the lines. Maths lines are written once; in AR they go through `toArabicMaths()` (data.js) and are written right to left. Prose lines are team drafts. Fonts: Caveat, Playpen Sans Arabic and Nunito (OFL), in `fonts/`.
+
+`alef.js` (Phase 1b) draws Alef's platform as simplified screens in our flat style (For You, activity player, Pathways report, Pathways enrichment, Present Mode; never screenshots), scaled into devices: C1 card pictures A and C, Alya's tablet in `w2-lost` (`DEVICES` holds its corners and the hand mask) and the C4 table laptops, which light up when a plan is handed over. Its Arabic strings are team drafts for native review.
 
 ## Arabic maths (display rule, Phase 1)
 One helper, `toArabicMaths()` in `data.js`, is used everywhere in AR: Eastern Arabic digits (٠–٩), س for x, equations

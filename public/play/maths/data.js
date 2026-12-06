@@ -14,7 +14,7 @@
     lost: [448, 480, 1.0, 0.4], lostL: [430, 380, 1.15, 0.36], lostR: [470, 500, 1.3, 0.42],
     /* w3-boards: only the top of the picture is used; faces and boards sit above the captions */
     boardsL: [200, 640, 1.25, 0.4], boardsR: [700, 640, 1.25, 0.4], alyaBoard: [448, 640, 1.4, 0.4],
-    two: [480, 580, 1.05, 0.42], twoBoard: [575, 650, 1.45, 0.42], alyaWork: [560, 680, 1.7, 0.5], desks: [448, 700, 1.12, 0.5]
+    two: [480, 580, 1.05, 0.42], twoBoard: [575, 650, 1.45, 0.42], alyaWork: [560, 680, 1.7, 0.5], tablet: [405, 1062, 1.3, 0.62], desks: [448, 700, 1.12, 0.5]
   };
   /* C4 group tables: flat shapes in the palette, drawn here (no painting). Each group: a row of faces above,
      then a table made of two desks with a tablet each. TB = the table surface [x, y, w, h]. */
@@ -45,8 +45,9 @@
         { frame: 'w1-goal', cam: CAM.goalBoard, dur: 5.2, write: 'goal' }
       ],
       badBy: {
-        a: [{ frame: 'w2-lost', cam: CAM.lost, dur: 2.2, sfx: 'tap', drift: 14 }, { frame: 'w2-lost', cam: CAM.lostL, dur: 2.4, sfx: 'whisper' }],
-        c: [{ frame: 'w2-lost', cam: CAM.lost, dur: 2.2, sfx: 'tap', drift: 14 }, { frame: 'w2-lost', cam: CAM.lostL, dur: 2.4, sfx: 'whisper' }],
+        /* A and C: Alya's tablet lights with the Alef screen the card sends her to, then the camera moves in on it */
+        a: [{ frame: 'w2-lost', cam: CAM.lost, dur: 2.2, sfx: 'tap', drift: 14, screen: 'forYouBig' }, { frame: 'w2-lost', cam: CAM.tablet, dur: 2.4, sfx: 'whisper', screen: 'forYouBig' }],
+        c: [{ frame: 'w2-lost', cam: CAM.lost, dur: 2.2, sfx: 'tap', drift: 14, screen: 'reportBig' }, { frame: 'w2-lost', cam: CAM.tablet, dur: 2.4, sfx: 'whisper', screen: 'reportBig' }],
         d: [{ frame: 'w1-goal', cam: CAM.goalBoard, dur: 3.4, write: 'steps' }, { frame: 'w2-lost', cam: CAM.lostR, dur: 2.4, sfx: 'whisper' }]
       },
       recover: { frame: 'w2-lost', cam: CAM.lost, speaker: 'alya' }

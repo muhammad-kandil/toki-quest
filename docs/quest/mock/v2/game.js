@@ -162,6 +162,7 @@
         first = false;
         return go.then(function () {
           if (b.pre) b.pre();
+          if (b.screen) Stage.screen(b.screen);
           if (!b.cap) $('caption').hidden = true;
           var wr = b.write ? Stage.write(b.write) : null;
           if (b.to) Stage.camTo(b.to, b.dur);
