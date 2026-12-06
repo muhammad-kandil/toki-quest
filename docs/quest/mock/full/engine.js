@@ -4,7 +4,9 @@
 const $ = id => document.getElementById(id);
 const app = $('app'), stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d');
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SPEED = location.hash === '#fast' ? 8 : 1;           // #fast: for automated playthroughs
+const BASE_SPEED = location.hash === '#fast' ? 8 : 1; let SPEED = BASE_SPEED;
+/** rush: on a resume the lead-in to the saved decision is skipped at high speed, silently and unseen */
+function rush(on) { SPEED = on ? 40 : BASE_SPEED; gsap.globalTimeline.timeScale(SPEED); document.getElementById('app').classList.toggle('rush', on); }           // #fast: for automated playthroughs
 gsap.globalTimeline.timeScale(SPEED);
 const W = 896, H = 1200;
 let lang = 'en';
@@ -34,7 +36,7 @@ const fid = x => typeof x === 'number' ? x : FID[x];
 const headsOf = n => Object.assign({}, B0, HEADS[n], MOTION.frames[STATES[n]]);
 const boardOf = n => BOARDS[n] || { r: BOARD };
 /* everything the game writes sits inside the painted blackboard: the state's own rect, or the rect a spec asks for (the C2 list) when the state has a board in view */
-const LIST = [426, 517, 190, 104];
+const LIST = [426, 517, 190, 97];   // bottom edge stays 12 px clear of Alya's shayla in every frame used while ordering
 const brect = () => { const b = boardOf(R.cur).r; return b && boardSpec && boardSpec.r || b; };
 const NAMES = { sara: { en: 'Ms. Sara', ar: 'المعلمة سارة' }, alya: { en: 'Alya', ar: 'علياء' }, dana: { en: 'Dana', ar: 'دانة' }, meera: { en: 'Meera', ar: 'ميرة' }, shaikha: { en: 'Shaikha', ar: 'شيخة' } };
 const CAST = Object.keys(B0);
@@ -278,7 +280,7 @@ async function audioInit() {
 /* iPhones on silent mute WebAudio unless a media element is playing: a silent looping clip unlocks it */
 function hush() { try { if (!A.hush) { A.hush = new Audio('data:audio/mpeg;base64,' + AUDIO.silence); A.hush.loop = true; A.hush.setAttribute('playsinline', ''); A.hush.volume = .01; }
   const p = A.on && !document.hidden ? A.hush.play() : A.hush.pause(); p && p.catch && p.catch(() => { }); } catch (e) { } }
-function sfx(k, vol, rate) { qa('sfx', k); if (!A.ctx || !A.buf[k]) return null; try { const s = A.ctx.createBufferSource(), g = A.ctx.createGain(); s.buffer = A.buf[k]; s.playbackRate.value = rate || 1; g.gain.value = vol == null ? 1 : vol; s.connect(g).connect(A.bus.sfx); s.start(); return { s, g }; } catch (e) { return null; } }
+function sfx(k, vol, rate) { if (SPEED > BASE_SPEED) return null; qa('sfx', k); if (!A.ctx || !A.buf[k]) return null; try { const s = A.ctx.createBufferSource(), g = A.ctx.createGain(); s.buffer = A.buf[k]; s.playbackRate.value = rate || 1; g.gain.value = vol == null ? 1 : vol; s.connect(g).connect(A.bus.sfx); s.start(); return { s, g }; } catch (e) { return null; } }
 /** A voiced reaction: wordless, at most 1.2 s, plays over the motion, cut by the next tap. */
 function vox(k, vol, rate) { qa('vox', k); const v = sfx(k, vol, rate); if (!v) return; const t = A.ctx.currentTime; v.g.gain.setValueAtTime(vol == null ? 1 : vol, t + 1.05); v.g.gain.linearRampToValueAtTime(0, t + 1.2); v.s.stop(t + 1.22); A.vox.push(v); v.s.onended = () => { A.vox = A.vox.filter(x => x !== v); }; }
 function cutVox() { if (!A.ctx) return; const t = A.ctx.currentTime; for (const v of A.vox) { try { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, .02); v.s.stop(t + .12); } catch (e) { } } A.vox = []; }

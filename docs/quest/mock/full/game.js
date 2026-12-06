@@ -101,7 +101,7 @@ function watching(on) { $('tap').hidden = !on; app.classList.toggle('play', on);
 function where(at) { if (at != null) G.at = at; $('where').innerHTML = G.res.map((r, i) => `<i class="${r || ''} ${G.at === i ? 'now' : ''}"></i>`).join(''); }
 const slotOf = c => '\u2066' + c.slot.replace('-', '–') + '\u2069';
 const kick = c => `${slotOf(c)} ${T(UI.min)} · ${T(c.title)}`;
-function ask(kicker, html, sub, doc) { qa('ask', { kicker, html, sub }); const a = $('ask'), open = a.classList.contains('open') && a.dataset.k === kicker; a.dataset.k = kicker;
+function ask(kicker, html, sub, doc) { if (SPEED > BASE_SPEED) rush(false); qa('ask', { kicker, html, sub }); const a = $('ask'), open = a.classList.contains('open') && a.dataset.k === kicker; a.dataset.k = kicker;
   a.innerHTML = `<small>${kicker}</small><h2>${html}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}${doc ? `<button class="more" type="button" aria-expanded="${open}">${T(UI.alef)}</button><p class="doc">${doc}</p>` : ''}`;
   a.classList.toggle('open', open); const m = a.querySelector('.more'); if (m) m.onclick = () => m.setAttribute('aria-expanded', a.classList.toggle('open'));
   if (a.style.visibility !== 'visible') ui(a, true, -12); if (A.scene !== 'results') scene('decision'); }
@@ -188,16 +188,16 @@ async function C1() {
 }
 
 /* ---------- C2: Build the Learning Sequence (order) ---------- */
-function orderUI() { return new Promise(res => { let seq = [], first = true; const el = $('opts'), bp = $('board'), PRE = { present: 's14-sara-writes-b', think: 8, discuss: 2, gaps: 0 }, NOTE = [1, 1.122, 1.26, 1.498];
-  const head = () => ask(kick(c2), T(LN.c2head), T(seq.length === 4 ? LN.c2full : LN.c2sub), T(c2.prompt));
+function orderUI(retry) { return new Promise(res => { let seq = (!retry && SAVE.run && SAVE.run.next === 'c2' && SAVE.run.c2 || []).filter(id => c2.cards.some(c => c.id === id)), first = true; const keep = () => { if (SAVE.run && SAVE.run.next === 'c2') { SAVE.run.c2 = retry ? [] : seq.slice(); save(); } }; const el = $('opts'), bp = $('board'), PRE = { present: 's14-sara-writes-b', think: 0, discuss: 2, gaps: 0 }   /* frames where the list rect is clear and Alya's whiteboard is white */, NOTE = [1, 1.122, 1.26, 1.498];
+  const head = () => ask(retry ? T(UI.recovery) : kick(c2), T(LN.c2head), T(seq.length === 4 ? LN.c2full : LN.c2sub), T(c2.prompt));
   const list = () => board({ steps: [0, 1, 2, 3].map(i => { const c = c2.cards.find(c => c.id === seq[i]); return c ? c.text : null; }), r: LIST });
-  const place = id => { seq.push(id); sfx('saraNote', .5, NOTE[seq.length - 1]); sfx('pen', .4); pose(PRE[id], { dur: .45 }); gesture('sara', 'nod');
+  const place = id => { seq.push(id); keep(); sfx('saraNote', .5, NOTE[seq.length - 1]); sfx('pen', .4); pose(PRE[id], { dur: .45 }); gesture('sara', 'nod'); if (id === 'think') girls('tilt');
     head(); draw(); listCam(.5); const row = bp.children[seq.length - 1], rtl = lang === 'ar'; if (row && !REDUCE) gsap.fromTo(row, { clipPath: rtl ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0%)', duration: .7, ease: 'none', clearProps: 'clipPath' }); };
   const draw = () => { const old = {}; el.querySelectorAll('.choice').forEach(b => old[b.dataset.id] = b.getBoundingClientRect().top);
     const cards = c2.cards.filter(c => !seq.includes(c.id));   // a placed step lives on the board only, never twice
     el.className = 'opts t ord'; el.dataset.live = 1; list();
     el.innerHTML = cards.map(c => { const n = seq.indexOf(c.id) + 1; return `<button class="choice ${n ? 'num' : ''}" data-id="${c.id}" type="button"><i class="n" style="font-style:normal">${n || ''}</i><span>${T(c.text)}</span></button>`; }).join('') + (seq.length ? `<button class="undo" type="button">${T(LN.undo)}</button>` : '') + (seq.length === 4 ? `<button class="go" type="button">${T(UI.run)}</button>` : '');
-    const un = el.querySelector('.undo'); if (un) un.onclick = () => { seq.pop(); sfx('page', .5); head(); draw(); listCam(.4); };
+    const un = el.querySelector('.undo'); if (un) un.onclick = () => { seq.pop(); keep(); sfx('page', .5); head(); draw(); listCam(.4); };
     el.querySelectorAll('.choice').forEach(b => { const id = b.dataset.id; if (old[id] != null) gsap.from(b, { y: old[id] - b.getBoundingClientRect().top, duration: .32, ease: 'power2.out' });
       let sx = null, sy, moved = false; const over = e => e.clientY < el.getBoundingClientRect().top - 6;
       b.onpointerdown = e => { sx = e.clientX; sy = e.clientY; moved = false; try { b.setPointerCapture(e.pointerId); } catch (_) { } };
@@ -221,16 +221,26 @@ async function c2Good() {
   await pose(9, { dur: .5 }); minis(); cam([486, 610, 1.5, .42], 1.3); await wait(900); ring([486, 585], 96); gesture('sara', 'tilt'); vox('oh2', .7, 1);
   await say('sara', LN.spot, 'thought'); ring(null);
 }
+/** The less-effective order is played as the player chose it: each step in turn, and the room shows it is not working (s7, no boards up). */
+async function c2Bad(order) {
+  await pose(0); board(null); const text = id => c2.cards.find(c => c.id === id).text, asked = () => order.indexOf('present') < i; let i = 0;
+  for (i = 0; i < order.length; i++) { const id = order[i]; cap(text(id));
+    if (id === 'present') { cam('teach', 1.3); await play('toBoard'); await board({ eq: EQ, motion: 'write' }, true); await wait(700); }
+    else if (id === 'think') { await pose(asked() ? 8 : 7, { dur: .5 }); cam('wide', 1.2); sfx('tick', .3); girls(asked() ? 'tilt' : 'shake'); await wait(1900); }
+    else if (id === 'discuss') { await pose(10, { dur: .55 }); cam('sara+alya', 1.2); sfx('whisper', .5); chatter(['dana', 'shaikha'], 1); if (!asked()) girls('shake'); await wait(2100); }
+    else { await pose(asked() ? 11 : 7, { dur: .55 }); cam(asked() ? 'sara+meera' : 'wide', 1.2); gesture('sara', 'tilt'); await wait(1900); }
+    cap(null); await wait(250); }
+  await pose(7, { dur: .5 }); cam('wide', 1.2); vox('chatter', .6); chatter(null, 3); girls('shake'); cap(c2.recovery.scene[0]); await wait(3200); cap(null);
+  cam('meera', 1.1); react('meera', '?'); await say('meera', LN.notDone, 'thought'); cam('wide', 1.2); cap(c2.recovery.scene[1]); await wait(2800); cap(null);
+}
 async function C2() {
   where(1); watching(true); app.classList.remove('warm'); board(null); await pose(0); cam('sara', 1.6); await lower(1);
   gesture('sara', 'tilt'); await say('sara', LN.before, 'thought');
   for (let first = true; ; first = false) {
-    watching(false); app.classList.add('dim'); const order = await orderUI(); clearUI(); watching(true);
+    watching(false); app.classList.add('dim'); const order = await orderUI(!first); clearUI(); watching(true);
     const ok = order.join() === c2.correctOrder.join(), pay = first ? score(1, ok) : () => { };
-    if (ok) { await c2Good(); app.classList.add('warm'); pay(); await card(true, first ? LN.t.c2ok : UI.recovered, c2.effective, null, UI.next); break; }
-    await pose(9, { dur: .4 }); board(null); cam('wide', 1.2); sfx('chatter', .7); chatter(null, 3); minis(); girls('shake'); cap(c2.recovery.scene[0]); await wait(3000); cap(null);
-    cam('meera', 1.1); react('meera', '?'); await say('meera', LN.notDone, 'thought'); cam('wide', 1.2); cap(c2.recovery.scene[1]); await wait(2600); cap(null);
-    pay(); await card(false, LN.t.c2less, c2.lessEffective, c2.recovery.hint, UI.again); await pose(0);
+    if (ok) { await c2Good(); app.classList.add('warm'); pay(); await card(true, first ? LN.t.c2ok : UI.recovered, c2.effective, first ? null : c2.recovery.hint, UI.next); break; }
+    await c2Bad(order); pay(); await card(false, LN.t.c2less, c2.lessEffective, null, UI.again); await pose(0);   // Alef's hint is the answer: it shows after the retry
   }
   checkpoint('c3'); return C3();
 }
@@ -415,12 +425,18 @@ function Campus() { const c = $('campus'); c.style.setProperty('--sheet', Math.m
       `<button class="go" type="button">${T(SAVE.run ? UI.next : TX.ui.enterClass)}</button></div>`;
     const f = c.querySelector('.face'); if (f) Match.face(f, g.who, 44);
     c.querySelector('.lang').onclick = () => setLang(lang === 'ar' ? 'en' : 'ar');
-    const go = async () => { c.querySelectorAll('button').forEach(b => b.disabled = true); await audioInit(); await ready; G.redraw = null; enterClass(); };
+    const go = async () => { c.querySelectorAll('button').forEach(b => b.disabled = true); await audioInit(); await ready; G.redraw = null; if (!resume()) enterClass(); };
     c.querySelector('.go').onclick = go; c.querySelector('.room.open').onclick = go; };
   draw(); G.redraw = draw; gsap.set(c, { visibility: 'visible' }); gsap.to(c, { opacity: 1, duration: started ? .5 : 0 }); scene('campus'); }
 document.addEventListener('pointerdown', () => audioInit(), { once: true, capture: true });
 /** Entry: the camera pushes through Ms. Sara's door into the classroom (corridor-door painting). */
-async function enterClass() { const d = $('door'), c = $('campus'), D = MOTION.door; started = true;
+const JUMPS = () => ({ c1: C1, c2: C2, c3: C3, moment: Moment, c4: C4 });
+const live = on => { try { on ? sessionStorage.setItem('tq_live', '1') : sessionStorage.removeItem('tq_live'); } catch (e) { } };
+/** Resume (a reload in the middle of a mission, or Continue on the campus): cut straight to the saved decision. No corridor, no replayed lead-in. */
+function resume() { const r = SAVE.run, c = $('campus'), jump = r && JUMPS()[r.next]; if (!jump) return false; started = true; live(true); qa('resume', r.next);
+  gsap.killTweensOf(c); gsap.set(c, { visibility: 'hidden', opacity: 0 }); G.redraw = null; G.xp = r.xp; G.ready = r.ready; G.res = r.res.slice();
+  app.classList.remove('warm35'); pose(0, { dur: 0 }); board(null); cam('wide', 0); where(); watching(true); rush(true); ready.then(jump); return true; }
+async function enterClass() { const d = $('door'), c = $('campus'), D = MOTION.door; started = true; live(true);
   d.style.backgroundImage = 'url(img/corridor-door.jpg)'; d.innerHTML = STAND_ART.includes('corridor-door') ? `<span class="frame" style="left:${D.at[0]}%;top:${D.at[1]}%"></span><span class="stand">stand-in art</span>` : '';
   await doorReady; gsap.set(d, { visibility: 'visible', opacity: 0, scale: D.from || 1, transformOrigin: '50% 50%' }); scene('corridor');
   await gsap.to(d, { opacity: 1, duration: REDUCE ? 0 : .5 }); gsap.set(c, { visibility: 'hidden', opacity: 0 });
@@ -429,16 +445,17 @@ async function enterClass() { const d = $('door'), c = $('campus'), D = MOTION.d
   app.classList.remove('warm35'); pose(0, { dur: 0 }); board(null); cam(jump ? 'wide' : 'left', 0); where(jump ? undefined : 'intro'); watching(true);
   if (REDUCE) await wait(2200); else { await wait(D.hold * 1000); sfx('steps', .5); await gsap.to(d, { scale: D.zoom, duration: D.push, ease: 'power2.inOut' }); }
   sfx('door', .7); await gsap.to(d, { opacity: 0, duration: REDUCE ? 0 : D.fade, ease: 'sine.inOut' }); gsap.set(d, { visibility: 'hidden' });
-  if (jump) { scene('class'); jump(); } else intro(); }
+  if (jump) { scene('class'); jump(); } else { checkpoint('c1'); intro(); } }
 
 /* ---------- language, sound, start ---------- */
-function setLang(l) { lang = l; app.dir = l === 'ar' ? 'rtl' : 'ltr'; document.documentElement.lang = l;
+function setLang(l) { lang = l; if (SAVE.lang !== l) { SAVE.lang = l; save(); } app.dir = l === 'ar' ? 'rtl' : 'ltr'; document.documentElement.lang = l;
   $('langB').textContent = l === 'ar' ? 'EN' : 'ع'; $('langB').setAttribute('aria-label', l === 'ar' ? 'English' : 'العربية'); $('snd').textContent = T(A.on ? UI.sndOn : UI.sndOff);
   $('tap').innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8.5 4.5 16 12l-7.5 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'; $('home').setAttribute('aria-label', T(TX.ui.backToCampus));
   where(); if (boardSpec) drawBoard(false); G.redraw && G.redraw(); }
 $('langB').onclick = () => setLang(lang === 'ar' ? 'en' : 'ar');
 $('snd').setAttribute('aria-pressed', A.on);
 $('snd').onclick = () => { soundOn(!A.on); $('snd').textContent = T(A.on ? UI.sndOn : UI.sndOff); $('snd').setAttribute('aria-pressed', A.on); };
-$('home').onclick = () => location.reload();   // progress is saved after every challenge; the campus resumes it
-setLang(new URLSearchParams(location.search).get('lang') === 'ar' ? 'ar' : 'en');
-pose(0, { dur: 0 }); ready.then(() => cam('left', 0)); Campus();
+$('home').onclick = () => { live(false); location.reload(); };   // progress is saved after every challenge; the campus resumes it
+setLang((new URLSearchParams(location.search).get('lang') || SAVE.lang) === 'ar' ? 'ar' : 'en');
+pose(0, { dur: 0 }); ready.then(() => cam('left', 0));
+{ let wasLive = false; try { wasLive = sessionStorage.getItem('tq_live') === '1'; } catch (e) { } if (!(wasLive && SAVE.run && !new URLSearchParams(location.search).get('at') && resume())) Campus(); }

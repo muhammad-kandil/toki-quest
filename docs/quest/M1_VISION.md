@@ -139,3 +139,11 @@ Top problems, in order of cost. Items marked (D) change the design and need the 
 4. C2: the steps show twice (small on the board, again in the list); at 360x640 the room is a 230 px strip; Alya looks anxious (s3) before anything has happened; the wrong order plays out on the same "17" image as the right one.
 5. Motion: walks are dissolves with a doubled Ms. Sara; Alya's whiteboard pops up, down, up; the board flips from blackboard to lit screen.
 Also: the AR recovery card uses the masculine dual for two girls; the first-run campus sheet has about 180 px of empty space; on replay the "tried" dot gives away the right answer after a perfect run.
+
+## CEO second playthrough: fixes (2026-12-06)
+Decided by the CEO from his own weaker-path run of the published build.
+- **Resume (blocker):** a reload in the middle of a mission, and Continue on the campus, now cut straight to the saved decision: no campus, no corridor, no replayed lead-in. C1 is saved from the moment the class starts; steps already placed in C2 are kept; the language is kept. Republishing still makes the viewer reload open pages (the host does this; a page cannot refuse it), so the rule for us is: batch changes and republish as rarely as possible.
+- **C2 wrong order (major):** the less-effective play-out now plays the four steps in the order the player chose, with Alef's wording as the caption for each, then the room shows it is not working (s7, puzzled, no boards up). About 20 s at reading speed, every beat skippable. Rejected: reusing the boards-up picture.
+- **C2 hint (major):** "Present, think and respond, discuss, then identify gaps" is Alef's and is the answer, so it now shows only on the card after the retry. Open for the directors: the hints on C1, C3 and C4 cards still show before the retry.
+- Board list keeps 12 px clear of Alya's shayla (rect 426,517,190,97). Ordering previews use only frames where Alya's whiteboard is white (s14, s0, s2). The C2 retry is labelled "Recovery · no XP" like C1's.
+- Earlier the same day (playtest items 4 and 5): a placed C2 step leaves the list and lives on the board only, with "Undo last step"; when Ms. Sara changes place between frames the game cuts under a 0.3 s blur and never blends, so there is never a second Ms. Sara.
