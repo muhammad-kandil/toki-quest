@@ -16,14 +16,17 @@
     boardsL: [200, 640, 1.25, 0.4], boardsR: [700, 640, 1.25, 0.4], alyaBoard: [448, 640, 1.4, 0.4],
     two: [480, 580, 1.05, 0.42], twoBoard: [575, 650, 1.45, 0.42], desks: [448, 700, 1.12, 0.5]
   };
-  /* C4 group tables: flat shapes in the palette, drawn here (no painting) */
-  var TB = [[248, 190, 400, 200], [248, 500, 400, 200], [248, 810, 400, 200]];
+  /* C4 group tables: flat shapes in the palette, drawn here (no painting). Each group: a row of faces above,
+     then a table made of two desks with a tablet each. TB = the table surface [x, y, w, h]. */
+  var TB = [[138, 178, 620, 244], [138, 518, 620, 244], [138, 858, 620, 244]];
+  var desk = function (x, y, w, h) {
+    return '<rect x="' + (x + 8) + '" y="' + (y + 12) + '" width="' + w + '" height="' + h + '" rx="10" fill="#173b3a"/>' +
+      '<rect x="' + (x + 14) + '" y="' + (y + h) + '" width="14" height="26" fill="#7d3a28"/><rect x="' + (x + w - 28) + '" y="' + (y + h) + '" width="14" height="26" fill="#7d3a28"/>' +
+      '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="#B8553A"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="18" rx="9" fill="#c9684a"/>' +
+      '<rect x="' + (x + w - 92) + '" y="' + (y + h - 52) + '" width="70" height="40" rx="6" fill="#2a1630"/><rect x="' + (x + w - 86) + '" y="' + (y + h - 46) + '" width="58" height="28" rx="3" fill="#3c5f72"/>';
+  };
   var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="896" height="1200" viewBox="0 0 896 1200"><rect width="896" height="1200" fill="#1F4F4D"/><path d="M-80 0h330l-260 1200h-330z" fill="#27605d"/><path d="M420 0h150l-260 1200h-150z" fill="#245957"/>' +
-    TB.map(function (t, i) {
-      var c = ['#F2B441', '#B9A3D6', '#EE7B5A'][i], y = t[1] + t[3] / 2;
-      return [-70, t[2] + 70].map(function (dx) { return '<circle cx="' + (t[0] + dx) + '" cy="' + (y + 6) + '" r="66" fill="' + c + '"/>'; }).join('') +
-        '<rect x="' + (t[0] + 10) + '" y="' + (t[1] + 14) + '" width="' + t[2] + '" height="' + t[3] + '" rx="22" fill="#173b3a"/><rect x="' + t[0] + '" y="' + t[1] + '" width="' + t[2] + '" height="' + t[3] + '" rx="22" fill="#B8553A"/><rect x="' + t[0] + '" y="' + t[1] + '" width="' + t[2] + '" height="26" rx="13" fill="#c9684a"/>';
-    }).join('') + '</svg>';
+    TB.map(function (t) { var w = t[2] / 2 - 6; return desk(t[0], t[1], w, t[3]) + desk(t[0] + w + 12, t[1], w, t[3]); }).join('') + '</svg>';
   var TABLES = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   window.CAM = CAM;
 
@@ -32,7 +35,7 @@
 
   window.STAGING = [
     { /* C1: Dana */
-      who: d('Dana', 'دانة'),
+      who: d('Dana', 'دانة'), nudge: d('Before anyone starts, what do the students need to know about today?', 'قبل أن يبدأ أحد: ماذا يحتاج الطلبة أن يعرفوا عن حصة اليوم؟'),
       before: face('k1-before'), after: face('k1-after'), badFace: face('k1-before'),
       line: d('Dana’s device is open. She is waiting to find out what today is for.', 'جهاز دانة مفتوح، وهي تنتظر أن تعرف غاية حصة اليوم.'),
       taskFrame: 'w1-goal', taskCam: [448, 480, 1.0, 0.3],
@@ -49,7 +52,7 @@
       recover: { frame: 'w2-lost', cam: CAM.lost }
     },
     { /* C2: Meera */
-      who: d('Meera', 'ميرة'),
+      who: d('Meera', 'ميرة'), nudge: d('Which step gives you evidence before you decide who needs what?', 'أي خطوة تمنحك دليلًا قبل أن تقرّر ما يحتاجه كل طالب؟'),
       before: face('k2-before'), after: face('k2-after'), badFace: face('k2-before'), afterWrite: 'meera',
       line: d('Meera met inverse operations last term. Ms. Sara is not sure they stayed.', 'تعلّمت ميرة العمليات العكسية في الفصل الماضي، والمعلمة سارة ليست متأكدة من أنها ما زالت تتقنها.'),
       taskFrame: 'w1-goal', taskCam: CAM.goalSara,
@@ -64,7 +67,14 @@
       recover: { frame: 'w3-boards', cam: CAM.boardsL, write: 'minis' }
     },
     { /* C3: Alya */
-      who: d('Alya', 'علياء'),
+      who: d('Alya', 'علياء'), nudge: d('What would show you how Alya got 17?', 'ما الذي يكشف لك كيف توصّلت علياء إلى 17؟'),
+      /* recovery as staged: Ms. Sara asks first, then the student answers (team lines, draft) */
+      recEdit: {
+        A: { scene: [d('Alya’s board still says 17.', 'ما زالت لوحة علياء تقول 17.')],
+             options: { a1: { text: d('“How did you get 17?”', '«كيف توصّلتِ إلى 17؟»'), feedback: d('An open question lets Alya show her own steps, so the misconception comes out in her words.', 'السؤال المفتوح يتيح لعلياء أن تعرض خطواتها، فيظهر المفهوم الخاطئ بكلماتها.') } },
+             afterAlef: true, who: d('Alya', 'علياء') },
+        B: { before: [d('Ms. Sara: “How did you get 7?”', 'المعلمة سارة: «كيف توصّلتِ إلى 7؟»')] }
+      },
       before: face('k3-before'), after: face('k3-after'), badFace: face('k3-before'),
       line: d('Alya wrote 17, and she is sure of it.', 'كتبت علياء 17، وهي واثقة من إجابتها.'),
       setup: { frame: 'w3-boards', cam: CAM.boardsL, to: CAM.boardsR, write: 'minis', text: 'evidence' },
@@ -82,18 +92,18 @@
       recoverBy: { A: { frame: 'w3-boards', cam: CAM.alyaBoard, write: 'minis' }, B: { frame: 'w3-boards', cam: CAM.boardsR, write: 'minis' } }
     },
     { /* C4: Shaikha */
-      who: d('Shaikha', 'شيخة'),
+      who: d('Shaikha', 'شيخة'), nudge: d('Which group needs the gap closed first, and which is ready to go further?', 'أي مجموعة تحتاج إلى سدّ الفجوة أولًا، وأيها مستعدة للتقدّم أكثر؟'),
       before: face('k4-before'), after: face('k4-after'), badFace: face('k4-before'),
       line: d('Shaikha finished early. Two desks away, someone is still stuck on the first step.', 'أنهت شيخة مبكرًا، وعلى بُعد مقعدين ما زالت زميلة لها عالقة في الخطوة الأولى.'),
       taskFrame: TABLES, tables: TB,
       /* her class at the tables: circle crops of the approved close-ups; the two back-row girls stay faceless */
       seats: [
-        { x: TB[0][0] - 70, y: TB[0][1] + 106, art: 'k3-after', c: [470, 470, 440] },
-        { x: TB[0][0] + TB[0][2] + 70, y: TB[0][1] + 106, art: 'k2-after', c: [480, 440, 420] },
-        { x: TB[1][0] - 70, y: TB[1][1] + 106, art: 'k1-after', c: [505, 450, 420] },
-        { x: TB[1][0] + TB[1][2] + 70, y: TB[1][1] + 106 },
-        { x: TB[2][0] - 70, y: TB[2][1] + 106, art: 'k4-after', c: [480, 440, 420] },
-        { x: TB[2][0] + TB[2][2] + 70, y: TB[2][1] + 106 }
+        { x: 400, y: TB[0][1] - 62, art: 'k3-after', c: [470, 470, 440] },
+        { x: 496, y: TB[0][1] - 62, art: 'k2-after', c: [480, 440, 420] },
+        { x: 400, y: TB[1][1] - 62, art: 'k1-after', c: [505, 450, 420] },
+        { x: 496, y: TB[1][1] - 62 },
+        { x: 400, y: TB[2][1] - 62, art: 'k4-after', c: [480, 440, 420] },
+        { x: 496, y: TB[2][1] - 62 }
       ],
       tomorrow: d('After the check, plan three next steps: support, core and stretch, matched to what students showed.', 'بعد التحقق: التخطيط لثلاث خطوات تالية، دعم وتعلّم أساسي وإثراء، وفق ما أظهره الطلبة.'),
       good: [
@@ -104,7 +114,7 @@
         { frame: 'w3-boards', cam: CAM.boardsL, dur: 2.0, sfx: 'pencil', write: 'minis', drift: 14 },
         { frame: 'w2-lost', cam: CAM.lostL, dur: 2.4, sfx: 'whisper' }
       ],
-      recover: { frame: 'w3-boards', cam: CAM.boardsL, write: 'minis' }
+      recover: { tables: true }
     }
   ];
 
@@ -163,9 +173,11 @@
     handOut: d('Hand them out', 'تسليمها'),
     rewind: d('Rewind', 'إعادة المحاولة'),
     rewindNote: d('See what else could happen.', 'لمشاهدة ما قد يحدث بطريقة أخرى.'),
-    hint: d('Hint', 'تلميح'),
+    hint: d('Think about it', 'فكّر في ذلك'),
     tomorrow: d('Try this tomorrow', 'للتجربة غدًا'),
-    recovered: d('Recovered', 'تم الاستدراك'),
+    recovered: d('Back on track', 'عودة إلى المسار'),
+    youChose: d('You chose', 'اختيارك'),
+    slideKicker: d('Grade 7 Maths', 'رياضيات الصف السابع'),
     of: d('of', 'من'),
     purposeful: d('Purposeful Launch', 'انطلاقة هادفة'),
     developing: d('Developing Practice', 'ممارسة قيد التطوّر'),

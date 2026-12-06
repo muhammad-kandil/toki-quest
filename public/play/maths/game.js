@@ -71,12 +71,8 @@
   function xpTo(v) { var o = { n: +$('xpN').textContent }; gsap.to(o, { n: v, duration: 0.6, ease: 'power1.out', onUpdate: function () { $('xpN').textContent = Math.round(o.n); } }); }
   function stamp(text, soft) {
     var s = $('stamp'); s.className = soft ? 'soft' : ''; s.querySelector('b').textContent = text; s.querySelector('b').dir = soft ? 'auto' : 'ltr'; $('stampL').hidden = !!soft; s.hidden = false;
-    if (RM()) { gsap.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.15 }); Snd.sfx('stampHit'); return; }
-    gsap.timeline()
-      .fromTo(s, { scale: 2.6, opacity: 0, rotation: -28 }, { scale: 0.9, opacity: 1, rotation: -11, duration: 0.24, ease: 'power3.in' })
-      .add(function () { Snd.sfx('stampHit'); if (navigator.vibrate) try { navigator.vibrate(18); } catch (e) { } })
-      .to(s, { scale: 1, duration: 0.4, ease: 'elastic.out(1,0.45)' })
-      .fromTo('#stage', { y: 5 }, { y: 0, duration: 0.3, ease: 'elastic.out(1,0.4)' }, '<');
+    /* quiet: the girls' faces are the reward, the points just note it */
+    gsap.fromTo(s, { opacity: 0, y: RM() ? 0 : -6 }, { opacity: 1, y: 0, duration: RM() ? 0.15 : 0.4, ease: 'power2.out' });
   }
   function tomorrow(text) {
     var t = $('tomorrow'); $('tmrT').innerHTML = esc(text); t.hidden = false;
@@ -132,19 +128,26 @@
     var beats = (ok ? st.good : st.bad).map(function (b) { return Object.assign({}, b); });
     if (ch.kind === 'dropdown') {
       var said = L(ch.template).replace('{1}', L(ch.slots[0].options.filter(function (o) { return o.id === a[0]; })[0].text)).replace('{2}', L(ch.slots[1].options.filter(function (o) { return o.id === a[1]; })[0].text));
-      beats[0].cap = said; beats[0].capOpt = { q: true };
+      beats[0].cap = said; beats[0].capOpt = { q: true, k: L(UI.youChose) };
     }
     return beats;
   }
   /* the recovery as played: a C3 variant (A or B, drawn once per run) replaces the base scene and decision */
   function recoveryOf(ch) {
-    var r = ch.recovery, vs = r.variants || [];
+    var r = ch.recovery, vs = r.variants || [], out = { task: r.task, scene: r.scene, choice: r.choice };
     if (vs.length) {
       if (!run.variant) run.variant = vs[q.get('v') === 'B' ? vs.length - 1 : q.get('v') === 'A' ? 0 : (Math.random() < 0.5 ? 0 : vs.length - 1)].id;
       var v = vs.filter(function (x) { return x.id === run.variant; })[0];
-      if (v) return { task: 'choose', scene: v.scene, choice: v.choice, variant: v.id };
+      if (v) out = { task: 'choose', scene: v.scene, choice: v.choice, variant: v.id };
     }
-    return { task: r.task, scene: r.scene, choice: r.choice };
+    var st = STAGING[M.challenges.indexOf(ch)], e = st && st.recEdit && out.variant && st.recEdit[out.variant];
+    if (e) {
+      var alef = out.scene;
+      out.scene = (e.before || []).concat(e.scene || alef);
+      if (e.afterAlef) { out.after = alef; out.who = e.who; }
+      if (e.options) out.choice = Object.assign({}, out.choice, { options: out.choice.options.map(function (o) { return e.options[o.id] ? Object.assign({}, o, e.options[o.id]) : o; }) });
+    }
+    return out;
   }
   /* Alef's recovery decision, in the room: the question, then the options as flat cards */
   function recoveryChoice(c) {
@@ -185,7 +188,7 @@
   }
 
   function challenge(i) {
-    var ch = M.challenges[i], st = STAGING[i], first = true, api = { L: L, hands: $('hands'), cta: $('cta'), M: M };
+    var lastA = null, ch = M.challenges[i], st = STAGING[i], first = true, api = { L: L, hands: $('hands'), cta: $('cta'), M: M };
     run.i = i; pips(); hud(true);
     Stage.grade(null);
     var face = (i > 0 ? wipe(function () { hideCaption(); $('stamp').hidden = true; $('tomorrow').hidden = true; Stage.closeup(st.before); }) : Stage.closeup(st.before)).then(function () {
@@ -209,9 +212,10 @@
       return Stage.cut(st.taskFrame, st.taskCam, fit ? { fit: fit } : { push: 1.03, drift: 10, dur: 30 }).then(function () {
         if (st.taskWrite) Stage.write(st.taskWrite, { instant: true });
         if (st.seats) Stage.seats(st.seats);
+        api.wrongBefore = lastA && ch.pairs ? ch.groups.filter(function (g) { return lastA[g.id] !== ch.pairs[g.id]; }).map(function (g) { return g.id; }) : null;
         return Tasks[ch.kind](ch, st, api);
       }).then(function (a) {
-        var ok = grade(ch, a);
+        var ok = grade(ch, a); lastA = a;
         if (first) { run.xp += ok ? 25 : 0; run.ready = Math.min(100, run.ready + (ok ? 15 : 3)); run.res[i] = ok ? 'good' : 'less'; }
         clearHands();
         return playBeats(beatsFor(ch, st, a, ok)).then(function () { clearHands(); return ok; });
@@ -225,6 +229,10 @@
           pips(); if (first) meterTo(run.ready, true);
           return needTap();
         }).then(function () {
+          if (recBeat.tables) return Stage.cut(st.taskFrame, null, { fit: api.fit }).then(function () {
+            Stage.seats(st.seats);
+            Stage.highlight(ch.groups.map(function (g, k) { return lastA && lastA[g.id] !== ch.pairs[g.id] ? st.tables[k] : null; }).filter(Boolean));
+          });
           return Stage.cut(recBeat.frame, recBeat.cam, { push: 1.05 });
         }).then(function () {
           if (recBeat.write) Stage.write(recBeat.write, { instant: true });
@@ -233,9 +241,12 @@
           SAVE.seen[ch.id] = 1; save(); first = false;
           if (rec.task === 'choose' && rec.choice) {
             hideCaption();
-            return recoveryChoice(rec.choice).then(function () { return payoff(false); });
+            return recoveryChoice(rec.choice).then(function () {
+              if (i === 0) Stage.setBoard('goal');
+              return (rec.after || []).reduce(function (p, ln) { return p.then(function () { caption(L(ln), { k: rec.who ? L(rec.who) : '' }); return needTap(); }); }, Promise.resolve());
+            }).then(function () { return payoff(false); });
           }
-          caption(L(ch.recovery.hint), { k: L(UI.hint) });
+          caption(L(st.nudge), { k: L(UI.hint) });
           var b = Tasks._button('↺  ' + L(UI.rewind)); $('cta').append(b);
           var c = $('caption'); c.style.paddingBottom = '96px';
           gsap.from(b, { y: 30, opacity: 0, duration: 0.4, ease: 'back.out(1.6)' });
@@ -281,7 +292,7 @@
     }
     $('go').onclick = function () { Snd.unlock(); $('go').disabled = true; opening(); };
   }
-  function newRun() { run = { i: 0, xp: 0, ready: 40, res: [] }; $('xpN').textContent = '0'; gsap.set('#meterFill', { scaleX: 0.4 }); }
+  function newRun() { Stage.setBoard('title'); run = { i: 0, xp: 0, ready: 40, res: [] }; $('xpN').textContent = '0'; gsap.set('#meterFill', { scaleX: 0.4 }); }
   /* colour-block wipe: three flat panels cross the screen; the room is there when they leave */
   function wipe(mid) {
     var w = document.createElement('div'); w.className = 'wipe'; w.innerHTML = '<i></i><i></i><i></i>'; $('app').appendChild(w);

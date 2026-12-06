@@ -3,6 +3,10 @@
 ## Maths v2 is built and live for the team test (2026-12-07)
 - **Link for the team:** https://muhammad-kandil.github.io/toki-quest/play/maths/ (`?lang=ar` for Arabic). A static page
   under `public/play/maths/`; it does not change the bot default or the coach game.
+- **Playtest round 2 (veteran coach + Kandil on Android), items 9–25 done:** quieter XP and 'Back on track',
+  our own reasoning nudges instead of hints (draft), C3 open question then Alya answers (draft), C4 tables redrawn
+  (faces above, drop zones on the table, highlighted groups on recovery), C1 cards peek above the gesture bar,
+  close-ups at 100% with no light shapes, lesson title slide on the Present Mode board until the goal is shared.
 - **Source:** `docs/quest/mock/v2/` (see its README). Spec: `docs/superpowers/specs/2026-12-06-maths-v2-design.md`.
   Build: `node tools/quest/build-play.mjs`.
 - **What plays:** opening (campus, corridor, bell), four challenges in the face, hands, room, face, "try this tomorrow"

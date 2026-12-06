@@ -59,13 +59,14 @@
   function cut(name, c, opt) {
     opt = opt || {};
     return ensure(name).then(function (u) {
-      clearBoard(); fitted = null; breathe(false);
+      clearBoard(); fitted = null; breathe(false); $('light').classList.toggle('off', !!opt.closeup);
       if (u) show(u);
       if (opt.fit) { killCam(); fitted = opt.fit; applyFit(); } else setCam(c || [448, 600, 1, 0.5]);
       if (!opt.quiet) Snd.sfx('cut');
       if (!RM) gsap.fromTo('#stage', { scale: 1.035 }, { scale: 1, duration: 0.32, ease: 'power3.out', overwrite: true });
       else gsap.fromTo('#stage', { opacity: 0.6 }, { opacity: 1, duration: 0.15, overwrite: true });
       if (!opt.fit) hold({ push: opt.push == null ? 1.05 : opt.push, drift: opt.drift || 0, dur: opt.dur || 9 });
+      boardDefault(name);
     });
   }
   /* the whole painting, scaled down and placed (C4 plays on the top-down tables) */
@@ -85,25 +86,39 @@
   function frame(name) {
     return ensure(name).then(function (u) {
       if (!u || u === current) return;
-      show(u);
+      show(u); clearBoard(); $('light').classList.remove('off'); boardDefault(name);
       if (!RM) gsap.fromTo('#stage', { scale: 1.025 }, { scale: 1, duration: 0.26, ease: 'power3.out', overwrite: true });
     });
   }
   function closeup(f, opt) {
     return probeCloseup(f.art).then(function (u) {
-      if (u) return cut(f.art, [448, 600, 1, 0.5], Object.assign({ push: 1.06, dur: 10 }, opt || {})).then(function () { breathe(true); });
+      if (u) return cut(f.art, [430, 600, 1, 0.5], Object.assign({ push: 1, drift: 36, dur: 14, closeup: true }, opt || {}));
       return cut(f.ph.frame, f.ph.cam, Object.assign({ push: 1.06, dur: 10 }, opt || {}));
     });
   }
 
   /* REAL WRITING on the painted boards: handwriting font, revealed stroke by stroke (each letter or
      word is unmasked along the writing direction), placed in image px so it rides the camera. */
-  var writeTl = null;
+  var writeTl = null, boardState = 'title';
+  function setBoard(s) { boardState = s; }
+  function boardDefault(name) { if (name !== 'w1-goal') return; if (boardState === 'goal') write('goal', { instant: true }); else titleSlide(); }
+  /* the Present Mode screen before the goal is shared: a lesson title slide in the game's own style */
+  function titleSlide() {
+    var r = (BOARD_RECTS['w1-goal'] || {}).big; if (!r) return;
+    var L = function (o) { return document.documentElement.lang === 'ar' ? o.ar : o.en; };
+    var box = document.createElement('div'); box.className = 'slide';
+    box.style.cssText = 'left:' + (r[0] / 100 * W) + 'px;top:' + (r[1] / 100 * H) + 'px;width:' + (r[2] / 100 * W) + 'px;height:' + (r[3] / 100 * H) + 'px';
+    box.innerHTML = '<small>' + L(UI.slideKicker) + '</small><b>' + L(MISSION.topic) + '</b>' +
+      '<svg viewBox="0 0 200 110" aria-hidden="true"><path d="M100 18v74M60 100h80" stroke="#1F4F4D" stroke-width="7" stroke-linecap="round"/><path d="M34 34h132" stroke="#1F4F4D" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="16" r="8" fill="#B8553A"/>' +
+      '<path d="M34 34l-20 38h40z M166 34l-20 38h40z" fill="none" stroke="#1F4F4D" stroke-width="4" stroke-linejoin="round"/><path d="M8 72h52a26 12 0 0 1-52 0z M140 72h52a26 12 0 0 1-52 0z" fill="#F2B441"/></svg>';
+    $('boardtext').appendChild(box);
+  }
   function clearBoard() { if (writeTl) { writeTl.kill(); writeTl = null; } $('boardtext').innerHTML = ''; }
   function write(key, opt) {
     opt = opt || {};
     var specs = WRITES[key], host = $('boardtext'), lang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
     clearBoard(); if (!specs) return Promise.resolve();
+    if (key === 'goal') boardState = 'goal';
     var name = current ? current.split('/').pop().replace('.jpg', '') : '', rects = BOARD_RECTS[name] || {};
     var tl = gsap.timeline(); writeTl = tl; var t = 0.25, wrote = false;
     specs.forEach(function (sp) {
@@ -156,6 +171,15 @@
       if (!RM) gsap.from(e, { scale: 0.6, opacity: 0, duration: 0.4, ease: 'back.out(1.8)', delay: 0.1 + i * 0.06 });
     });
   }
+  /* outline image-px rectangles (C4: the groups that need a fitting response) */
+  function highlight(rects) {
+    rects.forEach(function (r, i) {
+      var e = document.createElement('i'); e.className = 'hl';
+      e.style.cssText = 'left:' + (r[0] - 14) + 'px;top:' + (r[1] - 4) + 'px;width:' + (r[2] + 28) + 'px;height:' + (r[3] + 18) + 'px';
+      $('boardtext').appendChild(e);
+      if (!RM) gsap.fromTo(e, { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.4, delay: 0.2 + i * 0.15, ease: 'power3.out' });
+    });
+  }
   /* colour of the light: warm for a pay-off, cool when it goes wrong */
   function grade(kind) {
     var g = $('grade'); g.className = kind || ''; $('light').className = kind || '';
@@ -169,5 +193,5 @@
     plate = $('plate'); imgA = $('imgA'); imgB = $('imgB');
     size(); addEventListener('resize', size);
   }
-  window.Stage = { has: has, pop: pop, init: init, ensure: ensure, cut: cut, frame: frame, closeup: closeup, camTo: camTo, hold: hold, setCam: setCam, write: write, seats: seats, clearBoard: clearBoard, grade: grade, flash: flash, toScreen: toScreen, probeCloseup: probeCloseup, get RM() { return RM; }, vw: function () { return vw; }, vh: function () { return vh; }, url: url };
+  window.Stage = { has: has, pop: pop, init: init, ensure: ensure, cut: cut, frame: frame, closeup: closeup, camTo: camTo, hold: hold, setCam: setCam, write: write, seats: seats, setBoard: setBoard, highlight: highlight, clearBoard: clearBoard, grade: grade, flash: flash, toScreen: toScreen, probeCloseup: probeCloseup, get RM() { return RM; }, vw: function () { return vw; }, vh: function () { return vh; }, url: url };
 })();

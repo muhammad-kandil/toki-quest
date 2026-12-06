@@ -344,7 +344,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .ropt{display:flex;gap:10px;align-items:flex-start;text-align:start;padding:12px 14px;border:0;border-radius:6px;background:var(--paper);color:var(--ink);font:500 15px/1.35 var(--serif);box-shadow:4px 4px 0 var(--teal);cursor:pointer;transition:transform .12s ease-out}
 .ropt:active{transform:scale(.97)}
 .ropt i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--ink);font:700 12px/1 var(--sans);font-style:normal}
-.ropt.locked{opacity:.45;box-shadow:none;text-decoration:line-through;text-decoration-color:var(--terra)}
+.ropt.locked{opacity:.4;box-shadow:none}
 .ropt.dim{opacity:.4;box-shadow:none}
 .ropt.chosen{background:var(--gold);box-shadow:4px 4px 0 var(--terra)}
 .rfb{font:500 14.5px/1.4 var(--serif);padding:10px 12px;border-radius:6px;color:var(--paper)}
@@ -364,7 +364,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 /* playtest round 1 */
 bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 /* C1: the raised card reads in full; the play button sits below it, above the letter tabs */
-#cta .c1play{position:absolute;bottom:calc(52px + var(--sab))}
+#cta .c1play{position:absolute;bottom:calc(var(--c1b,124px) + var(--sab))}
+@media (max-height:700px){#cta .c1play{--c1b:104px}}
 /* C3: one colour for every piece and gap; gaps keep their width */
 .k1,.k2,.gap,.piece{--gc:#4A2A52}
 .gap{box-sizing:border-box;min-width:0}
@@ -381,3 +382,32 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 .piece .ichip,.panel .ichip{background:#F2B441;color:#2a1630}
 .inote{position:absolute;z-index:90;left:14px;right:14px;top:calc(58px + var(--sat));padding:12px 14px;border-radius:8px;background:#1F4F4D;color:#FBF3E4;font:500 14.5px/1.4 var(--serif);box-shadow:4px 4px 0 #F2B441}
 [dir=rtl] .inote{font-size:15.5px;line-height:1.55}
+
+/* playtest round 2 */
+/* quiet points: small, no pop */
+.xp{font-size:13px;opacity:.85}.xp b{font-size:15px}
+#stamp{width:62px;height:62px;top:calc(64px + var(--sat))}
+#stamp b{font-size:19px}#stamp span{font-size:9px;letter-spacing:.12em}
+#stamp.soft{width:auto;height:auto;border-radius:6px;padding:6px 10px;box-shadow:none;background:rgba(31,79,77,.9);color:#FBF3E4}
+#stamp.soft b{font:500 13px/1.2 var(--serif);padding:0}
+.end .tot{font-size:16px;opacity:.85}
+/* light shapes stay on the window side, never over faces; none on close-ups */
+#light{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 16%,transparent 30%);mask-image:linear-gradient(90deg,#000 0,#000 16%,transparent 30%)}
+#light.off{opacity:0!important}
+/* C4: label and drop zone on the table surface, under the row of faces */
+.tbl{display:flex;flex-direction:column;gap:6px}
+.tbl .lab{flex:none}
+.tbl .zone{flex:1;min-height:0;margin:0 6px 6px;border-color:rgba(251,243,228,.75)}
+.tbl .zone .item{min-height:0}
+.tbl.again .lab{box-shadow:0 0 0 2px var(--ink),0 0 0 6px #F2B441,3px 4px 0 6px rgba(26,10,28,.4)}
+.ihome.gone{display:none}
+.hl{position:absolute;border-radius:18px;box-shadow:0 0 0 8px #F2B441,0 0 0 14px rgba(242,180,65,.35)}
+/* Present Mode title slide (game style, not Alef's screens) */
+.slide{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#1F4F4D;padding:0 8%}
+.slide small{font:700 20px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#B8553A}
+[lang=ar] .slide small{letter-spacing:0;font-size:24px}
+.slide b{font:600 40px/1.1 var(--serif);text-wrap:balance}
+[lang=ar] .slide b{line-height:1.45}
+.slide svg{width:46%;height:auto;margin-top:6px}
+@media (max-height:700px){.tbl{gap:3px}.tbl .lab{font-size:11px;line-height:1.2;padding:3px 7px}.tbl .zone{margin:0 4px 4px}.tbl .zone .item{font-size:11px;line-height:1.2;padding:3px 7px}}
+@media (max-height:700px){[dir=rtl] .tbl .lab,[dir=rtl] .tbl .zone .item{font-size:12px;line-height:1.3}}

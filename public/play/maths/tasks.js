@@ -61,8 +61,8 @@
       var playB = button(L(UI.play), 'c1play'); api.cta.append(playB); gsap.set(playB, { autoAlpha: 0, y: 20 });
       var cards = [], sel = -1, locked = false, n = ch.options.length;
       var rest = function (i) { var k = i - (n - 1) / 2; return { x: k * 68, y: k * k * 5, rotation: k * 6, scale: 1, rotationY: 0 }; };
-      var sunk = function (i) { var r = rest(i), h = cards[0] ? cards[0].offsetHeight : 236; r.y += h - 70; r.rotation *= 0.4; return r; };
-      var up = function () { return { x: 0, y: -Math.min(200, vh * 0.24), rotation: 0, scale: vh < 700 ? 1.12 : 1.2 }; };
+      var sunk = function (i) { var r = rest(i), h = cards[0] ? cards[0].offsetHeight : 236; r.y += h - (vh < 700 ? 96 : 112); r.rotation *= 0.4; return r; };
+      var up = function () { return { x: 0, y: -Math.min(300, vh * 0.37), rotation: 0, scale: vh < 700 ? 1.12 : 1.2 }; };
       ch.options.forEach(function (o, i) {
         var c = el('div', 'card', '<div class="f"><span class="k">' + 'ABCD'[i] + '</span><span class="t">' + esc(L(o.text)) + '</span></div><div class="b"></div>');
         c.setAttribute('role', 'button'); c.setAttribute('aria-label', L(o.text)); c.tabIndex = 0;
@@ -269,11 +269,12 @@
       var goB = button(L(UI.handOut)); api.cta.append(goB); gsap.set(goB, { autoAlpha: 0 });
       var at = {}, tbl = {}, homes = {}, items = {}, picked = null, locked = false, COL = ['#4A2A52', '#1F4F4D', '#B8553A'];
       ch.groups.forEach(function (g, i) {
-        var T = st.tables[i], w = Math.min(vw - 16, Math.max(210, T[2] * fit.s + 16));
+        var T = st.tables[i], w = T[2] * fit.s - 14;
         var d = el('div', 'tbl', '<div class="lab">' + esc(L(g.text)) + '</div><div class="zone"></div>');
         d.dataset.g = g.id; d.setAttribute('role', 'button'); d.tabIndex = 0; d.setAttribute('aria-label', L(g.text));
-        d.style.width = w + 'px'; d.style.left = (x0 + (T[0] + T[2] / 2) * fit.s - w / 2) + 'px';
-        d.style.top = (fit.top + (T[1] + T[3] / 2) * fit.s - 46) + 'px';
+        d.style.width = w + 'px'; d.style.left = (x0 + T[0] * fit.s + 7) + 'px';
+        d.style.top = (fit.top + T[1] * fit.s + 7) + 'px'; d.style.height = (T[3] * fit.s - 14) + 'px';
+        if (api.wrongBefore && api.wrongBefore.indexOf(g.id) >= 0) d.classList.add('again');
         hands.append(d); tbl[g.id] = d;
         gsap.from(d, Object.assign({ scale: RMo() ? 1 : 0.8, opacity: 0, delay: 0.15 + i * 0.1 }, SPRING()));
         d.addEventListener('click', function (e) { if (locked || !picked || e.target.closest('.item')) return; give(picked, g.id); });
@@ -304,14 +305,14 @@
       function hit(e) { var f = null; Object.keys(tbl).forEach(function (k) { if (inside(tbl[k].getBoundingClientRect(), e.clientX, e.clientY, 22)) f = k; }); return f; }
       function where(id) { var f = null; Object.keys(at).forEach(function (g) { if (at[g] === id) f = g; }); return f; }
       function unpick() { if (picked) items[picked].classList.remove('picked'); picked = null; }
-      function home(id) { var g = where(id); if (g) { at[g] = null; tbl[g].classList.remove('full'); } flipTo(items[id], homes[id]); Snd.sfx('back'); ready(); }
+      function home(id) { var g = where(id); if (g) { at[g] = null; tbl[g].classList.remove('full'); } homes[id].classList.remove('gone'); flipTo(items[id], homes[id]); Snd.sfx('back'); ready(); }
       function give(id, g) {
         unpick();
         var from = where(id), other = at[g];
         if (from === g) { gsap.to(items[id], Object.assign({ x: 0, y: 0, scale: 1, rotation: 0 }, SPRING())); return; }
         if (from) { at[from] = null; tbl[from].classList.remove('full'); }
-        if (other) { if (from) { at[from] = other; tbl[from].classList.add('full'); flipTo(items[other], tbl[from].querySelector('.zone')); } else { flipTo(items[other], homes[other]); } }
-        at[g] = id; tbl[g].classList.add('full'); flipTo(items[id], tbl[g].querySelector('.zone'));
+        if (other) { if (from) { at[from] = other; tbl[from].classList.add('full'); flipTo(items[other], tbl[from].querySelector('.zone')); } else { homes[other].classList.remove('gone'); flipTo(items[other], homes[other]); } }
+        at[g] = id; tbl[g].classList.add('full'); flipTo(items[id], tbl[g].querySelector('.zone')); homes[id].classList.add('gone');
         gsap.delayedCall(RMo() ? 0 : 0.3, function () { Snd.sfx('drop'); if (!RMo()) gsap.fromTo(tbl[g], { scale: 0.94 }, { scale: 1, duration: 0.45, ease: 'elastic.out(1,0.45)' }); });
         ready();
       }
