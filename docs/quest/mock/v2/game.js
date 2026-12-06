@@ -100,9 +100,9 @@
       gsap.timeline().set(b, { transformOrigin: ox + ' ' + oy, scale: 0.6, opacity: 0 })
         .to(b, { scale: 1.06, opacity: 1, duration: 0.12, ease: 'power2.out' }).to(b, { scale: 0.97, duration: 0.08 }).to(b, { scale: 1, duration: 0.08 });
       Snd.sfx('bpop');
-      tw = setInterval(function () {
+      lastTick = 0; tw = setInterval(function () {
         n++; typed.textContent = text.slice(0, n);
-        var now = Date.now(); if (now - lastTick > 85 && /\S/.test(text[n - 1] || '')) { lastTick = now; Snd.sfx('tick'); }
+        if (/\S/.test(text[n - 1] || '') && lastTick++ % 3 === 0) Snd.sfx('tick'); /* one tick every 3rd character */
         if (n >= text.length) finish();
       }, 1000 / 35);
     }

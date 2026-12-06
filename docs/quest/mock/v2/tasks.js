@@ -140,6 +140,11 @@
     if (isAr()) t.querySelector('b').setAttribute('dir', 'rtl');
     node.append(t);
   }
+  /* identifying gaps: Ms. Sara reads two boards side by side, 17 and 7 (the game writes the numbers) */
+  function gapThumb(node) {
+    var n = function (v) { return escRaw(isAr() ? toArabicMaths(v) : v); };
+    node.append(el('span', 'gapth', '<i class="w">' + n('17') + '</i><i class="r">' + n('7') + '</i>'));
+  }
   function api0L(o) { return isAr() ? o.ar : o.en; }
   function cropBg(node, frame, crop, boxW) {
     var k = boxW / crop[2];
@@ -164,7 +169,7 @@
       ch.cards.forEach(function (c, i) {
         var p = el('div', 'panel', '<div class="pic"></div><div class="tx">' + esc(L(c.text)) + '</div><div class="grip">≡</div><span class="no"></span>');
         p.setAttribute('role', 'button'); p.tabIndex = 0;
-        cropBg(p.firstChild, st.panels[c.id].frame, st.panels[c.id].crop, PH * 1.3); if (st.panels[c.id].pm) pmThumb(p.firstChild);
+        cropBg(p.firstChild, st.panels[c.id].frame, st.panels[c.id].crop, PH * 1.3); if (st.panels[c.id].pm) pmThumb(p.firstChild); if (st.panels[c.id].gap) gapThumb(p.firstChild);
         strip.append(p); nodes[c.id] = p;
         gsap.set(p, { y: yOf(i), x: RMo() ? 0 : (i % 2 ? 60 : -60), opacity: 0, rotation: RMo() ? 0 : (i % 2 ? 2 : -2) });
         gsap.to(p, Object.assign({ x: 0, opacity: 1, rotation: 0, delay: 0.1 + i * 0.08 }, OUT(0.5)));
@@ -205,7 +210,7 @@
   function reel(order, st, hands) {
     var r = el('div', 'reel'); hands.append(r);
     var w = (Stage.vw() - 24 - 8 * (order.length - 1)) / order.length;
-    order.forEach(function (id) { var i = el('i'); cropBg(i, st.panels[id].frame, st.panels[id].crop, w); if (st.panels[id].pm) pmThumb(i); r.append(i); });
+    order.forEach(function (id) { var i = el('i'); cropBg(i, st.panels[id].frame, st.panels[id].crop, w); if (st.panels[id].pm) pmThumb(i); if (st.panels[id].gap) gapThumb(i); r.append(i); });
     gsap.from(r.children, { y: -30, opacity: 0, duration: 0.35, stagger: 0.06, ease: 'back.out(1.6)' });
     return { mark: function (k, bad) { [].forEach.call(r.children, function (c, j) { c.className = j === k ? (bad ? 'bad' : 'now') : ''; }); if (!RMo()) gsap.fromTo(r.children[k], { scale: 1.15 }, { scale: 1, duration: 0.35, ease: 'back.out(2)' }); } };
   }

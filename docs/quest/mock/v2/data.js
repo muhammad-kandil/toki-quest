@@ -61,7 +61,7 @@
         present: { frame: 'w1-goal', crop: [420, 230, 460, 345], pm: true, beat: { frame: 'w1-goal', cam: CAM.goalBoard, dur: 2.8, write: 'eq' } },
         think: { frame: 'w3-boards', crop: [100, 400, 700, 525], beat: { frame: 'w3-boards', cam: CAM.boardsR, to: CAM.boardsL, dur: 3.2, sfx: 'pencil', write: 'minis' } },
         discuss: { frame: 'w4-explain', crop: [250, 380, 600, 450], beat: { frame: 'w4-explain', cam: CAM.two, dur: 2.6, sfx: 'answer', write: 'w4right', drift: -10 } },
-        gaps: { frame: 'w3-boards', crop: [100, 400, 700, 525], beat: { frame: 'w3-boards', cam: CAM.boardsL, to: CAM.boardsR, dur: 3.6, write: 'minisDone' } }
+        gaps: { frame: 'w4-explain', crop: [120, 250, 560, 430], gap: true, beat: { frame: 'w3-boards', cam: CAM.boardsL, to: CAM.boardsR, dur: 3.6, write: 'minisDone' } }
       },
       stumble: { frame: 'w2-lost', cam: CAM.lost, dur: 2.2, sfx: 'whisper' },
       recover: { frame: 'w3-boards', cam: CAM.boardsL, write: 'minis' }

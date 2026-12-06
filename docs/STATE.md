@@ -4,6 +4,7 @@
 - **Link for the team:** https://muhammad-kandil.github.io/toki-quest/play/maths/ (`?lang=ar` for Arabic). A static page
   under `public/play/maths/`; it does not change the bot default or the coach game.
 - **Live-play fixes after Phase 2, done:** C2 Present Mode thumbnail and present step (x + 5 = 12), girls write during think time;
+- **Ending title + C2 gaps picture + sound pass 2, done:** the ending title wraps clear of the mute button; C2 "Identify gaps" has its own picture (Ms. Sara with boards 17 and 7). Sound pass 2 (code only): nothing important below 200 Hz (cut is a noise whoosh, stamp and thud get a wooden knock, wrong-path note an octave up, flick/pencil/room bed high-passed, settled bed +5 dB), per-play pitch jitter, soft noise taps for pick and snap, richer pay-off chord with a short tail, typing tick every 3rd character, level changes, and a stagger so sounds don't stack. Review WAVs re-rendered on `claude/sound-review`. Phase 1b mock (Alef-style screens) sent, waiting for approval.
   Present Mode redrawn (lilac frame, title bar with the lesson title, white content area, easel-icon pill; card B uses the easel icon),
   frame kept clear of Ms. Sara's hand; balance labels under the pans; C4 real faces only and plain cream plan cards; drag starts on
   an i chip (a tap opens its note); Alya's C3 board writing fills the board; ending ignores taps for 400 ms.

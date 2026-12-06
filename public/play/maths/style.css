@@ -536,3 +536,10 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 .card .pic .pm{display:inline-flex;align-items:center;gap:3px}
 .card .pic .pm .easel{width:10px;height:10px;color:#7FE0D3}
 .pmth em .easel{width:7px;height:7px;color:#7FE0D3}
+/* the end title never runs under the mute button (the end card scrolls under it) */
+.end h1,.end > small{padding-inline-end:54px}
+.gapth{position:absolute;right:5%;bottom:7%;display:flex;gap:5%;width:52%;direction:ltr;pointer-events:none}
+.gapth i{flex:1;aspect-ratio:4/3;background:#FBF8F1;border:2px solid #4A2A52;border-radius:4px;display:flex;align-items:center;justify-content:center;font:600 19px/1 "Caveat",cursive;font-size:min(19px,15cqw);font-style:normal;box-shadow:0 2px 0 rgba(26,10,28,.35)}
+.gapth .w{color:#B8553A;transform:rotate(-4deg)}.gapth .r{color:#1F4F4D;transform:rotate(3deg)}
+[dir=rtl] .gapth i{font:500 15px/1 "Playpen Sans Arabic",cursive;font-size:min(15px,12cqw)}
+.reel .gapth i{border-width:1.5px;font-size:min(14px,14cqw)}
