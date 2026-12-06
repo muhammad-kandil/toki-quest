@@ -16,14 +16,28 @@
   function setLang(l) {
     lang = l; SAVE.lang = l; save();
     document.documentElement.lang = l; $('app').dir = l === 'ar' ? 'rtl' : 'ltr';
-    $('meterL').textContent = L(UI.readiness); $('tap').innerHTML = '<span>' + esc(L(UI.tap)) + '</span>'; $('tmrK').textContent = L(UI.tomorrow);
+    $('meterL').textContent = L(UI.readiness); $('tap').innerHTML = '<span>' + esc(L(UI.tap)) + '</span>'; $('tmrK').textContent = L(UI.tomorrow); $('xpL').textContent = L(UI.xp); $('stampL').textContent = L(UI.xp);
     document.title = L(M.title);
   }
+
+  /* ---- Alef term notes ---- */
+  document.addEventListener('pointerdown', function (e) { if (e.target.closest('.ichip')) e.stopPropagation(); }, true);
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('.ichip'), old = document.querySelector('.inote');
+    if (old && (!c || old.dataset.term === (c && c.dataset.term))) { old.remove(); if (c) { e.stopPropagation(); e.preventDefault(); } return; }
+    if (!c) return;
+    e.stopPropagation(); e.preventDefault(); if (old) old.remove();
+    var t = (window.TERMS || []).filter(function (x) { return x.id === c.dataset.term; })[0]; if (!t) return;
+    var n = document.createElement('div'); n.className = 'inote'; n.dataset.term = t.id; n.setAttribute('role', 'note'); n.textContent = L(t.note);
+    $('app').appendChild(n); Snd.sfx('pick');
+    if (!RM()) gsap.fromTo(n, { y: -12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25, ease: 'expo.out' });
+    gsap.delayedCall(6, function () { if (n.parentNode) gsap.to(n, { opacity: 0, duration: 0.2, onComplete: function () { n.remove(); } }); });
+  }, true);
 
   /* ---- taps: a beat ends on its clock or on a tap, whichever is first ---- */
   var tapWaiters = [];
   $('app').addEventListener('pointerup', function (e) {
-    if (e.target.closest('button,.card,.panel,.piece,.item,.desk,.gap,[role=button]')) return;
+    if (e.target.closest('button,.card,.panel,.piece,.item,.desk,.gap,.inote,[role=button]')) return;
     var w = tapWaiters; tapWaiters = []; w.forEach(function (f) { f(); });
   });
   document.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { if (document.activeElement && document.activeElement.closest('button,[role=button]')) return; var w = tapWaiters; tapWaiters = []; w.forEach(function (f) { f(); }); } });
@@ -36,7 +50,7 @@
   function caption(text, opt) {
     opt = opt || {};
     var c = $('caption'), k = $('capK'), p = $('capText');
-    k.textContent = opt.k || ''; k.className = opt.cls || ''; p.textContent = text; p.className = opt.q ? 'q' : '';
+    k.textContent = opt.k || ''; k.className = opt.cls || ''; p.innerHTML = esc(text); p.className = opt.q ? 'q' : '';
     c.hidden = false; $('live').textContent = text;
     gsap.fromTo([k, p], { opacity: 0, y: RM() ? 0 : 10 }, { opacity: 1, y: 0, duration: RM() ? 0.15 : 0.32, ease: 'power3.out', stagger: 0.05, overwrite: true });
   }
@@ -56,7 +70,7 @@
   }
   function xpTo(v) { var o = { n: +$('xpN').textContent }; gsap.to(o, { n: v, duration: 0.6, ease: 'power1.out', onUpdate: function () { $('xpN').textContent = Math.round(o.n); } }); }
   function stamp(text, soft) {
-    var s = $('stamp'); s.className = soft ? 'soft' : ''; s.querySelector('b').textContent = text; s.hidden = false;
+    var s = $('stamp'); s.className = soft ? 'soft' : ''; s.querySelector('b').textContent = text; s.querySelector('b').dir = soft ? 'auto' : 'ltr'; $('stampL').hidden = !!soft; s.hidden = false;
     if (RM()) { gsap.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.15 }); Snd.sfx('stampHit'); return; }
     gsap.timeline()
       .fromTo(s, { scale: 2.6, opacity: 0, rotation: -28 }, { scale: 0.9, opacity: 1, rotation: -11, duration: 0.24, ease: 'power3.in' })
@@ -65,7 +79,7 @@
       .fromTo('#stage', { y: 5 }, { y: 0, duration: 0.3, ease: 'elastic.out(1,0.4)' }, '<');
   }
   function tomorrow(text) {
-    var t = $('tomorrow'); $('tmrT').textContent = text; t.hidden = false;
+    var t = $('tomorrow'); $('tmrT').innerHTML = esc(text); t.hidden = false;
     var h = t.offsetHeight + 40;
     if (RM()) { gsap.fromTo(t, { opacity: 0 }, { opacity: 1, duration: 0.15 }); return; }
     gsap.fromTo([t, '#caption'], { y: h }, { y: 0, duration: 0.55, ease: 'expo.out' });
@@ -146,7 +160,7 @@
         b.addEventListener('click', function () {
           if (busy || b.disabled) return;
           Snd.sfx(o.effective ? 'snap' : 'low');
-          fb.hidden = false; fb.className = 'rfb ' + (o.effective ? 'ok' : 'less'); fb.textContent = L(o.feedback);
+          fb.hidden = false; fb.className = 'rfb ' + (o.effective ? 'ok' : 'less'); fb.innerHTML = esc(L(o.feedback));
           if (!RM()) gsap.fromTo(fb, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'expo.out' });
           if (!o.effective) { b.disabled = true; b.classList.add('locked'); if (!RM()) gsap.fromTo(b, { x: -6 }, { x: 0, duration: 0.4, ease: 'elastic.out(1,0.3)' }); return; }
           busy = true; b.classList.add('chosen');
@@ -306,10 +320,10 @@
       Snd.sfx('done'); Snd.room(run.ready);
       var lines = STAGING.map(function (s) { return L(s.tomorrow); });
       var o = $('overlay');
-      o.innerHTML = '<div class="end"><div class="sp"></div><small>' + esc(L(M.title)) + '</small><h1>' + esc(L(good ? UI.purposeful : UI.developing)) + '</h1><div class="tot"><span id="endXp">0</span> / 100 XP</div>' +
+      o.innerHTML = '<div class="end"><div class="sp"></div><small>' + esc(L(M.title)) + '</small><h1>' + esc(L(good ? UI.purposeful : UI.developing)) + '</h1><div class="tot"><bdi dir="ltr"><span id="endXp">0</span> / 100</bdi> ' + esc(L(UI.xp)) + '</div>' +
         (good ? '<div class="ach">★ ' + esc(L(M.achievement)) + '</div>' : '<div class="ach"></div>') +
         '<div class="notes"><h3><span>' + esc(L(UI.tomorrow)) + '</span><button class="copyb" type="button">' + esc(L(UI.copy)) + '</button></h3><ol>' + lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>' +
-        '<div class="row"><button class="btn" type="button" id="again">' + esc(L(UI.again)) + '</button><div class="seen">' + esc(L(UI.seen).replace('{n}', seen)) + '</div><div class="soon">' + esc(L(UI.soon)) + '</div></div></div>';
+        '<div class="row"><button class="btn" type="button" id="again">' + esc(L(UI.again)) + '</button><div class="seen">' + esc(seen >= M.challenges.length ? L(UI.seenAll) : L(UI.seen).replace('{n}', M.challenges.length - seen)) + '</div><div class="soon">' + esc(L(UI.soon)) + '</div></div></div>';
       var n = { v: 0 }; gsap.to(n, { v: run.xp, duration: 1.1, delay: 0.5, ease: 'power1.out', onUpdate: function () { $('endXp').textContent = Math.round(n.v); } });
       if (!RM()) gsap.from('.end > *:not(.sp)', { y: 26, opacity: 0, duration: 0.55, ease: 'expo.out', stagger: 0.08, delay: 0.25 });
       o.querySelector('.copyb').addEventListener('click', function (e) {

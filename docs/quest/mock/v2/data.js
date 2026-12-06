@@ -137,6 +137,13 @@
     w4right: [{ board: 'alya', lines: [m('12 − 5 = 7')], instant: true }]
   };
 
+  /* Alef terms: a one-line note the first time each appears (team-written, draft; check with Alef) */
+  window.TERMS = [
+    { id: 'pm', match: ['Present Mode', 'وضع العرض'], note: d('Present Mode: Alef’s full-screen view for showing a lesson screen to the whole class.', 'وضع العرض: عرض شاشة الدرس على الصف كله بملء الشاشة في منصة ألف.') },
+    { id: 'pw', match: ['Alef Pathways', 'Pathways', 'مسارات ألف'], note: d('Alef Pathways: adaptive practice, where each student gets questions matched to their level.', 'مسارات ألف: تدريب تكيّفي يحصل فيه كل طالب على أسئلة تناسب مستواه.') },
+    { id: 'ncle', match: ['NCLE', 'منصة ألف'], note: d('NCLE: the lesson’s planned core activity on the Alef platform, done by the whole class.', 'النشاط المخطط له على منصة ألف: النشاط الأساسي للدرس الذي يعمل عليه الصف كله.') }
+  ];
+
   /* UI strings: team-written */
   window.UI = {
     subject: d('Mathematics · Grade 7', 'الرياضيات · الصف السابع'),
@@ -165,7 +172,9 @@
     copy: d('Copy', 'نسخ'),
     copied: d('Copied', 'تم النسخ'),
     again: d('Play again to see the other paths', 'اللعب مجددًا لمشاهدة المسارات الأخرى'),
-    seen: d('Other paths seen: {n} of 4', 'المسارات الأخرى التي شوهدت: {n} من 4'),
+    seen: d('Other paths to discover: {n}', 'مسارات أخرى تنتظر الاكتشاف: {n}'),
+    seenAll: d('Every path discovered', 'تم اكتشاف كل المسارات'),
+    xp: d('XP', 'نقطة'),
     soon: d('The next door opens soon', 'الباب التالي يُفتح قريبًا'),
     lang: d('العربية', 'English'),
     skip: d('Skip', 'تخطٍّ'),

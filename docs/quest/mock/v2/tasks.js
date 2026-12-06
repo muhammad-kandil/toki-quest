@@ -2,7 +2,22 @@
 (function () {
   var RMo = function () { return Stage.RM; };
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
-  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function escRaw(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  /* every equation or number expression is a left-to-right island, so Arabic never reverses "x + 5 = 12" */
+  var MATH = /(?<![A-Za-zء-ي\d])(?:[x\d]+(?:\s*[+\-−=×÷]\s*[x\d]+)+|[+\-−]?\d+(?:\.\d+)?)(?![A-Za-zء-ي\d])/g;
+  /* Alef terms: the first time one appears, a small "i" chip opens a one-line note (TERMS in data.js) */
+  var termSeen = {};
+  function esc(s) {
+    var h = escRaw(s).replace(MATH, function (m) { return '<bdi dir="ltr" class="eq">' + m + '</bdi>'; });
+    (window.TERMS || []).forEach(function (t) {
+      if (termSeen[t.id]) return;
+      var hit = t.match.filter(function (w) { return h.indexOf(w) >= 0; })[0];
+      if (!hit) return;
+      termSeen[t.id] = 1;
+      h = h.replace(hit, hit + '<button type="button" class="ichip" data-term="' + t.id + '" aria-label="i">i</button>');
+    });
+    return h;
+  }
 
   /* one pointer helper: tells a tap from a drag, follows the finger, always ends (cancel included) */
   function drag(node, h) {
@@ -43,10 +58,10 @@
       var zone = el('div', 'dropzone', esc(L(UI.dropHere))), fan = el('div', 'fan');
       ask.style.bottom = 'calc(250px + var(--sab))';
       hands.append(scrim, zone, ask, fan);
-      var playB = button(L(UI.play)); api.cta.append(playB); gsap.set(playB, { autoAlpha: 0, y: 20 });
+      var playB = button(L(UI.play), 'c1play'); api.cta.append(playB); gsap.set(playB, { autoAlpha: 0, y: 20 });
       var cards = [], sel = -1, locked = false, n = ch.options.length;
       var rest = function (i) { var k = i - (n - 1) / 2; return { x: k * 68, y: k * k * 5, rotation: k * 6, scale: 1, rotationY: 0 }; };
-      var sunk = function (i) { var r = rest(i); r.y += 112; return r; };
+      var sunk = function (i) { var r = rest(i), h = cards[0] ? cards[0].offsetHeight : 236; r.y += h - 70; r.rotation *= 0.4; return r; };
       var up = function () { return { x: 0, y: -Math.min(200, vh * 0.24), rotation: 0, scale: vh < 700 ? 1.12 : 1.2 }; };
       ch.options.forEach(function (o, i) {
         var c = el('div', 'card', '<div class="f"><span class="k">' + 'ABCD'[i] + '</span><span class="t">' + esc(L(o.text)) + '</span></div><div class="b"></div>');
@@ -185,7 +200,7 @@
         var tail = i > 0 && t.trim().length <= 2;
         if (!tail) say.append(document.createTextNode(t));
         if (i < order.length) {
-          var g = el('span', 'gap k' + (order[i] + 1)); g.dataset.k = order[i]; gaps[order[i]] = g;
+          var g = el('span', 'gap'); g.dataset.k = order[i]; gaps[order[i]] = g;
           var nx = parts[i + 1] || '';
           if (nx.trim().length <= 2) { var nb = el('span', 'nb'); nb.append(g, document.createTextNode(nx)); say.append(nb); } else say.append(g);
         }
@@ -194,7 +209,7 @@
       hands.append(scrim, ask, say, tray);
       var sayB = button(L(UI.sayIt)); sayB.disabled = true; api.cta.append(sayB);
       ch.slots.forEach(function (sl, k) {
-        var row = el('div', 'rowp k' + (k + 1)); tray.append(row);
+        var row = el('div', 'rowp'); tray.append(row);
         sl.options.forEach(function (o, j) {
           var h = el('span', 'home'), p = el('span', 'piece', esc(L(o.text)));
           p.setAttribute('role', 'button'); p.tabIndex = 0; p.dataset.id = o.id;
@@ -218,6 +233,11 @@
       var col = el('div', 'c3col'); hands.insertBefore(col, tray); col.append(ask, say);
       requestAnimationFrame(function () {
         Object.keys(homes).forEach(function (id) { var r = homes[id].getBoundingClientRect(); homes[id].style.width = r.width + 'px'; homes[id].style.height = r.height + 'px'; });
+        /* reserve each gap at the width of its widest piece: the bubble never reflows */
+        ch.slots.forEach(function (sl, k) {
+          var w = 0, h = 0; sl.options.forEach(function (o) { var r = homes[o.id].getBoundingClientRect(); w = Math.max(w, r.width); h = Math.max(h, r.height); });
+          gaps[k].style.width = Math.ceil(w + 6) + 'px'; gaps[k].style.height = Math.ceil(h + 4) + 'px';
+        });
         tray.style.bottom = 'calc(88px + var(--sab))';
         col.style.bottom = 'calc(' + (88 + tray.offsetHeight + 18) + 'px + var(--sab))';
         gsap.from(say, Object.assign({ scale: 0.9, opacity: 0, transformOrigin: '20% 0%' }, SPRING()));
@@ -243,7 +263,7 @@
   function c4(ch, st, api) {
     var L = api.L, hands = api.hands, vh = Stage.vh(), vw = Stage.vw(), fit = api.fit, x0 = (vw - 896 * fit.s) / 2;
     return new Promise(function (done) {
-      var IW = Math.min(122, (vw - 24 - 16) / 3), tray = el('div', 'itray'), hint = el('div', 'c4hint', esc(L(UI.c4Hint)));
+      var IW = Math.floor(Math.min(122, (vw - 28 - 16) / 3)), tray = el('div', 'itray'), hint = el('div', 'c4hint', esc(L(UI.c4Hint)));
       tray.style.setProperty('--iw', IW + 'px');
       hands.append(hint, tray);
       var goB = button(L(UI.handOut)); api.cta.append(goB); gsap.set(goB, { autoAlpha: 0 });
