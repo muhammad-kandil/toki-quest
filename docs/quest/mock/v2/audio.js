@@ -1,7 +1,7 @@
 /* Sound: existing repo files (CC0, see public/audio credits) plus a few synthesised ticks. Silent until the first touch. */
 (function () {
   var AC = window.AudioContext || window.webkitAudioContext;
-  var ctx = null, master = null, bufs = {}, muted = false, bed = {}, bedTarget = null;
+  var keep = null, ctx = null, master = null, bufs = {}, muted = false, bed = {}, bedTarget = null;
   try { muted = localStorage.getItem('mv2_mute') === '1'; } catch (e) { }
   var FILES = {
     bell: 'amb/bell.mp3', flick: 'items/paper-flick.mp3', flip: 'items/page-turn.mp3', drop: 'items/book-close.mp3',
@@ -24,6 +24,8 @@
     if (!ctx) {
       ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : 1; master.connect(ctx.destination);
       Object.keys(FILES).forEach(load);
+      /* a silent looping media element: lets WebAudio sound on iPhones whose ringer switch is off */
+      try { keep = new Audio('silence.mp3'); keep.loop = true; keep.volume = 0.01; var pr = keep.play(); if (pr && pr.catch) pr.catch(function () { }); } catch (e) { }
     }
     if (ctx.state === 'suspended') ctx.resume();
   }
@@ -76,6 +78,6 @@
   }
   function corridor() { startBed('corridor', 0.22); }
   function setMuted(m) { muted = m; try { localStorage.setItem('mv2_mute', m ? '1' : '0'); } catch (e) { } if (master) master.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.05); }
-  document.addEventListener('visibilitychange', function () { if (!ctx) return; if (document.hidden) ctx.suspend(); else ctx.resume(); });
+  document.addEventListener('visibilitychange', function () { if (!ctx) return; if (document.hidden) { ctx.suspend(); if (keep) keep.pause(); } else { ctx.resume(); if (keep) { var pr = keep.play(); if (pr && pr.catch) pr.catch(function () { }); } } });
   window.Snd = { unlock: unlock, sfx: sfx, room: room, corridor: corridor, setMuted: setMuted, isMuted: function () { return muted; } };
 })();

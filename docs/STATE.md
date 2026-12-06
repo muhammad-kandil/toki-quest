@@ -1,4 +1,19 @@
-# State of the project (updated 2026-12-06)
+# State of the project (updated 2026-12-06, evening)
+
+## Maths v2 is built and live for the team test (2026-12-07)
+- **Link for the team:** https://muhammad-kandil.github.io/toki-quest/play/maths/ (`?lang=ar` for Arabic). A static page
+  under `public/play/maths/`; it does not change the bot default or the coach game.
+- **Source:** `docs/quest/mock/v2/` (see its README). Spec: `docs/superpowers/specs/2026-12-06-maths-v2-design.md`.
+  Build: `node tools/quest/build-play.mjs`.
+- **What plays:** opening (campus, corridor, bell), four challenges in the face, hands, room, face, "try this tomorrow"
+  loop (deal a card, arrange the panels, finish her sentence, hand it out), wrong paths with recovery and Rewind,
+  the ending with the Copy card. EN and AR, reduced motion, sound with mute.
+- **Not done / to check on a real phone:** the eight close-up paintings (the game shows labelled placeholder crops
+  until they are in `public/quest/art/closeups/math/`; rebuild after adding them); sound levels have not been
+  judged by ear; `c4-desks-top` is not wired (C4 draws three desks in CSS, since Alef has three groups);
+  the private artifact copy was not republished; branch events (`math-b1..b4`) are not in v2.
+- **Draft text awaiting review:** four face lines and four "Try this tomorrow" lines, EN and AR, in `data.js`.
+- The old React Maths mission (`?mode=quest`) is unchanged and is now the previous version.
 
 ## What is live
 - Site: https://muhammad-kandil.github.io/toki-quest/ (bot: @TokiQuestBot). Default opens the **coach game**.
