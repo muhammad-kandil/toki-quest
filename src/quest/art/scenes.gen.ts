@@ -190,85 +190,101 @@ export const SCENE_STATES: Record<string, SceneFolder> = {
         ],
         "changed": 36.3
       },
-      "s12-sara-steps": {
-        "mask": "s12-sara-steps.mask.png",
+      "s12-sara-walks": {
+        "mask": "s12-sara-walks.mask.png",
         "box": [
           0,
-          0.2258,
-          1,
-          0.6717
+          0.4025,
+          0.9665,
+          0.4425
         ],
         "focus": [
-          0.1752,
-          0.3933,
-          0.8248,
-          0.4867
+          0.2366,
+          0.4083,
+          0.423,
+          0.3983
         ],
-        "changed": 4.54
+        "changed": 3.324
       },
       "s13-sara-writes-a": {
         "mask": "s13-sara-writes-a.mask.png",
         "box": [
           0,
-          0.1175,
-          1,
-          0.8167
+          0.4025,
+          0.9665,
+          0.4458
         ],
         "focus": [
-          0,
-          0.3933,
-          1,
-          0.535
+          0.2321,
+          0.4083,
+          0.4286,
+          0.3967
         ],
-        "changed": 5.898
+        "changed": 3.759
       },
       "s14-sara-writes-b": {
         "mask": "s14-sara-writes-b.mask.png",
         "box": [
           0,
-          0.0483,
+          0.1183,
           1,
-          0.9517
+          0.7775
         ],
         "focus": [
+          0.1808,
+          0.3917,
+          0.6138,
+          0.4142
+        ],
+        "changed": 4.136
+      },
+      "s15-sara-comes-back": {
+        "mask": "s15-sara-comes-back.mask.png",
+        "box": [
           0,
+          0.4017,
+          0.9754,
+          0.4942
+        ],
+        "focus": [
+          0.183,
+          0.4075,
+          0.4788,
+          0.315
+        ],
+        "changed": 3.556
+      },
+      "s16-sara-kneels-alya": {
+        "mask": "s16-sara-kneels-alya.mask.png",
+        "box": [
+          0.0368,
+          0.3858,
+          0.9542,
+          0.4992
+        ],
+        "focus": [
+          0.1529,
+          0.4083,
+          0.4855,
+          0.4158
+        ],
+        "changed": 4.823
+      },
+      "s17-alya-gets-it": {
+        "mask": "s17-alya-gets-it.mask.png",
+        "box": [
+          0,
+          0.1183,
+          0.9911,
+          0.7667
+        ],
+        "focus": [
+          0.173,
           0.3933,
-          1,
-          0.5683
+          0.6071,
+          0.4308
         ],
-        "changed": 8.647
-      },
-      "s15-sara-kneels-alya": {
-        "mask": "s15-sara-kneels-alya.mask.png",
-        "box": [
-          0,
-          0.0492,
-          1,
-          0.9508
-        ],
-        "focus": [
-          0,
-          0.3767,
-          1,
-          0.6208
-        ],
-        "changed": 13.334
-      },
-      "s16-alya-gets-it": {
-        "mask": "s16-alya-gets-it.mask.png",
-        "box": [
-          0,
-          0.0483,
-          1,
-          0.9517
-        ],
-        "focus": [
-          0,
-          0.1867,
-          1,
-          0.8133
-        ],
-        "changed": 18.966
+        "changed": 5.162
       }
     }
   }
