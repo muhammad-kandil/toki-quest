@@ -27,3 +27,6 @@ The public originals (Arena, Humanizer, Replica) were **not** installed: they co
 can't vouch for and could not be read in full from the build environment. Kandil can install them
 himself if he wants the originals. HyperFrames (official plugin) is added from the Plugins page when
 we make a trailer.
+
+
+Skills are tracked in `docs/studio/SKILLS.md` (installed plugins, gate-by-gate use, safety rules). That file supersedes the skill rows in the table above.
