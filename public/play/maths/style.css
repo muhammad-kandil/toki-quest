@@ -609,9 +609,10 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 /* ---- entry door (Claude Design mock "Entry 1 · tap the door"): flat, code-drawn ---- */
 .entry{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#FBF3E4 0%,#FBE6BC 45%,#F6C973 78%,#F2B441 100%);--dh:min(470px,56vh);--dw:calc(var(--dh) * .468)}
 .entry .efloor{position:absolute;left:0;right:0;bottom:0;height:18%;background:#B8553A;box-shadow:0 -10px 0 #7E3726}
-.emash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.emash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
 .eway{position:absolute;left:50%;bottom:calc(18% + 10px);width:var(--dw);height:var(--dh);margin-left:calc(var(--dw) / -2);perspective:900px;cursor:pointer}
 .eway .eroom{position:absolute;inset:0;background:#2A1F24}
+.eview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:32% 38%;filter:blur(6px) brightness(1.4)}
 .eway .elight{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 60%,#FFE7A8 0%,#F2B441 55%,#D9922A 100%);opacity:0}
 .eframe{position:absolute;left:-20px;top:-20px;overflow:visible;pointer-events:none}
 .edoor{position:absolute;inset:0;background:#1F4F4D;transform-origin:left center;box-shadow:inset -10px 0 18px rgba(0,0,0,.18);touch-action:manipulation}
@@ -639,23 +640,24 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 .eflood{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 55%,#FFE7A8,#F2B441 60%,rgba(242,180,65,.85));opacity:0;pointer-events:none}
 
 /* ---- chapter transition (Claude Design mock "Chapter · lesson clock") ---- */
-.chap{position:absolute;inset:0;z-index:66;background:#F2B441 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='12'%3E%3Cpath d='M0 0l9 6 9-6M0 6l9 6 9-6' fill='none' stroke='%234A2A52' stroke-width='2.2' opacity='.06'/%3E%3C/svg%3E");color:#4A2A52;display:flex;flex-direction:column;align-items:center;padding:calc(62px + var(--sat)) 22px calc(20px + var(--sab));overflow:hidden;touch-action:manipulation;cursor:pointer}
-.cbars{display:flex;gap:8px}
+.chap{position:absolute;inset:0;z-index:66;background:#F2B441 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='12'%3E%3Cpath d='M0 0l9 6 9-6M0 6l9 6 9-6' fill='none' stroke='%234A2A52' stroke-width='2.2' opacity='.06'/%3E%3C/svg%3E");color:#4A2A52;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(70px + var(--sat)) 22px calc(24px + var(--sab));overflow:hidden;touch-action:manipulation;cursor:pointer}
+.cbars{position:absolute;top:calc(40px + var(--sat));left:0;right:0;display:flex;justify-content:center;gap:8px}
+.cstack{display:flex;flex-direction:column;align-items:center}
 .cbars i{width:34px;height:6px;border-radius:3px;background:rgba(74,42,82,.25)}
 .cbars i.done{background:#4A2A52}.cbars i.on{background:#FBF3E4}
-.chap .clock{width:min(250px,34vh);height:min(250px,34vh);margin-top:min(60px,6vh);flex:none}
+.chap .clock{width:min(230px,31vh);height:min(230px,31vh);flex:none}
 .chap .cmin{margin-top:min(26px,3vh);font:800 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase}
 [dir=rtl] .chap .cmin{letter-spacing:0;font-size:14px}
 .chap h2{margin:6px 0 0;max-width:320px;text-align:center;font:600 36px/1.05 "Fraunces",serif;color:#4A2A52}
 [dir=rtl] .chap h2{font:700 32px/1.3 var(--serif)}
 .chap .cskip{margin-top:14px;font:600 24px/1 "Caveat","Playpen Sans Arabic",cursive;color:#B8553A}
 [dir=rtl] .chap .cskip{font-size:18px}
-.cpol{position:absolute;left:22px;bottom:calc(44px + var(--sab));margin:0;transform:rotate(-4deg);background:#FBF3E4;padding:6px 8px 5px;border-radius:4px;box-shadow:0 8px 18px rgba(74,42,82,.25);display:flex;flex-direction:column;align-items:center;gap:4px;max-width:46%}
-[dir=rtl] .cpol{left:auto;right:22px;transform:rotate(4deg)}
-.cpol img{display:block;width:84px;height:84px;object-fit:cover;object-position:50% 28%}
-.cpol figcaption{text-align:center;font:600 16px/1.05 "Caveat","Playpen Sans Arabic",cursive;color:#4A2A52}
-[dir=rtl] .cpol figcaption{font:700 17px/1.1 "Aref Ruqaa",serif}
-@media (max-height:700px){.chap{padding-top:calc(48px + var(--sat))}.chap h2{font-size:30px}[dir=rtl] .chap h2{font-size:27px}.cpol{bottom:calc(18px + var(--sab))}.cpol img{width:66px;height:66px}.chap .cskip{margin-top:8px}}
+.cpol{position:relative;margin:16px 0 0;transform:translateX(-22px) rotate(-4deg);background:#FBF3E4;padding:7px 7px 6px;border-radius:4px;box-shadow:0 8px 18px rgba(74,42,82,.25);display:flex;flex-direction:column;align-items:center;gap:4px}
+[dir=rtl] .cpol{transform:translateX(22px) rotate(4deg)}
+.cpol img{display:block;width:120px;height:120px;object-fit:cover;object-position:50% 28%}
+.cpol figcaption{max-width:132px;text-align:center;font:600 20px/1.05 "Caveat","Playpen Sans Arabic",cursive;color:#4A2A52}
+[dir=rtl] .cpol figcaption{max-width:132px;text-align:center;font:600 20px/1.05 "Caveat","Playpen Sans Arabic",cursive;color:#4A2A52}
+@media (max-height:700px){.chap{padding-top:calc(48px + var(--sat))}.chap h2{font-size:30px}[dir=rtl] .chap h2{font-size:27px}.cpol{bottom:calc(18px + var(--sab))}.cpol img{display:block;width:120px;height:120px;object-fit:cover;object-position:50% 28%}.chap .cskip{margin-top:8px}}
 
 /* C3 plan card: no speech tail (it is the player's plan, not someone speaking) */
 .say.plan::before{display:none}
@@ -669,3 +671,4 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 @media (max-height:700px){.clsc b[lang=ar]{font-size:32px}.clsc .ar[lang=en]{font-size:17px}}
 @font-face{font-family:"Aref Ruqaa";font-weight:700;font-display:block;src:url(fonts/aref-ruqaa-arabic-700-normal.woff2) format("woff2")}
 @media (max-height:700px){.eplate{top:24%;padding:5px 9px 6px}.eplate small{font-size:9px}.eplate small[lang=ar]{font-size:11px}.eplate b{font-size:13px}.eplate b[lang=ar]{font-size:14px;margin-top:2px}.egreet span{font-size:16px}[dir=rtl] .egreet span{font-size:16px}}
+@media (max-height:700px){.chap{padding-top:calc(56px + var(--sat))}.cbars{top:calc(28px + var(--sat))}.chap .clock{width:min(190px,29vh);height:min(190px,29vh)}.cpol{margin-top:10px}.cpol img{width:96px;height:96px}.chap .cskip{margin-top:8px}}

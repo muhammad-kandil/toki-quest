@@ -230,6 +230,8 @@
     doorOpen: d('Open the classroom door', 'فتح باب الصف'),
     minutes: d('Minutes {a}–{b}', 'الدقائق {a}–{b}'),
     chSkip: d('tap to skip', 'اللمس للتخطي'),
+    /* chapter card titles: Alef's English; the Arabic as neutral verbal nouns, so neither class is addressed by gender */
+    chTitles: [d('The Bell Has Rung', 'قُرِع الجرس'), d('Build the Learning Sequence', 'بناء تسلسل التعلّم'), d('Uncover the Misconception', 'كشف المفهوم الخاطئ'), d('Every Student Matters', 'كل طالب مهم')],
     clockAria: d('Lesson clock: ten minutes in four parts, the hand moving from minute {a} to minute {b}', 'ساعة الحصة: عشر دقائق في أربعة أجزاء، والعقرب ينتقل من الدقيقة {a} إلى الدقيقة {b}'),
     c4Tray: d('Your plans · drag one to a table', 'خططك · سحب خطة إلى طاولة'),
     c4Drop: d('Drop a plan here', 'ضع خطة هنا'),

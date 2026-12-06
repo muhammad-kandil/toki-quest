@@ -432,10 +432,12 @@
   var SVGNS = 'http://www.w3.org/2000/svg';
   /* the door outline grown outward by o px: two arcs (radius 0.68 of the width) meeting in a soft point at the top */
   function archGeo(W) { var r = W * 0.68; return { r: r, sY: Math.sqrt(r * r - (r - W / 2) * (r - W / 2)) }; }
-  function archPath(W, H, o, closed) {
+  function archPath(W, H, o, closed, dx, dy) {
+    dx = dx || 0; dy = dy || 0;
     var g = archGeo(W), R = g.r + o, ay = g.sY - Math.sqrt(R * R - (g.r - W / 2) * (g.r - W / 2)), f = function (v) { return v.toFixed(1); };
-    return 'M' + f(-o) + ',' + f(H) + ' L' + f(-o) + ',' + f(g.sY) + ' A' + f(R) + ',' + f(R) + ' 0 0 1 ' + f(W / 2) + ',' + f(ay) +
-      ' A' + f(R) + ',' + f(R) + ' 0 0 1 ' + f(W + o) + ',' + f(g.sY) + ' L' + f(W + o) + ',' + f(H) + (closed ? ' Z' : '');
+    var P = function (x, y) { return f(x + dx) + ',' + f(y + dy); };
+    return 'M' + P(-o, H) + ' L' + P(-o, g.sY) + ' A' + f(R) + ',' + f(R) + ' 0 0 1 ' + P(W / 2, ay) +
+      ' A' + f(R) + ',' + f(R) + ' 0 0 1 ' + P(W + o, g.sY) + ' L' + P(W + o, H) + (closed ? ' Z' : '');
   }
   /* sadu: small diamonds, coral and cream in turn, laid along a path between two thin cream rules */
   function saduAlong(path, svg, step, hl, hw) {
@@ -446,18 +448,25 @@
     }
     var g = document.createElementNS(SVGNS, 'g'); g.innerHTML = out; svg.appendChild(g);
   }
-  /* mashrabiya: an eight-point star lattice; the light comes through the stars */
-  function mashPattern(id, cx, y0) {
-    /* a true 8-point star (two squares), 40 px tile, small rosettes at the corners; drawn flat on the floor */
-    var sq = function (r) { var p = []; for (var k = 0; k < 4; k++) { var t = (k * 90 + r) * Math.PI / 180; p.push((20 + 13 * Math.cos(t)).toFixed(1) + ',' + (20 + 13 * Math.sin(t)).toFixed(1)); } return '<polygon points="' + p.join(' ') + '" fill="#FFE7A8"/>'; };
-    var dot = function (x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="4" fill="#FFE7A8"/>'; };
-    return '<pattern id="' + id + '" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="translate(' + (cx - 20) + ' ' + y0 + ') scale(1 .5)">' +
-      sq(0) + sq(45) + '<circle cx="20" cy="20" r="4.5" fill="#F2B441"/>' + dot(0, 0) + dot(40, 0) + dot(0, 40) + dot(40, 40) + '</pattern>';
+  /* mashrabiya light: the lattice's eight-point stars are the bright parts, cast on the floor in perspective from the
+     doorway (rows grow and spread toward the viewer) and fading out; blended as light (screen), so the floor stays terracotta */
+  function mashLight(x0, x1, yb, EH, sp) {
+    var cx = (x0 + x1) / 2, hw0 = (x1 - x0) / 2, out = '', rows = 6, cols = 2;
+    var star = function (x, y, r, sy, op) {
+      var p = [];
+      for (var k = 0; k < 16; k++) { var t = (k * 22.5 - 90) * Math.PI / 180, rr = k % 2 ? r * 0.62 : r; p.push((x + rr * Math.cos(t)).toFixed(1) + ',' + (y + rr * Math.sin(t) * sy).toFixed(1)); }
+      return '<polygon points="' + p.join(' ') + '" fill="#FFF3D6" opacity="' + op.toFixed(2) + '"/>';
+    };
+    for (var j = 0; j < rows; j++) {
+      var t = Math.pow((j + 0.5) / rows, 1.35), y = yb + (EH - yb) * t, hw = hw0 + sp * t, r = hw / (cols * 2 + 1) * 0.6, sy = 0.3 + 0.28 * t, op = 0.9 * Math.pow(1 - t, 1.4);
+      for (var c = -cols; c <= cols; c++) out += star(cx + c * hw / (cols + 0.5), y, r, sy, op);
+    }
+    return out;
   }
   function door(mid) {
     var o = $('overlay'), ar = lang === 'ar', nm = M.teacher.name;
     Stage.ensure('w1-goal');
-    o.innerHTML = '<div class="entry"><i class="efloor"></i><svg class="emash" aria-hidden="true"></svg><div class="eway"><i class="eroom"></i><i class="elight"></i>' +
+    o.innerHTML = '<div class="entry"><i class="efloor"></i><svg class="emash" aria-hidden="true"></svg><img class="eview" alt="" src="' + Stage.url('w1-goal') + '"><div class="eway"><i class="eroom"></i><i class="elight"></i>' +
       '<button type="button" class="edoor" aria-label="' + esc(L(UI.doorOpen)) + '"><span class="eplate">' +
       '<small lang="ar" dir="rtl">' + esc(UI.doorPlate.ar) + '</small><small lang="en" dir="ltr">' + escText(UI.doorPlate.en) + '</small>' +
       '<b lang="ar" dir="rtl">' + esc(nm.ar) + '</b><b lang="en" dir="ltr">' + escText(nm.en) + '</b></span><i class="ehalo"><i></i></i></button><i class="eslit"></i>' +
@@ -468,6 +477,9 @@
     /* the shapes are drawn at the door's real size */
     var W = way.offsetWidth, H = way.offsetHeight, F = 20, clip = 'path("' + archPath(W, H, 0, true) + '")';
     [].forEach.call(way.querySelectorAll('.eroom, .elight, .edoor, .eslit'), function (x) { x.style.clipPath = clip; x.style.webkitClipPath = clip; });
+    /* the room, seen through the doorway: the w1 painting at screen size, clipped to the arch */
+    var wr0 = way.getBoundingClientRect(), er0 = e.getBoundingClientRect(), vclip = 'path("' + archPath(W, H, 0, true, wr0.left - er0.left, wr0.top - er0.top) + '")';
+    var view = o.querySelector('.eview'); view.style.clipPath = vclip; view.style.webkitClipPath = vclip;
     var fr = way.querySelector('.eframe');
     fr.setAttribute('width', W + 2 * F); fr.setAttribute('height', H + F); fr.setAttribute('viewBox', (-F) + ' ' + (-F) + ' ' + (W + 2 * F) + ' ' + (H + F));
     fr.innerHTML = '<path d="' + archPath(W, H, F / 2) + '" fill="none" stroke="#4A2A52" stroke-width="' + F + '"/>' +
@@ -478,9 +490,9 @@
     var ms = o.querySelector('.emash'), EW = e.offsetWidth, EH = e.offsetHeight, wr = way.getBoundingClientRect(), er = e.getBoundingClientRect();
     var x0 = wr.left - er.left, x1 = x0 + W, yb = wr.bottom - er.top, sp = (EH - yb) * 0.9;
     ms.setAttribute('viewBox', '0 0 ' + EW + ' ' + EH);
-    ms.innerHTML = '<defs>' + mashPattern('mp', (x0 + x1) / 2, yb) + '<linearGradient id="mf" x1="0" y1="' + yb + '" x2="0" y2="' + EH + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient>' +
-      '<mask id="mm"><polygon points="' + [x0, yb, x1, yb, x1 + sp, EH, x0 - sp, EH].join(' ') + '" fill="url(#mf)"/></mask></defs>' +
-      '<g mask="url(#mm)"><rect width="' + EW + '" height="' + EH + '" fill="#F2B441" opacity=".35"/><rect width="' + EW + '" height="' + EH + '" fill="url(#mp)"/></g>';
+    ms.innerHTML = '<defs><linearGradient id="mf" x1="0" y1="' + yb + '" x2="0" y2="' + EH + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE7A8" stop-opacity=".9"/><stop offset=".6" stop-color="#F2B441" stop-opacity=".35"/><stop offset="1" stop-color="#F2B441" stop-opacity="0"/></linearGradient>' +
+      '<filter id="mb" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>' +
+      '<g filter="url(#mb)"><polygon points="' + [x0, yb, x1, yb, x1 + sp, EH, x0 - sp, EH].join(' ') + '" fill="url(#mf)" opacity=".4"/>' + mashLight(x0, x1, yb, EH, sp) + '</g>';
     gsap.set(ms, { opacity: 0, transformOrigin: '50% ' + yb + 'px' });
     if (RM()) gsap.from(e, { opacity: 0, duration: 0.3 });
     else {
@@ -498,7 +510,7 @@
         setTimeout(function () { e.addEventListener('pointerdown', function () { if (tl) tl.timeScale(6); else done(); }); }, 0); /* a second tap skips */
         if (RM()) { /* crossfades only */
           mid(); Snd.sfx('bell'); greet();
-          tl = gsap.timeline({ onComplete: done }).to(['.ecap', d, '.eslit'], { opacity: 0, duration: 0.25 }, 0).to(['.elight', ms], { opacity: 1, duration: 0.3 }, 0).to('.egreet', { opacity: 1, duration: 0.25 }, 0.15).to(e, { opacity: 0, duration: 0.4 }, 1.5);
+          tl = gsap.timeline({ onComplete: done }).to(['.ecap', d, '.eslit'], { opacity: 0, duration: 0.25 }, 0).to(['.eroom'], { opacity: 0, duration: 0.3 }, 0).to(ms, { opacity: 1, duration: 0.3 }, 0).to('.egreet', { opacity: 1, duration: 0.25 }, 0.15).to(e, { opacity: 0, duration: 0.4 }, 1.5);
           return;
         }
         Snd.sfx('creak'); gsap.delayedCall(0.45, function () { Snd.sfx('bell'); });
@@ -508,12 +520,14 @@
           .to(d.children, { opacity: 0, duration: 0.18 }, 0.12)
           .to('.eslit', { opacity: 0, duration: 0.2 }, 0)
           .to(d, { rotationY: ar ? 104 : -104, backgroundColor: '#173b39', duration: 0.7, ease: 'power2.out' }, 0)
-          .to('.elight', { opacity: 1, duration: 0.5, ease: 'power1.out' }, 0.05)
-          .fromTo(ms, { opacity: 0, scaleY: 0.25 }, { opacity: 1, scaleY: 1, duration: 0.6, ease: 'power2.out' }, 0.25)
+          .to('.eroom', { opacity: 0, duration: 0.5, ease: 'power1.out' }, 0.05)
+          .to('.elight', { opacity: 0.38, duration: 0.5, ease: 'power1.out' }, 0.05)
+          .fromTo(ms, { opacity: 0, scaleY: 0.25 }, { opacity: 0.7, scaleY: 1, duration: 0.6, ease: 'power2.out' }, 0.25)
           .fromTo('.egreet', { opacity: 0, scale: 0.6, y: 10 }, { opacity: 1, scale: 1, y: 0, duration: 0.32, ease: 'back.out(2)' }, 0.5)
           .add(greet, 0.5)
           .to('.egreet', { opacity: 0, duration: 0.2 }, 1.95)
-          .to('.eflood', { opacity: 0.55, duration: 0.3, ease: 'power1.in' }, 1.9)
+          .to('.elight', { opacity: 0, duration: 0.5, ease: 'power1.inOut' }, 1.75)
+          .to(view, { filter: 'blur(0px) brightness(1)', duration: 0.65, ease: 'power1.inOut' }, 1.75)
           .add(function () { mid(); gsap.fromTo('#stage', { scale: 1.14 }, { scale: 1, duration: 0.6, ease: 'power2.out' }); }, 2.05)
           .to(ms, { opacity: 0, duration: 0.6, ease: 'power1.out' }, 2.05)
           .to(e, { scale: 2.6, opacity: 0, transformOrigin: (wr.left + W / 2 - a.left) + 'px ' + (wr.top + H * 0.55 - a.top) + 'px', duration: 0.6, ease: 'power2.in' }, 2.05);
@@ -541,7 +555,7 @@
     svg += '<path class="taught" d="' + wedgeD(from) + '" fill="#EE7B5A" opacity=".9"/><g stroke="#4A2A52" stroke-linecap="round">';
     for (var m = 0; m < 10; m++) { var big = SLOTS.some(function (s) { return s[0] === m; }), a0 = pt(m, 86), b0 = pt(m, big ? 72 : 80); svg += '<line x1="' + f(a0[0]) + '" y1="' + f(a0[1]) + '" x2="' + f(b0[0]) + '" y2="' + f(b0[1]) + '" stroke-width="' + (big ? 3 : 1.4) + '"/>'; }
     svg += '</g><g font-family="Nunito, \'Noto Naskh Arabic\', sans-serif" font-weight="800" font-size="13" fill="#4A2A52" text-anchor="middle" dominant-baseline="central">';
-    [[0, 0.42], [10, -0.42], [2, 0], [5, 0], [7, 0]].forEach(function (q) { var p = pt(q[0] + q[1], 60); svg += '<text x="' + f(p[0]) + '" y="' + f(p[1]) + '">' + numL(q[0]) + '</text>'; });
+    [[0, 0], [2, 0], [5, 0], [7, 0]].forEach(function (q) { var p = pt(q[0] + q[1], 60); svg += '<text x="' + f(p[0]) + '" y="' + f(p[1]) + '">' + numL(q[0]) + '</text>'; });
     svg += '</g><line x1="100" y1="100" x2="100" y2="34" stroke="#4A2A52" stroke-width="2" stroke-dasharray="3 4" opacity="0.4" transform="rotate(' + from + ' 100 100)"/>' +
       '<line class="hand" x1="100" y1="100" x2="100" y2="28" stroke="#4A2A52" stroke-width="6" stroke-linecap="round" transform="rotate(' + from + ' 100 100)"/>' +
       '<circle cx="100" cy="100" r="8" fill="#4A2A52"/><circle cx="100" cy="100" r="3" fill="#F2B441"/>';
@@ -551,12 +565,12 @@
     var ch = M.challenges[i], st = STAGING[i], s = SLOTS[i], c = clockSvg(i), ar = lang === 'ar', el = document.createElement('div');
     var bars = M.challenges.map(function (x, k) { return '<i class="' + (k < i ? 'done' : k === i ? 'on' : '') + '"></i>'; }).join('');
     var tag = L(st.who) + ' · ' + L(st.state); if (ar) tag = toArabicMaths(tag);
-    el.className = 'chap'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', L(ch.title));
-    el.innerHTML = '<div class="cbars">' + bars + '</div>' +
+    el.className = 'chap'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', L(UI.chTitles[i] || ch.title));
+    el.innerHTML = '<div class="cbars">' + bars + '</div><div class="cstack">' +
       '<svg class="clock" viewBox="0 0 200 200" role="img" aria-label="' + esc(L(UI.clockAria).replace('{a}', numL(SLOTS[i - 1][0])).replace('{b}', numL(s[0]))) + '">' + c.svg + '</svg>' +
-      '<small class="cmin">' + esc(L(UI.minutes).replace('{a}', numL(s[0])).replace('{b}', numL(s[1]))) + '</small><h2>' + esc(L(ch.title)) + '</h2>' +
-      '<span class="cskip">' + esc(L(UI.chSkip)) + '</span>' +
-      '<figure class="cpol"><img alt="" src="' + Stage.url(st.before.art) + '"><figcaption>' + esc(tag) + '</figcaption></figure>';
+      '<small class="cmin">' + esc(L(UI.minutes).replace('{a}', numL(s[0])).replace('{b}', numL(s[1]))) + '</small><h2>' + esc(L(UI.chTitles[i] || ch.title)) + '</h2>' +
+      '<figure class="cpol"><img alt="" src="' + Stage.url(st.before.art) + '"><figcaption>' + esc(tag) + '</figcaption></figure>' +
+      '<span class="cskip">' + esc(L(UI.chSkip)) + '</span></div>';
     $('app').appendChild(el);
     var hand = el.querySelector('.hand'), taught = el.querySelector('.taught'), hv = { a: c.from }, lastMin = Math.floor(c.from / 36);
     var setHand = function () {
