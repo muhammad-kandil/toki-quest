@@ -164,6 +164,21 @@
   };
   /* C4 tables: who sits at each one (round crops of the approved close-ups; an empty seat is a plain silhouette) */
   window.C4FACES = [['k3-after', 'k2-after'], ['k1-after', null], ['k4-after', null]];
+  /* Phase 2: blinks drawn in code (no new art). Each close-up's two eyes, measured from the painting, in % of the image:
+     x, y = centre of the eyelid box, w, h = its size (the eye plus a small margin), lc / rc = height of the inner and outer
+     corners in the box (0 top, 1 bottom), c = that girl's skin colour sampled just above and below the eye.
+     look = which way a glance turns the head (+1 right, towards the board and Ms. Sara in these shots). */
+  window.EYES = {
+    'k1-before': [{ x: 51.0, y: 35.0, w: 9.54, h: 4.27, lc: 0.62, rc: 0.62, c: '#f2c8a6' }, { x: 67.19, y: 35.0, w: 9.03, h: 4.07, lc: 0.62, rc: 0.62, c: '#f2c8a6' }],
+    'k1-after': [{ x: 50.67, y: 34.83, w: 10.43, h: 4.78, lc: 0.62, rc: 0.62, c: '#f2c7a5' }, { x: 66.41, y: 34.83, w: 8.91, h: 4.78, lc: 0.62, rc: 0.62, c: '#f2c7a5' }],
+    'k2-before': [{ x: 51.79, y: 35.75, w: 9.54, h: 3.86, lc: 0.62, rc: 0.62, c: '#a9593e', c2: '#8c423e' }, { x: 67.75, y: 35.67, w: 8.27, h: 3.76, lc: 0.62, rc: 0.62, c: '#9d4b38', c2: '#742e34' }],
+    'k2-after': [{ x: 50.11, y: 35.42, w: 10.43, h: 4.47, lc: 0.62, rc: 0.62, c: '#a2563f', c2: '#884541' }, { x: 66.07, y: 35.25, w: 7.63, h: 4.56, lc: 0.62, rc: 0.62, c: '#984532', c2: '#6c2e34' }],
+    'k3-before': [{ x: 42.97, y: 39.83, w: 9.54, h: 5.59, lc: 0.62, rc: 0.62, c: '#bd5e40' }, { x: 60.04, y: 40.08, w: 10.56, h: 5.9, lc: 0.62, rc: 0.62, c: '#be5e40' }],
+    'k3-after': [{ x: 42.75, y: 40.17, w: 10.18, h: 5.08, lc: 0.62, rc: 0.62, c: '#b75d41' }, { x: 60.38, y: 39.83, w: 11.07, h: 5.59, lc: 0.62, rc: 0.62, c: '#b56144' }],
+    'k4-before': [{ x: 45.87, y: 37.0, w: 6.92, h: 2.85, lc: 0.62, rc: 0.62, c: '#e18e5c' }, { x: 60.6, y: 37.25, w: 8.71, h: 2.95, lc: 0.62, rc: 0.62, c: '#e18e5b' }],
+    'k4-after': [{ x: 45.65, y: 37.67, w: 6.92, h: 3.56, lc: 0.62, rc: 0.62, c: '#de8e5e' }, { x: 60.27, y: 38.0, w: 8.92, h: 3.25, lc: 0.62, rc: 0.62, c: '#df8d5e' }]
+  };
+  window.LOOK = { 'k1-before': 1, 'k1-after': 1, 'k2-before': 1, 'k2-after': 1, 'k3-before': 1, 'k3-after': 1, 'k4-before': 1, 'k4-after': 1 };
   window.FEEDBACK_ENDPOINT = '';
   /* Arabic maths, one rule everywhere (display only; Alef's source text is never changed):
      Eastern Arabic digits, س for the variable x. Equations then read right to left in an RTL run. */

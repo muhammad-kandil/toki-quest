@@ -507,3 +507,5 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 [lang=ar] .pmf em{letter-spacing:0;text-transform:none;font-size:17px}
 .c4v.view{pointer-events:none}
 #hands.under{z-index:21}
+#eyes{position:absolute;left:0;top:0;width:896px;height:1200px;z-index:3;pointer-events:none}
+#eyes svg{display:block}

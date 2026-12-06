@@ -18,6 +18,58 @@
     idle = gsap.to(wrap, { scaleY: 1.012, duration: 3.5 + Math.random(), ease: 'sine.inOut', yoyo: true, repeat: -1 });
     idle.progress(Math.random());
   }
+  /* ---- blinks and glances (Phase 2): an eyelid in the girl's own skin colour with a thin lash line slides down over
+     each eye and back; both eyes together; random every 3-5 s, sometimes twice; never at a cut. Off under reduced motion. */
+  var lidN = 0, lidG = [], blinkT = null, glanceT = null, eyesFor = null;
+  function lidPath(e) {
+    var x0 = (e.x - e.w / 2) / 100 * W, y0 = (e.y - e.h / 2) / 100 * H, w = e.w / 100 * W, h = e.h / 100 * H, top = [], bot = [], N = 24, i, t, yc;
+    for (i = 0; i <= N; i++) { t = i / N; yc = y0 + h * (e.lc + (e.rc - e.lc) * t); top.push((x0 + w * t).toFixed(1) + ' ' + (yc - h * 0.66 * Math.pow(Math.sin(Math.PI * t), 0.55)).toFixed(1)); }
+    for (i = N; i >= 0; i--) { t = i / N; yc = y0 + h * (e.lc + (e.rc - e.lc) * t); bot.push((x0 + w * t).toFixed(1) + ' ' + (yc + h * 0.5 * Math.pow(Math.sin(Math.PI * t), 0.7)).toFixed(1)); }
+    return { lid: 'M' + top.join(' L') + ' L' + bot.join(' L') + 'Z', lash: 'M' + bot.join(' L'), ox: x0 + w / 2, oy: y0 };
+  }
+  function eyesOff() {
+    if (blinkT) { blinkT.kill(); blinkT = null; } if (glanceT) { glanceT.kill(); glanceT = null; }
+    if (wrap) gsap.set(wrap, { x: 0, rotation: 0 });
+    var host = $('eyes'); if (host) host.innerHTML = ''; lidG = []; eyesFor = null;
+  }
+  function eyesOn(name) {
+    eyesOff(); var list = (window.EYES || {})[name]; if (!list || RM) return;
+    var host = $('eyes'), ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', W); svg.setAttribute('height', H);
+    svg.innerHTML = '<defs><filter id="lidf" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="1.8"/></filter></defs>';
+    list.forEach(function (e) {
+      var p = lidPath(e), gEl = document.createElementNS(ns, 'g'), lid = document.createElementNS(ns, 'path'), lash = document.createElementNS(ns, 'path');
+      lid.setAttribute('d', p.lid); lid.setAttribute('fill', e.c);
+      if (e.c2) { /* crease shadow above, cheek tone below */
+        var gid = 'lg' + (++lidN), lg = document.createElementNS(ns, 'linearGradient');
+        lg.setAttribute('id', gid); lg.setAttribute('x1', 0); lg.setAttribute('y1', 0); lg.setAttribute('x2', 0); lg.setAttribute('y2', 1);
+        lg.innerHTML = '<stop offset="0.15" stop-color="' + e.c2 + '"/><stop offset="0.8" stop-color="' + e.c + '"/>';
+        svg.querySelector('defs').appendChild(lg); lid.setAttribute('fill', 'url(#' + gid + ')');
+      } lid.setAttribute('filter', 'url(#lidf)');
+      lash.setAttribute('d', p.lash); lash.setAttribute('fill', 'none'); lash.setAttribute('stroke', '#2a1630'); lash.setAttribute('stroke-width', '2.6'); lash.setAttribute('stroke-linecap', 'round');
+      gEl.append(lid, lash); svg.appendChild(gEl); lidG.push(gEl);
+      gsap.set(gEl, { scaleY: 0, svgOrigin: p.ox + ' ' + p.oy });
+    });
+    host.appendChild(svg); eyesFor = name;
+    blinkT = gsap.delayedCall(1.2 + Math.random() * 1.5, blink);
+    if (Math.random() < 0.6) glanceT = gsap.delayedCall(2.2 + Math.random() * 3, glance);
+  }
+  function blink() {
+    if (!lidG.length) return;
+    var twice = Math.random() < 0.22, tl = gsap.timeline();
+    var one = function () { tl.to(lidG, { scaleY: 1, duration: 0.06, ease: 'power1.in' }).to(lidG, { scaleY: 1, duration: 0.04 }).to(lidG, { scaleY: 0, duration: 0.08, ease: 'power1.out' }); };
+    one(); if (twice) { tl.to({}, { duration: 0.12 }); one(); }
+    blinkT = gsap.delayedCall(3 + Math.random() * 2, blink);
+  }
+  /* a small head turn towards the board or Ms. Sara, once per hold at most */
+  function glance() {
+    glanceT = null; if (!wrap || !eyesFor) return;
+    var dir = (window.LOOK || {})[eyesFor] || 1, s = xf(cam).s, px = (4 + Math.random() * 2) / s;
+    gsap.timeline().to(wrap, { x: dir * px, rotation: dir * 0.5, duration: 0.35, ease: 'power2.out' })
+      .to(wrap, { x: 0, rotation: 0, duration: 0.45, ease: 'power2.inOut' }, '+=1.2');
+  }
+  /* dev and review: freeze the lids part closed (0 open .. 1 closed) */
+  function lidsAt(v) { if (blinkT) { blinkT.kill(); blinkT = null; } if (glanceT) { glanceT.kill(); glanceT = null; } gsap.killTweensOf(lidG); gsap.set(lidG, { scaleY: v }); }
   function size() { var r = $('app').getBoundingClientRect(); vw = r.width; vh = r.height; apply(); }
   function xf(c) {
     var s = Math.max(vw / W, vh / H) * c.z * (1 + 0.012 * breath.v);
@@ -67,14 +119,14 @@
   function cut(name, c, opt) {
     opt = opt || {};
     return ensure(name).then(function (u) {
-      clearBoard(); fitted = null; breathe(false); $('light').classList.toggle('off', !!opt.closeup);
+      clearBoard(); eyesOff(); fitted = null; breathe(false); $('light').classList.toggle('off', !!opt.closeup);
       if (u) show(u);
       if (opt.fit) { killCam(); fitted = opt.fit; applyFit(); } else setCam(c || [448, 600, 1, 0.5]);
       if (!opt.quiet) Snd.sfx('cut');
       if (!RM) gsap.fromTo('#stage', { scale: 1.035 }, { scale: 1, duration: 0.32, ease: 'power3.out', overwrite: true });
       else gsap.fromTo('#stage', { opacity: 0.6 }, { opacity: 1, duration: 0.15, overwrite: true });
       if (!opt.fit) hold({ push: opt.push == null ? 1.05 : opt.push, drift: opt.drift || 0, dur: opt.dur || 9 });
-      idleOn(!opt.fit); boardDefault(name);
+      idleOn(!opt.fit); boardDefault(name); if (opt.closeup) eyesOn(name);
     });
   }
   /* the whole painting, scaled down and placed (C4 plays on the top-down tables) */
@@ -82,7 +134,7 @@
   /* swap a before/after pair in place, with a pop (never a cross-fade) */
   function pop(name) {
     return ensure(name).then(function (u) {
-      if (!u) return; show(u);
+      if (!u) return; show(u); eyesOff(); gsap.delayedCall(0.3, function () { if (current === u) eyesOn(name); });
       /* pose to pose: a quick squash, then a short overshoot */
       if (!RM) gsap.timeline({ defaults: { overwrite: true } })
         .set('#stage', { scaleX: 1.07, scaleY: 0.94, transformOrigin: '50% 100%' })
@@ -94,7 +146,7 @@
   function frame(name) {
     return ensure(name).then(function (u) {
       if (!u || u === current) return;
-      show(u); clearBoard(); $('light').classList.remove('off'); idleOn(true); boardDefault(name);
+      show(u); clearBoard(); eyesOff(); $('light').classList.remove('off'); idleOn(true); boardDefault(name);
       if (!RM) gsap.fromTo('#stage', { scale: 1.025 }, { scale: 1, duration: 0.26, ease: 'power3.out', overwrite: true });
     });
   }
@@ -226,8 +278,8 @@
   }
   function init() {
     plate = $('plate'); imgA = $('imgA'); imgB = $('imgB');
-    wrap = document.createElement('div'); wrap.id = 'idle'; plate.insertBefore(wrap, plate.firstChild); wrap.append(imgA, imgB, $('boardtext')); gsap.set(wrap, { transformOrigin: '50% 100%' });
+    wrap = document.createElement('div'); wrap.id = 'idle'; plate.insertBefore(wrap, plate.firstChild); var ey = document.createElement('div'); ey.id = 'eyes'; wrap.append(imgA, imgB, ey, $('boardtext')); gsap.set(wrap, { transformOrigin: '50% 100%' });
     size(); addEventListener('resize', size);
   }
-  window.Stage = { has: has, pop: pop, init: init, ensure: ensure, cut: cut, frame: frame, closeup: closeup, face: face, faces: faces, camTo: camTo, hold: hold, setCam: setCam, write: write, seats: seats, setBoard: setBoard, highlight: highlight, clearBoard: clearBoard, grade: grade, flash: flash, toScreen: toScreen, probeCloseup: probeCloseup, get RM() { return RM; }, vw: function () { return vw; }, vh: function () { return vh; }, url: url };
+  window.Stage = { has: has, pop: pop, init: init, ensure: ensure, cut: cut, frame: frame, closeup: closeup, lidsAt: lidsAt, face: face, faces: faces, camTo: camTo, hold: hold, setCam: setCam, write: write, seats: seats, setBoard: setBoard, highlight: highlight, clearBoard: clearBoard, grade: grade, flash: flash, toScreen: toScreen, probeCloseup: probeCloseup, get RM() { return RM; }, vw: function () { return vw; }, vh: function () { return vh; }, url: url };
 })();
