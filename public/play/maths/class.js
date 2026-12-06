@@ -32,6 +32,13 @@
 
     /* --- the cast in our staging --- */
     'ST.0.who': d('Rashid', 'راشد'),
+    'ST.0.state': d('ready', 'مستعد'),
+    'ST.1.state': d('remembers?', 'هل يتذكّر؟'),
+    'ST.2.state': d('sure of 17', 'واثق من 17'),
+    'ST.3.state': d('done early', 'أنهى مبكرًا'),
+    'UI.doorTap': d('Tap the handle', 'المس المقبض'),
+    'UI.doorOpen': d('Open the classroom door', 'افتح باب الصف'),
+    'UI.chSkip': d('tap to skip', 'المس للتخطي'),
     'ST.0.nudge': d('Before anyone starts, what do the students need to know about today?', 'قبل أن يبدأ أحد: ماذا يحتاج الطلبة إلى معرفته عن حصة اليوم؟'),
     'ST.0.line': d('Rashid is ready. He is waiting to find out what today is for.', 'راشد مستعد، وهو ينتظر أن يعرف غاية حصة اليوم.'),
     'ST.0.tomorrow': d('Before any task, show the learning intention and success criteria, and give the class a moment to read them.', 'قبل أي نشاط، اعرض هدف التعلّم ومعايير النجاح، وامنح الصف لحظة لقراءتها.'),

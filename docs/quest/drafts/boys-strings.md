@@ -79,6 +79,13 @@ All Arabic here needs a native review before release.
 | `UI.fbFoot` | لا اسم ولا نتيجة مرفقة. لا يُرسل أي شيء عنك. | لا اسم ولا نتيجة مرفقة. لا يُرسل أي شيء عنك. | (same) |
 | `T.alya` | علياء | علي | Ali |
 | `T.shaikha` | شيخة | سيف | Saif |
+| `ST.0.state` | مستعدة | مستعد | (same) |
+| `ST.1.state` | هل تتذكّر؟ | هل يتذكّر؟ | (same) |
+| `ST.2.state` | واثقة من 17 | واثق من 17 | (same) |
+| `ST.3.state` | أنهت مبكرًا | أنهى مبكرًا | (same) |
+| `UI.doorTap` | لمس المقبض | المس المقبض | (same) |
+| `UI.doorOpen` | فتح باب الصف | افتح باب الصف | (same) |
+| `UI.chSkip` | اللمس للتخطي | المس للتخطي | (same) |
 
 ## 3. Choose screen (new)
 

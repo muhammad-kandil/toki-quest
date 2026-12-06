@@ -35,7 +35,7 @@
 
   window.STAGING = [
     { /* C1: Dana */
-      who: d('Dana', 'دانة'), nudge: d('Before anyone starts, what do the students need to know about today?', 'قبل أن تبدأ أي طالبة: ماذا تحتاج الطالبات إلى معرفته عن حصة اليوم؟'),
+      who: d('Dana', 'دانة'), state: d('ready', 'مستعدة'), nudge: d('Before anyone starts, what do the students need to know about today?', 'قبل أن تبدأ أي طالبة: ماذا تحتاج الطالبات إلى معرفته عن حصة اليوم؟'),
       before: face('k1-before'), after: face('k1-after'), badFace: face('k1-before'),
       line: d('Dana is ready. She is waiting to find out what today is for.', 'دانة مستعدة، وهي تنتظر أن تعرف غاية حصة اليوم.', true),
       taskFrame: 'w1-goal', taskCam: [448, 480, 1.0, 0.3],
@@ -53,7 +53,7 @@
       recover: { frame: 'w2-lost', cam: CAM.lost, speaker: 'alya' }
     },
     { /* C2: Meera */
-      who: d('Meera', 'ميرة'), nudge: d('Which step gives you evidence before you decide who needs what?', 'أي خطوة تمنح دليلًا قبل تقرير ما تحتاجه كل طالبة؟'),
+      who: d('Meera', 'ميرة'), state: d('remembers?', 'هل تتذكّر؟'), nudge: d('Which step gives you evidence before you decide who needs what?', 'أي خطوة تمنح دليلًا قبل تقرير ما تحتاجه كل طالبة؟'),
       before: face('k2-before'), after: face('k2-after'), badFace: face('k2-before'), afterWrite: 'meera',
       line: d('Meera met inverse operations last term. Ms. Sara is not sure they stayed.', 'تعلّمت ميرة العمليات العكسية في الفصل الماضي، والمعلمة سارة ليست متأكدة من أنها ما زالت تتقنها.'),
       taskFrame: 'w1-goal', taskCam: CAM.goalBoard,
@@ -68,7 +68,7 @@
       recover: { frame: 'w3-boards', cam: CAM.boardsL, write: 'minis' }
     },
     { /* C3: Alya */
-      who: d('Alya', 'علياء'), nudge: d('What would show you how Alya got 17?', 'ما الذي يكشف لك كيف توصّلت علياء إلى 17؟'),
+      who: d('Alya', 'علياء'), state: d('sure of 17', 'واثقة من 17'), nudge: d('What would show you how Alya got 17?', 'ما الذي يكشف لك كيف توصّلت علياء إلى 17؟'),
       /* recovery as staged: Ms. Sara asks first, then the student answers (team lines, draft) */
       recEdit: {
         A: { scene: [d('Alya’s board still says 17.', 'ما زالت لوحة علياء تقول 17.')],
@@ -95,7 +95,7 @@
       recoverBy: { A: { frame: 'w3-boards', cam: CAM.alyaBoard, write: 'minis', speaker: 'alya' }, B: { frame: 'w3-boards', cam: CAM.danaTalk, write: 'minis', speaker: 'dana' } }
     },
     { /* C4: Shaikha */
-      who: d('Shaikha', 'شيخة'), nudge: d('Look again at what each group showed on their boards.', 'النظر مجددًا إلى ما أظهرته كل مجموعة على سبوراتها.'),
+      who: d('Shaikha', 'شيخة'), state: d('done early', 'أنهت مبكرًا'), nudge: d('Look again at what each group showed on their boards.', 'النظر مجددًا إلى ما أظهرته كل مجموعة على سبوراتها.'),
       before: face('k4-before'), after: face('k4-after'), badFace: face('k4-before'),
       line: d('Shaikha finished early. Two desks away, someone is still stuck on the first step.', 'أنهت شيخة مبكرًا، وعلى بُعد مقعدين ما زالت زميلة لها عالقة في الخطوة الأولى.'),
       taskFrame: TABLES, tables: TB,
@@ -222,6 +222,14 @@
     slideKicker: d('Grade 7 · Maths', 'الصف السابع · الرياضيات'),
     presentMode: { en: 'Present Mode', ar: 'وضع العرض' },
     chOf: d('Challenge {i} of {n}', 'التحدي {i} من {n}'),
+    /* entry door and chapter clock (Claude Design mocks, row 2) */
+    doorPlate: d('Grade 7 · Maths', 'الصف السابع · الرياضيات'),
+    doorLine: d('The bell is about to ring.', 'الجرس على وشك أن يُقرَع.'),
+    doorTap: d('Tap the handle', 'لمس المقبض'),
+    doorOpen: d('Open the classroom door', 'فتح باب الصف'),
+    minutes: d('Minutes {a}–{b}', 'الدقائق {a}–{b}'),
+    chSkip: d('tap to skip', 'اللمس للتخطي'),
+    clockAria: d('Lesson clock: ten minutes in four parts, the hand moving from minute {a} to minute {b}', 'ساعة الحصة: عشر دقائق في أربعة أجزاء، والعقرب ينتقل من الدقيقة {a} إلى الدقيقة {b}'),
     c4Tray: d('Your plans · drag one to a table', 'خططك · سحب خطة إلى طاولة'),
     c4Drop: d('Drop a plan here', 'ضع خطة هنا'),
     c4Let: d('Let go to hand it over', 'إفلات الخطة لتسليمها'),

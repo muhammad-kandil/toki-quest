@@ -605,3 +605,47 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 .choose .foot{margin:14px 0 0;font:500 12.5px/1.4 var(--sans);opacity:.75;text-align:center}
 .title .clsb{position:relative;align-self:center;margin-top:6px;min-height:36px;padding:0 10px;font:600 13px/1 var(--sans);color:var(--gold);text-decoration:underline;text-underline-offset:3px}
 @media (max-height:700px){.choose{padding-top:calc(56px + var(--sat))}.choose h1{font-size:30px}.choose .q{font-size:16px;margin-bottom:12px}.clsc{padding:12px 12px 10px}.clsc b{font-size:32px}.clsc .ar{font-size:18px}.choose .what{margin-top:10px;padding:9px 12px}.choose .what p{font-size:13px}.title .clsb{min-height:30px;margin-top:2px}}
+
+/* ---- entry door (Claude Design mock "Entry 1 · tap the door"): flat, code-drawn ---- */
+.entry{position:absolute;inset:0;overflow:hidden;background:#FBF3E4;--dh:min(470px,56vh);--dw:calc(var(--dh) * .468)}
+.entry .efloor{position:absolute;left:0;right:0;bottom:0;height:18%;background:#B8553A;box-shadow:0 -10px 0 #7E3726}
+.eway{position:absolute;left:50%;bottom:calc(18% + 10px);width:var(--dw);height:var(--dh);margin-left:calc(var(--dw) / -2);border-radius:calc(var(--dw) / 2) calc(var(--dw) / 2) 0 0;box-shadow:0 0 0 14px #4A2A52;background:#2A1F24;perspective:900px;cursor:pointer}
+.eway .elight{position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 80% at 50% 60%,#FFE7A8 0%,#F2B441 55%,#D9922A 100%);opacity:0}
+.edoor{position:absolute;inset:0;border-radius:inherit;background:#1F4F4D;transform-origin:left center;box-shadow:inset -10px 0 18px rgba(0,0,0,.18);touch-action:manipulation}
+[dir=rtl] .edoor{transform-origin:right center;box-shadow:inset 10px 0 18px rgba(0,0,0,.18)}
+.edoor:focus-visible{outline:3px solid #F2B441;outline-offset:6px}
+.eplate{position:absolute;left:50%;top:15%;transform:translateX(-50%);background:#FBF3E4;border-radius:8px;padding:8px 14px;text-align:center;white-space:nowrap;display:flex;flex-direction:column;gap:2px}
+.eplate small{font:800 11px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#B8553A}
+[dir=rtl] .eplate small{letter-spacing:0;font-size:12px}
+.eplate b{font:600 18px/1.2 "Fraunces",serif;color:#2A1F24}
+[dir=rtl] .eplate b{font-family:var(--serif)}
+.eslit{position:absolute;right:-2px;top:0;bottom:0;width:8px;background:#F2B441;box-shadow:0 0 24px 6px rgba(242,180,65,.55);opacity:1}
+[dir=rtl] .eslit{right:auto;left:-2px}
+.ehalo{position:absolute;right:12%;top:53%;width:46px;height:46px;margin-top:-23px;border-radius:50%;background:rgba(242,180,65,.35);display:flex;align-items:center;justify-content:center}
+[dir=rtl] .ehalo{right:auto;left:12%}
+.ehalo i{width:22px;height:22px;border-radius:50%;background:#F2B441;box-shadow:0 0 0 4px #FBF3E4}
+.ecap{position:absolute;left:0;right:0;bottom:calc(6% + var(--sab));margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;pointer-events:none}
+.ecap .eline{font:600 26px/1.15 "Caveat","Playpen Sans Arabic",cursive;color:#FBF3E4}
+[dir=rtl] .ecap .eline{font-size:20px}
+.ecap .etap{font:800 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#F2B441}
+[dir=rtl] .ecap .etap{letter-spacing:0;font-size:14px}
+.eflood{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 55%,#FFE7A8,#F2B441 60%,rgba(242,180,65,.85));opacity:0;pointer-events:none}
+
+/* ---- chapter transition (Claude Design mock "Chapter · lesson clock") ---- */
+.chap{position:absolute;inset:0;z-index:66;background:#F2B441;color:#4A2A52;display:flex;flex-direction:column;align-items:center;padding:calc(62px + var(--sat)) 22px calc(20px + var(--sab));overflow:hidden;touch-action:manipulation;cursor:pointer}
+.cbars{display:flex;gap:8px}
+.cbars i{width:34px;height:6px;border-radius:3px;background:rgba(74,42,82,.25)}
+.cbars i.done{background:#4A2A52}.cbars i.on{background:#FBF3E4}
+.chap .clock{width:min(250px,34vh);height:min(250px,34vh);margin-top:min(60px,6vh);flex:none}
+.chap .cmin{margin-top:min(26px,3vh);font:800 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase}
+[dir=rtl] .chap .cmin{letter-spacing:0;font-size:14px}
+.chap h2{margin:6px 0 0;max-width:320px;text-align:center;font:600 36px/1.05 "Fraunces",serif;color:#4A2A52}
+[dir=rtl] .chap h2{font:700 32px/1.3 var(--serif)}
+.chap .cskip{margin-top:14px;font:600 24px/1 "Caveat","Playpen Sans Arabic",cursive;color:#B8553A}
+[dir=rtl] .chap .cskip{font-size:18px}
+.cpol{position:absolute;left:22px;bottom:calc(44px + var(--sab));margin:0;transform:rotate(-4deg);background:#FBF3E4;padding:6px 8px 5px;border-radius:4px;box-shadow:0 8px 18px rgba(74,42,82,.25);display:flex;flex-direction:column;align-items:center;gap:4px;max-width:46%}
+[dir=rtl] .cpol{left:auto;right:22px;transform:rotate(4deg)}
+.cpol img{display:block;width:84px;height:84px;object-fit:cover;object-position:50% 28%}
+.cpol figcaption{text-align:center;font:600 16px/1.05 "Caveat","Playpen Sans Arabic",cursive;color:#4A2A52}
+[dir=rtl] .cpol figcaption{font-size:12px}
+@media (max-height:700px){.chap{padding-top:calc(48px + var(--sat))}.chap h2{font-size:30px}[dir=rtl] .chap h2{font-size:27px}.cpol{bottom:calc(18px + var(--sab))}.cpol img{width:66px;height:66px}.chap .cskip{margin-top:8px}}

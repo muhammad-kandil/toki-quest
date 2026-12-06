@@ -64,6 +64,16 @@
       snap: function () { noise(0, 0.035, 0.28, { f: 1500, Q: 1.3 }); noise(0.05, 0.05, 0.26, { f: 1000, Q: 1.3 }); },
       back: function () { noise(0, 0.18, 0.12, { type: 'lowpass', f: 1400, f2: 700, Q: 0.7, att: 0.13, cut: true }); },
       hush: function () { },
+      /* the classroom door: a soft wooden creak (sawtooth through a narrow band, stick-slip flutter), 0.7 s */
+      creak: function () {
+        var o = ctx.createOscillator(), bp = ctx.createBiquadFilter(), g = ctx.createGain(), am = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain(), t = at(0);
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(170 * J, t); o.frequency.linearRampToValueAtTime(235 * J, t + 0.22); o.frequency.linearRampToValueAtTime(200 * J, t + 0.45); o.frequency.linearRampToValueAtTime(250 * J, t + 0.68);
+        bp.type = 'bandpass'; bp.frequency.value = 1150; bp.Q.value = 2.6;
+        lfo.type = 'square'; lfo.frequency.setValueAtTime(26, t); lfo.frequency.linearRampToValueAtTime(38, t + 0.7); lg.gain.value = 0.45; am.gain.value = 0.55;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.08); g.gain.linearRampToValueAtTime(0.045, t + 0.5); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.74);
+        lfo.connect(lg); lg.connect(am.gain); o.connect(bp); bp.connect(am); am.connect(g); g.connect(out); g.connect(reverb());
+        o.start(t); lfo.start(t); o.stop(t + 0.8); lfo.stop(t + 0.8);
+      },
       /* the pay-off: chord with a +5 cent copy, a stronger 2x layer, a bell partial and a short soft tail */
       warm: function () {
         [261.6, 329.6, 392, 493.9].forEach(function (f, i) { tone(f, i * 0.07, 1.6, 0.068, 'sine', 0, true); tone(f * 1.0029, i * 0.07, 1.6, 0.055, 'sine', 0, true); tone(f * 2, i * 0.07, 0.9, 0.06, 'triangle', 0, true); });

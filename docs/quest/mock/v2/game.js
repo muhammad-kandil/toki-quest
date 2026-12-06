@@ -202,7 +202,9 @@
     }
     var beats = (ok ? st.good : st.bad).map(function (b) { return Object.assign({}, b); });
     if (ch.kind === 'dropdown') {
-      var said = L(ch.template).replace('{1}', L(ch.slots[0].options.filter(function (o) { return o.id === a[0]; })[0].text)).replace('{2}', L(ch.slots[1].options.filter(function (o) { return o.id === a[1]; })[0].text));
+      /* the pieces sit mid-sentence here, so English starts them lower-case ("to explain…"); the chips keep Alef's text as is */
+      var mid = function (t) { return lang === 'en' && !/^[A-Z]{2}/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t; };
+      var said = L(ch.template).replace('{1}', mid(L(ch.slots[0].options.filter(function (o) { return o.id === a[0]; })[0].text))).replace('{2}', mid(L(ch.slots[1].options.filter(function (o) { return o.id === a[1]; })[0].text)));
       beats[0].cap = said; beats[0].capOpt = { q: true, k: L(UI.youChose) };
     }
     return beats;
@@ -266,8 +268,8 @@
     var lastA = null, ch = M.challenges[i], st = STAGING[i], first = true, api = { L: L, hands: $('hands'), cta: $('cta'), M: M };
     run.i = i; pips(); hud(true);
     Stage.grade(null);
-    var face = (i > 0 ? wipe(function () { hideCaption(); $('stamp').hidden = true; $('tomorrow').hidden = true; Stage.closeup(st.before); }) : Stage.closeup(st.before)).then(function () {
-      kicker(L(UI.chOf).replace('{i}', numL(i + 1)).replace('{n}', numL(M.challenges.length)), L(ch.title));
+    var face = (i > 0 ? chapterCard(i, function () { hideCaption(); $('stamp').hidden = true; $('tomorrow').hidden = true; return Stage.closeup(st.before); }) : Stage.closeup(st.before)).then(function () {
+      if (i === 0) kicker(L(UI.chOf).replace('{i}', numL(i + 1)).replace('{n}', numL(M.challenges.length)), L(ch.title));
       caption(L(st.line));
       return needTap();
     }).then(function () {
@@ -414,9 +416,8 @@
   }
   function opening() {
     newRun(); Snd.sfx('flick');
-    wipe(function () {
-      $('overlay').innerHTML = '';
-      Snd.sfx('bell'); Snd.room(40);
+    door(function () {
+      Snd.room(40);
       Stage.cut('w1-goal', CAM.goal, { push: 1.05, drift: -14, dur: 14, quiet: true });
       hud(true); pips();
     }).then(function () {
@@ -424,6 +425,102 @@
       return M.intro.reduce(function (p, ln) { return p.then(function () { caption(L(ln)); return beat(readTime(L(ln)) + 0.6); }); }, Promise.resolve());
     }).then(function () { return playAll(0); });
   }
+  /* ---- entry: the classroom door (Claude Design mock "Entry 1 · tap the door"). Tap the handle or the door:
+     it swings open on its hinge, warm light floods out, and the camera pushes through into the room ---- */
+  function door(mid) {
+    var o = $('overlay'), ar = lang === 'ar';
+    Stage.ensure('w1-goal');
+    o.innerHTML = '<div class="entry"><i class="efloor"></i><div class="eway"><i class="elight"></i>' +
+      '<button type="button" class="edoor" aria-label="' + esc(L(UI.doorOpen)) + '"><span class="eplate"><small>' + esc(L(UI.doorPlate)) + '</small><b>' + esc(L(M.teacher.name)) + '</b></span><i class="eslit"></i><i class="ehalo"><i></i></i></button></div>' +
+      '<p class="ecap"><span class="eline">' + esc(L(UI.doorLine)) + '</span><span class="etap">' + esc(L(UI.doorTap)) + '</span></p><i class="eflood"></i></div>';
+    var e = o.querySelector('.entry'), d = o.querySelector('.edoor'), pulse = [];
+    if (RM()) gsap.from(e, { opacity: 0, duration: 0.3 });
+    else {
+      gsap.from(e, { opacity: 0, duration: 0.35, ease: 'power1.out' });
+      gsap.from('.eway', { y: 24, duration: 0.6, ease: 'expo.out' });
+      pulse.push(gsap.to('.ehalo', { scale: 1.3, opacity: 0.55, duration: 0.8, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+      pulse.push(gsap.to('.eslit', { opacity: 0.7, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+    }
+    return new Promise(function (ok) {
+      var go = function () {
+        if (d.disabled) return; d.disabled = true; Snd.unlock(); pulse.forEach(function (t) { t.kill(); });
+        var done = function () { o.innerHTML = ''; gsap.set('#stage', { clearProps: 'transform,opacity' }); ok(); };
+        if (RM()) { mid(); Snd.sfx('bell'); gsap.to(e, { opacity: 0, duration: 0.35, onComplete: done }); return; }
+        Snd.sfx('creak'); gsap.delayedCall(0.45, function () { Snd.sfx('bell'); });
+        var r = o.querySelector('.eway').getBoundingClientRect(), a = $('app').getBoundingClientRect();
+        gsap.timeline({ onComplete: done })
+          .to('.ecap', { opacity: 0, duration: 0.25 }, 0)
+          .to(d.children, { opacity: 0, duration: 0.18 }, 0.12)
+          .to(d, { rotationY: ar ? 104 : -104, backgroundColor: '#173b39', duration: 0.7, ease: 'power2.out' }, 0)
+          .to('.elight', { opacity: 1, duration: 0.5, ease: 'power1.out' }, 0.05)
+          .to('.eflood', { opacity: 0.92, duration: 0.55, ease: 'power1.in' }, 0.2)
+          .add(function () { mid(); gsap.fromTo('#stage', { scale: 1.14 }, { scale: 1, duration: 0.55, ease: 'power2.out' }); }, 0.62)
+          .to(e, { scale: 2.6, opacity: 0, transformOrigin: (r.left + r.width / 2 - a.left) + 'px ' + (r.top + r.height * 0.55 - a.top) + 'px', duration: 0.5, ease: 'power2.in' }, 0.62);
+      };
+      d.onclick = go; o.querySelector('.eway').onclick = go;
+    });
+  }
+
+  /* ---- chapter transition (Claude Design mock "Chapter · lesson clock"): a turmeric card with the ten-minute lesson
+     clock; the hand sweeps from the last chapter's minute to this one's, then the room is there. Tap skips. ---- */
+  var SLOTS = [[0, 2], [2, 5], [5, 7], [7, 10]], WEDGE = ['#B9A3D6', '#EE7B5A', '#7FB7A9', '#FBD27A'];
+  function clockSvg(i) {
+    var cx = 100, cy = 100, R = 88, pt = function (m, r) { var t = (m / 10) * 2 * Math.PI; return [cx + r * Math.sin(t), cy - r * Math.cos(t)]; };
+    var f = function (v) { return v.toFixed(1); }, svg = '<circle cx="100" cy="100" r="94" fill="#1F4F4D"/><circle cx="100" cy="100" r="88" fill="#FBF3E4"/>';
+    SLOTS.forEach(function (s, k) {
+      var p0 = pt(s[0], R), p1 = pt(s[1], R), big = (s[1] - s[0]) > 5 ? 1 : 0;
+      svg += '<path d="M100,100 L' + f(p0[0]) + ',' + f(p0[1]) + ' A88,88 0 ' + big + ' 1 ' + f(p1[0]) + ',' + f(p1[1]) + ' Z" fill="' + WEDGE[k] + '" opacity="' + (k < i ? 0.55 : k === i ? 0.95 : 0.22) + '"/>';
+    });
+    svg += '<g stroke="#4A2A52" stroke-width="3" stroke-linecap="round">';
+    SLOTS.forEach(function (s) { var a = pt(s[0], R), b = pt(s[0], R - 12); svg += '<line x1="' + f(a[0]) + '" y1="' + f(a[1]) + '" x2="' + f(b[0]) + '" y2="' + f(b[1]) + '"/>'; });
+    svg += '</g><g font-family="Nunito, sans-serif" font-weight="800" font-size="12" fill="#4A2A52" text-anchor="middle" dominant-baseline="central">';
+    SLOTS.forEach(function (s) { var a = pt(s[0], R - 24); svg += '<text x="' + f(a[0]) + '" y="' + f(a[1]) + '">' + numL(s[0]) + '</text>'; });
+    var from = SLOTS[i - 1][0] * 36, to = SLOTS[i][0] * 36;
+    svg += '</g><line x1="100" y1="100" x2="100" y2="34" stroke="#4A2A52" stroke-width="2" stroke-dasharray="3 4" opacity="0.4" transform="rotate(' + from + ' 100 100)"/>' +
+      '<line class="hand" x1="100" y1="100" x2="100" y2="30" stroke="#B8553A" stroke-width="7" stroke-linecap="round" transform="rotate(' + from + ' 100 100)"/>' +
+      '<circle cx="100" cy="100" r="9" fill="#B8553A"/><circle cx="100" cy="100" r="3" fill="#FBF3E4"/>';
+    return { svg: svg, from: from, to: to };
+  }
+  function chapterCard(i, mid) {
+    var ch = M.challenges[i], st = STAGING[i], s = SLOTS[i], c = clockSvg(i), ar = lang === 'ar', el = document.createElement('div');
+    var bars = M.challenges.map(function (x, k) { return '<i class="' + (k < i ? 'done' : k === i ? 'on' : '') + '"></i>'; }).join('');
+    var tag = L(st.who) + ' · ' + L(st.state); if (ar) tag = toArabicMaths(tag);
+    el.className = 'chap'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', L(ch.title));
+    el.innerHTML = '<div class="cbars">' + bars + '</div>' +
+      '<svg class="clock" viewBox="0 0 200 200" role="img" aria-label="' + esc(L(UI.clockAria).replace('{a}', numL(SLOTS[i - 1][0])).replace('{b}', numL(s[0]))) + '">' + c.svg + '</svg>' +
+      '<small class="cmin">' + esc(L(UI.minutes).replace('{a}', numL(s[0])).replace('{b}', numL(s[1]))) + '</small><h2>' + esc(L(ch.title)) + '</h2>' +
+      '<span class="cskip">' + esc(L(UI.chSkip)) + '</span>' +
+      '<figure class="cpol"><img alt="" src="' + Stage.url(st.before.art) + '"><figcaption>' + esc(tag) + '</figcaption></figure>';
+    $('app').appendChild(el);
+    var hand = el.querySelector('.hand'), hv = { a: c.from }, setHand = function () { hand.setAttribute('transform', 'rotate(' + hv.a + ' 100 100)'); };
+    return new Promise(function (ok) {
+      var out = null, midP = null, runMid = function () { if (!midP) midP = Promise.resolve(mid()); return midP; };
+      var leave = function () { /* the room behind the card is ready before the card goes */
+        if (out) return; out = true; skipT && skipT.kill(); tl && tl.kill(); hv.a = c.to; setHand();
+        runMid().then(function () {
+          gsap.to(el, RM() ? { opacity: 0, duration: 0.3, onComplete: fin } : { opacity: 0, scale: 1.04, duration: 0.4, ease: 'power2.in', onComplete: fin });
+        });
+      };
+      var fin = function () { el.remove(); ok(); }, skipT = null, tl = null;
+      el.addEventListener('pointerdown', function () { Snd.unlock(); leave(); });
+      if (RM()) {
+        gsap.from(el, { opacity: 0, duration: 0.3 }); hv.a = c.to; setHand();
+        runMid().then(function () { if (!out) skipT = gsap.delayedCall(1.4, leave); });
+        return;
+      }
+      Snd.sfx('flick');
+      tl = gsap.timeline()
+        .from(el, { yPercent: 100, duration: 0.42, ease: 'expo.out' })
+        .from(el.querySelectorAll('.cbars, .clock, .cmin, h2, .cskip'), { y: 18, opacity: 0, duration: 0.4, ease: 'expo.out', stagger: 0.05 }, 0.12)
+        .from('.cpol', { y: 40, rotation: ar ? 12 : -12, opacity: 0, duration: 0.5, ease: 'back.out(1.6)' }, 0.3)
+        .add(runMid)
+        .add(function () { Snd.sfx('tick'); }, 0.45)
+        .to(hv, { a: c.to, duration: 1.2, ease: 'power2.inOut', onUpdate: setHand }, 0.45)
+        .add(function () { Snd.sfx('tick'); })
+        .add(function () { skipT = gsap.delayedCall(0.8, leave); });
+    });
+  }
+
   function playAll(i) { if (i >= M.challenges.length) return ending(); return challenge(i).then(function () { return playAll(i + 1); }); }
 
   /* ---- optional, anonymous feedback (no names, ids, scores or Telegram data in the payload) ---- */
