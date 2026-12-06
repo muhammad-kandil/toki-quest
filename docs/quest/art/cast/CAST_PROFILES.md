@@ -69,3 +69,14 @@ Sheet: `sheets/S-MAT-A.png`.
 
 Descriptor blocks are in CHARACTER_BIBLE.md §3. Use those exact blocks, and
 pending Alef's answers apply Layla's cultural defaults.
+
+## Animation frames, Maths (2026-12-06)
+Painted on Gemini "Deeper analysis" (Neon), about 40 s each, no stall this time.
+- **Attach the base again first.** A long chat drifts and "go back to the first image" drops characters
+  (Dana vanished twice). Attach `s0-base` to the prompt, then chain "Edit this last image" from there.
+- **Count the cast in the prompt:** "exactly six girls, all six stay where they are", named by seat.
+- **Say the small whiteboard is clean white**, or it gains scribbles.
+- Frames: `s12-sara-steps` (first step to the board), `s13-sara-writes-a` (back to us, marker up),
+  `s14-sara-writes-b` (arm along the board, looks back smiling, Alya writing), `s15-sara-kneels-alya`
+  (kneels at Alya's desk, Alya points at her board), `s16-alya-gets-it` (Alya lights up, Dana and Shaikha
+  lean in, Shaikha's hand up). Play order for motion: s0 → s12 → s13 → s14 → s15 → s16.
