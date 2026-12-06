@@ -17,3 +17,11 @@ Arabic screen text is a team draft and needs native review.
 | `game-<lang>-390-4-c4drag.png` | C4 mid-drag |
 | `game-<lang>-390-6-c4placed.png` | C4 all placed: each laptop lights with its plan (Pathways practice = report, NCLE activity = activity player, Pathways enrichment = enrichment) |
 | `game-<lang>-360-*.png` | the C4 frames at 360x640 (laptops scaled down to stay clear of the table names) |
+
+## Built (main b76f49c)
+
+Approved by the art director and built into the game. `phase1b-built-en.png` / `phase1b-built-ar.png` are contact sheets
+of the real game; `built/` holds the captures (2x, JPEG): `game-<lang>-<width>-<frame>.jpg`. Changes from the mock:
+AR "For You" is "مقترح لك" (needs native review); Alya's tablet uses a bolder screen (larger rows, kept in the lower
+half, clear of her hand) and the camera moves in on it; laptops are dark when off, and light with a glow and the
+table thud when a plan is handed over.
