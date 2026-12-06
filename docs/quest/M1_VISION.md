@@ -147,3 +147,10 @@ Decided by the CEO from his own weaker-path run of the published build.
 - **C2 hint (major):** "Present, think and respond, discuss, then identify gaps" is Alef's and is the answer, so it now shows only on the card after the retry. Open for the directors: the hints on C1, C3 and C4 cards still show before the retry.
 - Board list keeps 12 px clear of Alya's shayla (rect 426,517,190,97). Ordering previews use only frames where Alya's whiteboard is white (s14, s0, s2). The C2 retry is labelled "Recovery · no XP" like C1's.
 - Earlier the same day (playtest items 4 and 5): a placed C2 step leaves the list and lives on the board only, with "Undo last step"; when Ms. Sara changes place between frames the game cuts under a 0.3 s blur and never blends, so there is never a second Ms. Sara.
+
+## CEO eye-check of the QA sheets: overlap rules (2026-12-06)
+Decided by the CEO from six contact sheets. These are now engine rules, not per-beat fixes:
+- A speech bubble never covers any face, a raised hand, a held-up whiteboard, the home button or the question panel. It keeps its spot while that is clear and otherwise takes the nearest clear spot, tail still to the speaker. Raised hands and boards are data per painting (`HANDS` in engine.js: s1, s9, s17).
+- C4 group tags sit side by side without overlapping each other and move above any face that is not their own group's, Ms. Sara's included.
+- A camera framing that names people keeps the head and shoulders of everyone named in frame at every width; the C3 recap frames Ms. Sara and Alya together.
+- First-visit campus sheet hugs its content; the "already tried" mark is a labelled tick.

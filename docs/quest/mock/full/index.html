@@ -154,7 +154,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tools{transition:opacity .3s} #app.play .tools{opacity:0} #app.play .tools button{pointer-events:none}
 #tap{inset-inline-end:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:40px;height:40px;border-radius:50%;background:rgba(250,248,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.35);display:grid;place-items:center;font-size:0;opacity:0;transition:opacity .2s}
 #tap.on{opacity:1} #tap[hidden]{display:none} #app[dir=rtl] #tap svg{transform:scaleX(-1)}
-.choice.armed{transform:scale(.97);box-shadow:0 0 0 3px var(--gold),0 8px 24px rgba(0,0,0,.3)} .choice.seen::after{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#b9a6e6}
+.choice.armed{transform:scale(.97);box-shadow:0 0 0 3px var(--gold),0 8px 24px rgba(0,0,0,.3)} .choice.seen::after{content:"\2713\00a0" attr(data-t);flex:none;font:700 11px/1 var(--body);color:#4B2E83;background:#ebe5f7;border-radius:999px;padding:4px 8px;white-space:nowrap}
 #lower{position:absolute;inset-inline-start:0;bottom:30%;z-index:6;padding:12px 22px 14px 18px;background:var(--glass);color:var(--ink);border-start-end-radius:16px;border-end-end-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:86%;visibility:hidden;pointer-events:none;text-align:start}
 #lower small{display:block;font:600 11px var(--body);letter-spacing:1.2px;text-transform:uppercase;color:#5a4a80}
 #lower b{display:block;font:600 30px/1.12 var(--display);color:var(--purple);margin:3px 0 8px} #app[dir=rtl] #lower b{line-height:1.4;font-size:27px}
@@ -228,6 +228,8 @@ button,img{-webkit-user-drag:none}
 #app[dir=rtl] #hero .res .big{direction:ltr;justify-content:flex-end;text-align:right}
 .opts .undo{align-self:flex-start;flex:none;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(24,14,48,.78);color:#fff;font:600 13.5px var(--body);border:1px solid rgba(255,255,255,.28)}
 #app.rush #bub,#app.rush #cap,#app.rush #lower,#app.rush #marks,#app.rush #tap{opacity:0!important}
+/* first visit: little text, so the sheet hugs its content at the bottom and more of the campus shows */
+#campus.first .sheet{top:auto}
 </style>
 </head>
 <body>

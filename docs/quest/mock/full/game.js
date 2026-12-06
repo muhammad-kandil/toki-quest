@@ -84,7 +84,7 @@ const UI = {
   purposeful: L('Purposeful Launch', 'انطلاقة هادفة'), developing: L('Developing Practice', 'ممارسة قيد التطوّر'),
   ach: L('Achievement unlocked', 'إنجاز جديد'), achLocked: L('Earn it with 75 XP or more', 'يُمنح عند 75 نقطة أو أكثر'),
   first: L('first try', 'من المحاولة الأولى'), rec: L('recovered', 'تم الاستدراك'), replay: L('Play again', 'اللعب مجددًا'),
-  group: L("’s group", ''), and: L(' & ', ' و'), sndOn: L('Sound', 'الصوت'), sndOff: L('Muted', 'صامت'),
+  group: L("’s group", ''), and: L(' & ', ' و'), tried: L('tried', 'سبق اختياره'), sndOn: L('Sound', 'الصوت'), sndOff: L('Muted', 'صامت'),
 };
 const G = { xp: 0, ready: 40, res: [null, null, null, null], at: 'intro', redraw: null, gain: null };
 /* ---------- saving: after every challenge; the campus remembers the last run ---------- */
@@ -114,7 +114,7 @@ function frameOn(names, zoom, dx) { const top = $('ask').getBoundingClientRect()
 /** Ms. Sara's possible moves rise from her. One tap plays the move, no confirm step. */
 function choose(list, o) { return new Promise(res => { let first = true, done = false; const el = $('opts');
   const draw = () => { el.className = 'opts ' + (o.side || 't'); el.dataset.live = 1;
-    el.innerHTML = `<div class="step">${T(o.label || UI.sara)}</div>` + list.map(c => `<button class="choice ${SAVE.tried[(o.key || 'x') + ':' + c.id] ? 'seen' : ''}" data-id="${c.id}" type="button"><span>${T(c.text)}</span></button>`).join('');
+    el.innerHTML = `<div class="step">${T(o.label || UI.sara)}</div>` + list.map(c => `<button class="choice ${SAVE.tried[(o.key || 'x') + ':' + c.id] ? 'seen' : ''}" data-id="${c.id}" data-t="${T(UI.tried)}" type="button"><span>${T(c.text)}</span></button>`).join('');
     el.querySelectorAll('.choice').forEach(b => press(b, () => { if (done) return; done = true; if (o.key) tried(o.key + ':' + b.dataset.id); b.classList.add('sel'); sfx('saraNote', .4, 1.12); gesture('sara', 'nod');
       gsap.to([...el.querySelectorAll('.choice')].filter(x => x !== b), { opacity: .25, duration: .2 }); setTimeout(() => { delete el.dataset.live; res(b.dataset.id); }, 380 / SPEED); },
       () => { if (!done && o.preview && o.preview[b.dataset.id] != null) { o.back = R.cur; pose(o.preview[b.dataset.id], { dur: .3 }); gesture('sara', 'nod'); } }, () => { if (!done && o.back != null) pose(o.back, { dur: .3 }); }));
@@ -342,8 +342,16 @@ const Match = { on: false, at: {}, sel: null, toks: [],
       s.querySelector('.tx').textContent = T(c4.responses.find(r => r.id === s.dataset.s).text); seat.innerHTML = '';
       if (g) GROUPS.find(x => x.id === g).who.forEach(w => { const i = document.createElement('i'); this.face(i, w, 38); seat.appendChild(i); }); });
     const p = $('plan'), full = Object.keys(this.at).length === 3; if (p) { p.textContent = T(UI.plan); const was = p.hidden; if (p.hidden && full) gsap.from(p, { scale: .8, opacity: 0, duration: .3, ease: 'back.out(2)' }); p.hidden = !full; if (was !== p.hidden) matchCam(.6); } },
-  follow() { for (const t of Match.toks) { const Hd = headsOf(R.cur), x = t.g.who.reduce((s, w) => s + Hd[w][0], 0) / t.g.who.length, y = t.g.who.reduce((s, w) => s + Hd[w][1], 0) / t.g.who.length, [sx, sy] = scr(x, y);
-    gsap.set(t.el, { x: Math.min(V.vw - 62, Math.max(62, sx)) + t.dx, y: sy + 26 + t.dy, yPercent: -100 }); } },
+  follow() { const Hd = headsOf(R.cur), vw = V.vw, L = [];
+    for (const t of Match.toks) { const x = t.g.who.reduce((s, w) => s + Hd[w][0], 0) / t.g.who.length, y = t.g.who.reduce((s, w) => s + Hd[w][1], 0) / t.g.who.length, [sx, sy] = scr(x, y), tx = Math.min(vw - 62, Math.max(62, sx));
+      gsap.set(t.el, { x: tx + t.dx, y: sy + 26 + t.dy, yPercent: -100 }); L.push({ t, tx, sy, x: tx }); }
+    /* tags: side by side with no overlap, and above any face that is not their own group's (Ms. Sara's included) */
+    const W2 = 108, row = L.filter(o => !o.t.dx && !o.t.dy).sort((a, b) => a.x - b.x);
+    row.forEach((o, i) => { o.x = Math.max(o.x, i ? row[i - 1].x + W2 : 56); }); for (let i = row.length - 1; i >= 0; i--) row[i].x = Math.min(row[i].x, i < row.length - 1 ? row[i + 1].x - W2 : vw - 56);
+    for (const o of L) { const tag = o.t.el.querySelector('.tag'); if (o.t.dx || o.t.dy) { tag.style.transform = ''; continue; } const y1 = o.sy + 26 - 52, y0 = y1 - tag.offsetHeight; let up = 0;
+      for (const c of CAST) { if (o.t.g.who.includes(c)) continue; const p = scr(Hd[c][0], Hd[c][1]), r = [p[0] - 38 * V.S, p[1] - 48 * V.S, p[0] + 38 * V.S, p[1] + 42 * V.S];
+        if (o.x - 52 < r[2] && o.x + 52 > r[0] && y0 + up < r[3] && y1 + up > r[1]) up = Math.min(up, r[1] - 6 - y1); }
+      tag.style.transform = `translate(${o.x - o.tx}px,${up}px)`; } },
   drag(t) { const b = t.el; let sx = null, sy, moved, hot;
     const over = (x, y) => [...document.querySelectorAll('.slot')].find(s => { const r = s.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top - 8 && y <= r.bottom + 8; });
     b.onpointerdown = e => { sx = e.clientX; sy = e.clientY; moved = false; try { b.setPointerCapture(e.pointerId); } catch (_) { } gsap.killTweensOf(t); };
@@ -389,7 +397,7 @@ async function Results() {
   await pose(5, { dur: .6 }); board({ eq: 'x = 7', ok: 1 }); cam('wide', 1.8); app.classList.toggle('warm', good);
   await say('sara', good ? LN.resGood : LN.resDev); board(null);
   for (let i = 0; i < 4; i++) { const k = 'c' + (i + 1), c = M.challenges[i];
-    await pose(MOTION.recap[k], { dur: .6 }); if (i === 1) minis(); cam(i === 3 ? 'sara+alya' : i === 2 ? 'alya' : 'teach', 1.4);
+    await pose(MOTION.recap[k], { dur: .6 }); if (i === 1) minis(); cam(i >= 2 ? 'sara+alya' : 'teach', 1.4);
     rc.innerHTML = `<small>${fill(TX.ui.challenge, { n: i + 1 })} · ${T(c.title)}</small><p>${T(TX.recap[k][G.res[i] === 'ok' ? 'ok' : 'rec'])}</p><div class="tm"><small>${T(TX.ui.tomorrowLabel)}</small><p>${T(TX.tomorrow[k])}</p></div>`;
     gsap.set(rc, { visibility: 'visible' }); gsap.fromTo(rc, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .35 }); sfx('page', .4);
     await wait(5200); await gsap.to(rc, { opacity: 0, duration: .2 }); }
@@ -416,7 +424,7 @@ const SOON = L('Coming soon', 'قريبًا'), PATHS = 12;   // C1 (4) + classro
 function greeting() { const r = SAVE.last && SAVE.last.res; if (!r) return null; const odd = SAVE.runs % 2;
   return TX.greet[r.every(x => x === 'ok') ? 'all' : odd ? (r[2] === 'ok' ? 'c3ok' : 'c3rec') : (r[3] === 'ok' ? 'c4ok' : 'c4rec')]; }
 let started = false;
-function Campus() { const c = $('campus'); c.style.setProperty('--sheet', Math.min(app.clientWidth * MOTION.campus.sheetAt, app.clientHeight * .62) + 'px'); app.classList.remove('dim', 'warm', 'play'); $('end').style.visibility = 'hidden';
+function Campus() { const c = $('campus'); c.classList.toggle('first', !SAVE.last && !SAVE.run); c.style.setProperty('--sheet', Math.min(app.clientWidth * MOTION.campus.sheetAt, app.clientHeight * .62) + 'px'); app.classList.remove('dim', 'warm', 'play'); $('end').style.visibility = 'hidden';
   const draw = () => { const g = greeting(), left = PATHS - Object.keys(SAVE.tried).length, been = !!SAVE.last, R = MOTION.campus.rooms;
     c.innerHTML = `<div class="top"><div><h1>${T(TX.ui.campusTitle)}</h1><p>${T(TX.ui.campusFirst)}</p></div><button class="pill lang" type="button">${lang === 'ar' ? 'English' : 'العربية'}</button></div>` +
       '<div class="map">' + Object.keys(R).map(k => `<button class="room ${k === 'math' ? 'open' + (been ? ' been' : '') : ''}" data-k="${k}" style="left:${R[k][0]}%;top:${R[k][1]}%" type="button" ${k === 'math' ? '' : 'disabled'} aria-label="${T(ROOMS[k])}${k === 'math' ? '' : ' · ' + T(SOON)}">${k === 'math' ? `<span>${T(ROOMS[k])}</span>` : ''}</button>`).join('') + '</div>' +

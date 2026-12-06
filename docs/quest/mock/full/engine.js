@@ -35,6 +35,11 @@ const FID = {}; Object.keys(STATES).forEach(n => FID[STATES[n]] = +n);
 const fid = x => typeof x === 'number' ? x : FID[x];
 const headsOf = n => Object.assign({}, B0, HEADS[n], MOTION.frames[STATES[n]]);
 const boardOf = n => BOARDS[n] || { r: BOARD };
+/* raised hands and held-up whiteboards per painting (painting px: x0, y0, x1, y1): bubbles and tags keep off these as well as every face */
+const HANDS = { 1: [[410, 566, 448, 628]], 9: [[428, 544, 540, 626], [572, 598, 654, 656]], 17: [[612, 584, 668, 650]] };
+function askBottom() { const a = $('ask'); return a.style.visibility === 'visible' ? a.offsetTop + a.offsetHeight + 4 : 0; }
+function keepClear() { const o = [], S = V.S; for (const c of CAST) { const h = headNow(c), p = scr(h[0], h[1]); o.push([p[0] - 38 * S, p[1] - 48 * S, p[0] + 38 * S, p[1] + 42 * S]); }
+  for (const r of (HANDS[R.cur] || [])) { const a = scr(r[0], r[1]), b = scr(r[2], r[3]); o.push([a[0], a[1], b[0], b[1]]); } return o; }
 /* everything the game writes sits inside the painted blackboard: the state's own rect, or the rect a spec asks for (the C2 list) when the state has a board in view */
 const LIST = [426, 517, 190, 97];   // bottom edge stays 12 px clear of Alya's shayla in every frame used while ordering
 const brect = () => { const b = boardOf(R.cur).r; return b && boardSpec && boardSpec.r || b; };
@@ -129,7 +134,9 @@ function camTarget(c) {
   if (c.fit) { const S = vw / (c.fit[1] - c.fit[0]); return { tx: -c.fit[0] * S, ty: c.y - c.at * S, S, free: true }; }
   let p = c; const Hd = headsOf(R.cur);
   if (typeof c === 'string') p = P[c] || (c.includes('+') ? (() => { const [a, b] = c.split('+'); return [(Hd[a][0] + Hd[b][0]) / 2, (Hd[a][1] + Hd[b][1]) / 2 + 40, 1.35]; })() : [Hd[c][0], Hd[c][1] + 28, 1.5]);
-  const S = s * Math.min(1.55, p[2]); let tx = vw / 2 - p[0] * S, ty = vh * (p[3] == null ? .42 : p[3]) - p[1] * S;
+  let S = s * Math.min(1.55, p[2]);
+  if (typeof c === 'string' && !P[c]) { const xs = c.split('+').map(n => Hd[n][0]), span = Math.max(...xs) - Math.min(...xs) + 190; S = Math.max(s, Math.min(S, vw / span)); p = [(Math.max(...xs) + Math.min(...xs)) / 2, p[1], p[2], p[3]]; }   // head and shoulders of everyone named
+  let tx = vw / 2 - p[0] * S, ty = vh * (p[3] == null ? .42 : p[3]) - p[1] * S;
   tx = Math.min(0, Math.max(vw - W * S, tx)); ty = Math.min(0, Math.max(vh - H * S, ty)); return { tx, ty, S, free: false };
 }
 function cam(c, dur, ease) {
@@ -160,8 +167,12 @@ function frame(t, dtms) {
   stage.style.transform = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) scale(${S.toFixed(4)})`;
   if (C.free) { $('lbT').style.height = (Math.max(0, ty) + 70) + 'px'; $('lbB').style.height = (Math.max(0, vh - (ty + H * S)) + 90) + 'px'; }
   let bubRect = null;
-  if (F.bub) { const h = headNow(F.bub.who), [x, y] = scr(h[0] + F.bub.dx, h[1] - 50), w = F.bub.w, hh = F.bub.h;
-    const bx = Math.min(vw - w / 2 - 8, Math.max(w / 2 + 8, x)), by = Math.max(hh + 58, y);
+  if (F.bub) { const h = headNow(F.bub.who), [x, y] = scr(h[0] + F.bub.dx, h[1] - 50), w = F.bub.w, hh = F.bub.h, top = hh + 10;
+    /* a bubble never covers a face, a raised hand or a held-up whiteboard: keep the last clear spot; if it stops being clear, take the nearest clear one */
+    const obs = keepClear().concat([[0, 0, 64, 62]], app.classList.contains('play') ? [] : [[0, 0, vw, Math.max(58, askBottom())]]), clampX = v => Math.min(vw - w / 2 - 8, Math.max(w / 2 + 8, v)), hit = (bx, by) => obs.some(o => bx - w / 2 < o[2] && bx + w / 2 > o[0] && by - hh < o[3] && by > o[1]);
+    let o = F.bub.off || [0, 0], bx = clampX(x + o[0]), by = Math.max(top, y + o[1]);
+    if (hit(bx, by)) { let best = null; for (let dy = 0; dy >= -260; dy -= 12) for (const dx of [0, -40, 40, -80, 80, -120, 120, -170, 170]) { const cx = clampX(x + dx), cy = y + dy; if (cy < top || hit(cx, cy)) continue; const cost = Math.abs(cx - x) * 1.3 + Math.abs(dy); if (!best || cost < best[2]) best = [dx, dy, cost]; }
+      if (best) { o = F.bub.off = [best[0], best[1]]; bx = clampX(x + o[0]); by = Math.max(top, y + o[1]); } }
     gsap.set(bubEl, { x: bx, y: by }); bubEl.style.setProperty('--tail', Math.min(88, Math.max(12, 50 + (x - bx) / w * 100)) + '%'); bubRect = [bx - w / 2, by - hh, w, hh]; }
   drawFocus();
   for (const m of F.marks) { const h = headNow(m.who), [x, y] = scr(h[0] + 36, h[1] - 54); gsap.set(m.el, { x, y }); }
