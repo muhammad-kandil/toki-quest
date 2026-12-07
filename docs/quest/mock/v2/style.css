@@ -660,7 +660,7 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 @media (max-height:700px){.chap{padding-top:calc(48px + var(--sat))}.chap h2{font-size:30px}[dir=rtl] .chap h2{font-size:27px}.cpol{bottom:calc(18px + var(--sab))}.cpol>img{display:block;width:120px;height:120px;object-fit:cover;object-position:50% 28%}.chap .cskip{margin-top:8px}}
 
 /* C3 plan card: no speech tail (it is the player's plan, not someone speaking) */
-.say.plan::before{display:none}
+.say.plancard::before{display:none}
 /* C2 instructions on a solid card so the faded title never shows through */
 .ask.solid{background:#2a1530;border-radius:16px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .ask.solid h2{text-shadow:none}
@@ -828,3 +828,5 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 .ask.ontop h2{font-size:20px}
 [dir=rtl] .ask.ontop{margin-inline-start:auto}
 .ask.ontop p{display:none}
+.tap17{position:absolute;border-radius:10px;background:none;border:0;padding:0;box-shadow:0 0 0 3px rgba(242,180,65,.95),0 0 26px 8px rgba(242,180,65,.55);animation:handglow 1.2s ease-in-out infinite;cursor:pointer;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.tap17{animation:none}}

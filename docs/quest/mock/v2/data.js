@@ -86,18 +86,19 @@
       },
       before: face('k3-before'), after: face('k3-after'), badFace: face('k3-before'),
       line: d('Alya wrote 17, and she is sure of it.', 'كتبت علياء 17، وهي واثقة من إجابتها.'),
-      setup: { frame: 'w3-boards', cam: CAM.boardsL, to: CAM.boardsR, write: 'minis', text: 'evidence' },
+      setup: { frame: 'w3-boards', cam: CAM.boardsL, to: CAM.boardsR, write: 'minis', text: 'evidence' }, tap17: true,
       taskFrame: 'w3-boards', taskCam: CAM.alyaBoard, taskWrite: 'minis',
       tomorrow: d('When an answer is wrong, or right with no reason, ask “How did you get that?” before you correct it.', 'عند إجابة خاطئة، أو صحيحة بلا تفسير: السؤال أولًا «كيف توصّلت إلى ذلك؟» قبل التصحيح.'),
       good: [
-        /* the method comes from the student: Alya says it in her own bubble, then works it on her board */
+        /* the teacher probes, Alya tests 17 and stumbles; then the method comes from her, in Alef's words, and she works it on her board */
+        { frame: 'w3-boards', cam: CAM.boardsL, dur: 0.8, write: 'minis', line: 'UI.c3Probe', speaker: 'sara' },
+        { frame: 'w3-boards', cam: CAM.alyaBoard, dur: 1.0, sfx: 'whisper', write: 'minis', line: 'UI.c3Stumble', speaker: 'alya' },
         { frame: 'w4-explain', cam: CAM.two, dur: 2.2, sfx: 'hush', write: 'w4wrong', speaker: 'alya',
           line: d('“I added 5, but I should take 5 away from both sides so it stays balanced.”', '«أضفتُ ٥، لكن عليّ أن أطرح ٥ من الطرفين ليبقى الميزان متوازنًا.»') },
         { frame: 'w4-explain', cam: CAM.alyaWork, dur: 4.0, sfx: 'answer', write: 'w4fix', waitWrite: true }
       ],
-      bad: [
-        { frame: 'w1-goal', cam: CAM.goalBoard, dur: 3.0, write: 'x7' },
-        { frame: 'w2-lost', cam: CAM.lostR, dur: 2.4, sfx: 'whisper' }
+      bad: [ /* the fizzle: what the chosen plan does to Alya (the line is picked by the chips) */
+        { frame: 'w3-boards', cam: CAM.alyaBoard, dur: 2.0, sfx: 'whisper', write: 'minis', speaker: 'alya' }
       ],
       recover: { frame: 'w3-boards', cam: CAM.alyaBoard, write: 'minis' },
       recoverBy: { A: { frame: 'w3-boards', cam: CAM.alyaBoard, write: 'minis', speaker: 'alya' }, B: { frame: 'w3-boards', cam: CAM.danaTalk, write: 'minis', speaker: 'dana' } }
@@ -313,6 +314,14 @@
     c2Mis1: d('“Think about what, Miss? The board’s still blank.”', '«نفكر في شو أستاذة؟ اللوح بعده فاضي!»', true),
     c2Mis2: d('“Wait, Miss! I barely read the numbers!”', '«لحظة أستاذة.. توني أقرأ الأرقام!»', true),
     c2Mis3: d('“Nobody has explained yet… I’m just guessing their gaps.”', '«محد شرح طريقته بعد.. ما أقدر أخمن ثغراتهم.»', true),
+    /* C3 tap the 17 (Gemini Carbon draft): student and teacher speech in light Emirati colloquial; the hint stays MSA */
+    c3Tap: d('Tap Alya’s board.', 'لمس لوح علياء.', true),
+    c3Blurt: d('“Twelve plus five is seventeen. Done, Miss!”', '«اثناعش زائد خمسة يساوي سبعتاعش.. خلصت أستاذة!»', true),
+    c3Cut: d('“No, Alya, it’s seven…”', '«لا علياء، الجواب سبعة…»', true),
+    c3FizA: d('“Oh… seven? Okay, I’ll just write seven.”', '«آه.. سبعة؟ خلاص بمسح وبكتب سبعة.»', true),
+    c3FizB: d('“More questions? So seventeen WAS right?”', '«أسئلة زيادة؟ يعني سبعتاعش كانت صح؟»', true),
+    c3Probe: d('“Hold on, Dana. Alya, test seventeen inside your equation.”', '«لحظة دانة. علياء، جرّبي تحطين سبعتاعش في المعادلة.»', true),
+    c3Stumble: d('“Wait… seventeen plus five makes twenty-two! Oops.”', '«لحظة.. سبعتاعش زائد خمسة يطلع اثنين وعشرين! أوه.»', true),
     silReady: d('“Okay, Miss… I think I’ve got it.”', '«خلاص أستاذة.. أظن عرفت الحل.»', true),
     pocketAria: d('Pocket notes: {n} of {t}', 'ملاحظات الجيب: {n} من {t}'),
     againPlain: d('Play again', 'اللعب مجددًا'),

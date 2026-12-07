@@ -332,6 +332,7 @@
       var mid = function (t) { return lang === 'en' && !/^[A-Z]{2}/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t; };
       var said = L(ch.template).replace('{1}', mid(L(ch.slots[0].options.filter(function (o) { return o.id === a[0]; })[0].text))).replace('{2}', mid(L(ch.slots[1].options.filter(function (o) { return o.id === a[1]; })[0].text)));
       beats[0].cap = said; beats[0].capOpt = { q: true, k: L(UI.youChose) };
+      if (!ok) beats[0].line = a[0] === 'dc' || a[1] === 'mem' ? 'UI.c3FizA' : 'UI.c3FizB'; /* correcting, or memorising: she just copies 7; practice: 17 must have been right */
     }
     return beats;
   }
@@ -408,7 +409,20 @@
         caption(L(ch[st.setup.text])); Snd.sfx('paper');
         return needTap();
       });
-    });
+    }).then(function () { if (st.tap17 && first) return tap17(); });
+    /* C3: the 17 board pulses; tapped, Alya blurts it and Dana cuts in with the answer; then the teacher's pause */
+    function tap17() {
+      hideCaption();
+      return Stage.camTo([448, 600, 1.0, 0.4], RM() ? 0 : 0.6).then(function () {
+        var f = Stage.face('alya'); if (!f) return;
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'tap17'; b.setAttribute('aria-label', L(UI.c3Tap));
+        var w = f.r * 3.0, h = f.r * 2.1; b.style.cssText = 'left:' + (f.x - w / 2) + 'px;top:' + (f.y + f.r * 1.7) + 'px;width:' + w + 'px;height:' + h + 'px';
+        $('hands').append(b); caption(L(UI.c3Tap), { k: L(UI.hint) });
+        return new Promise(function (ok) { b.addEventListener('click', function () { Snd.unlock(); Snd.sfx('pick'); b.remove(); ok(); }); });
+      }).then(function () { return say(L(UI.c3Blurt), 'alya'); })
+        .then(function () { return say(L(UI.c3Cut), 'dana'); })
+        .then(function () { Stage.grade('warm'); Snd.sfx('hush'); }); /* the room holds still, warm: the teacher's pause */
+    }
     function attempt() {
       hideCaption(); hideKicker(); $('stamp').hidden = true; Stage.grade(null);
       api.idx = i; api.total = M.challenges.length; api.xp = run.xp; api.band = C1 && run.cs ? run.cs.top : 0;

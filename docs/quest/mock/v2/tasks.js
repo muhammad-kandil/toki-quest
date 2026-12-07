@@ -247,7 +247,7 @@
     return new Promise(function (done) {
       var scrim = el('div', 'scrim full'), parts = L(ch.template).split(/\{[12]\}/), order = L(ch.template).match(/\{([12])\}/g).map(function (m) { return +m[1] - 1; });
       var say = el('div', 'say'), gaps = [], tray = el('div', 'tray'), homes = {}, placed = [null, null], locked = false;
-      say.classList.add('plan'); say.append(el('span', 'who', esc(L(UI.c3Who)))); /* a plan card, not a speech bubble: the template speaks of the teacher in the third person */
+      say.classList.add('plancard'); say.append(el('span', 'who', esc(L(UI.c3Who)))); /* a plan card, not a speech bubble: the template speaks of the teacher in the third person */
       parts.forEach(function (t, i) {
         var tail = i > 0 && t.trim().length <= 2;
         if (!tail) say.append(document.createTextNode(t));

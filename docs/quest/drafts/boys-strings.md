@@ -47,10 +47,15 @@ All Arabic here needs a native review before release.
 | `UI.c1BadC` | «أستاذة، علّقت في أول سؤال، نسيت الطريقة!» | «أستاذ، علّقت في أول سؤال، نسيت الطريقة!» | “Ustadh, I’m stuck on question one already!” |
 | `UI.c1Open1` | «صباح الخير أستاذة! نفتح اللابتوب ولا نصبر؟» | «صباح الخير أستاذ! نفتح اللابتوب ولا نصبر؟» | “Morning, Ustadh! Laptops open, or wait?” |
 | `UI.c1Win` | «أوكي، موازنة المعادلات.. واضح أستاذة، يلا نبدأ.» | «أوكي، موازنة المعادلات.. واضح أستاذ، يلا نبدأ.» | “Okay, balancing equations. Got it, Ustadh. Let’s go.” |
-| `UI.silBub` | «أستاذة! أنا! سهلة!» | «أستاذ! أنا! سهل!» | “Ustadh! Me! Easy!” |
-| `UI.silHand` | سماع إجابة دانة | سماع إجابة راشد | Take Rashid’s answer |
-| `UI.silTook` | أجابت دانة، وتوقّفت اثنتان أخريان عن التفكير. | أجاب راشد، وتوقّف اثنان آخران عن التفكير. | Rashid answered. Two others stopped thinking. |
-| `UI.silHeld` | ثلاث طالبات أخريات مستعدات للإجابة. | ثلاثة طلاب آخرون مستعدون للإجابة. | (same) |
+| `UI.silBub` | «أستاذة! أنا! أعرف الجواب، وايد سهل!» | «أستاذ! أنا! أعرف الجواب، وايد سهل!» | “Ustadh! Me! I know it, easy!” |
+| `UI.silHand` | سماع إجابة دانة | سماع إجابة راشد | Call on Rashid |
+| `UI.c2Mis1` | «نفكر في شو أستاذة؟ اللوح بعده فاضي!» | «نفكر في شو أستاذ؟ اللوح بعده فاضي!» | “Think about what, Ustadh? The board’s still blank.” |
+| `UI.c2Mis2` | «لحظة أستاذة.. توني أقرأ الأرقام!» | «لحظة أستاذ.. توني أقرأ الأرقام!» | “Wait, Ustadh! I barely read the numbers!” |
+| `UI.c3Tap` | لمس لوح علياء. | لمس لوح علي. | Tap Ali’s board. |
+| `UI.c3Blurt` | «اثناعش زائد خمسة يساوي سبعتاعش.. خلصت أستاذة!» | «اثناعش زائد خمسة يساوي سبعتاعش.. خلصت أستاذ!» | “Twelve plus five is seventeen. Done, Ustadh!” |
+| `UI.c3Cut` | «لا علياء، الجواب سبعة…» | «لا علي، الجواب سبعة…» | “No, Ali, it’s seven…” |
+| `UI.c3Probe` | «لحظة دانة. علياء، جرّبي تحطين سبعتاعش في المعادلة.» | «لحظة راشد. علي، جرّب تحط سبعتاعش في المعادلة.» | “Hold on, Rashid. Ali, test seventeen inside your equation.” |
+| `UI.silReady` | «خلاص أستاذة.. أظن عرفت الحل.» | «خلاص أستاذ.. أظن عرفت الحل.» | “Okay, Ustadh… I think I’ve got it.” |
 | `ST.0.tomorrow` | قبل أي نشاط: عرض هدف التعلّم ومعايير النجاح، وترك لحظة للصف لقراءتها. | قبل أي نشاط، اعرض هدف التعلّم ومعايير النجاح، وامنح الصف لحظة لقراءتها. | (same) |
 | `ST.1.who` | ميرة | ماجد | Majid |
 | `ST.1.nudge` | أي خطوة تمنح دليلًا قبل تقرير ما تحتاجه كل طالبة؟ | أي خطوة تمنحك دليلًا قبل أن تقرّر ما يحتاجه كل طالب؟ | (same) |
@@ -62,7 +67,7 @@ All Arabic here needs a native review before release.
 | `ST.2.recEdit.A.options.a1.text` | «كيف توصّلتِ إلى 17؟» | «كيف توصّلتَ إلى 17؟» | (same) |
 | `ST.2.recEdit.A.options.a1.feedback` | السؤال المفتوح يتيح لعلياء أن تعرض خطواتها، فيظهر المفهوم الخاطئ بكلماتها. | السؤال المفتوح يتيح لعليٍّ أن يعرض خطواته، فيظهر المفهوم الخاطئ بكلماته. | An open question lets Ali show his own steps, so the misconception comes out in his words. |
 | `ST.2.recEdit.B.before.0` | المعلمة سارة: «كيف توصّلتِ إلى 7؟» | المعلم سعيد: «كيف توصّلتَ إلى 7؟» | Mr. Saeed: “How did you get 7?” |
-| `ST.2.good.0.line` | «أضفتُ ٥، لكن عليّ أن أطرح ٥ من الطرفين ليبقى الميزان متوازنًا.» | «أضفتُ ٥، لكن يجب أن أطرح ٥ من الطرفين ليبقى الميزان متوازنًا.» | (same) |
+| `ST.2.good.0.line` |  | «أضفتُ ٥، لكن يجب أن أطرح ٥ من الطرفين ليبقى الميزان متوازنًا.» | “I added 5, but I should take 5 away from both sides so it stays balanced.” |
 | `ST.2.line` | كتبت علياء 17، وهي واثقة من إجابتها. | كتب علي 17، وهو واثق من إجابته. | Ali wrote 17, and he is sure of it. |
 | `ST.2.tomorrow` | عند إجابة خاطئة، أو صحيحة بلا تفسير: السؤال أولًا «كيف توصّلت إلى ذلك؟» قبل التصحيح. | عند إجابة خاطئة، أو صحيحة بلا تفسير، اسأل أولًا «كيف توصّلتَ إلى ذلك؟» قبل أن تصحّح. | (same) |
 | `ST.3.who` | شيخة | سيف | Saif |
