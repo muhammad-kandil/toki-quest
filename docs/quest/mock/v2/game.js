@@ -71,8 +71,14 @@
   }
   var lastTick = 0;
   function say(line, who) {
+    if (run && run.cs && who && typeof who === 'string') { /* C1, in the class painting: the camera turns to the speaker, the bubble sits in the band below */
+      var KID0 = { dana: 0, meera: 1, alya: 2, shaikha: 3 }, cs = run.cs, ql = quoteOf(line);
+      return cs.look(who === 'sara' ? 'teacher' : 'kids', 0.6).then(function () {
+        return say(line, { f: cs.spot(who), band: cs.top, sara: who === 'sara', tag: ql && ql.lead && !SARA.test(ql.lead) ? ql.lead : who === 'sara' ? L(UI.sara) : who in KID0 ? L(STAGING[KID0[who]].who) : '' });
+      });
+    }
     var q = quoteOf(line) || { lead: '', text: line }, b = $('bubble'), vw = Stage.vw(), vh = Stage.vh();
-    var text = lang === 'ar' ? toArabicMaths(q.text) : q.text, sara = who === 'sara';
+    var text = lang === 'ar' ? toArabicMaths(q.text) : q.text, sara = who === 'sara' || !!(who && who.sara);
     var KID = { dana: 0, meera: 1, alya: 2, shaikha: 3 };
     var spot = who && typeof who === 'object' ? who : null; /* a close-up: the face is given, not looked up */
     var tag = spot ? spot.tag : q.lead && !SARA.test(q.lead) ? q.lead : (sara ? L(UI.sara) : (who in KID ? L(STAGING[KID[who]].who) : ''));
@@ -84,7 +90,8 @@
     var h = b.offsetHeight, bw = b.offsetWidth, f = spot ? spot.f : Stage.face(who), x, y, side;
     if (f) {
       var headTop = f.y - f.r * 1.55, chin = f.y + f.r * 1.2;
-      if (headTop - 64 >= h + 14) { y = headTop - 14 - h; side = 'down'; }
+      if (spot && spot.band) { y = Math.max(chin + 14, spot.band + 12); side = 'up'; }
+      else if (headTop - 64 >= h + 14) { y = headTop - 14 - h; side = 'down'; }
       else if (vh - 24 - chin - 14 >= h) { y = chin + 14; side = 'up'; }
       else { y = Math.max(64, vh - 24 - h); side = 'up'; }
       x = Math.max(12, Math.min(vw - 12 - bw, f.x - bw / 2));
@@ -367,13 +374,12 @@
     var lastA = null, ch = M.challenges[i], st = STAGING[i], first = true, api = { L: L, hands: $('hands'), cta: $('cta'), M: M };
     run.i = i; pips(); hud(true);
     Stage.grade(null);
-    var face = (i > 0 ? chapterCard(i, function () { hideCaption(); $('stamp').hidden = true; $('tomorrow').hidden = true; return Stage.closeup(st.before); }) : Stage.closeup(st.before)).then(function () {
-      if (i === 0) kicker(L(UI.chOf).replace('{i}', numL(i + 1)).replace('{n}', numL(M.challenges.length)), L(ch.title));
-      caption(L(st.line));
-      return needTap();
-    }).then(function () { /* C1: the student asks, in a bubble over the close-up */
-      if (i === 0) { hideKicker(); return say(L(UI.c1Ask), { f: { x: Stage.vw() * 0.6, y: Stage.vh() * 0.36, r: Stage.vw() * 0.2 }, tag: L(st.who) }); }
-    }).then(function () {
+    var C1 = i === 0;
+    var face = (C1 ? c1Open() : chapterCard(i, function () {
+      hideCaption(); $('stamp').hidden = true; $('tomorrow').hidden = true;
+      if (run.cs) { var o = run.cs; run.cs = null; o.leave(); } /* the class painting goes behind the card */
+      return Stage.closeup(st.before);
+    }).then(function () { caption(L(st.line)); return needTap(); })).then(function () {
       if (!st.setup) return;
       hideKicker();
       return Stage.cut(st.setup.frame, st.setup.cam, { push: 1.05, drift: st.setup.drift || 0 }).then(function () {
@@ -385,9 +391,9 @@
     });
     function attempt() {
       hideCaption(); hideKicker(); $('stamp').hidden = true; Stage.grade(null);
-      api.idx = i; api.total = M.challenges.length; api.xp = run.xp;
+      api.idx = i; api.total = M.challenges.length; api.xp = run.xp; api.band = C1 && run.cs ? run.cs.top : 0;
       if (st.tables) { hud(false); Snd.sfx('cut'); }
-      return (st.tables ? Promise.resolve() : Stage.cut(st.taskFrame, st.taskCam, { push: 1.03, drift: 10, dur: 30 })).then(function () {
+      return (st.tables || C1 ? Promise.resolve() : Stage.cut(st.taskFrame, st.taskCam, { push: 1.03, drift: 10, dur: 30 })).then(function () {
         if (st.taskWrite) Stage.write(st.taskWrite, { instant: true });
         api.last = Array.isArray(lastA) ? lastA : null;
         api.wrongBefore = lastA && ch.pairs ? ch.groups.filter(function (g) { return lastA[g.id] !== ch.pairs[g.id]; }).map(function (g) { return g.id; }) : null;
@@ -397,22 +403,23 @@
         if (i === 0 && ok) Stage.setBoard('pm');
         if (first) { run.xp += ok ? 25 : 0; run.ready = Math.min(100, run.ready + (ok ? 15 : 3)); run.res[i] = ok ? 'good' : 'less'; }
         clearHands();
-        var mo = MOMENTS.react, rl = !ok && i === 0 && mo.lines[a] ? UI[mo.lines[a]] : null;
-        /* a wrong card: first the class's reaction, the student's face and own words, then what happened on the screens */
-        var react = rl ? Stage.closeup({ art: mo.art, ph: st.badFace.ph }).then(function () { Snd.sfx('whisper'); return wait(RM() ? 0.2 : 0.6); }).then(function () {
-          return say(L(rl), { f: { x: Stage.vw() * 0.6, y: Stage.vh() * 0.36, r: Stage.vw() * 0.2 }, tag: L(st.who) });
-        }) : Promise.resolve();
-        return react.then(function () { return playBeats(beatsFor(ch, st, a, ok)); }).then(function () { clearHands(); return ok; });
+        if (C1) { /* C1 stays in the class painting: a wrong card, the class reacts first, in its own words */
+          if (ok) return ok;
+          var mo = MOMENTS.react;
+          return run.cs.look('kids', 0.7).then(function () { run.cs.shake(); Snd.sfx('whisper'); return say(L(UI[mo.lines[a]]), mo.who[a]); }).then(function () { return ok; });
+        }
+        return playBeats(beatsFor(ch, st, a, ok)).then(function () { clearHands(); return ok; });
       }).then(function (ok) {
         if (ok) return payoff(first);
         Stage.grade('cool');
         var rec = recoveryOf(ch), recBeat = (rec.variant && st.recoverBy && st.recoverBy[rec.variant]) || st.recover;
-        return Stage.closeup(st.badFace).then(function () {
+        return (C1 ? run.cs.look('teacher', 0.6) : Stage.closeup(st.badFace)).then(function () {
           Snd.sfx('low');
           caption(L(ch.lessEffective), { cls: 'less' });
           pips();
           return needTap();
         }).then(function () {
+          if (C1) return;
           if (recBeat.tables) { hideCaption(); hud(false); Snd.sfx('cut'); Tasks.c4board(ch, st, api, { tray: false, hl: ch.groups.filter(function (g) { return lastA && lastA[g.id] !== ch.pairs[g.id]; }).map(function (g) { return g.id; }) }); return; }
           return Stage.cut(recBeat.frame, recBeat.cam, { push: 1.05 });
         }).then(function () {
@@ -428,7 +435,7 @@
           if (rec.task === 'choose' && rec.choice) {
             hideCaption();
             return recoveryChoice(rec.choice).then(function (o) {
-              if (i === 0) Stage.setBoard('pm');
+              if (C1) run.cs.board(L(UI.presentMode));
               /* a spoken choice is then said by Ms. Sara, and the student answers in her own words */
               var said = o && quoteOf(L(o.text)) ? say(L(o.text), 'sara') : Promise.resolve();
               return said.then(function () { return (rec.after || []).reduce(function (p, ln) { return p.then(function () { return speak(L(ln), rec.speaker || recBeat.speaker); }); }, Promise.resolve()); });
@@ -445,6 +452,12 @@
     }
     /* the pay-off: before face pops to after, Alef's effective line, the takeaway, the stamp */
     function payoff(firstTime) {
+      if (C1) { /* the board lights in Present Mode, the class settles; then Alef's line and the tip */
+        clearHands(); run.cs.board(L(UI.presentMode)); Snd.sfx('hush');
+        return wait(RM() ? 0.2 : 0.9).then(function () { return say(L(UI.c1Win), 'dana'); }).then(function () {
+          Stage.grade('warm'); Snd.sfx('warm'); caption(L(ch.effective)); return beat(RM() ? 0.3 : 1.0);
+        }).then(function () { return pocketNote(L(st.tomorrow)); }).then(function () { pips(); });
+      }
       var paired = Stage.has(st.before.art) && Stage.has(st.after.art);
       clearHands();
       return (paired ? Stage.closeup(st.before).then(function () { return wait(RM() ? 0.2 : 0.55); }).then(function () { Snd.sfx('snap'); return Stage.pop(st.after.art); }).then(function () { if (st.afterWrite) Stage.write(st.afterWrite); }) : Stage.closeup(st.after)).then(function () {
@@ -504,7 +517,7 @@
     (window.ART || []).map(function (f) { return f.replace('.jpg', ''); }).sort(function (x, y) { return (x === 'w1-goal' ? -1 : 0) - (y === 'w1-goal' ? -1 : 0); })
       .reduce(function (p, n) { return p.then(function () { return Stage.ensure(n); }); }, Promise.resolve());
   }
-  function newRun() { Stage.setBoard('title'); run = { i: 0, xp: 0, ready: 40, res: [], notes: 0 }; pocketSet(0); $('xpN').textContent = numL(0); $('xp').classList.add('none'); /* no points counter until the first points */ gsap.set('#meterFill', { scaleX: 0.4 }); }
+  function newRun() { [].forEach.call(document.querySelectorAll('.pclass'), function (e) { e.remove(); }); Stage.setBoard('title'); run = { i: 0, xp: 0, ready: 40, res: [], notes: 0 }; pocketSet(0); $('xpN').textContent = numL(0); $('xp').classList.add('none'); /* no points counter until the first points */ gsap.set('#meterFill', { scaleX: 0.4 }); }
   /* colour-block wipe: three flat panels cross the screen; the room is there when they leave */
   function wipe(mid) {
     var w = document.createElement('div'); w.className = 'wipe'; w.innerHTML = '<i></i><i></i><i></i>'; $('app').appendChild(w);
@@ -527,7 +540,7 @@
       hud(true); pips();
     }, fromCorridor); }).then(function () { /* the class already murmured at the door */
       return M.intro.reduce(function (p, ln) { return p.then(function () { caption(L(ln)); return beat(readTime(L(ln)) + 0.6); }); }, Promise.resolve());
-    }).then(function () { hideCaption(); return cs ? cs.leave() : null; }).then(function () { return playAll(0); });
+    }).then(function () { hideCaption(); run.cs = cs; return playAll(0); }); /* C1 plays in this same room */
   }
   /* ---- entry (Claude Design mock "Entry 1 · tap the door", UAE morning): a barjeel-pointed arch in a plum frame
      woven with a sadu band, and a bilingual school plate. Tap: the door swings open, the class greets the teacher,
@@ -667,17 +680,24 @@
   /* the scene just played, snapped into a white-bordered photo that lands on the chapter card (where its polaroid is) */
   function snapshot(target) {
     var app = $('app'), W = app.clientWidth, H = app.clientHeight, side = W, top = Math.max(0, (H - side) / 2 - H * 0.08);
+    var room = app.querySelector('.pclass'); /* C1 played in the class painting: that is the photo */
+    if (room) top = Math.max(0, H * 0.62 - side);
     var wrap = document.createElement('div'); wrap.className = 'csnap';
     wrap.style.cssText = 'width:' + side + 'px;height:' + side + 'px;top:' + top + 'px';
     /* the inner ids stay so the stage's own CSS still sizes the copy; the originals come first in the document, so $() still finds them */
-    var c = $('stage').cloneNode(true); c.removeAttribute('id');
-    c.className = 'csnapstage'; c.style.cssText = 'top:' + (-top) + 'px;height:' + H + 'px;transform:' + ($('stage').style.transform || 'none');
+    var c = (room || $('stage')).cloneNode(true); c.removeAttribute('id');
+    if (room) { c.className = 'pclass csnapstage'; c.style.cssText = 'top:' + (-top) + 'px;height:' + H + 'px;bottom:auto;opacity:1'; }
+    else { c.className = 'csnapstage'; c.style.cssText = 'top:' + (-top) + 'px;height:' + H + 'px;transform:' + ($('stage').style.transform || 'none'); }
     wrap.appendChild(c); var fl = document.createElement('i'); fl.className = 'csflash'; wrap.appendChild(fl);
     app.appendChild(wrap); target.style.visibility = 'hidden';
     var a = app.getBoundingClientRect(), r = target.getBoundingClientRect(), k = r.width / side;
+    /* it develops just below the chapter title and settles into the polaroid: the title is never covered */
+    var h2 = target.closest('.chap').querySelector('h2').getBoundingClientRect(), cy = r.top - a.top + r.height / 2;
+    var s0 = Math.max(k, Math.min(0.62, 2 * (cy - (h2.bottom - a.top) - 8) / side));
+    gsap.set(wrap, { x: r.left - a.left + r.width / 2 - side / 2, y: cy - (top + side / 2), scale: s0, rotation: 0 });
     var tl = gsap.timeline()
       .fromTo(fl, { opacity: 0.9 }, { opacity: 0, duration: 0.35, ease: 'power1.out' }, 0)
-      .to(wrap, { x: r.left - a.left + r.width / 2 - side / 2, y: r.top - a.top + r.height / 2 - (top + side / 2), scale: k, rotation: -4, duration: 0.5, ease: 'expo.inOut' }, 0.05)
+      .to(wrap, { scale: k, rotation: lang === 'ar' ? 4 : -4, duration: 0.5, ease: 'expo.inOut' }, 0.05)
       .add(function () { Snd.sfx('snap'); }, 0.5)
       .add(function () { /* landed: it becomes the polaroid's picture, so the card's words stay on top */
         gsap.set(wrap, { clearProps: 'transform' }); wrap.classList.add('in');
@@ -690,7 +710,7 @@
   function chapterCard(i, mid) {
     var ch = M.challenges[i], st = STAGING[i], s = SLOTS[i], c = clockSvg(i), ar = lang === 'ar', el = document.createElement('div');
     var bars = M.challenges.map(function (x, k) { return '<i class="' + (k < i ? 'done' : k === i ? 'on' : '') + '"></i>'; }).join('');
-    var pst = STAGING[i - 1] || st, tag = L(pst.who) + ' · ' + L(pst.state); if (ar) tag = toArabicMaths(tag); /* the photo is the moment just taught */
+    var pst = STAGING[i - 1] || st, tag = pst.snap ? L(pst.snap) : L(pst.who) + ' · ' + L(pst.state); if (ar) tag = toArabicMaths(tag); /* the photo is the moment just taught */
     el.className = 'chap'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', L(UI.chTitles[i] || ch.title));
     el.innerHTML = '<div class="cbars">' + bars + '</div><div class="cstack">' +
       '<svg class="clock" viewBox="0 0 200 200" role="img" aria-label="' + esc(L(UI.clockAria).replace('{a}', numL(SLOTS[i - 1][0])).replace('{b}', numL(s[0]))) + '">' + c.svg + '</svg>' +
@@ -733,6 +753,18 @@
     });
   }
 
+  /* C1 opens in the class painting: the students speak, the teacher is at the board */
+  function c1Open() {
+    var ch = M.challenges[0];
+    return Pact.prepClass().then(function () {
+      if (!run.cs) run.cs = Pact.classScene($('app'));
+      hud(true); pips();
+      kicker(L(UI.chOf).replace('{i}', numL(1)).replace('{n}', numL(M.challenges.length)), L(ch.title));
+      return wait(RM() ? 0.2 : 0.8);
+    }).then(function () { return say(L(UI.c1Open1), 'dana'); })
+      .then(function () { return say(L(UI.c1Open2), 'alya'); })
+      .then(function () { hideKicker(); return run.cs.look('teacher', 0.8); });
+  }
   function playAll(i) { if (i >= M.challenges.length) return ending(); return challenge(i).then(function () { return playAll(i + 1); }); }
 
   /* ---- optional, anonymous feedback (no names, ids, scores or Telegram data in the payload) ---- */

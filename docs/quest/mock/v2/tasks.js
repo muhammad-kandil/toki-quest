@@ -88,6 +88,7 @@
       /* the four cards in an even 2 x 2 grid: none sits on top of another, so no card looks like the answer */
       var GS = vh < 700 ? 0.66 : 0.8, CW = 176 * GS, CH = 236 * GS, GB = vh < 700 ? 22 : 34;
       ask.style.bottom = 'calc(' + Math.round(2 * CH + 10 + GB + 34) + 'px + var(--sab))';
+      if (api.band) { ask.style.bottom = 'auto'; ask.style.top = 'calc(56px + var(--sat))'; ask.classList.add('ontop'); } /* in the class painting: the question sits on the ceiling, clear of every face */
       hands.append(scrim, zone, ask, fan);
       var playB = button(L(UI.play), 'c1play'); api.cta.append(playB); gsap.set(playB, { autoAlpha: 0, y: 20 });
       var cards = [], sel = -1, locked = false, n = ch.options.length;
@@ -97,7 +98,8 @@
         return { x: x, y: yb - (row ? 0 : CH + 10), rotation: 0, scale: GS, rotationY: 0 };
       };
       var sunk = function (i) { var r = rest(i), h = cards[0] ? cards[0].offsetHeight : 236; r.y += h - (vh < 700 ? 96 : 112); r.rotation *= 0.4; return r; };
-      var up = function () { return { x: 0, y: -Math.min(300, vh * 0.37), rotation: 0, scale: vh < 700 ? 1.12 : 1.2 }; };
+      /* read size; in the class painting the card stays in the band, under the students' faces */
+      var up = function () { return api.band ? { x: 0, y: -vh * 0.1, rotation: 0, scale: vh < 700 ? 1.0 : 1.08 } : { x: 0, y: -Math.min(300, vh * 0.37), rotation: 0, scale: vh < 700 ? 1.12 : 1.2 }; };
       ch.options.forEach(function (o, i) {
         var c = el('div', 'card', '<div class="f"><span class="pic">' + cardPic(o.id, L) + '</span><span class="k">' + (isAr() ? 'أبجد' : 'ABCD')[i] + '</span><span class="t">' + esc(L(o.text)) + '</span></div><div class="b"></div>');
         c.setAttribute('role', 'button'); c.setAttribute('aria-label', L(o.text)); c.tabIndex = 0;

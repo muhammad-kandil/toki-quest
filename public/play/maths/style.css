@@ -654,8 +654,8 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 [dir=rtl] .chap .cskip{font-size:18px}
 .cpol{position:relative;margin:16px 0 0;transform:translateX(-22px) rotate(-4deg);background:#FBF3E4;padding:7px 7px 6px;border-radius:4px;box-shadow:0 8px 18px rgba(74,42,82,.25);display:flex;flex-direction:column;align-items:center;gap:4px}
 [dir=rtl] .cpol{transform:translateX(22px) rotate(4deg)}
-.cpol>img{display:block;width:120px;height:120px;object-fit:cover;object-position:50% 28%}
-.cpol figcaption{max-width:132px;text-align:center;font:600 20px/1.05 "Caveat","Playpen Sans Arabic",cursive;color:#4A2A52}
+.cpol>img{display:block;width:140px;height:140px;object-fit:cover;object-position:50% 28%}
+.cpol figcaption{max-width:152px;text-align:center;font:600 20px/1.05 "Caveat","Playpen Sans Arabic",cursive;color:#4A2A52}
 [dir=rtl] .cpol figcaption{max-width:132px;text-align:center;font:600 20px/1.05 "Caveat","Playpen Sans Arabic",cursive;color:#4A2A52}
 @media (max-height:700px){.chap{padding-top:calc(48px + var(--sat))}.chap h2{font-size:30px}[dir=rtl] .chap h2{font-size:27px}.cpol{bottom:calc(18px + var(--sab))}.cpol>img{display:block;width:120px;height:120px;object-fit:cover;object-position:50% 28%}.chap .cskip{margin-top:8px}}
 
@@ -758,7 +758,7 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 #app[dir=rtl] .pcorrtap span{font:700 16px/1.2 "Noto Naskh Arabic",serif}
 @media (max-height:700px){.ptitle{top:calc(70px + var(--sat))}.ptitle h1{font-size:32px}.pband{bottom:calc(62px + var(--sab))}.pband p{font-size:16px}.plany{bottom:calc(130px + var(--sab))}.plan .badge b[lang=ar]{font-size:28px}.pnote p{font-size:22px}}
 /* 6 into class */
-.pclass{position:absolute;inset:0;z-index:19;overflow:hidden;background:linear-gradient(#24122a 60%,#1a0a1c);pointer-events:none}
+.pclass{position:absolute;inset:0;z-index:17;overflow:hidden;background:linear-gradient(#24122a 60%,#1a0a1c);pointer-events:none}
 .pclass .pplate{box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .pteach{position:absolute;width:auto;transform-origin:50% 100%;filter:drop-shadow(2px 0 0 #FBF3E4) drop-shadow(-2px 0 0 #FBF3E4) drop-shadow(0 2px 0 #FBF3E4) drop-shadow(0 -2px 0 #FBF3E4) drop-shadow(0 12px 14px rgba(26,10,28,.45))}
 .pteach{transform:translateX(-50%)}
@@ -820,3 +820,11 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 #app[dir=rtl] #hud{padding-left:60px;padding-right:14px}
 @media (prefers-reduced-motion:reduce){.rhand{animation:none}}
 .silfloor{position:absolute;left:0;right:0;top:62%;bottom:0;background:linear-gradient(rgba(36,18,42,0),#24122a 22%);pointer-events:none}
+
+/* C1: Present Mode lights the painted board (the shape follows the board's perspective) */
+.pboard{position:absolute;clip-path:polygon(0 0,100% 17%,100% 84%,0 100%);background:linear-gradient(160deg,rgba(214,244,238,.8),rgba(168,226,216,.7));box-shadow:inset 0 0 30px rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;padding:0 10% 0 6%}
+.pboard b{font:700 clamp(10px,3.4vw,15px)/1.15 var(--serif);color:#2E2140;text-align:center;background:#E9DDF2;padding:4px 7px;border-radius:5px;box-shadow:0 0 0 1.5px #6B4F8A}
+.ask.ontop{background:rgba(36,18,42,.72);border-radius:10px;padding:8px 12px;margin:0 10px;max-width:270px}
+.ask.ontop h2{font-size:20px}
+[dir=rtl] .ask.ontop{margin-inline-start:auto}
+.ask.ontop p{display:none}

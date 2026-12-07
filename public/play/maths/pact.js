@@ -211,11 +211,40 @@
     gsap.set(p, { x: x0 });
     if (mir) { gsap.set(s, { scaleX: -1 }); gsap.set(tw, { scaleX: 1 }); }
     if (!A.RM()) {
-      gsap.to(p, { x: x1, scale: 1.04, transformOrigin: '50% 60%', duration: 14, ease: 'sine.inOut' });
+      gsap.to(p, { x: x1, duration: 14, ease: 'sine.inOut' });
       gsap.fromTo(tw, { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: 'expo.out', delay: 0.5 });
       gsap.to(tw, { y: -3, scaleY: 1.008, transformOrigin: '50% 100%', duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.2 });
     }
-    return { el: s, leave: function () { return new Promise(function (ok) { gsap.to(s, { opacity: 0, duration: A.RM() ? 0.3 : 0.5, onComplete: function () { gsap.killTweensOf([p, tw]); s.remove(); ok(); } }); }); } };
+    /* where each student sits in the painting (1200 x 896 px; the front row is nearest the camera) */
+    var SEAT = { dana: [1086, 512, 46], meera: [970, 490, 40], alya: [862, 462, 34], shaikha: [794, 452, 30] };
+    var lit = null;
+    return { el: s,
+      /* the camera: 'teacher' (at the board) or 'kids' (the rows) */
+      look: function (where, dur) {
+        var x = where === 'kids' ? Math.max(W - w, W * 0.98 - 1110 * sc) : x0;
+        gsap.killTweensOf(p, 'x,scale'); gsap.set(p, { scale: 1 });
+        if (Math.abs(gsap.getProperty(p, 'x') - x) < 2) return Promise.resolve();
+        if (A.RM() || !dur) { gsap.set(p, { x: x }); return Promise.resolve(); }
+        return new Promise(function (ok) { gsap.to(p, { x: x, duration: dur, ease: 'power2.inOut', onComplete: ok }); });
+      },
+      /* a student's head on screen (mirrored in Arabic); the teacher from the cut-out itself */
+      spot: function (who) {
+        var px = gsap.getProperty(p, 'x');
+        if (who === 'sara') { var r = tw.getBoundingClientRect(), a = app.getBoundingClientRect(); return { x: r.left - a.left + r.width * 0.5, y: r.top - a.top + r.height * 0.12, r: r.width * 0.2 }; }
+        var q = SEAT[who]; if (!q) return null;
+        var x = px + q[0] * sc; if (mir) x = W - x;
+        return { x: x, y: q[1] * sc, r: q[2] * sc };
+      },
+      top: top,
+      /* the board lights up: Present Mode is on (a glow over the painted board; the words are the game's) */
+      board: function (label) {
+        if (lit) return; lit = el('div', 'pboard'); lit.innerHTML = '<b>' + label + '</b>';
+        lit.style.cssText = 'left:' + (36 * sc) + 'px;top:' + (140 * sc) + 'px;width:' + (244 * sc) + 'px;height:' + (430 * sc) + 'px';
+        p.insertBefore(lit, tw); if (mir) gsap.set(lit.firstChild, { scaleX: -1 });
+        if (!A.RM()) gsap.from(lit, { opacity: 0, duration: 0.6, ease: 'power2.out' });
+      },
+      shake: function () { if (!A.RM()) gsap.fromTo(p, { y: 0 }, { y: 3, duration: 0.06, repeat: 5, yoyo: true, ease: 'none', onComplete: function () { gsap.set(p, { y: 0 }); } }); },
+      leave: function () { return new Promise(function (ok) { gsap.to(s, { opacity: 0, duration: A.RM() ? 0.3 : 0.5, onComplete: function () { gsap.killTweensOf([p, tw]); s.remove(); ok(); } }); }); } };
   }
   Pact.classUrl = classUrl;
   Pact.url = function (name) { return found[name] || base() + 'opening/' + name; };

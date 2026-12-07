@@ -36,14 +36,14 @@
   /* the micro-scene moments, art by name: placeholders from the approved set until their own paintings land
      (the class's folder, math/ or math-boys/, is chosen by the class; swap a name here, no code change) */
   window.MOMENTS = {
-    react: { art: 'k1-before', lines: { a: 'c1BadA', c: 'c1BadC', d: 'c1BadD' } }, /* C1 wrong card: the student's own reaction */
+    react: { lines: { a: 'c1BadA', c: 'c1BadC', d: 'c1BadD' }, who: { a: 'alya', c: 'meera', d: 'shaikha' } }, /* C1 wrong card: who reacts, in the class painting */
     handUp: { frame: 'w2-lost', cam: [380, 400, 1.0, 0.4] },                        /* C2: the hand shoots up */
     payoff: { frame: 'w3-boards', cam: [448, 480, 0.7, 0.4] },                      /* C2: after the held silence, boards and hands up */
     oops: { art: 'k2-before' }                                                       /* C2: the hand was taken; the others stop */
   };
   window.STAGING = [
     { /* C1: Dana */
-      who: d('Dana', 'دانة'), state: d('ready', 'مستعدة'), nudge: d('Before anyone starts, what do the students need to know about today?', 'قبل أن تبدأ أي طالبة: ماذا تحتاج الطالبات إلى معرفته عن حصة اليوم؟'),
+      who: d('Dana', 'دانة'), state: d('ready', 'مستعدة'), snap: d('7:32 · Bell has rung', '\u2066٧:٣٢\u2069 · قُرع الجرس', true), /* the C1 photo is the class, so it is captioned with the time */ nudge: d('Before anyone starts, what do the students need to know about today?', 'قبل أن تبدأ أي طالبة: ماذا تحتاج الطالبات إلى معرفته عن حصة اليوم؟'),
       before: face('k1-before'), after: face('k1-after'), badFace: face('k1-before'),
       line: d('Dana taps her pen. The board is still blank.', 'دانة تنقر بقلمها. السبورة ما زالت فارغة.', true),
       taskFrame: 'w1-goal', taskCam: [448, 480, 1.0, 0.3],
@@ -286,17 +286,20 @@
     developing: d('Developing Practice', 'ممارسة قيد التطوّر'),
     copy: d('Copy', 'نسخ'),
     copied: d('Copied', 'تم النسخ'),
-    again: d('Play again to see the other paths', 'اللعب مجددًا لمشاهدة المسارات الأخرى'),
     seen: d('Other paths to discover: {n}', 'مسارات أخرى تنتظر الاكتشاف: {n}'),
     seenAll: d('Every path discovered', 'تم اكتشاف كل المسارات'),
     xp: d('XP', 'نقطة'),
     soon: d('The next door opens soon', 'الباب التالي يُفتح قريبًا'),
     /* C1: the student's own question before the cards (no hint of the answer) */
     c1Ask: d('“Easy topic today, Miss?”', '«درس سهل اليوم، أستاذة؟»'),
+    /* C1 micro-scenes (Gemini Carbon draft, 2026-12-07): student speech in light Emirati colloquial, for native review */
+    c1Open1: d('“Morning, Miss! Laptops open, or wait?”', '«صباح الخير أستاذة! نفتح اللابتوب ولا نصبر؟»', true),
+    c1Open2: d('“Wait… what are we even solving today?”', '«لحظة.. شو درسنا اليوم أصلاً؟»', true),
+    c1Win: d('“Okay, balancing equations. Got it, Miss. Let’s go.”', '«أوكي، موازنة المعادلات.. واضح أستاذة، يلا نبدأ.»', true),
     /* C1 wrong cards: the class reacts first (team lines), then Alef's line */
-    c1BadA: d('“Which activity, Miss?”', '«أي نشاط يا أستاذة؟»'),
-    c1BadC: d('“Miss, which button?”', '«أستاذة، أي زر؟»'),
-    c1BadD: d('“Are we writing this?”', '«هل نكتب هذا؟»'),
+    c1BadA: d('“Miss, solve for what? You didn’t say why!”', '«أستاذة، نحل شو؟ ما عرفنا شو الهدف!»', true),
+    c1BadC: d('“Miss, I’m stuck on question one already!”', '«أستاذة، علّقت في أول سؤال، نسيت الطريقة!»', true),
+    c1BadD: d('“Steps for what? Is this on the quiz?”', '«خطوات حق شو؟ هذا داش في الامتحان؟»', true),
     /* C2: hold the silence */
     silBub: d('“Miss! Me! Easy!”', '«أستاذة! أنا! سهلة!»'),
     silHold: d('Hold the silence', 'منح وقت للتفكير'),
