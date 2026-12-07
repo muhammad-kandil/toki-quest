@@ -9,10 +9,11 @@
     cheer: 'items/kids-cheer-soft.mp3', steps: 'items/footsteps-class.mp3', door: 'items/door-close.mp3', pencil: 'items/pencil-write.mp3',
     paper: 'items/paper-rustle.mp3', tap: 'items/tablet-tap.mp3', chatter: 'items/chatter-burst.mp3', chime: 'items/device-chime.mp3',
     points: 'items/points-chime.mp3', chair: 'items/chair-scrape.mp3',
+    playground: 'amb/playground.mp3', staffroom: 'amb/staffroom.mp3', clip: 'items/pen-click.mp3', cup: 'items/coffee-cup.mp3',
     lively: 'amb/class-lively.mp3', quiet: 'amb/class-quiet.mp3', corridor: 'amb/corridor.mp3', done: 'music/level-complete.mp3'
   };
   /* sound pass 2 levels: bell -3 dB, page turn -5 dB, paper -3 dB, level complete -2 dB */
-  var VOL = { bell: 0.5, flick: 0.5, flip: 0.34, drop: 0.8, stampHit: 0.9, marker: 0.4, whisper: 0.5, answer: 0.5, cheer: 0.55, steps: 0.5, door: 0.6, pencil: 0.45, paper: 0.35, tap: 0.5, chatter: 0.5, chime: 0.5, points: 0.6, chair: 0.4, done: 0.48 };
+  var VOL = { bell: 0.5, flick: 0.5, flip: 0.34, drop: 0.8, stampHit: 0.9, marker: 0.4, whisper: 0.5, answer: 0.5, cheer: 0.55, steps: 0.5, door: 0.6, pencil: 0.45, paper: 0.35, tap: 0.5, chatter: 0.5, chime: 0.5, points: 0.6, chair: 0.4, done: 0.48, clip: 0.7, cup: 0.5 };
   /* per-file filters: phone speakers lose everything under ~200 Hz, so low rumble only muddies */
   var HP = { flick: 250, pencil: 250, lively: 200, quiet: 200, corridor: 200 }, LP = { flip: 5000 }, ATT = { tap: 0.025 };
   /* per-play pitch jitter for synth sounds, so nothing repeats identically */
@@ -152,7 +153,9 @@
     if (bed.corridor) bed.corridor.g.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
   }
   function corridor() { startBed('corridor', 0.22); }
+  /* one ambience bed at a time for the opening (courtyard, staffroom, corridor); null fades them all */
+  function amb(k, vol) { if (!ctx) return; ['playground', 'staffroom', 'corridor', 'lively', 'quiet'].forEach(function (b) { if (b !== k && bed[b]) bed[b].g.gain.setTargetAtTime(0, ctx.currentTime, 0.5); }); if (k) startBed(k, vol || 0.2); }
   function setMuted(m) { muted = m; try { localStorage.setItem('mv2_mute', m ? '1' : '0'); } catch (e) { } if (master) master.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.05); }
   document.addEventListener('visibilitychange', function () { if (!ctx) return; if (document.hidden) { ctx.suspend(); if (keep) keep.pause(); } else { ctx.resume(); if (keep) { var pr = keep.play(); if (pr && pr.catch) pr.catch(function () { }); } } });
-  window.Snd = { Engine: Engine, FILES: FILES, unlock: unlock, sfx: sfx, room: room, corridor: corridor, setMuted: setMuted, isMuted: function () { return muted; } };
+  window.Snd = { Engine: Engine, FILES: FILES, unlock: unlock, sfx: sfx, room: room, corridor: corridor, amb: amb, setMuted: setMuted, isMuted: function () { return muted; } };
 })();

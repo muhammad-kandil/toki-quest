@@ -416,13 +416,13 @@
         .to(w.children, { xPercent: 110 * dir, duration: 0.46, ease: 'power3.inOut', stagger: 0.07 }, '+=0.12');
     });
   }
-  function opening() {
-    newRun(); Snd.sfx('flick');
+  function opening(fromCorridor) {
+    newRun(); hud(false); if (!fromCorridor) Snd.sfx('flick');
     door(function () {
       Snd.room(40);
       Stage.cut('w1-goal', CAM.goal, { push: 1.05, drift: -14, dur: 14, quiet: true });
       hud(true); pips();
-    }).then(function () { /* the class already murmured at the door */
+    }, fromCorridor).then(function () { /* the class already murmured at the door */
       return M.intro.reduce(function (p, ln) { return p.then(function () { caption(L(ln)); return beat(readTime(L(ln)) + 0.6); }); }, Promise.resolve());
     }).then(function () { return playAll(0); });
   }
@@ -463,7 +463,7 @@
     }
     return out;
   }
-  function door(mid) {
+  function door(mid, fromCorridor) {
     var o = $('overlay'), ar = lang === 'ar', nm = M.teacher.name;
     Stage.ensure('w1-goal');
     o.innerHTML = '<div class="entry"><i class="efloor"></i><svg class="emash" aria-hidden="true"></svg><img class="eview" alt="" src="' + Stage.url('w1-goal') + '"><div class="eway"><i class="eroom"></i><i class="elight"></i>' +
@@ -472,7 +472,7 @@
       '<b lang="ar" dir="rtl">' + esc(nm.ar) + '</b><b lang="en" dir="ltr">' + escText(nm.en) + '</b></span><i class="ehalo"><i></i></i></button><i class="eslit"></i>' +
       '<svg class="eframe" aria-hidden="true"></svg></div>' +
       '<p class="egreet" aria-live="polite"><span>' + esc(L(UI.greet)) + '</span></p>' +
-      '<p class="ecap"><span class="eline">' + esc(L(UI.doorLine)) + '</span><span class="etap">' + esc(L(UI.doorTap)) + '</span></p><i class="eflood"></i></div>';
+      '<p class="ecap">' + (fromCorridor ? '' : '<span class="eline">' + esc(L(UI.doorLine)) + '</span>') + '<span class="etap">' + esc(L(UI.doorTap)) + '</span></p><i class="eflood"></i></div>';
     var e = o.querySelector('.entry'), way = o.querySelector('.eway'), d = o.querySelector('.edoor'), pulse = [];
     /* the shapes are drawn at the door's real size */
     var W = way.offsetWidth, H = way.offsetHeight, F = 20, clip = 'path("' + archPath(W, H, 0, true) + '")';
@@ -686,7 +686,11 @@
     document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     var jump = q.get('c'); /* dev: ?c=2 starts at challenge 2, ?c=end at the ending */
     /* first launch: who do you teach? (saved locally, or in Telegram's CloudStorage on another device) */
-    if (!jump) { if (Cls.known()) titleScreen(); else Cls.load().then(function (c) { if (c) { Cls.apply(c); setLang(lang); warm(); titleScreen(); } else chooseScreen(); }); }
+    /* the opening: "The First-Ten Pact" (pact.js); the class comes from the wing lanyard, or storage, or ?class */
+    var pactApi = { L: L, esc: esc, RM: RM, Cls: Cls, lang: function () { return lang; }, setLang: setLang, warm: warm,
+      saved: function () { return !!SAVE.pact; }, markSaved: function () { SAVE.pact = 1; save(); },
+      enter: function () { opening(true); } };
+    if (!jump) (Cls.known() ? Promise.resolve() : Cls.load().then(function (c) { if (c) { Cls.apply(c); setLang(lang); warm(); } })).then(function () { Pact.start(pactApi); });
     if (jump || Cls.known()) warm();
     if (jump) { $('overlay').innerHTML = ''; newRun(); if (jump === 'end') { run.xp = +(q.get('xp') || 75); run.ready = 85; setTimeout(ending, 300); } else setTimeout(function () { $('overlay').innerHTML = ''; hud(true); playAll(+jump - 1); }, 300); }
   }

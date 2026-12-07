@@ -82,6 +82,9 @@
     'UI.again': d('Play again to see the other paths', 'العب مجددًا لتشاهد المسارات الأخرى'),
     'UI.againPlain': d('Play again', 'العب مجددًا'),
     'UI.preAsk': d('Think quietly for 30 seconds, then hold up your board.', 'فكّروا بصمت ٣٠ ثانية، ثم ارفعوا ألواحكم.'),
+    'UI.pNote': d('Just between us. Practice only. Nothing about you is reported. Bring one story back at noon.', 'بيننا فقط. تدريب لا أكثر، ولا يُرفع أي تقرير عنك. احكِ لنا قصة واحدة عند الظهر.'),
+    'UI.pBell': d('Sir, the bell rang!', 'أستاذ، رنّ الجرس!'),
+    'UI.pDoor': d('Tap the Maths door', 'المس باب الرياضيات'),
     'UI.greet': d('Good morning, Mr. Saeed!', 'صباح الخير يا أستاذ!'),
     'UI.seenAll': d('Every path discovered', 'اكتشفتَ المسارات كلّها'),
     /* the unused branching events (M.branches): Mr. Saeed and masculine verbs, so they are safe if ever turned on */

@@ -1,0 +1,206 @@
+/* The opening, "The First-Ten Pact": Monday 7:15. A courtyard, a staffroom pact over karak, the wing lanyard
+   (Ms./Mr.), a sticky-note promise, then the corridor of six doors; the Maths door leads into the UAE door.
+   Paintings: public/quest/art/v2/opening/ (placeholders in opening-ph/ until the paintings land).
+   Returning players start at the corridor. Skip from 2 s. Reduced motion: crossfades only. */
+(function () {
+  var A = null; /* the game's api: L, lang, setLang, esc, RM, enter, saved, markSaved, warm */
+  var layer = null, timers = [], cur = null, fit = {};
+  var SIZES = { 'courtyard.jpg': [896, 1200], 'karak-table.jpg': [896, 1200], 'corridor.jpg': [1200, 896], 'class-girls.jpg': [1200, 896], 'class-boys.jpg': [1200, 896] };
+  /* where things sit in the paintings (image px); recalibrated when the real paintings land */
+  var SPOT = {
+    cups: [[260, 470], [560, 560]], thermos: [720, 330],
+    doors: [[60, 250, 130, 430], [250, 250, 130, 430], [440, 250, 130, 430], [630, 250, 130, 430], [820, 250, 130, 430], [1010, 250, 130, 430]]
+  };
+  function base() { return PATHS.art.replace(/v2\/math(-boys)?\/$/, 'v2/'); }
+  var found = {};
+  /* the painting if it has landed, else the placeholder; decoded before the beat shows it */
+  function pic(name) {
+    if (found[name]) return Promise.resolve(found[name]);
+    var tryUrl = function (u) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { (i.decode ? i.decode() : Promise.resolve()).then(function () { ok(u); }, function () { ok(u); }); }; i.onerror = no; i.src = u; }); };
+    return tryUrl(base() + 'opening/' + name).catch(function () { return tryUrl(base() + 'opening-ph/' + name); }).then(function (u) { found[name] = u; return u; }, function () { return ''; });
+  }
+  Pact.pic = pic;
+  function L(o) { return A.L(o); }
+  function esc(s) { return A.esc(s); }
+  function ar() { return A.lang() === 'ar'; }
+  function later(s, f) { var t = gsap.delayedCall(s, f); timers.push(t); return t; }
+  function clearTimers() { timers.forEach(function (t) { t.kill(); }); timers = []; }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+
+  /* a painting as a full-screen "cover" plate; children placed in the painting's own % coordinates */
+  function plate(name, opt) {
+    opt = opt || {};
+    var sz = SIZES[name], W = layer.clientWidth, H = layer.clientHeight, s = Math.max(W / sz[0], H / sz[1]);
+    if (opt.height) s = H / sz[1];
+    var w = sz[0] * s, h = sz[1] * s, p = el('div', 'pplate');
+    p.style.cssText = 'width:' + w + 'px;height:' + h + 'px;left:' + ((W - w) / 2) + 'px;top:' + ((H - h) / 2) + 'px';
+    var img = el('img'); img.alt = ''; img.src = found[name] || ''; img.draggable = false; p.appendChild(img);
+    if (opt.mirror) img.style.transform = 'scaleX(-1)';
+    p._s = s; p._w = w; p._h = h; p._sz = sz;
+    return p;
+  }
+  function at(p, x, y) { return 'left:' + (x / p._sz[0] * 100) + '%;top:' + (y / p._sz[1] * 100) + '%'; }
+
+  /* ---- the frame around the beats: language, skip ---- */
+  function scene(cls) {
+    var s = el('div', 'pscene ' + cls); layer.appendChild(s);
+    var prev = cur; cur = s;
+    if (prev) gsap.to(prev, { opacity: 0, duration: A.RM() ? 0.3 : 0.6, ease: 'power1.inOut', onComplete: function () { prev.remove(); } });
+    gsap.fromTo(s, { opacity: 0 }, { opacity: 1, duration: A.RM() ? 0.3 : 0.6, ease: 'power1.inOut' });
+    return s;
+  }
+  function chrome(opt) {
+    [].forEach.call(layer.querySelectorAll('.pchrome'), function (x) { x.remove(); });
+    var c = el('div', 'pchrome');
+    c.innerHTML = '<button type="button" class="plang">' + esc(L(UI.lang)) + '</button>' +
+      (opt.skip ? '<button type="button" class="pskip">' + esc(L(UI.pSkip)) + '</button>' : '') +
+      (opt.change ? '<button type="button" class="pchange">' + esc(L(UI.pChange)) + '</button>' : '');
+    layer.appendChild(c);
+    c.querySelector('.plang').onclick = function (e) { e.stopPropagation(); A.setLang(ar() ? 'en' : 'ar'); opt.redo(); };
+    var sk = c.querySelector('.pskip');
+    if (sk) { gsap.set(sk, { autoAlpha: 0 }); later(2, function () { gsap.to(sk, { autoAlpha: 1, duration: 0.3 }); }); sk.onclick = function (e) { e.stopPropagation(); Snd.unlock(); skip(); }; }
+    var ch = c.querySelector('.pchange'); if (ch) ch.onclick = function (e) { e.stopPropagation(); Snd.sfx('pick'); lanyards(true); };
+  }
+  function skip() { clearTimers(); if (A.Cls.known()) corridor(); else lanyards(); }
+  /* a dialogue band at the foot of the screen */
+  function band(s, who, text, tapLine) {
+    var b = el('div', 'pband', (who ? '<small>' + esc(who) + '</small>' : '') + '<p>' + esc(text) + '</p>' + (tapLine ? '<span class="ptap">' + esc(tapLine) + '</span>' : ''));
+    b.dir = ar() ? 'rtl' : 'ltr'; s.appendChild(b);
+    if (!A.RM()) gsap.from(b, { y: 30, opacity: 0, duration: 0.5, ease: 'expo.out', delay: 0.3 });
+    return b;
+  }
+  function onTap(s, f, guard) { var armed = false; later(guard == null ? 0.5 : guard, function () { armed = true; }); s.addEventListener('pointerup', function (e) { if (!armed || e.target.closest('button')) return; armed = false; Snd.unlock(); f(); }); }
+
+  /* ---- 1. courtyard, Monday 7:15 ---- */
+  function courtyard() {
+    clearTimers(); var s = scene('pcourt'), p = plate('courtyard.jpg'); s.appendChild(p);
+    s.appendChild(el('i', 'pflare'));
+    var dust = el('div', 'pdust'); for (var k = 0; k < 12; k++) dust.appendChild(el('i')); s.appendChild(dust);
+    var t = el('div', 'ptitle', '<h1>' + esc(L(UI.pTitle)) + '</h1><h2 lang="' + (ar() ? 'en' : 'ar') + '">' + esc((ar() ? UI.pTitle.en : UI.pTitle.ar)) + '</h2><small>' + esc(L(UI.pBrand)) + '</small><br><span class="pclock"><b lang="ar">الاثنين ٧:١٥</b><i>·</i><b lang="en" dir="ltr">Monday 7:15</b></span>');
+    s.appendChild(t);
+    chrome({ skip: true, redo: courtyard });
+    if (!A.RM()) {
+      gsap.fromTo(p, { scale: 1 }, { scale: 1.08, duration: 8, ease: 'none', transformOrigin: '50% 60%' });
+      gsap.to(s.querySelector('.pflare'), { opacity: 0.75, scale: 1.12, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+      [].forEach.call(dust.children, function (d) {
+        gsap.set(d, { left: gsap.utils.random(5, 95) + '%', top: gsap.utils.random(10, 80) + '%', scale: gsap.utils.random(0.5, 1.2), opacity: 0 });
+        gsap.to(d, { x: gsap.utils.random(-30, 30), y: gsap.utils.random(-60, -20), opacity: gsap.utils.random(0.4, 0.9), duration: gsap.utils.random(3, 6), ease: 'sine.inOut', yoyo: true, repeat: -1, delay: gsap.utils.random(0, 2) });
+      });
+      gsap.from(t.children, { y: 18, opacity: 0, duration: 0.8, ease: 'expo.out', stagger: 0.12, delay: 0.4 });
+    }
+    var go = function () { Snd.unlock(); Snd.amb('staffroom', 0.18); Snd.sfx('cup'); karak(); };
+    s.addEventListener('pointerdown', function () { Snd.unlock(); Snd.amb('playground', 0.2); }, { once: true });
+    later(6, go); onTap(s, go, 0.6);
+  }
+
+  /* ---- 2. the karak table, first person: the pact ---- */
+  function karak() {
+    clearTimers(); var s = scene('pkarak'), p = plate('karak-table.jpg'); s.appendChild(p);
+    var steam = '<svg viewBox="0 0 40 90" aria-hidden="true"><path d="M20 88c-9-12 9-20 0-32s9-20 0-32" /><path d="M10 88c-7-10 7-17 0-27s7-17 0-27" /><path d="M30 88c-7-10 7-17 0-27s7-17 0-27" /></svg>';
+    SPOT.cups.forEach(function (c) { var w = el('i', 'psteam', steam); w.style.cssText = at(p, c[0], c[1]); p.appendChild(w); });
+    if (!A.RM()) [].forEach.call(p.querySelectorAll('.psteam path'), function (x, k) { gsap.fromTo(x, { y: 10, opacity: 0 }, { y: -18, opacity: 0.8, duration: 2.4, ease: 'sine.out', repeat: -1, delay: k * 0.5, yoyo: false }); });
+    band(s, L(UI.pWho), L(UI.pLine), L(UI.tap));
+    chrome({ skip: true, redo: karak });
+    onTap(s, function () { if (A.Cls.forced) note(); else lanyards(); }, 0.8);
+  }
+
+  /* ---- 3. the lanyards: which wing (sets the class) ---- */
+  var LANY = [
+    { c: 'f', wing: ["Girls' wing", 'قسم البنات'], t: ['Ms.', 'أستاذة'] },
+    { c: 'm', wing: ["Boys' wing", 'قسم البنين'], t: ['Mr.', 'أستاذ'] }
+  ];
+  function lanyards(fromCorridor) {
+    clearTimers();
+    var s = cur && cur.classList.contains('pkarak') && !fromCorridor ? cur : scene('pkarak');
+    if (!s.querySelector('.pplate')) s.appendChild(plate('karak-table.jpg'));
+    [].forEach.call(s.querySelectorAll('.pband'), function (b) { gsap.to(b, { opacity: 0, duration: 0.25, onComplete: function () { b.remove(); } }); });
+    var row = el('div', 'plany'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', L(UI.pWing));
+    LANY.forEach(function (o) {
+      var b = el('button', 'plan ' + (o.c === 'f' ? 'girls' : 'boys'));
+      b.type = 'button'; b.dataset.c = o.c; b.setAttribute('aria-label', o.wing[ar() ? 1 : 0] + ': ' + o.t[ar() ? 1 : 0]);
+      b.innerHTML = '<i class="strap"></i><i class="clip"></i><span class="badge"><small><bdi lang="en">' + o.wing[0] + '</bdi> · <bdi lang="ar">' + o.wing[1] + '</bdi></small><b lang="ar">' + o.t[1] + '</b><b lang="en" dir="ltr">' + o.t[0] + '</b></span>';
+      row.appendChild(b);
+    });
+    s.appendChild(row);
+    var q = band(s, '', L(UI.pWing));
+    chrome({ skip: false, redo: function () { lanyards(fromCorridor); } });
+    var kids = [].slice.call(row.children);
+    if (!A.RM()) gsap.from(kids, { yPercent: -120, rotation: function (k) { return k ? 8 : -8; }, duration: 0.9, ease: 'expo.out', stagger: 0.12 });
+    kids.forEach(function (b, k) {
+      b.onclick = function () {
+        if (row.dataset.done) return; row.dataset.done = 1; Snd.unlock(); Snd.sfx('clip');
+        A.Cls.set(b.dataset.c); A.setLang(A.lang()); A.warm();
+        var other = kids[1 - k], dir = (k ? 1 : -1) * (ar() ? -1 : 1);
+        if (A.RM()) { gsap.to(other, { opacity: 0, duration: 0.3 }); }
+        else {
+          var ob = other.getBoundingClientRect().left > b.getBoundingClientRect().left;
+          gsap.to(other, { xPercent: ob ? 160 : -160, opacity: 0, rotation: k ? -12 : 12, duration: 0.5, ease: 'power2.in' });
+          var r = b.getBoundingClientRect(), lr = layer.getBoundingClientRect();
+          gsap.to(b, { scale: 1.25, y: -20, x: lr.left + lr.width / 2 - (r.left + r.width / 2), duration: 0.5, ease: 'power3.out' });
+          gsap.fromTo(b, { rotation: dir * 10 }, { rotation: 0, duration: 1.1, ease: 'elastic.out(1, 0.4)' });
+        }
+        gsap.to(q, { opacity: 0, duration: 0.2 });
+        later(A.RM() ? 0.5 : 1.1, function () { if (fromCorridor) corridor(); else note(); });
+      };
+    });
+  }
+
+  /* ---- 4. the sticky-note promise on the thermos ---- */
+  function note() {
+    clearTimers();
+    var s = cur && cur.classList.contains('pkarak') ? cur : scene('pkarak');
+    if (!s.querySelector('.pplate')) s.appendChild(plate('karak-table.jpg'));
+    var p = s.querySelector('.pplate');
+    [].forEach.call(s.querySelectorAll('.plany, .pband'), function (b) { gsap.to(b, { opacity: 0, duration: 0.3, onComplete: function () { b.remove(); } }); });
+    var n = el('div', 'pnote', '<p>' + esc(L(UI.pNote)) + '</p>'); n.dir = ar() ? 'rtl' : 'ltr'; s.appendChild(n);
+    var tap = el('span', 'pnotetap', esc(L(UI.tap))); s.appendChild(tap);
+    chrome({ skip: true, redo: note });
+    if (!A.RM()) {
+      gsap.fromTo(n, { rotation: -22, scale: 1.12, y: -40, opacity: 0, transformOrigin: '20% 0%' }, { rotation: -6, scale: 1, y: 0, opacity: 1, duration: 0.8, ease: 'back.out(1.4)', delay: 0.15 });
+      gsap.from(tap, { opacity: 0, duration: 0.4, delay: 1.2 });
+    }
+    Snd.sfx('paper');
+    onTap(s, function () { A.markSaved(); corridor(); }, 0.9);
+  }
+
+  /* ---- 5. the corridor: six doors; the Maths door glows when the bell rings ---- */
+  function corridor() {
+    clearTimers(); Snd.amb('corridor', 0.2);
+    var s = scene('pcorr'), mir = ar(), p = plate('corridor.jpg', { height: true, mirror: mir }); s.appendChild(p);
+    var W = layer.clientWidth, doors = SPOT.doors.map(function (d) { return mir ? [1200 - d[0] - d[2], d[1], d[2], d[3]] : d; });
+    doors.forEach(function (d, k) {
+      var maths = k === 0, tab = el('span', 'ptab' + (maths ? ' on' : ''), maths ? '<b>' + esc(L(UI.pSubjects[0])).replace(/^([^·]+) · /, '<bdi dir="ltr">$1</bdi> · ') + '</b>' : '<b>' + esc(L(UI.pSubjects[k])) + '</b><small>' + esc(L(UI.pSoon)) + '</small>');
+      tab.style.cssText = at(p, d[0] + d[2] / 2, d[1] + 34); tab.dir = mir ? 'rtl' : 'ltr'; p.appendChild(tab);
+    });
+    var md = doors[0], glow = el('i', 'pglow'); glow.style.cssText = at(p, md[0], md[1]) + ';width:' + (md[2] / 1200 * 100) + '%;height:' + (md[3] / 896 * 100) + '%'; p.appendChild(glow);
+    var hit = el('button', 'pdoor'); hit.type = 'button'; hit.setAttribute('aria-label', L(UI.pMathsDoor)); hit.style.cssText = glow.style.cssText; p.appendChild(hit);
+    /* the camera: the far doors first, then it settles on the Maths door */
+    var cx = (md[0] + md[2] / 2) * p._s, target = Math.max(W - p._w, Math.min(0, W / 2 - cx)), from = mir ? 0 : W - p._w;
+    gsap.set(p, { left: 0, x: A.RM() ? target : from });
+    var bub = el('div', 'pbell', '<p>' + esc(L(UI.pBell)) + '</p>'); bub.dir = mir ? 'rtl' : 'ltr'; bub.style.cssText = at(p, md[0] + md[2] / 2, md[1] - 8); p.appendChild(bub); gsap.set(bub, { opacity: 0 });
+    var tapL = el('div', 'pcorrtap', '<span>' + esc(L(UI.pDoor)) + '</span>'); s.appendChild(tapL); gsap.set(tapL, { opacity: 0 });
+    chrome({ change: true, redo: corridor });
+    var ring = function () {
+      Snd.sfx('bell'); Snd.sfx('chatter');
+      gsap.to(glow, { opacity: 1, duration: 0.6, ease: 'power1.out' });
+      if (!A.RM()) gsap.to(glow, { opacity: 0.55, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 0.6 });
+      gsap.fromTo(bub, { opacity: 0, scale: 0.6, y: 8 }, { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: 'back.out(2)', delay: 0.4 });
+      gsap.to(tapL, { opacity: 1, duration: 0.4, delay: 1.0 });
+    };
+    if (A.RM()) ring(); else gsap.to(p, { x: target, duration: 2.4, ease: 'power2.inOut', delay: 0.3, onComplete: ring });
+    var enter = function () { if (hit.disabled) return; hit.disabled = true; Snd.unlock(); clearTimers(); Snd.amb(null); A.enter(); };
+    hit.onclick = enter; onTap(s, enter, A.RM() ? 0.5 : 2.8);
+  }
+
+  function start(api) {
+    A = api; layer = $('overlay'); layer.innerHTML = ''; cur = null;
+    var lay = el('div', 'pact'); layer.appendChild(lay); layer = lay;
+    var need = ['courtyard.jpg', 'karak-table.jpg', 'corridor.jpg'];
+    var returning = A.saved() && A.Cls.known();
+    return Promise.all(need.map(pic)).then(function () { if (returning) corridor(); else courtyard(); });
+  }
+  function $(id) { return document.getElementById(id); }
+  function Pact() { }
+  Pact.start = start;
+  window.Pact = Pact;
+})();
