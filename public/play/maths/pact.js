@@ -227,11 +227,9 @@
     var BW = 400, BH = 300, ink = el('div', 'pink', boardInk()); ink.style.cssText = 'width:' + BW + 'px;height:' + BH + 'px;transform:' + quad(BW, BH, BOARD.map(function (c) { return [c[0] * sc, c[1] * sc]; }));
     p.insertBefore(ink, tw);
     s.appendChild(p); app.insertBefore(s, document.getElementById('hud'));
-    var mir = A.lang() === 'ar';
     /* the camera: from the teacher at the board toward the students */
     var x0 = Math.min(0, Math.max(W - w, -34 * sc)), x1 = Math.max(W - w, x0 - W * 0.1); /* the whole board in view, then a slow drift */
     gsap.set(p, { x: x0 });
-    if (mir) { gsap.set(s, { scaleX: -1 }); gsap.set(tw, { scaleX: 1 }); }
     if (!A.RM()) {
       gsap.to(p, { x: x1, duration: 14, ease: 'sine.inOut' });
       gsap.fromTo(tw, { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: 'expo.out', delay: 0.5 });
@@ -251,20 +249,19 @@
         if (A.RM() || !dur) { gsap.set(p, { x: x }); return Promise.resolve(); }
         return new Promise(function (ok) { gsap.to(p, { x: x, duration: dur, ease: 'power2.inOut', onComplete: ok }); });
       },
-      /* a student's head on screen (mirrored in Arabic); the teacher from the cut-out itself */
+      /* a student's head on screen (the same room in both languages, never mirrored); the teacher from the cut-out itself */
       spot: function (who) {
         var px = gsap.getProperty(p, 'x');
         if (who === 'sara') { var r = tw.getBoundingClientRect(), a = app.getBoundingClientRect(); return { x: r.left - a.left + r.width * 0.5, y: r.top - a.top + r.height * 0.12, r: r.width * 0.2 }; }
         var q = SEAT[who]; if (!q) return null;
-        var x = px + q[0] * sc; if (mir) x = W - x;
-        return { x: x, y: q[1] * sc, r: q[2] * sc };
+        return { x: px + q[0] * sc, y: q[1] * sc, r: q[2] * sc };
       },
       top: top,
       /* the board lights up: Present Mode is on (a glow over the painted board; the words are the game's) */
       board: function (label) {
         if (lit) return; lit = el('div', 'pboard'); lit.style.cssText = 'width:' + BW + 'px;height:' + BH + 'px;transform:' + quad(BW, BH, BOARD.map(function (c) { return [c[0] * sc, c[1] * sc]; }));
         var tag = el('b', 'pbtag', esc(label)); tag.style.cssText = 'left:' + (BOARD[0][0] * sc) + 'px;top:' + (BOARD[0][1] * sc - 6) + 'px';
-        p.insertBefore(lit, ink); p.insertBefore(tag, tw); if (mir) gsap.set(tag, { scaleX: -1 });
+        p.insertBefore(lit, ink); p.insertBefore(tag, tw);
         if (!A.RM()) gsap.from([lit, tag], { opacity: 0, duration: 0.6, ease: 'power2.out' });
       },
       shake: function () { if (!A.RM()) gsap.fromTo(p, { y: 0 }, { y: 3, duration: 0.06, repeat: 5, yoyo: true, ease: 'none', onComplete: function () { gsap.set(p, { y: 0 }); } }); },
