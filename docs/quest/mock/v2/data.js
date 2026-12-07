@@ -68,7 +68,7 @@
       tomorrow: d('Show one prerequisite problem, give silent thinking time, then discuss before deciding who needs what.', 'عرض مسألة واحدة من المتطلبات السابقة، ثم وقت هادئ للتفكير، ثم نقاش قبل تحديد ما يحتاجه كل طالب.'),
       panels: {
         present: { frame: 'w1-goal', crop: [420, 230, 460, 345], pm: true, beat: { frame: 'w1-goal', cam: CAM.goalBoard, dur: 2.8, write: 'pre' } },
-        think: { frame: 'w3-boards', crop: [100, 400, 700, 525], beat: { frame: 'w3-boards', cam: CAM.boardsR, to: CAM.boardsL, dur: 3.2, sfx: 'pencil', write: 'minis', act: 'silence' } },
+        think: { frame: 'w3-boards', crop: [100, 400, 700, 525], beat: { frame: 'w3-boards', cam: CAM.boardsR, to: CAM.boardsL, dur: 3.2, sfx: 'pencil', act: 'silence' } },
         discuss: { frame: 'w4-explain', crop: [250, 380, 600, 450], beat: { frame: 'w4-explain', cam: CAM.two, dur: 2.6, sfx: 'answer', write: 'w4right', drift: -10 } },
         gaps: { frame: 'w4-explain', crop: [120, 250, 560, 430], gap: true, beat: { frame: 'w3-boards', cam: CAM.boardsL, to: CAM.boardsR, dur: 3.6, write: 'minisDone' } }
       },
@@ -154,7 +154,10 @@
     minis: [{ board: 'meera', lines: [m('12 − 5 = 7')] }, { board: 'alya', lines: [m('17')] }, { board: 'dana', lines: [m('7')] }],
     /* the same boards, already written: identifying gaps reads what the girls wrote during think time */
     /* after held silence: the 17 becomes 7 */
-    minisHush: [{ board: 'meera', lines: [m('12 − 5 = 7')], instant: true }, { board: 'alya', lines: [m('7')] }, { board: 'dana', lines: [m('7')], instant: true }],
+    /* held silence: the boards fill one by one while the teacher waits (Meera 7, Dana 7, then Alya, sure of 17) */
+    holdA: [{ board: 'meera', lines: [m('12 − 5 = 7')] }],
+    holdB: [{ board: 'meera', lines: [m('12 − 5 = 7')], instant: true }, { board: 'dana', lines: [m('7')] }],
+    holdC: [{ board: 'meera', lines: [m('12 − 5 = 7')], instant: true }, { board: 'dana', lines: [m('7')], instant: true }, { board: 'alya', lines: [m('17')] }],
     minisDone: [{ board: 'meera', lines: [m('12 − 5 = 7')], instant: true }, { board: 'alya', lines: [m('17')], instant: true }, { board: 'dana', lines: [m('7')], instant: true }],
     meera: [{ board: 'meera', lines: [m('12 − 5 = 7')] }],
     allright: [{ board: 'meera', lines: [m('x = 7')] }, { board: 'alya', lines: [m('12 − 5 = 7')] }, { board: 'dana', lines: [m('x = 7')] }],
@@ -301,12 +304,16 @@
     c1BadC: d('“Miss, I’m stuck on question one already!”', '«أستاذة، علّقت في أول سؤال، نسيت الطريقة!»', true),
     c1BadD: d('“Steps for what? Is this on the quiz?”', '«خطوات حق شو؟ هذا داش في الامتحان؟»', true),
     /* C2: hold the silence */
-    silBub: d('“Miss! Me! Easy!”', '«أستاذة! أنا! سهلة!»'),
-    silHold: d('Hold the silence', 'منح وقت للتفكير'),
-    silOr: d('or take the raised hand', 'أو سماع إجابة اليد المرفوعة'),
-    silHand: d('Take Dana’s answer', 'سماع إجابة دانة'),
-    silTook: d('Dana answered. Two others stopped thinking.', 'أجابت دانة، وتوقّفت اثنتان أخريان عن التفكير.'),
-    silHeld: d('Three more students are ready to answer.', 'ثلاث طالبات أخريات مستعدات للإجابة.'),
+    /* C2 hold the silence (Gemini Carbon draft): student speech in light Emirati colloquial; the buttons and the note stay MSA and gender-neutral */
+    silBub: d('“Miss! Me! I know it, easy!”', '«أستاذة! أنا! أعرف الجواب، وايد سهل!»', true),
+    silHold: d('Hold silence (3s)', 'مهلة تفكير (٣ ثوانٍ)', true),
+    silHand: d('Call on Dana', 'سماع إجابة دانة', true),
+    silTook: d('Half the class stopped thinking. Hold for three seconds.', 'نصف الصف توقّف عن التفكير.. مهلة ثلاث ثوانٍ.', true),
+    /* C2 misfires: the first broken link in a wrong order, said in the room (Gemini Carbon draft) */
+    c2Mis1: d('“Think about what, Miss? The board’s still blank.”', '«نفكر في شو أستاذة؟ اللوح بعده فاضي!»', true),
+    c2Mis2: d('“Wait, Miss! I barely read the numbers!”', '«لحظة أستاذة.. توني أقرأ الأرقام!»', true),
+    c2Mis3: d('“Nobody has explained yet… I’m just guessing their gaps.”', '«محد شرح طريقته بعد.. ما أقدر أخمن ثغراتهم.»', true),
+    silReady: d('“Okay, Miss… I think I’ve got it.”', '«خلاص أستاذة.. أظن عرفت الحل.»', true),
     pocketAria: d('Pocket notes: {n} of {t}', 'ملاحظات الجيب: {n} من {t}'),
     againPlain: d('Play again', 'اللعب مجددًا'),
     recoveredN: d('{n} of 4 moments recovered', 'لحظات استُعيدت: {n} من 4'),

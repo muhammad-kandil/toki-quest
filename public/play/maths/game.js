@@ -201,7 +201,9 @@
           var hold = beat(b.cap ? Math.max(b.dur, readTime(b.cap)) : b.dur);
           var ln = typeof b.line === 'string' ? UI[b.line.slice(3)] : b.line;
           if (b.act === 'silence') return silence(b);
-          if (ln) hold = hold.then(function (how) { if (wr && how === 'tap') Stage.finishWrite(); return wr; }).then(function () { return say(L(ln), b.speaker); });
+          /* b.at: the face in this frame that speaks for b.speaker (a placeholder painting until each student has her own) */
+          var KIDN = { dana: 0, meera: 1, alya: 2, shaikha: 3 }, spk = b.at && Stage.face(b.at) ? { f: Stage.face(b.at), tag: L(STAGING[KIDN[b.speaker]].who) } : b.speaker;
+          if (ln) hold = hold.then(function (how) { if (wr && how === 'tap') Stage.finishWrite(); return wr; }).then(function () { return say(L(ln), spk); });
           /* a tap finishes the writing at once; the next tap moves on */
           if (wr && b.waitWrite) return Promise.race([Promise.all([wr, hold]), hold.then(function (how) { if (how === 'tap') Stage.finishWrite(); return wr; })]).then(function () { return beat(2.2); });
           return wr ? hold.then(function (how) { if (how === 'tap') { Stage.finishWrite(); return; } return Promise.race([wr, wait(1.5)]); }) : hold;
@@ -213,36 +215,52 @@
   /* ---- C2, think time: hold the silence, or take the first raised hand ---- */
   var HAND = '<svg viewBox="0 0 40 56" aria-hidden="true"><path d="M13 54V30l-5-8c-2-3 1-6 4-4l5 6V6c0-3 5-3 5 0v16-19c0-3 5-3 5 0v19-15c0-3 5-3 5 0v17-11c0-3 5-3 5 0v20c0 9-4 15-9 21v4z" fill="#F2C8A6" stroke="#4A2A52" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 54h20" stroke="#FBF3E4" stroke-width="6"/></svg>';
   function silence(b) {
-    var host = $('hands'), vw = Stage.vw(), M2 = MOMENTS, capWas = false;
+    var host = $('hands'), vw = Stage.vw(), M2 = MOMENTS, capWas = false, onBoards = false;
     var who = L(STAGING[0].who);
-    /* the think beat runs: boards come up; then the hand shoots up */
-    return wait(RM() ? 0.4 : 2.0).then(function () {
+    /* the prerequisite is up; boards are blank; then the front-row hand shoots up */
+    return wait(RM() ? 0.4 : 1.6).then(function () {
       capWas = !$('caption').hidden; $('caption').hidden = true;
       return Stage.cut(M2.handUp.frame, M2.handUp.cam, { push: 1.03, drift: 0, dur: 20, quiet: true });
     }).then(function () {
       Snd.sfx('answer');
-      var fh = Stage.face('hand'), fd = Stage.face('alya');
-      var hit = document.createElement('button'); hit.type = 'button'; hit.className = 'rhand'; hit.setAttribute('aria-label', L(UI.silHand));
-      if (fh) hit.style.cssText = 'left:' + Math.max(0, fh.x - fh.r) + 'px;top:' + (fh.y - fh.r) + 'px;width:' + (fh.r * 2) + 'px;height:' + (fh.r * 2) + 'px';
-      host.append(hit);
-      var bub = document.createElement('div'); bub.className = 'bubble kid hbub down'; bub.dir = lang === 'ar' ? 'rtl' : 'ltr';
-      var q = quoteOf(L(UI.silBub));
-      bub.innerHTML = '<small>' + escText(who) + '</small><p>' + escText(q ? q.text : L(UI.silBub)) + '</p><i class="tail"></i>';
-      host.append(bub); var bw = bub.offsetWidth, ax = fd ? fd.x : vw / 2, bx = Math.max(12, Math.min(vw - 12 - bw, ax - bw / 2 + 40));
-      bub.style.left = bx + 'px'; bub.style.top = Math.max(70, (fd ? fd.y - fd.r * 1.5 : 160) - bub.offsetHeight - 14) + 'px'; bub.style.setProperty('--tx', Math.max(22, Math.min(bw - 22, ax - bx)) + 'px');
-      Snd.sfx('bpop'); if (!RM()) gsap.from(bub, { scale: 0.6, opacity: 0, duration: 0.25, ease: 'back.out(2)' });
-      /* the ring: press and hold for three seconds */
+      return moment(true);
+    }).then(function () {
+      hideCaption(); $('caption').style.paddingBottom = ''; if (capWas) $('caption').hidden = false;
+      [].forEach.call(host.querySelectorAll('.rhand, .hbub, .silfloor, .uphand'), function (x) { x.remove(); });
+    });
+    /* one try at the moment: hold the ring for three seconds, or call on the raised hand (only the first time) */
+    function moment(canCall) {
+      var hit = null, bub = null, call = null;
+      if (canCall) {
+        var fh = Stage.face('hand'), fd = Stage.face('alya');
+        hit = document.createElement('button'); hit.type = 'button'; hit.className = 'rhand'; hit.setAttribute('aria-label', L(UI.silHand));
+        if (fh) hit.style.cssText = 'left:' + Math.max(0, fh.x - fh.r) + 'px;top:' + (fh.y - fh.r) + 'px;width:' + (fh.r * 2) + 'px;height:' + (fh.r * 2) + 'px';
+        host.append(hit);
+        bub = document.createElement('div'); bub.className = 'bubble kid hbub down'; bub.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        var q = quoteOf(L(UI.silBub));
+        bub.innerHTML = '<small>' + escText(who) + '</small><p>' + escText(q ? q.text : L(UI.silBub)) + '</p><i class="tail"></i>';
+        host.append(bub); var bw = bub.offsetWidth, ax = fd ? fd.x : vw / 2, bx = Math.max(12, Math.min(vw - 12 - bw, ax - bw / 2 + 40));
+        bub.style.left = bx + 'px'; bub.style.top = Math.max(70, (fd ? fd.y - fd.r * 1.5 : 160) - bub.offsetHeight - 14) + 'px'; bub.style.setProperty('--tx', Math.max(22, Math.min(bw - 22, ax - bx)) + 'px');
+        Snd.sfx('bpop'); if (!RM()) gsap.from(bub, { scale: 0.6, opacity: 0, duration: 0.25, ease: 'back.out(2)' });
+        call = document.createElement('button'); call.type = 'button'; call.className = 'holdor'; call.textContent = L(UI.silHand);
+      }
       var C = 2 * Math.PI * 34, ring = document.createElement('button'); ring.type = 'button'; ring.className = 'hold';
       ring.innerHTML = '<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" class="tr"/><circle cx="40" cy="40" r="34" class="pg" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" transform="rotate(-90 40 40)"/></svg><span>' + escText(L(UI.silHold)) + '</span>';
-      var or = document.createElement('p'); or.className = 'holdor'; or.textContent = L(UI.silOr);
-      $('cta').append(ring, or);
-      if (!RM()) gsap.from([ring, or], { y: 30, opacity: 0, duration: 0.4, ease: 'back.out(1.6)', stagger: 0.06 });
+      $('cta').append(ring); if (call) $('cta').append(call);
+      if (!RM()) gsap.from(call ? [ring, call] : [ring], { y: 30, opacity: 0, duration: 0.4, ease: 'back.out(1.6)', stagger: 0.06 });
       return new Promise(function (done) {
-        var p = { v: 0 }, tw = null, ticks = [], over = false, pg = ring.querySelector('.pg');
-        var draw = function () { pg.setAttribute('stroke-dashoffset', C * (1 - p.v)); };
+        var p = { v: 0 }, tw = null, ticks = [], over = false, pg = ring.querySelector('.pg'), wrote = 0;
+        var draw = function () {
+          pg.setAttribute('stroke-dashoffset', C * (1 - p.v));
+          /* while the teacher waits, the boards fill: Meera, then Dana, then Alya (17) */
+          var k = p.v >= 0.88 ? 3 : p.v >= 0.66 ? 2 : p.v >= 0.42 ? 1 : 0;
+          if (onBoards && k > wrote) { wrote = k; Stage.write(['', 'holdA', 'holdB', 'holdC'][k]); Snd.sfx('pencil'); }
+        };
         var stop = function () { ticks.forEach(function (t) { t.kill(); }); ticks = []; if (tw) tw.kill(); };
         var start = function (e) {
-          if (over || tw && tw.isActive() && p.v > 0 && ring.classList.contains('on')) return; if (e) e.preventDefault(); Snd.unlock(); Snd.room(null); ring.classList.add('on');
+          if (over || ring.classList.contains('on')) return; if (e) e.preventDefault(); Snd.unlock(); Snd.room(null); ring.classList.add('on');
+          if (bub) gsap.to(bub, { opacity: 0, duration: 0.2 });
+          if (!onBoards) { onBoards = true; Stage.cut(M2.payoff.frame, M2.payoff.cam, { push: 1.02, drift: 0, dur: 20, quiet: true }).then(function () { var f = document.createElement('i'); f.className = 'silfloor'; host.append(f); if (hit) hit.remove(); }); }
           var left = 3 * (1 - p.v); for (var k = 1; k <= 2; k++) if (k < left) ticks.push(gsap.delayedCall(k, function () { Snd.sfx('tick'); }));
           if (tw) tw.kill(); tw = gsap.to(p, { v: 1, duration: left, ease: 'none', onUpdate: draw, onComplete: function () { finish('held'); } });
         };
@@ -252,30 +270,27 @@
         ring.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) start(e); });
         ring.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') cancel(); });
         ring.addEventListener('click', function (e) { e.preventDefault(); });
-        hit.addEventListener('click', function () { if (!over) finish('took'); });
+        if (hit) hit.addEventListener('click', function () { if (!over && !onBoards) finish('took'); });
+        if (call) call.addEventListener('click', function () { if (!over && !onBoards) finish('took'); });
         function finish(how) {
           over = true; stop();
-          [ring, or, hit, bub].forEach(function (x) { gsap.to(x, { opacity: 0, duration: 0.2, onComplete: function () { x.remove(); } }); });
-          var after;
-          if (how === 'took') { /* one answer, said aloud: the rest stop thinking */
+          [ring, call, hit, bub].forEach(function (x) { if (x) gsap.to(x, { opacity: 0, duration: 0.2, onComplete: function () { x.remove(); } }); });
+          if (how === 'took') { /* one answer, said aloud: the rest stop thinking; then the hold again */
             Snd.room(run.ready);
-            after = wait(0.3).then(function () { return Stage.closeup({ art: M2.oops.art, ph: { frame: 'w3-boards', cam: CAM.boardsL } }); })
-              .then(function () { Snd.sfx('low'); caption(L(UI.silTook), { cls: 'less' }); return needTap(); });
-          } else { /* the hush: the 17 becomes 7, and more hands come up, slowly */
-            Snd.sfx('hush');
-            after = wait(RM() ? 0.2 : 0.6).then(function () { return Stage.cut(M2.payoff.frame, M2.payoff.cam, { push: 1.02, drift: 0, dur: 20, quiet: true }); }).then(function () {
-              var floor = document.createElement('i'); floor.className = 'silfloor'; host.append(floor);
-              Stage.write('minisDone', { instant: true });
-              return wait(RM() ? 0.2 : 0.7);
-            }).then(function () { return Stage.write('minisHush'); }).then(function () {
-              raise('alya', 0); raise('meera', 0.6); raise('dana', 1.1); Snd.room(run.ready);
-              return wait(RM() ? 0.3 : 2.0);
-            }).then(function () { caption(L(UI.silHeld)); return needTap(); });
+            wait(0.3).then(function () { return Stage.closeup({ art: M2.oops.art, ph: { frame: 'w3-boards', cam: CAM.boardsL } }); })
+              .then(function () { Snd.sfx('low'); caption(L(UI.silTook), { cls: 'less' }); $('caption').style.paddingBottom = '150px'; return wait(RM() ? 0.2 : 0.8); })
+              .then(function () { return moment(false); }).then(done);
+            return;
           }
-          after.then(function () { hideCaption(); if (capWas) $('caption').hidden = false; [].forEach.call(host.querySelectorAll('.rhand, .hbub, .silfloor, .uphand'), function (x) { x.remove(); }); done(); });
+          /* held: the boards are full, more hands come up, slowly, and the quiet one is ready */
+          Snd.sfx('hush'); hideCaption(); Stage.write('holdC', { instant: true });
+          wait(RM() ? 0.2 : 0.6).then(function () {
+            raise('meera', 0); raise('dana', 0.5); raise('alya', 0.9); Snd.room(run.ready);
+            return wait(RM() ? 0.3 : 1.6);
+          }).then(function () { return say(L(UI.silReady), 'meera'); }).then(done);
         }
       });
-    });
+    }
     function raise(w, delay) { /* a hand drawn over the boards shot, rising slowly */
       var f = Stage.face(w); if (!f) return;
       var s = Math.max(34, f.r * 1.1), e = document.createElement('i'); e.className = 'uphand'; e.innerHTML = HAND;
@@ -301,8 +316,13 @@
       var rl = Tasks.reel(a, st, $('hands'));
       for (var i = 0; i < a.length; i++) {
         var wrong = a[i] !== ch.correctOrder[i];
-        out.push(Object.assign({}, st.panels[a[i]].beat, { pre: (function (k) { return function () { rl.mark(k); }; })(i), cap: L(ch.cards.filter(function (c) { return c.id === a[i]; })[0].text), capOpt: { k: numL(i + 1) } }));
-        if (wrong) { out.push(Object.assign({}, st.stumble, { pre: (function (k) { return function () { rl.mark(k, true); Snd.sfx('low'); }; })(i) })); break; }
+        out.push(Object.assign({}, st.panels[a[i]].beat, ok ? {} : { act: null }, { pre: (function (k) { return function () { rl.mark(k); }; })(i), cap: L(ch.cards.filter(function (c) { return c.id === a[i]; })[0].text), capOpt: { k: numL(i + 1) } }));
+        if (wrong) {
+          /* the misfire: the first broken link, said by whoever it hits (a blank board, no time to think, gaps guessed before any talk) */
+          var ix = function (id) { return a.indexOf(id); }, mis = a[0] !== 'present' ? ['c2Mis1', 'meera'] : (ix('think') > ix('discuss') || ix('think') > ix('gaps')) ? ['c2Mis2', 'dana'] : ['c2Mis3', 'sara'];
+          out.push(Object.assign({}, st.stumble, { line: 'UI.' + mis[0], speaker: mis[1], at: mis[1] === 'sara' ? null : 'alya', pre: (function (k) { return function () { rl.mark(k, true); Snd.sfx('low'); }; })(i) }));
+          break;
+        }
       }
       return out;
     }
