@@ -573,9 +573,8 @@
       cs = Pact.classScene($('app')); /* the class painting above, the story band below: already there behind the door */
       /* from the corridor, the door the player tapped swings open and the camera goes through it (one move, no cut) */
       return fromCorridor ? Pact.through(cs.el) : new Promise(function (ok) { gsap.to('#overlay > *', { opacity: 0, duration: RM() ? 0.3 : 0.5, onComplete: function () { $('overlay').innerHTML = ''; ok(); } }); });
-    }).then(function () { hud(true); pips(); Snd.sfx('chair'); Snd.sfx('chatter'); }).then(function () {
-      return M.intro.reduce(function (p, ln) { return p.then(function () { caption(L(ln)); return beat(readTime(L(ln)) + 0.6); }); }, Promise.resolve());
-    }).then(function () { hideCaption(); run.cs = cs; return playAll(0); }); /* C1 plays in this same room */
+    }).then(function () { hud(true); pips(); Snd.sfx('chair'); Snd.sfx('chatter'); hideCaption(); run.cs = cs; return playAll(0); });
+    /* no narration before C1 (it gave the challenge away): through the door, straight to the first student's bubble, in this same room */
   }
   /* ---- chapter transition (Claude Design mock "Chapter · lesson clock"): a turmeric card with a faint arish weave and
      the ten-minute lesson clock in a sadu ring; the minutes already taught fill coral as the hand sweeps, one soft tick
