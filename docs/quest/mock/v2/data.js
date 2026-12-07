@@ -139,7 +139,7 @@
       { t: d('2. I keep both sides balanced', '٢. أحافظ على توازن الطرفين') },
       { t: d('3. I check my answer', '٣. أتحقق من إجابتي') }] }],
     /* C2 present step: a prerequisite problem (x + 5 = 12 is the new concept, not a prerequisite) */
-    pre: [{ board: 'big', ink: 'teal', big: true, lines: [m('12 − 5 = ?')] }],
+    pre: [{ board: 'big', ink: 'teal', big: true, lines: [m('□ + 5 = 12')] }],
     steps: [{ board: 'big', ink: 'teal', big: true, lines: [m('x + 5 = 12'), m('x + 5 − 5 = 12 − 5')] }],
     x7: [{ board: 'big', ink: 'teal', big: true, lines: [m('x + 5 = 12'), m('x = 7')] }],
     /* Alef's evidence: one student says 17, another says 7 and cannot explain. Meera's board is a team draft. */
@@ -230,6 +230,9 @@
     doorOpen: d('Open the classroom door', 'فتح باب الصف'),
     minutes: d('Minutes {a}–{b}', 'الدقائق {a}–{b}'),
     chSkip: d('tap to skip', 'اللمس للتخطي'),
+    /* C2 Present Mode prerequisite slide (ours): a missing-addend warm-up that checks inverse operations */
+    preTag: d('Warm-up · Inverse operations', 'تهيئة · العمليات العكسية'),
+    preAsk: d('Think quietly for 30 seconds, then hold up your board.', 'فكّرن بصمت ٣٠ ثانية، ثم ارفعن ألواحكنّ.'),
     /* chapter card titles: Alef's English; the Arabic as neutral verbal nouns, so neither class is addressed by gender */
     chTitles: [d('The Bell Has Rung', 'قُرِع الجرس'), d('Build the Learning Sequence', 'بناء تسلسل التعلّم'), d('Uncover the Misconception', 'كشف المفهوم الخاطئ'), d('Every Student Matters', 'كل طالب مهم')],
     clockAria: d('Lesson clock: ten minutes in four parts, the hand moving from minute {a} to minute {b}', 'ساعة الحصة: عشر دقائق في أربعة أجزاء، والعقرب ينتقل من الدقيقة {a} إلى الدقيقة {b}'),

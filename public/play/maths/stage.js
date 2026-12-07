@@ -185,7 +185,7 @@
      a white rounded content area and a small "Present Mode" pill with an easel icon). It stays clear of Ms. Sara's hand
      (her fingertips are at about y 612 in the painting; the frame ends at 566). */
   var PMR = [452, 258, 416, 308], PMC = [466, 308, 388, 244];
-  function pmOn() { return boardState === 'pm' && current && current.indexOf('w1-goal') >= 0; }
+  function pmOn() { return boardState === 'pm' && current && sceneName() === 'w1-goal'; } /* the boys' w1 file is w1-saeed */
   function pmFrame() {
     if (!pmOn()) return null;
     var L = function (o) { return document.documentElement.lang === 'ar' ? o.ar : o.en; };
@@ -226,10 +226,16 @@
     var specs = WRITES[key], host = $('boardtext'), lang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
     clearBoard(); if (key === 'goal') { titleSlide(); return Promise.resolve(); }
     if (key === 'pre') boardState = 'pm'; /* the prerequisite problem is always presented in Present Mode, in any order */
-    pmFrame();
+    var pc = pmFrame();
+    /* the prerequisite slide: a warm-up on inverse operations (missing addend), a tag above and the instruction below */
+    if (key === 'pre' && pc) {
+      var Lp = function (o) { return lang === 'ar' ? o.ar : o.en; };
+      pc.innerHTML = '<div class="pmq"><small>' + Lp(UI.preTag) + '</small><p>' + Lp(UI.preAsk) + '</p></div>';
+      if (!RM && !opt.instant) gsap.from(pc.querySelector('.pmq p'), { opacity: 0, y: 6, duration: 0.4, delay: 1.3, ease: 'power1.out' });
+    }
     if (!specs) return Promise.resolve();
     var name = sceneName(), rects = BOARD_RECTS[name] || {};
-    if (pmOn() && rects.big) rects = Object.assign({}, rects, { big: [PMC[0] / W * 100, PMC[1] / H * 100, PMC[2] / W * 100, PMC[3] / H * 100, 0] });
+    if (pmOn() && rects.big) rects = Object.assign({}, rects, { big: key === 'pre' ? [PMC[0] / W * 100, 352 / H * 100, PMC[2] / W * 100, 118 / H * 100, 0] : [PMC[0] / W * 100, PMC[1] / H * 100, PMC[2] / W * 100, PMC[3] / H * 100, 0] });
     var tl = gsap.timeline(); writeTl = tl; var t = 0.25, wrote = false;
     specs.forEach(function (sp) {
       var r = rects[sp.board]; if (!r) return;

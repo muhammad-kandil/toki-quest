@@ -80,6 +80,7 @@ All Arabic here needs a native review before release.
 | `UI.c4Let` | إفلات الخطة لتسليمها | أفلِت الخطة لتسلّمها | (same) |
 | `UI.again` | اللعب مجددًا لمشاهدة المسارات الأخرى | العب مجددًا لتشاهد المسارات الأخرى | (same) |
 | `UI.againPlain` | اللعب مجددًا | العب مجددًا | (same) |
+| `UI.preAsk` | فكّرن بصمت ٣٠ ثانية، ثم ارفعن ألواحكنّ. | فكّروا بصمت ٣٠ ثانية، ثم ارفعوا ألواحكم. | (same) |
 | `UI.greet` | صباح الخير يا أستاذة! | صباح الخير يا أستاذ! | Good morning, Mr. Saeed! |
 | `UI.seenAll` | تم اكتشاف كل المسارات | اكتشفتَ المسارات كلّها | (same) |
 | `M.branches.0.choice.prompt` | كيف تستجيب المعلمة سارة؟ | كيف يستجيب المعلم سعيد؟ | How does Mr. Saeed respond? |
@@ -143,4 +144,5 @@ Note: Arabic unchanged (English only differs): `UI.fbFoot`
 Notes:
 - `ST.2.good.0.line` uses «يجب» because «عليّ» ("I must") reads like the name Ali (علي) in his own bubble. It was missing from the earlier list.
 - `M.branches.*` (the four branching events) are not switched on in the game. Their Arabic drafts now write س instead of x on both paths, and the Mr. path carries Mr. Saeed and masculine verbs, so they are ready if Alef turns them on. Their `text` lines are Alef's and are unchanged.
+- C2 Present Mode slide (ours, both paths): `UI.preTag` «تهيئة · العمليات العكسية» / "Warm-up · Inverse operations", the problem «□ + ٥ = ١٢» / "□ + 5 = 12" (missing addend, so it checks inverse operations), and `UI.preAsk` (feminine plural on the Ms. path, masculine plural on the Mr. path, above). Alef's card line "Present a prerequisite problem using Present Mode." is unchanged.
 - `CH.h` is neutral («أهلًا بك») because the player has not chosen yet on that screen.

@@ -140,7 +140,7 @@
   /* a crop of a painted frame as a CSS background (frames are 896x1200) */
   /* a small Present Mode screen (same frame and pill as the room) with the prerequisite problem on it */
   function pmThumb(node) {
-    var t = el('span', 'pmth', '<em>' + EASEL + '<span>' + escRaw(api0L(UI.presentMode)) + '</span></em><b>' + escRaw(isAr() ? toArabicMaths('12 − 5 = ?') : '12 − 5 = ?') + '</b>');
+    var t = el('span', 'pmth', '<em>' + EASEL + '<span>' + escRaw(api0L(UI.presentMode)) + '</span></em><b>' + escRaw(isAr() ? toArabicMaths('□ + 5 = 12') : '□ + 5 = 12') + '</b>');
     if (isAr()) t.querySelector('b').setAttribute('dir', 'rtl');
     node.append(t);
   }

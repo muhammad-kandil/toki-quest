@@ -672,3 +672,9 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 @font-face{font-family:"Aref Ruqaa";font-weight:700;font-display:block;src:url(fonts/aref-ruqaa-arabic-700-normal.woff2) format("woff2")}
 @media (max-height:700px){.eplate{top:24%;padding:5px 9px 6px}.eplate small{font-size:9px}.eplate small[lang=ar]{font-size:11px}.eplate b{font-size:13px}.eplate b[lang=ar]{font-size:14px;margin-top:2px}.egreet span{font-size:16px}[dir=rtl] .egreet span{font-size:16px}}
 @media (max-height:700px){.chap{padding-top:calc(56px + var(--sat))}.cbars{top:calc(28px + var(--sat))}.chap .clock{width:min(190px,29vh);height:min(190px,29vh)}.cpol{margin-top:10px}.cpol img{width:96px;height:96px}.chap .cskip{margin-top:8px}}
+/* C2 prerequisite slide in Present Mode: tag on top, the problem written in the middle, the instruction below */
+.pmq{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 18px 18px;text-align:center;pointer-events:none}
+.pmq small{font:800 12.5px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#B8553A}
+[lang=ar] .pmq small{letter-spacing:0;font:700 16px/1.3 "Noto Naskh Arabic",serif}
+.pmq p{margin:0;max-width:330px;font:600 15px/1.3 var(--sans);color:#3B1D45;text-wrap:balance}
+[lang=ar] .pmq p{font:600 17px/1.45 "Noto Naskh Arabic",serif}
