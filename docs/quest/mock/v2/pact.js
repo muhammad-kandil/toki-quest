@@ -8,8 +8,9 @@
   var SIZES = { 'courtyard.jpg': [896, 1200], 'karak-table.jpg': [896, 1200], 'corridor.jpg': [1200, 896], 'class-girls.jpg': [1200, 896], 'class-boys.jpg': [1200, 896] };
   /* where things sit in the paintings (image px); recalibrated when the real paintings land */
   var SPOT = {
-    cups: [[260, 470], [560, 560]], thermos: [720, 330],
-    doors: [[60, 250, 130, 430], [250, 250, 130, 430], [440, 250, 130, 430], [630, 250, 130, 430], [820, 250, 130, 430], [1010, 250, 130, 430]]
+    cups: [[418, 520], [788, 465]], thermos: [284, 360],
+    /* the corridor recedes: doors get smaller toward the far end (x, y, w, h) */
+    doors: [[104, 96, 148, 670], [298, 176, 96, 494], [424, 226, 84, 378], [524, 266, 74, 294], [608, 300, 44, 224], [658, 316, 38, 184]]
   };
   function base() { return PATHS.art.replace(/v2\/math(-boys)?\/$/, 'v2/'); }
   var found = {};
@@ -170,7 +171,7 @@
     var W = layer.clientWidth, doors = SPOT.doors.map(function (d) { return mir ? [1200 - d[0] - d[2], d[1], d[2], d[3]] : d; });
     doors.forEach(function (d, k) {
       var maths = k === 0, tab = el('span', 'ptab' + (maths ? ' on' : ''), maths ? '<b>' + esc(L(UI.pSubjects[0])).replace(/^([^·]+) · /, '<bdi dir="ltr">$1</bdi> · ') + '</b>' : '<b>' + esc(L(UI.pSubjects[k])) + '</b><small>' + esc(L(UI.pSoon)) + '</small>');
-      tab.style.cssText = at(p, d[0] + d[2] / 2, d[1] + 34); tab.dir = mir ? 'rtl' : 'ltr'; p.appendChild(tab);
+      tab.style.cssText = at(p, d[0] + d[2] / 2, d[1] + d[3] * 0.1) + ';--k:' + Math.max(0.42, d[3] / 670).toFixed(2); tab.dir = mir ? 'rtl' : 'ltr'; p.appendChild(tab);
     });
     var md = doors[0], glow = el('i', 'pglow'); glow.style.cssText = at(p, md[0], md[1]) + ';width:' + (md[2] / 1200 * 100) + '%;height:' + (md[3] / 896 * 100) + '%'; p.appendChild(glow);
     var hit = el('button', 'pdoor'); hit.type = 'button'; hit.setAttribute('aria-label', L(UI.pMathsDoor)); hit.style.cssText = glow.style.cssText; p.appendChild(hit);
