@@ -90,7 +90,7 @@
     var h = b.offsetHeight, bw = b.offsetWidth, f = spot ? spot.f : Stage.face(who), x, y, side;
     if (f) {
       var headTop = f.y - f.r * 1.55, chin = f.y + f.r * 1.2;
-      if (spot && spot.band) { y = Math.max(chin + 14, spot.band + 12); side = 'up'; }
+      if (spot && spot.band) { y = Math.min(Math.max(chin + 14, spot.band + 12), vh - 12 - h); side = 'up'; }
       else if (headTop - 64 >= h + 14) { y = headTop - 14 - h; side = 'down'; }
       else if (vh - 24 - chin - 14 >= h) { y = chin + 14; side = 'up'; }
       else { y = Math.max(64, vh - 24 - h); side = 'up'; }
@@ -392,7 +392,7 @@
   }
 
   function challenge(i) {
-    var lastA = null, ch = M.challenges[i], st = STAGING[i], first = true, api = { L: L, hands: $('hands'), cta: $('cta'), M: M };
+    var lastA = null, ch = M.challenges[i], st = STAGING[i], first = true, api = { L: L, hands: $('hands'), cta: $('cta'), M: M, say: say };
     run.i = i; pips(); hud(true);
     Stage.grade(null);
     var C1 = i === 0;

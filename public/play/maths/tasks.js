@@ -319,20 +319,28 @@
     else f.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15" r="7"/><path d="M6 38c1-9 7-14 14-14s13 5 14 14z"/></svg>';
     return f;
   }
+  /* a student's mini whiteboard: handwritten maths, ~17~ crossed out */
+  function boardHTML(lines) {
+    var ar = isAr();
+    return lines.map(function (t) { return '<span dir="' + (ar ? 'rtl' : 'ltr') + '">' + esc(ar ? toArabicMaths(t) : t).replace(/~([^~]+)~/g, '<s>$1</s>') + '</span>'; }).join('');
+  }
   /* the board: header, tables; opt.hl = group ids to highlight (recovery), opt.tray = false for a view only */
   function c4board(ch, st, api, opt) {
     opt = opt || {};
     var L = api.L, root = el('div', 'c4v' + (opt.tray === false ? ' view' : '')), tbl = {};
-    var head = el('div', 'c4h', '<div class="r"><small>' + esc(L(UI.chOf).replace('{i}', numL(api.idx + 1)).replace('{n}', numL(api.total))) + '</small>' + (api.xp ? '<span class="x"><bdi>' + numL(api.xp) + '</bdi> ' + esc(L(UI.xp)) + '</span>' : '') + '</div>' +
-      '<h2>' + esc(L(ch.title)) + '</h2><p>' + esc(L(UI.c4Hint)) + '</p>');
+    var head = el('div', 'c4h', '<div class="r"><small>' + esc(L(UI.chOf).replace('{i}', numL(api.idx + 1)).replace('{n}', numL(api.total))) + '</small></div>' +
+      '<h2>' + esc(L(ch.title)) + '</h2><p>' + esc(L(opt.cover ? UI.c4Look : UI.c4Hint)) + '</p>');
     var area = el('div', 'c4tables');
     root.append(head, area);
     ch.groups.forEach(function (g, i) {
       var d = el('div', 'c4t'), faces = el('div', 'c4fs');
       (window.C4FACES[i] || []).forEach(function (a) { faces.append(faceEl(a)); });
       d.insertAdjacentHTML('beforeend', Alef.laptop());
-      d.append(faces, el('div', 'c4l', esc(L(g.text))), el('div', 'c4s', '<span class="dz">' + esc(L(UI.c4Drop)) + '</span><span class="lg">' + esc(L(UI.c4Let)) + '</span>'));
-      d.dataset.g = g.id; if (opt.tray !== false) { d.setAttribute('role', 'button'); d.tabIndex = 0; d.setAttribute('aria-label', L(g.text)); }
+      /* the group's label sits under the board its students wrote in C3; tapped, the board flips to Alef's label */
+      var lw = el('div', 'c4lw'); lw.append(el('div', 'c4l', esc(L(g.text))));
+      if (opt.cover) { lw.append(el('div', 'c4wb', boardHTML(window.C4BOARDS[i] || []))); d.classList.add('covered'); }
+      d.append(faces, lw, el('div', 'c4s', '<span class="dz">' + esc(L(UI.c4Drop)) + '</span><span class="lg">' + esc(L(UI.c4Let)) + '</span>'));
+      d.dataset.g = g.id; if (opt.tray !== false) { d.setAttribute('role', 'button'); d.tabIndex = 0; d.setAttribute('aria-label', opt.cover ? L(UI.c4Look) : L(g.text)); }
       if (opt.hl && opt.hl.indexOf(g.id) >= 0) d.classList.add('again');
       area.append(d); tbl[g.id] = d;
       if (!RMo()) gsap.from(d, { y: 24, opacity: 0, duration: 0.45, delay: 0.1 + i * 0.08, ease: 'expo.out' });
@@ -348,10 +356,12 @@
   function c4(ch, st, api) {
     var L = api.L;
     return new Promise(function (done) {
-      var B = c4board(ch, st, api), tbl = B.tbl, tray = B.tray;
+      var cover = !api.wrongBefore, B = c4board(ch, st, api, { cover: cover }), tbl = B.tbl, tray = B.tray;
       tray.innerHTML = '<div class="tl">' + esc(L(UI.c4Tray)) + '</div>';
       var list = el('div', 'c4list'); tray.append(list);
+      if (cover) { tray.classList.add('shut'); tray.querySelector('.tl').insertAdjacentHTML('afterbegin', '<svg class="lk" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="5" width="8" height="6" rx="1.2" fill="currentColor"/><path d="M4 5V3.6a2 2 0 0 1 4 0V5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>'); }
       var goB = button(L(UI.handOut)); api.cta.append(goB); gsap.set(goB, { autoAlpha: 0 });
+      var shut = cover, busy = false, seen = {}, KIDS = ['alya', 'meera', 'shaikha'], KI = { dana: 0, meera: 1, alya: 2, shaikha: 3 };
       var at = {}, items = {}, order = [], picked = null, locked = false, COL = ['#4A2A52', '#1F4F4D', '#B8553A'];
       if (api.wrongBefore) api.wrongBefore.forEach(function (g) { tbl[g].classList.add('again'); });
       var rs = ch.responses.slice(1).concat(ch.responses.slice(0, 1));
@@ -362,7 +372,7 @@
         if (!RMo()) gsap.from(it, { y: 40, opacity: 0, duration: 0.5, delay: 0.35 + i * 0.08, ease: 'expo.out' });
         drag(it, {
           start: function () {
-            if (locked) return; gsap.killTweensOf(it); gsap.set(it, { opacity: 1 }); /* a drag during the entry wins over it */
+            if (locked || shut) return; gsap.killTweensOf(it); gsap.set(it, { opacity: 1 }); /* a drag during the entry wins over it */
             unpick(); it.classList.add('lift'); var t = it.closest('.c4t'); if (t) t.classList.add('lifting');
             Snd.sfx('pick'); gsap.to(it, { scale: 1.03, rotation: -2, duration: 0.14, ease: 'power2.out' });
           },
@@ -376,12 +386,12 @@
           },
           tap: function () { if (locked) return; if (picked === r.id) unpick(); else { unpick(); picked = r.id; it.classList.add('picked'); Snd.sfx('pick'); } }
         });
-        it.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { unpick(); picked = r.id; it.classList.add('picked'); } });
+        it.addEventListener('keydown', function (e) { if (shut) return; if (e.key === 'Enter' || e.key === ' ') { unpick(); picked = r.id; it.classList.add('picked'); } });
       });
       Alef.fit(tray);
       Object.keys(tbl).forEach(function (g) {
-        tbl[g].addEventListener('click', function (e) { if (locked || !picked || e.target.closest('.c4c')) return; give(picked, g); });
-        tbl[g].addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && picked) give(picked, g); });
+        tbl[g].addEventListener('click', function (e) { if (shut) { inspect(g); return; } if (locked || !picked || e.target.closest('.c4c')) return; give(picked, g); });
+        tbl[g].addEventListener('keydown', function (e) { if (e.key !== 'Enter' && e.key !== ' ') return; if (shut) inspect(g); else if (picked) give(picked, g); });
       });
       /* Alef's prompt first, over the tables; a tap clears it */
       /* (not after Rewind: the player has read it, and the first drag must reach the plans) */
@@ -393,6 +403,35 @@
         if (tb.height) intro.style.bottom = Math.max(0, hb.bottom - tb.top) + 'px';
         var clear = function () { api.hands.removeEventListener('pointerdown', clear, true); intro.style.pointerEvents = 'none'; gsap.to(intro, { autoAlpha: 0, duration: 0.25, onComplete: function () { intro.remove(); } }); };
         api.hands.addEventListener('pointerdown', clear, true);
+      }
+      /* where a student at table g speaks from: her face; the bubble goes above her head, or under the table when there is no room */
+      function spotAt(g, who) {
+        var t = tbl[g], fe = t.querySelector('.c4f'), fr = fe.getBoundingClientRect(), tr = t.getBoundingClientRect(), hb = api.hands.getBoundingClientRect();
+        var f = { x: fr.left - hb.left + fr.width / 2, y: fr.top - hb.top + fr.height / 2, r: fr.width / 2 };
+        var sp = { f: f, tag: L(STAGING[KI[who]].who) };
+        if (f.y - f.r * 1.55 - 64 < 130) sp.band = tr.bottom - hb.top;
+        return sp;
+      }
+      /* tap a table: its student says where she is, then the board flips to Alef's group label */
+      function inspect(g) {
+        if (busy || seen[g]) return; busy = true;
+        var i = ch.groups.map(function (x) { return x.id; }).indexOf(g), t = tbl[g];
+        Snd.unlock(); Snd.sfx('pick'); t.classList.add('asking');
+        if (!RMo()) gsap.fromTo(t, { scale: 0.98 }, { scale: 1, duration: 0.35, ease: 'back.out(2)' });
+        api.say(L(UI['c4Ins' + (i + 1)]), spotAt(g, KIDS[i])).then(function () {
+          t.classList.remove('asking'); seen[g] = 1; Snd.sfx('paper');
+          var wb = t.querySelector('.c4wb'), lb = t.querySelector('.c4l');
+          var after = function () { wb.remove(); t.classList.remove('covered'); t.setAttribute('aria-label', L(ch.groups[i].text)); busy = false; if (ch.groups.every(function (x) { return seen[x.id]; })) unlock(); };
+          if (RMo()) { gsap.to(wb, { opacity: 0, duration: 0.15, onComplete: after }); return; }
+          gsap.timeline().to(wb, { rotationX: 90, duration: 0.18, ease: 'power2.in', onComplete: after })
+            .fromTo(lb, { rotationX: -90 }, { rotationX: 0, duration: 0.32, ease: 'back.out(1.6)', clearProps: 'transform' });
+        });
+      }
+      /* all three boards read: the plans come alive */
+      function unlock() {
+        shut = false; tray.classList.remove('shut'); Snd.sfx('snap'); var lk = tray.querySelector('.lk'); if (lk) lk.remove();
+        B.root.querySelector('.c4h p').textContent = L(UI.c4Hint);
+        if (!RMo()) gsap.fromTo(list.children, { y: 8 }, { y: 0, duration: 0.4, ease: 'back.out(2)', stagger: 0.06 });
       }
       function hit(e) { var f = null; Object.keys(tbl).forEach(function (k) { if (inside(tbl[k].getBoundingClientRect(), e.clientX, e.clientY, 10)) f = k; }); return f; }
       function where(id) { var f = null; Object.keys(at).forEach(function (g) { if (at[g] === id) f = g; }); return f; }
@@ -432,7 +471,24 @@
         var out = {}; ch.groups.forEach(function (g) { out[g.id] = at[g.id]; items[at[g.id]].classList.add(ch.pairs[g.id] === at[g.id] ? 'right' : 'wrong'); });
         gsap.to(goB, { autoAlpha: 0, duration: 0.2 });
         if (!RMo()) gsap.fromTo(B.root.querySelectorAll('.c4c .tk'), { scale: 0.5 }, { scale: 1, duration: 0.35, ease: 'back.out(2.4)', stagger: 0.08 });
-        gsap.to(B.root, { opacity: 0, duration: 0.3, delay: 1.1, onComplete: function () { done(out); } });
+        var wrong = ch.groups.filter(function (g) { return ch.pairs[g.id] !== out[g.id]; }), react = [];
+        /* the class reacts at its table (Carbon): too hard for Alya's table, too easy for Shaikha's */
+        if (out.inverse === 'pw-enrich') react.push(['c4Hard', 'inverse', 'alya']);
+        if (out.stretch === 'pw-prereq') react.push(['c4Easy', 'stretch', 'shaikha']);
+        var wait = function (s) { return new Promise(function (ok) { gsap.delayedCall(RMo() ? 0.1 : s, ok); }); };
+        var p = wait(0.7);
+        if (!wrong.length) p = p.then(function () { /* every laptop lit: the teacher's line over the room */
+          if (!RMo()) gsap.fromTo(B.root.querySelectorAll('.allap .scr'), { boxShadow: '0 0 0 2px #F2B441, 0 0 34px 12px rgba(242,180,65,.9)' }, { boxShadow: '0 0 0 2px #F2B441, 0 0 16px 3px rgba(242,180,65,.55)', duration: 1.2, ease: 'power2.out', stagger: 0.12, clearProps: 'boxShadow' });
+          Snd.sfx('warm');
+          var tb = tray.getBoundingClientRect(), hb = api.hands.getBoundingClientRect(), x = isAr() ? hb.width - 48 : 48;
+          return api.say(L(UI.c4Pay), { f: { x: x, y: tb.top - hb.top - 12, r: 6 }, band: tb.top - hb.top - 8, sara: true, tag: L(UI.sara) });
+        });
+        react.forEach(function (r) { p = p.then(function () { Snd.sfx('whisper'); return api.say(L(UI[r[0]]), spotAt(r[1], r[2])); }); });
+        if (wrong.length) p = p.then(function () { /* the plans that did not fit go back to the tray */
+          wrong.forEach(function (g) { var id = at[g.id]; at[g.id] = null; tbl[g.id].classList.remove('full'); items[id].classList.remove('wrong'); toTray(id); });
+          Snd.sfx('back'); lamps(); return wait(0.8);
+        });
+        p.then(function () { gsap.to(B.root, { opacity: 0, duration: 0.3, onComplete: function () { done(out); } }); });
       });
     });
   }

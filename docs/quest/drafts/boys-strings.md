@@ -56,6 +56,11 @@ All Arabic here needs a native review before release.
 | `UI.c3Cut` | «لا علياء، الجواب سبعة…» | «لا علي، الجواب سبعة…» | “No, Ali, it’s seven…” |
 | `UI.c3Probe` | «لحظة دانة. علياء، جرّبي تحطين سبعتاعش في المعادلة.» | «لحظة راشد. علي، جرّب تحط سبعتاعش في المعادلة.» | “Hold on, Rashid. Ali, test seventeen inside your equation.” |
 | `UI.silReady` | «خلاص أستاذة.. أظن عرفت الحل.» | «خلاص أستاذ.. أظن عرفت الحل.» | “Okay, Ustadh… I think I’ve got it.” |
+| `UI.c4Ins1` | «أستاذة، أطرح ولا أقسم؟ بعدني ألخبط بينهم.» | «أستاذ، أطرح ولا أقسم؟ بعدني ألخبط بينهم.» | “Ustadh, minus or divide next? I still mix them.” |
+| `UI.c4Ins2` | «فهمت المراجعة أستاذة، جاهزة لدرس اليوم.» | «فهمت المراجعة أستاذ، جاهز لدرس اليوم.» | “Got the warm-up, Ustadh. Ready for today’s lesson.” |
+| `UI.c4Ins3` | «خلصنا أستاذة.. أنا ودانة كتبنا مسألة أصعب.» | «خلصنا أستاذ.. أنا وراشد كتبنا مسألة أصعب.» | “Finished, Ustadh! Rashid and I made a harder one.” |
+| `UI.c4Hard` | «أوف أستاذة.. صعبة وايد! صبري علي شوي!» | «أوف أستاذ.. صعبة وايد! اصبر علي شوي!» | “Whoa, Ustadh! Hard ones already?! Wait for me!” |
+| `UI.c4Easy` | «أستاذة، هذي حليناها في ثانيتين!» | «أستاذ، هذي حليناها في ثانيتين!» | “Ustadh, we solved these in two seconds.” |
 | `ST.0.tomorrow` | قبل أي نشاط: عرض هدف التعلّم ومعايير النجاح، وترك لحظة للصف لقراءتها. | قبل أي نشاط، اعرض هدف التعلّم ومعايير النجاح، وامنح الصف لحظة لقراءتها. | (same) |
 | `ST.1.who` | ميرة | ماجد | Majid |
 | `ST.1.nudge` | أي خطوة تمنح دليلًا قبل تقرير ما تحتاجه كل طالبة؟ | أي خطوة تمنحك دليلًا قبل أن تقرّر ما يحتاجه كل طالب؟ | (same) |

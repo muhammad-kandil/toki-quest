@@ -6,6 +6,8 @@ Source: `micro-scenes-carbon.md` (Gemini Carbon, 2026-12-07). All `draft: true`.
 
 **Changed from Carbon (UI only):** "Call on Dana" in Arabic is «سماع إجابة دانة» (MSA, not «خلّي دانة تجاوب»); the early-call note is «نصف الصف توقّف عن التفكير.. مهلة ثلاث ثوانٍ.» (Carbon's «اصبري / اصبر» addresses the player by gender).
 
+**C4 to check:** boys `c4Hard` keeps Carbon's «اصبر علي شوي» («wait for me»); in Ali's own bubble «علي» may read as his name. `c4Pay` drops Carbon's em dash in English. The tap hint `c4Look` is new (MSA masdar).
+
 | key | who | girls EN | girls AR | boys EN | boys AR |
 |---|---|---|---|---|---|
 | `c1Open1` | Dana / Rashid | “Morning, Miss! Laptops open, or wait?” | «صباح الخير أستاذة! نفتح اللابتوب ولا نصبر؟» | “Morning, Ustadh! Laptops open, or wait?” | «صباح الخير أستاذ! نفتح اللابتوب ولا نصبر؟» |
@@ -29,3 +31,10 @@ Source: `micro-scenes-carbon.md` (Gemini Carbon, 2026-12-07). All `draft: true`.
 | `c3FizB` | Alya / Ali | “More questions? So seventeen WAS right?” | «أسئلة زيادة؟ يعني سبعتاعش كانت صح؟» | (same) | (same) |
 | `c3Probe` | Ms. Sara / Mr. Saeed | “Hold on, Dana. Alya, test seventeen inside your equation.” | «لحظة دانة. علياء، جرّبي تحطين سبعتاعش في المعادلة.» | “Hold on, Rashid. Ali, test seventeen inside your equation.” | «لحظة راشد. علي، جرّب تحط سبعتاعش في المعادلة.» |
 | `c3Stumble` | Alya / Ali | “Wait… seventeen plus five makes twenty-two! Oops.” | «لحظة.. سبعتاعش زائد خمسة يطلع اثنين وعشرين! أوه.» | (same) | (same) |
+| `c4Look` | hint (MSA) | Tap each table to see its board. | لمس كل طاولة لرؤية لوحها. | (same) | (same) |
+| `c4Ins1` | Alya / Ali (table 1) | “Miss, minus or divide next? I still mix them.” | «أستاذة، أطرح ولا أقسم؟ بعدني ألخبط بينهم.» | “Ustadh, minus or divide next? I still mix them.” | «أستاذ، أطرح ولا أقسم؟ بعدني ألخبط بينهم.» |
+| `c4Ins2` | Meera / Majid (table 2) | “Got the warm-up, Miss. Ready for today’s lesson.” | «فهمت المراجعة أستاذة، جاهزة لدرس اليوم.» | “Got the warm-up, Ustadh. Ready for today’s lesson.” | «فهمت المراجعة أستاذ، جاهز لدرس اليوم.» |
+| `c4Ins3` | Shaikha / Saif (table 3) | “Finished, Miss! Dana and I made a harder one.” | «خلصنا أستاذة.. أنا ودانة كتبنا مسألة أصعب.» | “Finished, Ustadh! Rashid and I made a harder one.” | «خلصنا أستاذ.. أنا وراشد كتبنا مسألة أصعب.» |
+| `c4Hard` | Alya / Ali | “Whoa, Miss! Hard ones already?! Wait for me!” | «أوف أستاذة.. صعبة وايد! صبري علي شوي!» | “Whoa, Ustadh! Hard ones already?! Wait for me!” | «أوف أستاذ.. صعبة وايد! اصبر علي شوي!» |
+| `c4Easy` | Shaikha / Saif | “Miss, we solved these in two seconds.” | «أستاذة، هذي حليناها في ثانيتين!» | “Ustadh, we solved these in two seconds.” | «أستاذ، هذي حليناها في ثانيتين!» |
+| `c4Pay` | Ms. Sara / Mr. Saeed | “Ten minutes in, and every table knows its next move.” | «عشر دقايق بس.. وكل مجموعة عارفة خطوتها الياية.» | (same) | (same) |

@@ -184,8 +184,10 @@
     'w4-explain': { alya: [660, 470, 72] }
   };
   /* C4 tables: who sits at each one (round crops of the approved close-ups; an empty seat is a plain silhouette) */
-  /* real faces only, never the same girl twice: four clean close-ups for three tables */
-  window.C4FACES = [['k3-after', 'k2-after'], ['k1-after'], ['k4-after']];
+  /* real faces only, never the same girl twice: Alya (17) alone, Meera (7, quiet) alone, Shaikha and Dana (done early) together */
+  window.C4FACES = [['k3-after'], ['k2-after'], ['k4-after', 'k1-after']];
+  /* what each group wrote on its board in C3 (Carbon): Alya's crossed-out 17, Meera's clean 7, Shaikha and Dana's own harder one */
+  window.C4BOARDS = [['~17~ ?'], ['x = 7'], ['x = 7', '2x + 5 = 19']]; /* ~ ~ = crossed out */
   /* Phase 2: blinks drawn in code (no new art). Each close-up's two eyes, measured from the painting, in % of the image:
      x, y = centre of the eyelid box, w, h = its size (the eye plus a small margin), lc / rc = height of the inner and outer
      corners in the box (0 top, 1 bottom), c = that girl's skin colour sampled just above and below the eye.
@@ -324,6 +326,14 @@
     c3Probe: d('“Hold on, Dana. Alya, test seventeen inside your equation.”', '«لحظة دانة. علياء، جرّبي تحطين سبعتاعش في المعادلة.»', true),
     c3Stumble: d('“Wait… seventeen plus five makes twenty-two! Oops.”', '«لحظة.. سبعتاعش زائد خمسة يطلع اثنين وعشرين! أوه.»', true),
     silReady: d('“Okay, Miss… I think I’ve got it.”', '«خلاص أستاذة.. أظن عرفت الحل.»', true),
+    /* C4 inspect the tables (Gemini Carbon draft): each group's board hides Alef's group label until tapped; speech in light Emirati colloquial, the hint MSA */
+    c4Look: d('Tap each table to see its board.', 'لمس كل طاولة لرؤية لوحها.', true),
+    c4Ins1: d('“Miss, minus or divide next? I still mix them.”', '«أستاذة، أطرح ولا أقسم؟ بعدني ألخبط بينهم.»', true),
+    c4Ins2: d('“Got the warm-up, Miss. Ready for today’s lesson.”', '«فهمت المراجعة أستاذة، جاهزة لدرس اليوم.»', true),
+    c4Ins3: d('“Finished, Miss! Dana and I made a harder one.”', '«خلصنا أستاذة.. أنا ودانة كتبنا مسألة أصعب.»', true),
+    c4Hard: d('“Whoa, Miss! Hard ones already?! Wait for me!”', '«أوف أستاذة.. صعبة وايد! صبري علي شوي!»', true),
+    c4Easy: d('“Miss, we solved these in two seconds.”', '«أستاذة، هذي حليناها في ثانيتين!»', true),
+    c4Pay: d('“Ten minutes in, and every table knows its next move.”', '«عشر دقايق بس.. وكل مجموعة عارفة خطوتها الياية.»', true),
     pocketAria: d('Pocket notes: {n} of {t}', 'ملاحظات الجيب: {n} من {t}'),
     againPlain: d('Play again', 'اللعب مجددًا'),
     recoveredN: d('{n} of 4 moments recovered', 'لحظات استُعيدت: {n} من 4'),
