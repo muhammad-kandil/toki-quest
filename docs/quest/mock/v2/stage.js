@@ -206,7 +206,7 @@
       '<path d="M30 40c30-3 150-4 181 1" stroke-width="5"/><circle cx="120" cy="27" r="7" fill="#B8553A" stroke="none"/>' +
       '<path d="M31 41L12 88M31 41l20 47M210 41l-19 47M210 41l20 47" stroke-width="2.5"/>' +
       '<path d="M4 88c16 18 50 18 56 0M182 88c16 18 50 18 56 0" stroke-width="3.5" fill="#F2B441"/>' +
-      pan(ar ? 210 : 32, ar ? 'س + ٥' : 'x + 5') + pan(ar ? 32 : 210, ar ? '١٢' : '12') + '</svg>';
+      pan(ar ? 210 : 32, ar ? 'س + 5' : 'x + 5') + pan(ar ? 32 : 210, ar ? '12' : '12') + '</svg>';
   }
   function titleSlide() {
     var pc = pmFrame();

@@ -17,7 +17,7 @@
     alya: { en: 'Alya', ar: 'علياء' }, shaikha: { en: 'Shaikha', ar: 'شيخة' },
     inv: { en: 'Inverse operations', ar: 'العمليات العكسية' },
     one: { en: 'One-step equations', ar: 'معادلات الخطوة الواحدة' },
-    facts: { en: 'Number facts to 20', ar: 'حقائق الأعداد حتى ٢٠' },
+    facts: { en: 'Number facts to 20', ar: 'حقائق الأعداد حتى 20' },
     two: { en: 'Two-step equations', ar: 'معادلات الخطوتين' },
     words: { en: 'Equations from word problems', ar: 'معادلات من مسائل لفظية' },
     gap: { en: 'Skill gap', ar: 'فجوة مهارية' },
@@ -33,7 +33,7 @@
   var TICK = '<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="6" fill="' + C.teal + '"/><path d="M3.3 6.2l1.8 1.8 3.6-3.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var CROSS = '<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="6" fill="' + C.red + '"/><path d="M4 4l4 4M8 4l-4 4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
   var DOT = '<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="none" stroke="' + C.blueInk + '" stroke-width="1.6"/><circle cx="6" cy="6" r="2" fill="' + C.blueInk + '"/></svg>';
-  function m(s, ar) { return ar ? s.replace(/x/g, 'س').replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }) : s; }
+  function m(s, ar) { return ar ? s.replace(/x/g, 'س') : s; } /* Western digits in both languages */
   function balance(ar, w) {
     return '<svg viewBox="0 0 240 140" style="width:' + w + '" fill="none" stroke="#1F4F4D" stroke-linecap="round"><path d="M119 30v76M90 108h60M30 40h181" stroke-width="6"/><circle cx="120" cy="27" r="8" fill="#B8553A" stroke="none"/><path d="M31 41L12 88M31 41l20 47M210 41l-19 47M210 41l20 47" stroke-width="3"/><path d="M4 88c16 18 50 18 56 0M182 88c16 18 50 18 56 0" stroke-width="4" fill="#F2B441"/>' +
       '<text x="' + (ar ? 210 : 32) + '" y="130" text-anchor="middle" stroke="none" fill="#1F4F4D" font-size="24" font-weight="700">' + m('x + 5', ar) + '</text><text x="' + (ar ? 32 : 210) + '" y="130" text-anchor="middle" stroke="none" fill="#1F4F4D" font-size="24" font-weight="700">' + m('12', ar) + '</text></svg>';
@@ -52,7 +52,7 @@
     '.as .ph{height:34px;background:' + C.teal + ';display:flex;align-items:center;gap:8px;padding:0 12px;color:#fff;font-weight:800;font-size:11px}.as .av{width:22px;height:22px;border-radius:50%;background:#FBF3E4;flex:none;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}' +
     '[dir=rtl] .as{font-size:10.5px}[dir=rtl] .as .anote{font-size:9px}';
   function forYou(L, ar) {
-    return '<div class="as" dir="' + (ar ? 'rtl' : 'ltr') + '"><div class="bar"><span>' + L(T.cls) + '</span><span class="chip">' + STAR + (ar ? '١٢' : '12') + '</span></div>' +
+    return '<div class="as" dir="' + (ar ? 'rtl' : 'ltr') + '"><div class="bar"><span>' + L(T.cls) + '</span><span class="chip">' + STAR + (ar ? '12' : '12') + '</span></div>' +
       '<div style="padding:10px 14px"><h6 style="font-size:13px;margin-bottom:7px">' + L(T.forYou) + '</h6>' +
       '<div class="acard" style="padding:9px"><div style="font-size:9px;font-weight:800;opacity:.65;margin-bottom:6px">' + L(T.latest) + '</div>' +
       '<div style="display:flex;gap:10px;align-items:stretch"><div style="width:118px;flex:none"><div style="height:62px;border-radius:7px;background:#DDF3EA;display:flex;align-items:center;justify-content:center">' + balance(ar, '78%') + '</div>' +
@@ -76,7 +76,7 @@
       '<div class="row">' + DOT + '<b>' + L(T.facts) + '</b><span class="anote" style="background:' + C.blue + ';color:' + C.blueInk + '">' + L(T.rec) + '</span></div></div></div>';
   }
   function enrich(L, ar) {
-    return '<div class="as" dir="' + (ar ? 'rtl' : 'ltr') + '"><div class="ph">' + avatar('#2F6FB5') + '<span style="flex:1">' + L(T.shaikha) + '</span><span class="chip" style="color:' + C.plum + '">' + STAR + (ar ? '٤٨' : '48') + '</span></div>' +
+    return '<div class="as" dir="' + (ar ? 'rtl' : 'ltr') + '"><div class="ph">' + avatar('#2F6FB5') + '<span style="flex:1">' + L(T.shaikha) + '</span><span class="chip" style="color:' + C.plum + '">' + STAR + (ar ? '48' : '48') + '</span></div>' +
       '<div style="display:flex;flex-direction:column;gap:9px;padding:13px 12px">' +
       '<div class="row">' + TICK + '<b>' + L(T.inv) + '</b><span class="anote" style="background:#E6F7F5;color:#17867A">' + L(T.mastered) + '</span></div>' +
       '<div class="row">' + TICK + '<b>' + L(T.one) + '</b><span class="anote" style="background:#E6F7F5;color:#17867A">' + L(T.mastered) + '</span></div>' +
@@ -91,7 +91,7 @@
   /* bolder versions for Alya's tablet, seen at an angle from across the room: fewer, larger rows, kept in the
      lower half of the screen because her hand rests on the upper part */
   function forYouBig(L, ar) {
-    return '<div class="as big" dir="' + (ar ? 'rtl' : 'ltr') + '"><div class="bar" style="height:42px;font-size:18px"><span>' + L(T.forYou) + '</span><span class="chip" style="font-size:15px">' + STAR + (ar ? '١٢' : '12') + '</span></div>' +
+    return '<div class="as big" dir="' + (ar ? 'rtl' : 'ltr') + '"><div class="bar" style="height:42px;font-size:18px"><span>' + L(T.forYou) + '</span><span class="chip" style="font-size:15px">' + STAR + (ar ? '12' : '12') + '</span></div>' +
       '<div class="acard" style="position:absolute;left:10px;right:10px;bottom:8px;height:96px;padding:10px 12px;display:flex;gap:12px;align-items:center"><div style="width:96px;height:72px;flex:none;border-radius:8px;background:#DDF3EA;display:flex;align-items:center;justify-content:center">' + balance(ar, '88%') + '</div>' +
       '<div style="flex:1;font-weight:800;font-size:24px;line-height:1.05">' + L(T.lesson) + '</div><span class="pill" style="font-size:19px;padding:9px 20px">' + L(T.start) + '</span></div></div>';
   }

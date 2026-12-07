@@ -567,7 +567,6 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 .wl.was{color:#6f6a73}
 #light{display:none!important} /* no light band over faces, in any frame */
 .ropt.chosen i{background:var(--paper);box-shadow:0 0 0 1.5px var(--ink)}
-[lang=ar] .notes ol{list-style-type:arabic-indic}
 #xp.none{visibility:hidden}
 .say .gap{vertical-align:baseline;transition:width .25s ease-out}
 .scrim.full.dense{background:linear-gradient(rgba(36,18,42,.55),rgba(36,18,42,.86) 14%,rgba(36,18,42,.95) 40%,rgba(36,18,42,.97))}
@@ -754,7 +753,6 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 .stick li:nth-child(3){background:#F6B3A0;transform:rotate(1deg)}
 .stick li:nth-child(4){background:#D9CDEB;transform:rotate(-1.2deg)}
 .stick li::before{content:counter(t);position:absolute;top:4px;inset-inline-start:8px;font:700 15px/1 "Caveat",cursive;opacity:.6}
-[lang=ar] .stick li::before{content:counter(t,arabic-indic)}
 [dir=rtl] .stick li{line-height:1.55}
 /* pocket notes (no points): the HUD is the four dots and the pocket */
 #hud .meter,#hud .xp{display:none}

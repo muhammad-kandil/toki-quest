@@ -43,7 +43,7 @@
   };
   window.STAGING = [
     { /* C1: Dana */
-      who: d('Dana', 'دانة'), state: d('ready', 'مستعدة'), snap: d('7:32 · Bell has rung', '\u2066٧:٣٢\u2069 · قُرع الجرس', true), /* the C1 photo is the class, so it is captioned with the time */ nudge: d('Before anyone starts, what do the students need to know about today?', 'قبل أن تبدأ أي طالبة: ماذا تحتاج الطالبات إلى معرفته عن حصة اليوم؟'),
+      who: d('Dana', 'دانة'), state: d('ready', 'مستعدة'), snap: d('7:32 · Bell has rung', '\u20667:32\u2069 · قُرع الجرس', true), /* the C1 photo is the class, so it is captioned with the time */ nudge: d('Before anyone starts, what do the students need to know about today?', 'قبل أن تبدأ أي طالبة: ماذا تحتاج الطالبات إلى معرفته عن حصة اليوم؟'),
       before: face('k1-before'), after: face('k1-after'), badFace: face('k1-before'),
       line: d('Dana taps her pen. The board is still blank.', 'دانة تنقر بقلمها. السبورة ما زالت فارغة.', true),
       taskFrame: 'w1-goal', taskCam: [448, 480, 1.0, 0.3],
@@ -94,7 +94,7 @@
         { frame: 'w3-boards', cam: CAM.boardsL, dur: 0.8, write: 'minis', line: 'UI.c3Probe', speaker: 'sara' },
         { frame: 'w3-boards', cam: CAM.alyaBoard, dur: 1.0, sfx: 'whisper', write: 'minis', line: 'UI.c3Stumble', speaker: 'alya' },
         { frame: 'w4-explain', cam: CAM.two, dur: 2.2, sfx: 'hush', write: 'w4wrong', speaker: 'alya',
-          line: d('“I added 5, but I should take 5 away from both sides so it stays balanced.”', '«أضفتُ ٥، لكن عليّ أن أطرح ٥ من الطرفين ليبقى الميزان متوازنًا.»') },
+          line: d('“I added 5, but I should take 5 away from both sides so it stays balanced.”', '«أضفتُ 5، لكن عليّ أن أطرح 5 من الطرفين ليبقى الميزان متوازنًا.»') },
         { frame: 'w4-explain', cam: CAM.alyaWork, dur: 4.0, sfx: 'answer', write: 'w4fix', waitWrite: true }
       ],
       bad: [ /* the fizzle: what the chosen plan does to Alya (the line is picked by the chips) */
@@ -144,9 +144,9 @@
   window.WRITES = {
     goal: [{ board: 'big', ink: 'teal', lines: [
       { t: d('Today: solve one-step equations', 'اليوم: حلّ المعادلات ذات الخطوة الواحدة'), head: true },
-      { t: d('1. I use the inverse operation', '١. أستخدم العملية العكسية') },
-      { t: d('2. I keep both sides balanced', '٢. أحافظ على توازن الطرفين') },
-      { t: d('3. I check my answer', '٣. أتحقق من إجابتي') }] }],
+      { t: d('1. I use the inverse operation', '1. أستخدم العملية العكسية') },
+      { t: d('2. I keep both sides balanced', '2. أحافظ على توازن الطرفين') },
+      { t: d('3. I check my answer', '3. أتحقق من إجابتي') }] }],
     /* C2 present step: a prerequisite problem (x + 5 = 12 is the new concept, not a prerequisite) */
     pre: [{ board: 'big', ink: 'teal', big: true, lines: [m('□ + 5 = 12')] }],
     steps: [{ board: 'big', ink: 'teal', big: true, lines: [m('x + 5 = 12'), m('x + 5 − 5 = 12 − 5')] }],
@@ -206,9 +206,9 @@
   window.EASEL = '<svg class="easel" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="8.5" rx="1.2"/><path d="M8 10.5v2.3M8 12.3l-3.6 2.7M8 12.3l3.6 2.7"/></svg>';
   window.FEEDBACK_ENDPOINT = '';
   /* Arabic maths, one rule everywhere (display only; Alef's source text is never changed):
-     Eastern Arabic digits, س for the variable x. Equations then read right to left in an RTL run. */
+     Western digits (0-9) as in UAE classrooms, س for the variable x. Equations read right to left in an RTL run. */
   window.toArabicMaths = function (str) {
-    return String(str).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; })
+    return String(str)
       .replace(/(^|[^A-Za-z])x(?![A-Za-z])/g, function (m, p) { return p + 'س'; }).replace(/\?/g, '؟');
   };
   window.isAr = function () { return document.documentElement.lang === 'ar'; };
@@ -248,7 +248,7 @@
     pLine: d('Monday pact: six of us, six subjects. Everyone tries a fresh first ten minutes today. Doors closed, just between us.', 'اتفاق الاثنين: ستة منّا، وست مواد. يجرّب كلٌّ منّا اليوم بداية جديدة للدقائق العشر الأولى. الأبواب مغلقة، والأمر بيننا فقط.'),
     pWing: d('Which wing are you in today?', 'في أيّ قسم اليوم؟'),
     pNote: d('Just between us. Practice only. Nothing about you is reported. Bring one story back at noon.', 'بيننا فقط. تدريب لا أكثر، ولا يُرفع أي تقرير عنك. احكي لنا قصة واحدة عند الظهر.'),
-    pSubjects: [d('7:30 · Maths', '٧:٣٠ · رياضيات'), d('Science', 'العلوم'), d('English', 'اللغة الإنجليزية'), d('Arabic', 'اللغة العربية'), d('Social Studies', 'الدراسات الاجتماعية'), d('Islamic Education', 'التربية الإسلامية')],
+    pSubjects: [d('7:30 · Maths', '7:30 · رياضيات'), d('Science', 'العلوم'), d('English', 'اللغة الإنجليزية'), d('Arabic', 'اللغة العربية'), d('Social Studies', 'الدراسات الاجتماعية'), d('Islamic Education', 'التربية الإسلامية')],
     pSoon: d('soon', 'قريبًا'),
     pBell: d('Miss, the bell rang!', 'أستاذة، رنّ الجرس!'),
     pDoor: d('Tap the Maths door', 'لمس باب الرياضيات'),
@@ -259,7 +259,7 @@
     pNoon: d('Noon. Karak’s poured. Your story: Maths, Grade 7.', 'الظهر. الكرك جاهز. قصتك: الرياضيات، الصف السابع.'),
     /* C2 Present Mode prerequisite slide (ours): a missing-addend warm-up that checks inverse operations */
     preTag: d('Warm-up · Inverse operations', 'تهيئة · العمليات العكسية'),
-    preAsk: d('Think quietly for 30 seconds, then hold up your board.', 'فكّرن بصمت ٣٠ ثانية، ثم ارفعن ألواحكنّ.'),
+    preAsk: d('Think quietly for 30 seconds, then hold up your board.', 'فكّرن بصمت 30 ثانية، ثم ارفعن ألواحكنّ.'),
     /* chapter card titles: Alef's English; the Arabic as neutral verbal nouns, so neither class is addressed by gender */
     chTitles: [d('The Bell Has Rung', 'قُرِع الجرس'), d('Build the Learning Sequence', 'بناء تسلسل التعلّم'), d('Uncover the Misconception', 'كشف المفهوم الخاطئ'), d('Every Student Matters', 'كل طالب مهم')],
     clockAria: d('Lesson clock: ten minutes in four parts, the hand moving from minute {a} to minute {b}', 'ساعة الحصة: عشر دقائق في أربعة أجزاء، والعقرب ينتقل من الدقيقة {a} إلى الدقيقة {b}'),
@@ -305,7 +305,7 @@
     /* C2: hold the silence */
     /* C2 hold the silence (Gemini Carbon draft): student speech in light Emirati colloquial; the buttons and the note stay MSA and gender-neutral */
     silBub: d('“Miss! Me! I know it, easy!”', '«أستاذة! أنا! أعرف الجواب، وايد سهل!»', true),
-    silHold: d('Hold silence (3s)', 'مهلة تفكير (٣ ثوانٍ)', true),
+    silHold: d('Hold silence (3s)', 'مهلة تفكير (3 ثوانٍ)', true),
     silHand: d('Call on Dana', 'سماع إجابة دانة', true),
     silTook: d('Half the class stopped thinking. Hold for three seconds.', 'نصف الصف توقّف عن التفكير.. مهلة ثلاث ثوانٍ.', true),
     /* C2 misfires: the first broken link in a wrong order, said in the room (Gemini Carbon draft) */

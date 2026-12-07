@@ -69,7 +69,7 @@
     'ST.2.recEdit.A.options.a1.feedback': d('An open question lets Ali show his own steps, so the misconception comes out in his words.', 'السؤال المفتوح يتيح لعليٍّ أن يعرض خطواته، فيظهر المفهوم الخاطئ بكلماته.'),
     'ST.2.recEdit.B.before.0': d('Mr. Saeed: “How did you get 7?”', 'المعلم سعيد: «كيف توصّلتَ إلى 7؟»'),
     /* «عليّ» ("I must") reads like the name Ali (علي) in his own bubble: reworded with «يجب» */
-    'ST.2.good.0.line': d('“I added 5, but I should take 5 away from both sides so it stays balanced.”', '«أضفتُ ٥، لكن يجب أن أطرح ٥ من الطرفين ليبقى الميزان متوازنًا.»'),
+    'ST.2.good.0.line': d('“I added 5, but I should take 5 away from both sides so it stays balanced.”', '«أضفتُ 5، لكن يجب أن أطرح 5 من الطرفين ليبقى الميزان متوازنًا.»'),
     'ST.2.line': d('Ali wrote 17, and he is sure of it.', 'كتب علي 17، وهو واثق من إجابته.'),
     'ST.2.tomorrow': d('When an answer is wrong, or right with no reason, ask “How did you get that?” before you correct it.', 'عند إجابة خاطئة، أو صحيحة بلا تفسير، اسأل أولًا «كيف توصّلتَ إلى ذلك؟» قبل أن تصحّح.'),
     'ST.3.who': d('Saif', 'سيف'),
@@ -97,7 +97,7 @@
     'UI.c4Tray': d('Your plans · drag one to a table', 'خططك · اسحب خطة إلى طاولة'),
     'UI.c4Let': d('Let go to hand it over', 'أفلِت الخطة لتسلّمها'),
     'UI.againPlain': d('Play again', 'العب مجددًا'),
-    'UI.preAsk': d('Think quietly for 30 seconds, then hold up your board.', 'فكّروا بصمت ٣٠ ثانية، ثم ارفعوا ألواحكم.'),
+    'UI.preAsk': d('Think quietly for 30 seconds, then hold up your board.', 'فكّروا بصمت 30 ثانية، ثم ارفعوا ألواحكم.'),
     'UI.pNote': d('Just between us. Practice only. Nothing about you is reported. Bring one story back at noon.', 'بيننا فقط. تدريب لا أكثر، ولا يُرفع أي تقرير عنك. احكِ لنا قصة واحدة عند الظهر.'),
     'UI.pBell': d('Sir, the bell rang!', 'أستاذ، رنّ الجرس!'),
     'UI.pDoor': d('Tap the Maths door', 'المس باب الرياضيات'),
