@@ -244,7 +244,7 @@
     /* the opening, "The First-Ten Pact" (ours): Monday 7:15, a staffroom pact over karak, then the corridor */
     pTitle: d('The First Ten Minutes', 'الدقائق العشر الأولى'),
     pBrand: d('Alef Classroom Quest', 'مغامرة الصف من ألف'),
-    pWho: d('The coordinator', 'زميلة', true),
+    boardTitle: d('One-step equations', 'المعادلات ذات الخطوة الواحدة', true), /* written on the class whiteboard with the date */
     pLine: d('Monday pact: six of us, six subjects. Everyone tries a fresh first ten minutes today. Doors closed, just between us.', 'اتفاق الاثنين: ستة منّا، وست مواد. يجرّب كلٌّ منّا اليوم بداية جديدة للدقائق العشر الأولى. الأبواب مغلقة، والأمر بيننا فقط.'),
     pWing: d('Which wing are you in today?', 'في أيّ قسم اليوم؟'),
     pNote: d('Just between us. Practice only. Nothing about you is reported. Bring one story back at noon.', 'بيننا فقط. تدريب لا أكثر، ولا يُرفع أي تقرير عنك. وعند الظهر، ننتظر منك قصة واحدة.', true),

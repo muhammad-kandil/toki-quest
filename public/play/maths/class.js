@@ -99,7 +99,6 @@
     'UI.againPlain': d('Play again', 'العب مجددًا'),
     'UI.preAsk': d('Think quietly for 30 seconds, then hold up your board.', 'فكّروا بصمت 30 ثانية، ثم ارفعوا ألواحكم.'),
     'UI.pNote': d('Just between us. Practice only. Nothing about you is reported. Bring one story back at noon.', 'بيننا فقط. تدريب لا أكثر، ولا يُرفع أي تقرير عنك. وعند الظهر، ننتظر منك قصة واحدة.'),
-    'UI.pWho': d('The coordinator', 'زميل'),
     'UI.pBell': d('Sir, the bell rang!', 'أستاذ، رنّ الجرس!'),
     'UI.pDoor': d('Tap the Maths door', 'المس باب الرياضيات'),
     'UI.seenAll': d('Every path discovered', 'اكتشفتَ المسارات كلّها'),

@@ -96,7 +96,6 @@ All Arabic here needs a native review before release.
 | `UI.c4Let` | إفلات الخطة لتسليمها | أفلِت الخطة لتسلّمها | (same) |
 | `UI.againPlain` | اللعب مجددًا | العب مجددًا | (same) |
 | `UI.preAsk` | فكّرن بصمت 30 ثانية، ثم ارفعن ألواحكنّ. | فكّروا بصمت 30 ثانية، ثم ارفعوا ألواحكم. | (same) |
-| `UI.pWho` | زميلة | زميل | (same) |
 | `UI.pBell` | أستاذة، رنّ الجرس! | أستاذ، رنّ الجرس! | Sir, the bell rang! |
 | `UI.seenAll` | تم اكتشاف كل المسارات | اكتشفتَ المسارات كلّها | (same) |
 | `M.branches.0.choice.prompt` | كيف تستجيب المعلمة سارة؟ | كيف يستجيب المعلم سعيد؟ | How does Mr. Saeed respond? |

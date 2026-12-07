@@ -38,3 +38,10 @@ Source: `micro-scenes-carbon.md` (Gemini Carbon, 2026-12-07). All `draft: true`.
 | `c4Hard` | Alya / Ali | “Whoa, Miss! Hard ones already?! Wait for me!” | «أوه يا أستاذة.. إنها صعبة جدًا! انتظريني قليلًا!» | “Whoa, Ustadh! Hard ones already?! Wait for me!” | «أوه يا أستاذ.. إنها صعبة جدًا! انتظرني قليلًا!» |
 | `c4Easy` | Shaikha / Saif | “Miss, we solved these in two seconds.” | «أستاذة، هذه حللناها في ثانيتين!» | “Ustadh, we solved these in two seconds.” | «أستاذ، هذه حللناها في ثانيتين!» |
 | `c4Pay` | Ms. Sara / Mr. Saeed | “Ten minutes in, and every table knows its next move.” | «عشر دقائق فقط.. وكل مجموعة تعرف خطوتها التالية.» | (same) | (same) |
+
+## Opening motion (branch `claude/opening-motion`, draft)
+
+| key | where | EN | AR | note |
+|---|---|---|---|---|
+| `boardTitle` | written in marker on the class whiteboard, under today's date | One-step equations | المعادلات ذات الخطوة الواحدة | new; same in both classes. The date is the real day ("7 December" / «7 ديسمبر», Western digits). |
+| `pWho` | (removed) | — | — | the karak table now has no people, so nobody is addressed before the wing is picked |
