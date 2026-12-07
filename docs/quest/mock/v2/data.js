@@ -331,7 +331,7 @@
     c4Ins1: d('“Miss, minus or divide next? I still mix them.”', '«أستاذة، أطرح ولا أقسم؟ بعدني ألخبط بينهم.»', true),
     c4Ins2: d('“Got the warm-up, Miss. Ready for today’s lesson.”', '«فهمت المراجعة أستاذة، جاهزة لدرس اليوم.»', true),
     c4Ins3: d('“Finished, Miss! Dana and I made a harder one.”', '«خلصنا أستاذة.. أنا ودانة كتبنا مسألة أصعب.»', true),
-    c4Hard: d('“Whoa, Miss! Hard ones already?! Wait for me!”', '«أوف أستاذة.. صعبة وايد! صبري علي شوي!»', true),
+    c4Hard: d('“Whoa, Miss! Hard ones already?! Wait for me!”', '«أوف أستاذة.. صعبة وايد! انتظريني شوي!»', true),
     c4Easy: d('“Miss, we solved these in two seconds.”', '«أستاذة، هذي حليناها في ثانيتين!»', true),
     c4Pay: d('“Ten minutes in, and every table knows its next move.”', '«عشر دقايق بس.. وكل مجموعة عارفة خطوتها الياية.»', true),
     pocketAria: d('Pocket notes: {n} of {t}', 'ملاحظات الجيب: {n} من {t}'),

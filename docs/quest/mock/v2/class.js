@@ -57,8 +57,7 @@
     'UI.c4Ins1': d('“Ustadh, minus or divide next? I still mix them.”', '«أستاذ، أطرح ولا أقسم؟ بعدني ألخبط بينهم.»'),
     'UI.c4Ins2': d('“Got the warm-up, Ustadh. Ready for today’s lesson.”', '«فهمت المراجعة أستاذ، جاهز لدرس اليوم.»'),
     'UI.c4Ins3': d('“Finished, Ustadh! Rashid and I made a harder one.”', '«خلصنا أستاذ.. أنا وراشد كتبنا مسألة أصعب.»'),
-    /* Carbon's «اصبر علي» kept: in Ali's own bubble it may read as his name; flagged for the native review */
-    'UI.c4Hard': d('“Whoa, Ustadh! Hard ones already?! Wait for me!”', '«أوف أستاذ.. صعبة وايد! اصبر علي شوي!»'),
+    'UI.c4Hard': d('“Whoa, Ustadh! Hard ones already?! Wait for me!”', '«أوف أستاذ.. صعبة وايد! انتظرني شوي!»'),
     'UI.c4Easy': d('“Ustadh, we solved these in two seconds.”', '«أستاذ، هذي حليناها في ثانيتين!»'),
     'ST.0.tomorrow': d('Before any task, show the learning intention and success criteria, and give the class a moment to read them.', 'قبل أي نشاط، اعرض هدف التعلّم ومعايير النجاح، وامنح الصف لحظة لقراءتها.'),
     'ST.1.who': d('Majid', 'ماجد'),

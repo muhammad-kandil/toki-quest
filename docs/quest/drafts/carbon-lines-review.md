@@ -6,7 +6,7 @@ Source: `micro-scenes-carbon.md` (Gemini Carbon, 2026-12-07). All `draft: true`.
 
 **Changed from Carbon (UI only):** "Call on Dana" in Arabic is «سماع إجابة دانة» (MSA, not «خلّي دانة تجاوب»); the early-call note is «نصف الصف توقّف عن التفكير.. مهلة ثلاث ثوانٍ.» (Carbon's «اصبري / اصبر» addresses the player by gender).
 
-**C4 to check:** boys `c4Hard` keeps Carbon's «اصبر علي شوي» («wait for me»); in Ali's own bubble «علي» may read as his name. `c4Pay` drops Carbon's em dash in English. The tap hint `c4Look` is new (MSA masdar).
+**C4 changed from Carbon:** `c4Hard` ends «انتظريني / انتظرني شوي!» instead of «اصبري / اصبر علي شوي!», so Ali never says «علي» in his own bubble (reviewed). `c4Pay` drops Carbon's em dash in English. The tap hint `c4Look` is new (MSA masdar).
 
 | key | who | girls EN | girls AR | boys EN | boys AR |
 |---|---|---|---|---|---|
@@ -35,6 +35,6 @@ Source: `micro-scenes-carbon.md` (Gemini Carbon, 2026-12-07). All `draft: true`.
 | `c4Ins1` | Alya / Ali (table 1) | “Miss, minus or divide next? I still mix them.” | «أستاذة، أطرح ولا أقسم؟ بعدني ألخبط بينهم.» | “Ustadh, minus or divide next? I still mix them.” | «أستاذ، أطرح ولا أقسم؟ بعدني ألخبط بينهم.» |
 | `c4Ins2` | Meera / Majid (table 2) | “Got the warm-up, Miss. Ready for today’s lesson.” | «فهمت المراجعة أستاذة، جاهزة لدرس اليوم.» | “Got the warm-up, Ustadh. Ready for today’s lesson.” | «فهمت المراجعة أستاذ، جاهز لدرس اليوم.» |
 | `c4Ins3` | Shaikha / Saif (table 3) | “Finished, Miss! Dana and I made a harder one.” | «خلصنا أستاذة.. أنا ودانة كتبنا مسألة أصعب.» | “Finished, Ustadh! Rashid and I made a harder one.” | «خلصنا أستاذ.. أنا وراشد كتبنا مسألة أصعب.» |
-| `c4Hard` | Alya / Ali | “Whoa, Miss! Hard ones already?! Wait for me!” | «أوف أستاذة.. صعبة وايد! صبري علي شوي!» | “Whoa, Ustadh! Hard ones already?! Wait for me!” | «أوف أستاذ.. صعبة وايد! اصبر علي شوي!» |
+| `c4Hard` | Alya / Ali | “Whoa, Miss! Hard ones already?! Wait for me!” | «أوف أستاذة.. صعبة وايد! انتظريني شوي!» | “Whoa, Ustadh! Hard ones already?! Wait for me!” | «أوف أستاذ.. صعبة وايد! انتظرني شوي!» |
 | `c4Easy` | Shaikha / Saif | “Miss, we solved these in two seconds.” | «أستاذة، هذي حليناها في ثانيتين!» | “Ustadh, we solved these in two seconds.” | «أستاذ، هذي حليناها في ثانيتين!» |
 | `c4Pay` | Ms. Sara / Mr. Saeed | “Ten minutes in, and every table knows its next move.” | «عشر دقايق بس.. وكل مجموعة عارفة خطوتها الياية.» | (same) | (same) |
