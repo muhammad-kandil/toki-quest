@@ -135,11 +135,9 @@
         cards.forEach(function (o, j) { if (j !== i) gsap.to(o, { y: 360, rotation: (j - 1.5) * 14, duration: 0.35, ease: 'power2.in', delay: j * 0.03 }); });
         if (RMo()) { gsap.to(c, { opacity: 0, duration: 0.2, onComplete: function () { done(ch.options[i].id); } }); return; }
         gsap.timeline({ onComplete: function () { done(ch.options[i].id); } })
-          .to(c, { x: 0, y: -vh * 0.46, rotation: 0, scale: 1.05, duration: 0.36, ease: 'power3.out' })
-          .to(c, { rotationY: 90, duration: 0.2, ease: 'power2.in' }, '<0.1')
-          .add(function () { c.classList.add('flipped'); })
-          .fromTo(c, { rotationY: -90 }, { rotationY: 0, duration: 0.24, ease: 'power2.out', immediateRender: false })
-          .to(c, { scale: 2.6, opacity: 0, duration: 0.26, ease: 'power2.in' }, '>-0.04');
+          /* played into the room: the card lifts toward the class and dissolves into it (no flip, no blank back) */
+          .to(c, { x: 0, y: -vh * 0.4, rotation: 0, scale: 1.06, boxShadow: '0 26px 48px rgba(26,10,28,.45)', duration: 0.36, ease: 'power3.out' })
+          .to(c, { y: '-=' + Math.round(vh * 0.06), scale: 1.14, opacity: 0, duration: 0.3, ease: 'power2.out' }, '>-0.06');
       }
     });
   }

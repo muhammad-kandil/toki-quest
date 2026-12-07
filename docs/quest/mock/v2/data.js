@@ -306,6 +306,7 @@
     /* C2 hold the silence (Gemini Carbon draft): student speech in simple classroom Fusha; the buttons and the note stay MSA and gender-neutral */
     silBub: d('“Miss! Me! I know it, easy!”', '«أستاذة! أنا! أعرف الجواب، إنه سهل جدًا!»', true),
     silHold: d('Hold silence (3s)', 'مهلة تفكير (3 ثوانٍ)', true),
+    silKeep: d('Keep holding', 'واصل الضغط', true),
     silHand: d('Call on Dana', 'سماع إجابة دانة', true),
     silTook: d('Half the class stopped thinking. Hold for three seconds.', 'نصف الصف توقّف عن التفكير.. مهلة ثلاث ثوانٍ.', true),
     /* C2 misfires: the first broken link in a wrong order, said in the room (Gemini Carbon draft) */

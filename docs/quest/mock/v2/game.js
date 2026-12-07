@@ -104,14 +104,14 @@
     b.classList.add(side); b.style.left = x + 'px'; b.style.top = y + 'px';
     var full = b.querySelector('.full'), typed = b.querySelector('.typed'), n = 0, typing = !RM(), tw = null;
     if (typing) {
-      full.style.visibility = 'hidden'; full.style.position = 'absolute';
+      full.style.opacity = '0'; /* the full line holds the bubble's size from frame 0; the typing is drawn over it */
       var ox = side === 'left' ? '0%' : side === 'right' ? '100%' : 'var(--tx)', oy = side === 'down' ? '100%' : side === 'up' ? '0%' : '50%';
       if (ox === 'var(--tx)') ox = b.style.getPropertyValue('--tx');
       gsap.timeline().set(b, { transformOrigin: ox + ' ' + oy, scale: 0.6, opacity: 0 })
         .to(b, { scale: 1.06, opacity: 1, duration: 0.12, ease: 'power2.out' }).to(b, { scale: 0.97, duration: 0.08 }).to(b, { scale: 1, duration: 0.08 });
       Snd.sfx('bpop');
       lastTick = 0; tw = setInterval(function () {
-        n++; typed.textContent = text.slice(0, n);
+        n++; typed.innerHTML = escText(text.slice(0, n)) + '<span class="rest">' + escText(text.slice(n)) + '</span>'; /* the unsaid rest keeps every line break where it will end */
         if (/\S/.test(text[n - 1] || '') && lastTick++ % 5 === 0) Snd.sfx('tick'); /* one tick every 5th character */
         if (n >= text.length) finish();
       }, 1000 / 35);
@@ -119,7 +119,7 @@
     function finish() {
       if (tw) { clearInterval(tw); tw = null; }
       if (!typing) return; typing = false;
-      full.style.visibility = ''; full.style.position = ''; typed.textContent = '';
+      full.style.opacity = ''; typed.textContent = '';
       $('tap').hidden = false;
       if (UNSURE.test(q.text) && !RM()) gsap.timeline({ delay: 0.15 }).to(b, { rotation: -2.5, duration: 0.14, ease: 'sine.inOut' }).to(b, { rotation: 2.5, duration: 0.28, ease: 'sine.inOut', yoyo: true, repeat: 2 }).to(b, { rotation: 0, duration: 0.14 });
     }
@@ -264,7 +264,14 @@
           var left = 3 * (1 - p.v); for (var k = 1; k <= 2; k++) if (k < left) ticks.push(gsap.delayedCall(k, function () { Snd.sfx('tick'); }));
           if (tw) tw.kill(); tw = gsap.to(p, { v: 1, duration: left, ease: 'none', onUpdate: draw, onComplete: function () { finish('held'); } });
         };
-        var cancel = function () { if (over || !ring.classList.contains('on')) return; stop(); ring.classList.remove('on'); Snd.room(run.ready); tw = gsap.to(p, { v: 0, duration: 0.35, ease: 'power2.out', onUpdate: draw }); };
+        var keep = null, keepT = null;
+        var nudge = function () { /* let go too soon: say so near the ring, never a silent reset */
+          if (!keep) { keep = document.createElement('span'); keep.className = 'holdhint'; keep.setAttribute('role', 'status'); keep.textContent = L(UI.silKeep); ring.append(keep); }
+          if (keepT) keepT.kill(); gsap.killTweensOf(keep);
+          gsap.fromTo(keep, { autoAlpha: 0, y: RM() ? 0 : 6 }, { autoAlpha: 1, y: 0, duration: 0.18, ease: 'power2.out' });
+          keepT = gsap.delayedCall(1.8, function () { gsap.to(keep, { autoAlpha: 0, duration: 0.25 }); });
+        };
+        var cancel = function () { if (over || !ring.classList.contains('on')) return; stop(); ring.classList.remove('on'); Snd.room(run.ready); if (p.v < 1) nudge(); tw = gsap.to(p, { v: 0, duration: 0.35, ease: 'power2.out', onUpdate: draw }); };
         ring.addEventListener('pointerdown', start); ring.addEventListener('pointerup', cancel); ring.addEventListener('pointerleave', cancel); ring.addEventListener('pointercancel', cancel);
         ring.addEventListener('contextmenu', function (e) { e.preventDefault(); });
         ring.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) start(e); });
