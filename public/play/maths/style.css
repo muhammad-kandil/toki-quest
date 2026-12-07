@@ -688,10 +688,12 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 .pchrome .plang{left:12px;top:calc(10px + var(--sat))}
 [dir=rtl] .pchrome .plang,.pact[dir=rtl] .plang{left:auto;right:64px}
 .pchrome .pskip{right:12px;bottom:calc(14px + var(--sab))}
-.pchrome .pchange{left:12px;bottom:calc(14px + var(--sab))}
+.pchrome .prow{position:absolute;left:12px;bottom:calc(14px + var(--sab));display:flex;align-items:center;gap:6px;pointer-events:none}
+.pchrome .prow button{position:static}
+.pchrome .preplay{background:rgba(36,18,42,.38);padding:0 12px;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 6px rgba(0,0,0,.7)}
 #app[dir=rtl] .pchrome .plang{left:auto;right:12px}
 #app[dir=rtl] .pchrome .pskip{right:auto;left:12px}
-#app[dir=rtl] .pchrome .pchange{left:auto;right:12px}
+#app[dir=rtl] .pchrome .prow{left:auto;right:12px}
 #app[dir=rtl] #mute{right:auto;left:10px}
 /* 1 courtyard */
 .pflare{position:absolute;right:-30%;top:-18%;width:110%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,240,200,.95) 0%,rgba(255,214,140,.45) 28%,rgba(255,200,120,0) 62%);mix-blend-mode:screen;opacity:.55;pointer-events:none}
@@ -832,3 +834,4 @@ bdi.eq{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.tap17{animation:none}}
 /* the C3 plan card: opaque cream, inside the 16px gutters (the lanyard badges above are scoped to .plany) */
 .say.plancard{background:var(--paper);width:auto;max-width:none}
+.plany .plan.pre .badge{box-shadow:0 0 0 2.5px #4A2A52,0 0 0 6px #F2B441,0 14px 28px rgba(0,0,0,.35)}

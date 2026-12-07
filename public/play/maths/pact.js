@@ -56,13 +56,15 @@
     var c = el('div', 'pchrome');
     c.innerHTML = '<button type="button" class="plang">' + esc(L(UI.lang)) + '</button>' +
       (opt.skip ? '<button type="button" class="pskip">' + esc(L(UI.pSkip)) + '</button>' : '') +
-      (opt.change ? '<button type="button" class="pchange">' + esc(L(UI.pChange)) + '</button>' : '');
+      (opt.change ? '<div class="prow"><button type="button" class="pchange">' + esc(L(UI.pChange)) + '</button><button type="button" class="preplay">' + esc(L(UI.pReplay)) + '</button></div>' : '');
     layer.appendChild(c);
     c.querySelector('.plang').onclick = function (e) { e.stopPropagation(); A.setLang(ar() ? 'en' : 'ar'); opt.redo(); };
     var sk = c.querySelector('.pskip');
     if (sk) { gsap.set(sk, { autoAlpha: 0 }); later(2, function () { gsap.to(sk, { autoAlpha: 1, duration: 0.3 }); }); sk.onclick = function (e) { e.stopPropagation(); Snd.unlock(); skip(); }; }
     var ch = c.querySelector('.pchange'); if (ch) ch.onclick = function (e) { e.stopPropagation(); Snd.sfx('pick'); lanyards(true); };
+    var rp = c.querySelector('.preplay'); if (rp) rp.onclick = function (e) { e.stopPropagation(); Snd.unlock(); Snd.sfx('pick'); clearTimers(); intro = true; courtyard(); }; /* the whole opening again, from the courtyard */
   }
+  var intro = false;
   function skip() { clearTimers(); if (A.Cls.known()) corridor(); else lanyards(); }
   /* a dialogue band at the foot of the screen */
   function band(s, who, text, tapLine) {
@@ -103,7 +105,7 @@
     if (!A.RM()) [].forEach.call(p.querySelectorAll('.psteam path'), function (x, k) { gsap.fromTo(x, { y: 10, opacity: 0 }, { y: -18, opacity: 0.8, duration: 2.4, ease: 'sine.out', repeat: -1, delay: k * 0.5, yoyo: false }); });
     band(s, L(UI.pWho), L(UI.pLine), L(UI.tap));
     chrome({ skip: true, redo: karak });
-    onTap(s, function () { if (A.Cls.forced) note(); else lanyards(); }, 0.8);
+    onTap(s, function () { if (A.Cls.forced && !intro) note(); else lanyards(); }, 0.8); /* ?intro=1: the lanyard beat plays even when ?class is set */
   }
 
   /* ---- 3. the lanyards: which wing (sets the class) ---- */
@@ -121,6 +123,7 @@
       var b = el('button', 'plan ' + (o.c === 'f' ? 'girls' : 'boys'));
       b.type = 'button'; b.dataset.c = o.c; b.setAttribute('aria-label', o.wing[ar() ? 1 : 0] + ': ' + o.t[ar() ? 1 : 0]);
       b.innerHTML = '<i class="strap"></i><i class="clip"></i><span class="badge"><small><bdi lang="en">' + o.wing[0] + '</bdi> · <bdi lang="ar">' + o.wing[1] + '</bdi></small><b lang="ar">' + o.t[1] + '</b><b lang="en" dir="ltr">' + o.t[0] + '</b></span>';
+      if (A.Cls.known() && A.Cls.get() === o.c) b.classList.add('pre'); /* the wing already known (?class or saved) glows */
       row.appendChild(b);
     });
     s.appendChild(row);
@@ -256,7 +259,8 @@
     A = api; layer = $('overlay'); layer.innerHTML = ''; cur = null;
     var lay = el('div', 'pact'); layer.appendChild(lay); layer = lay;
     var need = ['courtyard.jpg', 'karak-table.jpg', 'corridor.jpg', 'class-girls.jpg', 'class-boys.jpg', 'teacher-sara.png', 'teacher-saeed.png'];
-    var returning = A.saved() && A.Cls.known();
+    intro = /[?&]intro=1(&|$)/.test(location.search); /* ?intro=1: always the full opening, from the courtyard */
+    var returning = !intro && A.saved() && A.Cls.known();
     return Promise.all(need.map(pic)).then(function () { if (returning) corridor(); else courtyard(); });
   }
   function $(id) { return document.getElementById(id); }

@@ -257,6 +257,7 @@
     pDoor: d('Tap the Maths door', 'لمس باب الرياضيات'),
     pSkip: d('Skip', 'التخطي'),
     pChange: d('Change wing', 'تغيير القسم'),
+    pReplay: d('Replay the opening', 'إعادة المشهد الافتتاحي'),
     pMathsDoor: d('Maths, Grade 7: open the door', 'الرياضيات، الصف السابع: فتح الباب'),
     pNoon: d('Noon. Karak’s poured. Your story: Maths, Grade 7.', 'الظهر. الكرك جاهز. قصتك: الرياضيات، الصف السابع.'),
     /* C2 Present Mode prerequisite slide (ours): a missing-addend warm-up that checks inverse operations */
