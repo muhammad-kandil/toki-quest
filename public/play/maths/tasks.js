@@ -72,8 +72,8 @@
       '<path d="M84 42h16M94 35l7 7-7 7" stroke="#FBF3E4" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 30v24" stroke="#EE7B5A" stroke-width="3.5" stroke-linecap="round"/></svg>';
     if (id === 'b') return o + '<path d="M80 62v14M66 80h28" stroke="#4A2A52" stroke-width="4" stroke-linecap="round"/><rect x="30" y="8" width="100" height="56" rx="6" fill="#2a1630"/><rect x="36" y="14" width="88" height="44" rx="3" fill="#DDF3EA"/>' +
       '<rect x="36" y="14" width="88" height="44" rx="3" fill="#D8B4E2"/><rect x="36" y="14" width="88" height="9" rx="3" fill="#C99BD6"/><rect x="58" y="17" width="44" height="3" rx="1.5" fill="#3B1D45"/><rect x="40" y="26" width="80" height="28" rx="3" fill="#fff"/>' +
-      '<g transform="translate(66 27) scale(1.75)" fill="none" stroke="#2BB5A6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="8.5" rx="1.2"/><path d="M8 10.5v2.3M8 12.3l-3.6 2.7M8 12.3l3.6 2.7"/></g></svg><em class="pm">' + EASEL + L(UI.presentMode) + '</em>';
-      '<path d="M112 34v24M104 60h16M96 38h32M96 38l-6 11h12zM128 38l-6 11h12z" stroke="#1F4F4D" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M90 49h12a6 3 0 0 1-12 0zM122 49h12a6 3 0 0 1-12 0z" fill="#F2B441"/></svg><em class="pm">' + L(UI.presentMode) + '</em>';
+      '<g transform="translate(66 27) scale(1.75)" fill="none" stroke="#2BB5A6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="8.5" rx="1.2"/><path d="M8 10.5v2.3M8 12.3l-3.6 2.7M8 12.3l3.6 2.7"/></g></svg>'; /* no badge: all four cards carry equal weight */
+      '<path d="M112 34v24M104 60h16M96 38h32M96 38l-6 11h12zM128 38l-6 11h12z" stroke="#1F4F4D" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M90 49h12a6 3 0 0 1-12 0zM122 49h12a6 3 0 0 1-12 0z" fill="#F2B441"/></svg>';
     if (id === 'c') return o + '<path d="M-4 74C30 70 40 52 70 50s44 6 58-10 26-26 40-28" stroke="#E7B98C" stroke-width="16" fill="none" stroke-linecap="round"/>' +
       '<ellipse cx="22" cy="70" rx="9" ry="4.5" fill="#FBF3E4"/><ellipse cx="50" cy="56" rx="9" ry="4.5" fill="#FBF3E4"/><ellipse cx="82" cy="50" rx="9" ry="4.5" fill="#FBF3E4"/><ellipse cx="110" cy="46" rx="9" ry="4.5" fill="#FBF3E4"/><ellipse cx="136" cy="26" rx="9" ry="4.5" fill="#FBF3E4"/>' +
       '<circle cx="82" cy="26" r="6.5" fill="#4A2A52"/><path d="M73 48c1-9 5-15 9-15s8 6 9 15z" fill="#4A2A52"/><path d="M76 25c1-6 11-6 12 0" stroke="#FBF3E4" stroke-width="3" fill="none"/><circle cx="148" cy="14" r="5" fill="#F2B441"/></svg>';
@@ -85,11 +85,17 @@
     return new Promise(function (done) {
       var scrim = el('div', 'scrim'), ask = el('div', 'ask', '<h2>' + esc(L(ch.prompt)) + '</h2><p>' + esc(L(UI.c1Hint)) + '</p>');
       var zone = el('div', 'dropzone', esc(L(UI.dropHere))), fan = el('div', 'fan');
-      ask.style.bottom = 'calc(250px + var(--sab))';
+      /* the four cards in an even 2 x 2 grid: none sits on top of another, so no card looks like the answer */
+      var GS = vh < 700 ? 0.66 : 0.8, CW = 176 * GS, CH = 236 * GS, GB = vh < 700 ? 22 : 34;
+      ask.style.bottom = 'calc(' + Math.round(2 * CH + 10 + GB + 34) + 'px + var(--sab))';
       hands.append(scrim, zone, ask, fan);
       var playB = button(L(UI.play), 'c1play'); api.cta.append(playB); gsap.set(playB, { autoAlpha: 0, y: 20 });
       var cards = [], sel = -1, locked = false, n = ch.options.length;
-      var rest = function (i) { var k = (i - (n - 1) / 2) * (isAr() ? -1 : 1); /* AR: the fan runs from the right, أ first */ return { x: k * 68, y: k * k * 5, rotation: k * 6, scale: 1, rotationY: 0 }; };
+      var rest = function (i) { /* AR: the grid reads from the right, أ first */
+        var col = i % 2, row = i < 2 ? 0 : 1, x = (col - 0.5) * (CW + 10) * (isAr() ? -1 : 1);
+        var yb = -GB - 24 + (236 - CH) / 2; /* the card's own bottom sits 24 px below the screen; scaling lifts it */
+        return { x: x, y: yb - (row ? 0 : CH + 10), rotation: 0, scale: GS, rotationY: 0 };
+      };
       var sunk = function (i) { var r = rest(i), h = cards[0] ? cards[0].offsetHeight : 236; r.y += h - (vh < 700 ? 96 : 112); r.rotation *= 0.4; return r; };
       var up = function () { return { x: 0, y: -Math.min(300, vh * 0.37), rotation: 0, scale: vh < 700 ? 1.12 : 1.2 }; };
       ch.options.forEach(function (o, i) {

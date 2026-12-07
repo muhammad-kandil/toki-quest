@@ -33,11 +33,19 @@
   /* close-ups: the painting's name, with a labelled fallback crop if a file is ever missing */
   var face = function (art) { return { art: art, ph: { frame: 'w2-lost', cam: CAM.lost } }; };
 
+  /* the micro-scene moments, art by name: placeholders from the approved set until their own paintings land
+     (the class's folder, math/ or math-boys/, is chosen by the class; swap a name here, no code change) */
+  window.MOMENTS = {
+    react: { art: 'k1-before', lines: { a: 'c1BadA', c: 'c1BadC', d: 'c1BadD' } }, /* C1 wrong card: the student's own reaction */
+    handUp: { frame: 'w2-lost', cam: [380, 400, 1.0, 0.4] },                        /* C2: the hand shoots up */
+    payoff: { frame: 'w3-boards', cam: [448, 480, 0.7, 0.4] },                      /* C2: after the held silence, boards and hands up */
+    oops: { art: 'k2-before' }                                                       /* C2: the hand was taken; the others stop */
+  };
   window.STAGING = [
     { /* C1: Dana */
       who: d('Dana', 'دانة'), state: d('ready', 'مستعدة'), nudge: d('Before anyone starts, what do the students need to know about today?', 'قبل أن تبدأ أي طالبة: ماذا تحتاج الطالبات إلى معرفته عن حصة اليوم؟'),
       before: face('k1-before'), after: face('k1-after'), badFace: face('k1-before'),
-      line: d('Dana is ready. She is waiting to find out what today is for.', 'دانة مستعدة، وهي تنتظر أن تعرف غاية حصة اليوم.', true),
+      line: d('Dana taps her pen. The board is still blank.', 'دانة تنقر بقلمها. السبورة ما زالت فارغة.', true),
       taskFrame: 'w1-goal', taskCam: [448, 480, 1.0, 0.3],
       tomorrow: d('Before any task, show the learning intention and success criteria, and give the class a moment to read them.', 'قبل أي نشاط: عرض هدف التعلّم ومعايير النجاح، وترك لحظة للصف لقراءتها.'),
       good: [
@@ -60,7 +68,7 @@
       tomorrow: d('Show one prerequisite problem, give silent thinking time, then discuss before deciding who needs what.', 'عرض مسألة واحدة من المتطلبات السابقة، ثم وقت هادئ للتفكير، ثم نقاش قبل تحديد ما يحتاجه كل طالب.'),
       panels: {
         present: { frame: 'w1-goal', crop: [420, 230, 460, 345], pm: true, beat: { frame: 'w1-goal', cam: CAM.goalBoard, dur: 2.8, write: 'pre' } },
-        think: { frame: 'w3-boards', crop: [100, 400, 700, 525], beat: { frame: 'w3-boards', cam: CAM.boardsR, to: CAM.boardsL, dur: 3.2, sfx: 'pencil', write: 'minis' } },
+        think: { frame: 'w3-boards', crop: [100, 400, 700, 525], beat: { frame: 'w3-boards', cam: CAM.boardsR, to: CAM.boardsL, dur: 3.2, sfx: 'pencil', write: 'minis', act: 'silence' } },
         discuss: { frame: 'w4-explain', crop: [250, 380, 600, 450], beat: { frame: 'w4-explain', cam: CAM.two, dur: 2.6, sfx: 'answer', write: 'w4right', drift: -10 } },
         gaps: { frame: 'w4-explain', crop: [120, 250, 560, 430], gap: true, beat: { frame: 'w3-boards', cam: CAM.boardsL, to: CAM.boardsR, dur: 3.6, write: 'minisDone' } }
       },
@@ -145,6 +153,8 @@
     /* Alef's evidence: one student says 17, another says 7 and cannot explain. Meera's board is a team draft. */
     minis: [{ board: 'meera', lines: [m('12 − 5 = 7')] }, { board: 'alya', lines: [m('17')] }, { board: 'dana', lines: [m('7')] }],
     /* the same boards, already written: identifying gaps reads what the girls wrote during think time */
+    /* after held silence: the 17 becomes 7 */
+    minisHush: [{ board: 'meera', lines: [m('12 − 5 = 7')], instant: true }, { board: 'alya', lines: [m('7')] }, { board: 'dana', lines: [m('7')], instant: true }],
     minisDone: [{ board: 'meera', lines: [m('12 − 5 = 7')], instant: true }, { board: 'alya', lines: [m('17')], instant: true }, { board: 'dana', lines: [m('7')], instant: true }],
     meera: [{ board: 'meera', lines: [m('12 − 5 = 7')] }],
     allright: [{ board: 'meera', lines: [m('x = 7')] }, { board: 'alya', lines: [m('12 − 5 = 7')] }, { board: 'dana', lines: [m('x = 7')] }],
@@ -164,7 +174,7 @@
   /* UI strings: team-written */
   /* where each speaker's face is in a painting (image px: centre x, centre y, face radius), for speech bubbles */
   window.FACES = {
-    'w2-lost': { alya: [450, 500, 150] },
+    'w2-lost': { alya: [450, 500, 150], hand: [250, 190, 120] },
     'w3-boards': { meera: [190, 540, 72], alya: [470, 500, 78], dana: [750, 510, 72] },
     'w1-goal': { sara: [290, 420, 75] },
     'w4-explain': { alya: [660, 470, 72] }
@@ -281,6 +291,20 @@
     seenAll: d('Every path discovered', 'تم اكتشاف كل المسارات'),
     xp: d('XP', 'نقطة'),
     soon: d('The next door opens soon', 'الباب التالي يُفتح قريبًا'),
+    /* C1: the student's own question before the cards (no hint of the answer) */
+    c1Ask: d('“Easy topic today, Miss?”', '«درس سهل اليوم، أستاذة؟»'),
+    /* C1 wrong cards: the class reacts first (team lines), then Alef's line */
+    c1BadA: d('“Which activity, Miss?”', '«أي نشاط يا أستاذة؟»'),
+    c1BadC: d('“Miss, which button?”', '«أستاذة، أي زر؟»'),
+    c1BadD: d('“Are we writing this?”', '«هل نكتب هذا؟»'),
+    /* C2: hold the silence */
+    silBub: d('“Miss! Me! Easy!”', '«أستاذة! أنا! سهلة!»'),
+    silHold: d('Hold the silence', 'منح وقت للتفكير'),
+    silOr: d('or take the raised hand', 'أو سماع إجابة اليد المرفوعة'),
+    silHand: d('Take Dana’s answer', 'سماع إجابة دانة'),
+    silTook: d('Dana answered. Two others stopped thinking.', 'أجابت دانة، وتوقّفت اثنتان أخريان عن التفكير.'),
+    silHeld: d('Three more students are ready to answer.', 'ثلاث طالبات أخريات مستعدات للإجابة.'),
+    pocketAria: d('Pocket notes: {n} of {t}', 'ملاحظات الجيب: {n} من {t}'),
     againPlain: d('Play again', 'اللعب مجددًا'),
     recoveredN: d('{n} of 4 moments recovered', 'لحظات استُعيدت: {n} من 4'),
     c3Who: d('Your plan', 'خطتك'),

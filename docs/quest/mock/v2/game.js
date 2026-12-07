@@ -74,13 +74,14 @@
     var q = quoteOf(line) || { lead: '', text: line }, b = $('bubble'), vw = Stage.vw(), vh = Stage.vh();
     var text = lang === 'ar' ? toArabicMaths(q.text) : q.text, sara = who === 'sara';
     var KID = { dana: 0, meera: 1, alya: 2, shaikha: 3 };
-    var tag = q.lead && !SARA.test(q.lead) ? q.lead : (sara ? L(UI.sara) : (who in KID ? L(STAGING[KID[who]].who) : ''));
+    var spot = who && typeof who === 'object' ? who : null; /* a close-up: the face is given, not looked up */
+    var tag = spot ? spot.tag : q.lead && !SARA.test(q.lead) ? q.lead : (sara ? L(UI.sara) : (who in KID ? L(STAGING[KID[who]].who) : ''));
     hideCaption(); $('live').textContent = lang === 'ar' ? toArabicMaths(line) : line;
     b.className = 'bubble ' + (sara ? 'sara' : 'kid'); b.dir = lang === 'ar' ? 'rtl' : 'ltr';
     b.innerHTML = (tag ? '<small>' + escText(lang === 'ar' ? toArabicMaths(tag) : tag) + '</small>' : '') + '<p><span class="full">' + escText(text) + '</span><span class="typed"></span></p><i class="tail"></i>';
     b.hidden = false; b.style.left = '0px'; b.style.top = '0px'; gsap.set(b, { clearProps: 'transform,opacity' });
     var w = Math.min(vw - 24, 300); b.style.maxWidth = w + 'px';
-    var h = b.offsetHeight, bw = b.offsetWidth, f = Stage.face(who), x, y, side;
+    var h = b.offsetHeight, bw = b.offsetWidth, f = spot ? spot.f : Stage.face(who), x, y, side;
     if (f) {
       var headTop = f.y - f.r * 1.55, chin = f.y + f.r * 1.2;
       if (headTop - 64 >= h + 14) { y = headTop - 14 - h; side = 'down'; }
@@ -135,7 +136,7 @@
 
   /* ---- HUD ---- */
   function hud(show) { $('hud').hidden = !show; }
-  function pips() { $('pips').innerHTML = M.challenges.map(function (c, i) { var r = run.res[i]; return '<i class="' + (r ? r : (i === run.i ? 'on' : '')) + '"></i>'; }).join(''); }
+  function pips() { $('pips').innerHTML = M.challenges.map(function (c, i) { var r = run.res[i]; return '<i class="' + (r ? 'done' : (i === run.i ? 'on' : '')) + '"></i>'; }).join(''); }
   function meterTo(v, quiet) {
     gsap.to('#meterFill', { scaleX: v / 100, duration: RM() ? 0.2 : 0.9, ease: RM() ? 'none' : 'back.out(2.6)' });
     if (!quiet) Snd.sfx('meter'); Snd.room(v);
@@ -145,6 +146,26 @@
     var s = $('stamp'); s.className = soft ? 'soft' : ''; s.querySelector('b').textContent = text; s.querySelector('b').dir = soft ? 'auto' : 'ltr'; $('stampL').hidden = !!soft; s.hidden = false;
     /* quiet: the girls' faces are the reward, the points just note it */
     gsap.fromTo(s, { opacity: 0, y: RM() ? 0 : -6 }, { opacity: 1, y: 0, duration: RM() ? 0.15 : 0.4, ease: 'power2.out' });
+  }
+  /* ---- the pocket: each challenge's "Try this tomorrow" tip, kept as a sticky note ---- */
+  function pocketSet(n) { $('pocketN').textContent = numL(n) + '/' + numL(M.challenges.length); $('pocket').classList.toggle('none', !n); $('pocket').setAttribute('aria-label', L(UI.pocketAria).replace('{n}', numL(n)).replace('{t}', numL(M.challenges.length))); }
+  function pocketNote(text) {
+    var n = document.createElement('div'); n.className = 'pkt'; n.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    n.innerHTML = '<small>' + esc(L(UI.tomorrow)) + '</small><p>' + esc(text) + '</p>';
+    $('app').appendChild(n); $('live').textContent = L(UI.tomorrow) + ': ' + (lang === 'ar' ? toArabicMaths(text) : text);
+    Snd.sfx('paper');
+    if (RM()) gsap.fromTo(n, { opacity: 0 }, { opacity: 1, duration: 0.2 });
+    else gsap.fromTo(n, { y: 60, rotation: -14, opacity: 0, scale: 0.9 }, { y: 0, rotation: -3, opacity: 1, scale: 1, duration: 0.55, ease: 'back.out(1.5)' });
+    return needTap().then(function () {
+      run.notes = (run.notes || 0) + 1;
+      var pk = $('pocket'), a = n.getBoundingClientRect(), b = pk.querySelector('svg').getBoundingClientRect();
+      pk.classList.remove('none'); $('hud').hidden = false;
+      return new Promise(function (ok) {
+        var land = function () { n.remove(); pocketSet(run.notes); Snd.sfx('snap'); Snd.room(run.ready); if (!RM()) gsap.fromTo(pk, { scale: 1.35 }, { scale: 1, duration: 0.45, ease: 'back.out(3)' }); ok(); };
+        if (RM()) { gsap.to(n, { opacity: 0, duration: 0.2, onComplete: land }); return; }
+        gsap.to(n, { x: b.left + b.width / 2 - (a.left + a.width / 2), y: b.top + b.height / 2 - (a.top + a.height / 2), scale: 0.08, rotation: 12, duration: 0.6, ease: 'power2.in', onComplete: land });
+      });
+    });
   }
   function tomorrow(text) {
     var t = $('tomorrow'); $('tmrT').innerHTML = esc(text); t.hidden = false;
@@ -171,13 +192,90 @@
           Snd.sfx(b.sfx);
           if (b.cap) caption(b.cap, b.capOpt);
           var hold = beat(b.cap ? Math.max(b.dur, readTime(b.cap)) : b.dur);
-          if (b.line) hold = hold.then(function (how) { if (wr && how === 'tap') Stage.finishWrite(); return wr; }).then(function () { return say(L(b.line), b.speaker); });
+          var ln = typeof b.line === 'string' ? UI[b.line.slice(3)] : b.line;
+          if (b.act === 'silence') return silence(b);
+          if (ln) hold = hold.then(function (how) { if (wr && how === 'tap') Stage.finishWrite(); return wr; }).then(function () { return say(L(ln), b.speaker); });
           /* a tap finishes the writing at once; the next tap moves on */
           if (wr && b.waitWrite) return Promise.race([Promise.all([wr, hold]), hold.then(function (how) { if (how === 'tap') Stage.finishWrite(); return wr; })]).then(function () { return beat(2.2); });
           return wr ? hold.then(function (how) { if (how === 'tap') { Stage.finishWrite(); return; } return Promise.race([wr, wait(1.5)]); }) : hold;
         });
       });
     }, Promise.resolve());
+  }
+
+  /* ---- C2, think time: hold the silence, or take the first raised hand ---- */
+  var HAND = '<svg viewBox="0 0 40 56" aria-hidden="true"><path d="M13 54V30l-5-8c-2-3 1-6 4-4l5 6V6c0-3 5-3 5 0v16-19c0-3 5-3 5 0v19-15c0-3 5-3 5 0v17-11c0-3 5-3 5 0v20c0 9-4 15-9 21v4z" fill="#F2C8A6" stroke="#4A2A52" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 54h20" stroke="#FBF3E4" stroke-width="6"/></svg>';
+  function silence(b) {
+    var host = $('hands'), vw = Stage.vw(), M2 = MOMENTS, capWas = false;
+    var who = L(STAGING[0].who);
+    /* the think beat runs: boards come up; then the hand shoots up */
+    return wait(RM() ? 0.4 : 2.0).then(function () {
+      capWas = !$('caption').hidden; $('caption').hidden = true;
+      return Stage.cut(M2.handUp.frame, M2.handUp.cam, { push: 1.03, drift: 0, dur: 20, quiet: true });
+    }).then(function () {
+      Snd.sfx('answer');
+      var fh = Stage.face('hand'), fd = Stage.face('alya');
+      var hit = document.createElement('button'); hit.type = 'button'; hit.className = 'rhand'; hit.setAttribute('aria-label', L(UI.silHand));
+      if (fh) hit.style.cssText = 'left:' + Math.max(0, fh.x - fh.r) + 'px;top:' + (fh.y - fh.r) + 'px;width:' + (fh.r * 2) + 'px;height:' + (fh.r * 2) + 'px';
+      host.append(hit);
+      var bub = document.createElement('div'); bub.className = 'bubble kid hbub down'; bub.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      var q = quoteOf(L(UI.silBub));
+      bub.innerHTML = '<small>' + escText(who) + '</small><p>' + escText(q ? q.text : L(UI.silBub)) + '</p><i class="tail"></i>';
+      host.append(bub); var bw = bub.offsetWidth, ax = fd ? fd.x : vw / 2, bx = Math.max(12, Math.min(vw - 12 - bw, ax - bw / 2 + 40));
+      bub.style.left = bx + 'px'; bub.style.top = Math.max(70, (fd ? fd.y - fd.r * 1.5 : 160) - bub.offsetHeight - 14) + 'px'; bub.style.setProperty('--tx', Math.max(22, Math.min(bw - 22, ax - bx)) + 'px');
+      Snd.sfx('bpop'); if (!RM()) gsap.from(bub, { scale: 0.6, opacity: 0, duration: 0.25, ease: 'back.out(2)' });
+      /* the ring: press and hold for three seconds */
+      var C = 2 * Math.PI * 34, ring = document.createElement('button'); ring.type = 'button'; ring.className = 'hold';
+      ring.innerHTML = '<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" class="tr"/><circle cx="40" cy="40" r="34" class="pg" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" transform="rotate(-90 40 40)"/></svg><span>' + escText(L(UI.silHold)) + '</span>';
+      var or = document.createElement('p'); or.className = 'holdor'; or.textContent = L(UI.silOr);
+      $('cta').append(ring, or);
+      if (!RM()) gsap.from([ring, or], { y: 30, opacity: 0, duration: 0.4, ease: 'back.out(1.6)', stagger: 0.06 });
+      return new Promise(function (done) {
+        var p = { v: 0 }, tw = null, ticks = [], over = false, pg = ring.querySelector('.pg');
+        var draw = function () { pg.setAttribute('stroke-dashoffset', C * (1 - p.v)); };
+        var stop = function () { ticks.forEach(function (t) { t.kill(); }); ticks = []; if (tw) tw.kill(); };
+        var start = function (e) {
+          if (over || tw && tw.isActive() && p.v > 0 && ring.classList.contains('on')) return; if (e) e.preventDefault(); Snd.unlock(); Snd.room(null); ring.classList.add('on');
+          var left = 3 * (1 - p.v); for (var k = 1; k <= 2; k++) if (k < left) ticks.push(gsap.delayedCall(k, function () { Snd.sfx('tick'); }));
+          if (tw) tw.kill(); tw = gsap.to(p, { v: 1, duration: left, ease: 'none', onUpdate: draw, onComplete: function () { finish('held'); } });
+        };
+        var cancel = function () { if (over || !ring.classList.contains('on')) return; stop(); ring.classList.remove('on'); Snd.room(run.ready); tw = gsap.to(p, { v: 0, duration: 0.35, ease: 'power2.out', onUpdate: draw }); };
+        ring.addEventListener('pointerdown', start); ring.addEventListener('pointerup', cancel); ring.addEventListener('pointerleave', cancel); ring.addEventListener('pointercancel', cancel);
+        ring.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        ring.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) start(e); });
+        ring.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') cancel(); });
+        ring.addEventListener('click', function (e) { e.preventDefault(); });
+        hit.addEventListener('click', function () { if (!over) finish('took'); });
+        function finish(how) {
+          over = true; stop();
+          [ring, or, hit, bub].forEach(function (x) { gsap.to(x, { opacity: 0, duration: 0.2, onComplete: function () { x.remove(); } }); });
+          var after;
+          if (how === 'took') { /* one answer, said aloud: the rest stop thinking */
+            Snd.room(run.ready);
+            after = wait(0.3).then(function () { return Stage.closeup({ art: M2.oops.art, ph: { frame: 'w3-boards', cam: CAM.boardsL } }); })
+              .then(function () { Snd.sfx('low'); caption(L(UI.silTook), { cls: 'less' }); return needTap(); });
+          } else { /* the hush: the 17 becomes 7, and more hands come up, slowly */
+            Snd.sfx('hush');
+            after = wait(RM() ? 0.2 : 0.6).then(function () { return Stage.cut(M2.payoff.frame, M2.payoff.cam, { push: 1.02, drift: 0, dur: 20, quiet: true }); }).then(function () {
+              var floor = document.createElement('i'); floor.className = 'silfloor'; host.append(floor);
+              Stage.write('minisDone', { instant: true });
+              return wait(RM() ? 0.2 : 0.7);
+            }).then(function () { return Stage.write('minisHush'); }).then(function () {
+              raise('alya', 0); raise('meera', 0.6); raise('dana', 1.1); Snd.room(run.ready);
+              return wait(RM() ? 0.3 : 2.0);
+            }).then(function () { caption(L(UI.silHeld)); return needTap(); });
+          }
+          after.then(function () { hideCaption(); if (capWas) $('caption').hidden = false; [].forEach.call(host.querySelectorAll('.rhand, .hbub, .silfloor, .uphand'), function (x) { x.remove(); }); done(); });
+        }
+      });
+    });
+    function raise(w, delay) { /* a hand drawn over the boards shot, rising slowly */
+      var f = Stage.face(w); if (!f) return;
+      var s = Math.max(34, f.r * 1.1), e = document.createElement('i'); e.className = 'uphand'; e.innerHTML = HAND;
+      e.style.cssText = 'width:' + s + 'px;height:' + (s * 1.4) + 'px;left:' + Math.min(vw - s - 4, f.x + f.r * 0.55) + 'px;top:' + (f.y - f.r * 0.9 - s * 1.4) + 'px';
+      host.append(e);
+      if (!RM()) gsap.from(e, { y: s * 1.2, opacity: 0, rotation: 12, transformOrigin: '50% 100%', duration: 1.4, ease: 'power2.out', delay: delay });
+    }
   }
 
   function grade(ch, a) {
@@ -273,6 +371,8 @@
       if (i === 0) kicker(L(UI.chOf).replace('{i}', numL(i + 1)).replace('{n}', numL(M.challenges.length)), L(ch.title));
       caption(L(st.line));
       return needTap();
+    }).then(function () { /* C1: the student asks, in a bubble over the close-up */
+      if (i === 0) { hideKicker(); return say(L(UI.c1Ask), { f: { x: Stage.vw() * 0.6, y: Stage.vh() * 0.36, r: Stage.vw() * 0.2 }, tag: L(st.who) }); }
     }).then(function () {
       if (!st.setup) return;
       hideKicker();
@@ -297,7 +397,12 @@
         if (i === 0 && ok) Stage.setBoard('pm');
         if (first) { run.xp += ok ? 25 : 0; run.ready = Math.min(100, run.ready + (ok ? 15 : 3)); run.res[i] = ok ? 'good' : 'less'; }
         clearHands();
-        return playBeats(beatsFor(ch, st, a, ok)).then(function () { clearHands(); return ok; });
+        var mo = MOMENTS.react, rl = !ok && i === 0 && mo.lines[a] ? UI[mo.lines[a]] : null;
+        /* a wrong card: first the class's reaction, the student's face and own words, then what happened on the screens */
+        var react = rl ? Stage.closeup({ art: mo.art, ph: st.badFace.ph }).then(function () { Snd.sfx('whisper'); return wait(RM() ? 0.2 : 0.6); }).then(function () {
+          return say(L(rl), { f: { x: Stage.vw() * 0.6, y: Stage.vh() * 0.36, r: Stage.vw() * 0.2 }, tag: L(st.who) });
+        }) : Promise.resolve();
+        return react.then(function () { return playBeats(beatsFor(ch, st, a, ok)); }).then(function () { clearHands(); return ok; });
       }).then(function (ok) {
         if (ok) return payoff(first);
         Stage.grade('cool');
@@ -305,7 +410,7 @@
         return Stage.closeup(st.badFace).then(function () {
           Snd.sfx('low');
           caption(L(ch.lessEffective), { cls: 'less' });
-          pips(); if (first) meterTo(run.ready, true);
+          pips();
           return needTap();
         }).then(function () {
           if (recBeat.tables) { hideCaption(); hud(false); Snd.sfx('cut'); Tasks.c4board(ch, st, api, { tray: false, hl: ch.groups.filter(function (g) { return lastA && lastA[g.id] !== ch.pairs[g.id]; }).map(function (g) { return g.id; }) }); return; }
@@ -347,13 +452,9 @@
         caption(L(ch.effective));
         return beat(RM() ? 0.3 : 1.0);
       }).then(function () {
-        tomorrow(L(st.tomorrow));
-        return beat(0.45);
-      }).then(function () {
-        if (firstTime) { stamp('\u200e+' + numL(25)); Snd.sfx('thump'); xpTo(run.xp); } else stamp(L(UI.recovered), true);
-        pips(); if (firstTime) gsap.delayedCall(0.5, function () { meterTo(run.ready); });
-        return needTap();
-      });
+        /* no points: the tip itself is the reward, a sticky note that goes into the pocket (first try or recovered, the same) */
+        return pocketNote(L(st.tomorrow));
+      }).then(function () { pips(); });
     }
     return face.then(attempt).then(function () { hideCaption(); $('stamp').hidden = true; });
   }
@@ -403,7 +504,7 @@
     (window.ART || []).map(function (f) { return f.replace('.jpg', ''); }).sort(function (x, y) { return (x === 'w1-goal' ? -1 : 0) - (y === 'w1-goal' ? -1 : 0); })
       .reduce(function (p, n) { return p.then(function () { return Stage.ensure(n); }); }, Promise.resolve());
   }
-  function newRun() { Stage.setBoard('title'); run = { i: 0, xp: 0, ready: 40, res: [] }; $('xpN').textContent = numL(0); $('xp').classList.add('none'); /* no points counter until the first points */ gsap.set('#meterFill', { scaleX: 0.4 }); }
+  function newRun() { Stage.setBoard('title'); run = { i: 0, xp: 0, ready: 40, res: [], notes: 0 }; pocketSet(0); $('xpN').textContent = numL(0); $('xp').classList.add('none'); /* no points counter until the first points */ gsap.set('#meterFill', { scaleX: 0.4 }); }
   /* colour-block wipe: three flat panels cross the screen; the room is there when they leave */
   function wipe(mid) {
     var w = document.createElement('div'); w.className = 'wipe'; w.innerHTML = '<i></i><i></i><i></i>'; $('app').appendChild(w);
@@ -568,7 +669,8 @@
     var app = $('app'), W = app.clientWidth, H = app.clientHeight, side = W, top = Math.max(0, (H - side) / 2 - H * 0.08);
     var wrap = document.createElement('div'); wrap.className = 'csnap';
     wrap.style.cssText = 'width:' + side + 'px;height:' + side + 'px;top:' + top + 'px';
-    var c = $('stage').cloneNode(true); c.removeAttribute('id'); [].forEach.call(c.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
+    /* the inner ids stay so the stage's own CSS still sizes the copy; the originals come first in the document, so $() still finds them */
+    var c = $('stage').cloneNode(true); c.removeAttribute('id');
     c.className = 'csnapstage'; c.style.cssText = 'top:' + (-top) + 'px;height:' + H + 'px;transform:' + ($('stage').style.transform || 'none');
     wrap.appendChild(c); var fl = document.createElement('i'); fl.className = 'csflash'; wrap.appendChild(fl);
     app.appendChild(wrap); target.style.visibility = 'hidden';
@@ -683,13 +785,11 @@
       var lines = STAGING.map(function (s) { return L(s.tomorrow); });
       var o = $('overlay');
       o.innerHTML = '<div class="end"><div class="sp"></div><div class="pnoon"><div class="pnimg"><img alt="" src="' + Pact.url('karak-table.jpg') + '"></div>' +
-        '<figure class="pnpol"><img alt="" src="' + Pact.classUrl() + '"></figure><p class="pnline">' + esc(L(UI.pNoon)) + '</p></div><small>' + esc(L(M.title)) + '</small><h1>' + esc(L(good ? UI.purposeful : UI.developing)) + '</h1><div class="tot"><bdi dir="' + (lang === 'ar' ? 'rtl' : 'ltr') + '"><span id="endXp">' + numL(0) + '</span> / ' + numL(100) + '</bdi> ' + esc(L(UI.xp)) + '</div>' +
-        (good ? '<div class="ach">★ ' + esc(L(M.achievement)) + '</div>' : '<div class="ach"></div>') +
+        '<figure class="pnpol"><img alt="" src="' + Pact.classUrl() + '"></figure><p class="pnline">' + esc(L(UI.pNoon)) + '</p></div><small>' + esc(L(M.title)) + '</small><h1>' + esc(L(UI.purposeful)) + '</h1>' + /* no score and no graded title: the mission's name, and the four notes */
         '<div class="notes"><h3><span>' + esc(L(UI.tomorrow)) + '</span><button class="copyb" type="button">' + esc(L(UI.copy)) + '</button></h3><ol class="stick">' + lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>' +
-        feedbackHtml() + '<div class="row"><button class="btn" type="button" id="again">' + esc(L(seen >= M.challenges.length ? UI.againPlain : UI.again)) + '</button><div class="seen">' + esc(seen >= M.challenges.length ? L(UI.seenAll) : L(UI.seen).replace('{n}', M.challenges.length - seen)) + '</div><div class="soon">' + esc(L(UI.soon)) + '</div></div></div>';
+        feedbackHtml() + '<div class="row"><button class="btn" type="button" id="again">' + esc(L(UI.againPlain)) + '</button><div class="soon">' + esc(L(UI.soon)) + '</div></div></div>';
       /* the ending always opens at the top: photo, then the title */
       o.scrollTop = 0; [].forEach.call(o.querySelectorAll('.end'), function (e) { e.scrollTop = 0; }); window.scrollTo(0, 0);
-      var n = { v: 0 }; gsap.to(n, { v: run.xp, duration: 1.1, delay: 0.5, ease: 'power1.out', onUpdate: function () { $('endXp').textContent = numL(Math.round(n.v)); } });
       if (!RM()) {
         gsap.from('.end > *:not(.sp):not(.pnoon)', { y: 26, opacity: 0, duration: 0.55, ease: 'expo.out', stagger: 0.08, delay: 0.25 });
         gsap.from('.pnpol', { y: -60, rotation: 14, opacity: 0, duration: 0.7, ease: 'back.out(1.5)', delay: 0.5 });
