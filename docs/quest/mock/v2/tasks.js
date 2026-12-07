@@ -16,7 +16,7 @@
       if (!hit) return;
       termSeen[t.id] = 1;
       var at = h.indexOf(hit) + hit.length, pn = /^[.،,؛:!?؟)»”]*/.exec(h.slice(at))[0].length;
-      h = h.slice(0, at + pn) + '<button type="button" class="ichip" data-term="' + t.id + '" aria-label="i">i</button>' + h.slice(at + pn);
+      h = h.slice(0, at + pn) + '<button type="button" class="ichip" data-term="' + t.id + '" aria-label="' + (ar ? '؟' : 'i') + '">' + (ar ? '؟' : 'i') + '</button>' + h.slice(at + pn);
     });
     return h;
   }

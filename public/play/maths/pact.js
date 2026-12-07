@@ -82,7 +82,7 @@
     clearTimers(); var s = scene('pcourt'), p = plate('courtyard.jpg'); s.appendChild(p);
     s.appendChild(el('i', 'pflare'));
     var dust = el('div', 'pdust'); for (var k = 0; k < 12; k++) dust.appendChild(el('i')); s.appendChild(dust);
-    var t = el('div', 'ptitle', '<h1>' + esc(L(UI.pTitle)) + '</h1><h2 lang="' + (ar() ? 'en' : 'ar') + '">' + esc((ar() ? UI.pTitle.en : UI.pTitle.ar)) + '</h2><small>' + esc(L(UI.pBrand)) + '</small><br><span class="pclock"><b lang="ar">الاثنين ٧:١٥</b><i>·</i><b lang="en" dir="ltr">Monday 7:15</b></span>');
+    var t = el('div', 'ptitle', '<h1>' + esc(L(UI.pTitle)) + '</h1><small>' + esc(L(UI.pBrand)) + '</small><br><span class="pclock">' + (ar() ? '<b lang="ar">الاثنين <bdi dir="ltr">7:15</bdi></b>' : '<b lang="en" dir="ltr">Monday 7:15</b>') + '</span>');
     s.appendChild(t);
     chrome({ skip: true, redo: courtyard });
     if (!A.RM()) {
@@ -124,7 +124,7 @@
     LANY.forEach(function (o) {
       var b = el('button', 'plan ' + (o.c === 'f' ? 'girls' : 'boys'));
       b.type = 'button'; b.dataset.c = o.c; b.setAttribute('aria-label', o.wing[ar() ? 1 : 0] + ': ' + o.t[ar() ? 1 : 0]);
-      b.innerHTML = '<i class="strap"></i><i class="clip"></i><span class="badge"><small><bdi lang="en">' + o.wing[0] + '</bdi> · <bdi lang="ar">' + o.wing[1] + '</bdi></small><b lang="ar">' + o.t[1] + '</b><b lang="en" dir="ltr">' + o.t[0] + '</b></span>';
+      b.innerHTML = '<i class="strap"></i><i class="clip"></i><span class="badge"><small><bdi lang="' + (ar() ? 'ar' : 'en') + '">' + o.wing[ar() ? 1 : 0] + '</bdi></small>' + (ar() ? '<b lang="ar">' + o.t[1] + '</b>' : '<b lang="en" dir="ltr">' + o.t[0] + '</b>') + '</span>';
       if (A.Cls.known() && A.Cls.get() === o.c) b.classList.add('pre'); /* the wing already known (?class or saved) glows */
       row.appendChild(b);
     });

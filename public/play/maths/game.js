@@ -528,7 +528,7 @@
   function chooseScreen() {
     hud(false); hideCaption(); clearHands(); Stage.grade(null);
     var C = Cls.CH, o = $('overlay'), cur = Cls.known() ? Cls.get() : null;
-    var card = function (c, big, ar, sub) { return '<button type="button" class="clsc' + (cur === c ? ' on' : '') + '" data-c="' + c + '" aria-pressed="' + (cur === c) + '">' + (lang === 'ar' ? '<b dir="rtl" lang="ar">' + ar + '</b><span class="ar" dir="ltr" lang="en">' + big + '</span>' : '<b dir="ltr">' + big + '</b><span class="ar" lang="ar">' + ar + '</span>') + '<small>' + esc(L(sub)) + '</small></button>'; };
+    var card = function (c, big, ar, sub) { return '<button type="button" class="clsc' + (cur === c ? ' on' : '') + '" data-c="' + c + '" aria-pressed="' + (cur === c) + '">' + (lang === 'ar' ? '<b dir="rtl" lang="ar">' + ar + '</b>' : '<b dir="ltr">' + big + '</b>') + '<small>' + esc(L(sub)) + '</small></button>'; };
     o.innerHTML = '<div class="choose"><button class="langb" type="button">' + esc(L(UI.lang)) + '</button>' +
       '<small class="k">' + esc(L(C.kicker)) + '</small><h1>' + esc(L(C.h)) + '</h1><p class="q">' + esc(L(C.q)) + '</p>' +
       '<div class="clscs">' + card('f', 'Ms.', 'أستاذة', C.msSub) + card('m', 'Mr.', 'أستاذ', C.mrSub) + '</div>' +
