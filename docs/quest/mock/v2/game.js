@@ -418,13 +418,15 @@
   }
   function opening(fromCorridor) {
     newRun(); hud(false); if (!fromCorridor) Snd.sfx('flick');
-    door(function () {
+    var cs = null;
+    Pact.prepClass().then(function () { return door(function () {
       Snd.room(40);
       Stage.cut('w1-goal', CAM.goal, { push: 1.05, drift: -14, dur: 14, quiet: true });
+      cs = Pact.classScene($('app')); /* the class painting above, the story band below */
       hud(true); pips();
-    }, fromCorridor).then(function () { /* the class already murmured at the door */
+    }, fromCorridor); }).then(function () { /* the class already murmured at the door */
       return M.intro.reduce(function (p, ln) { return p.then(function () { caption(L(ln)); return beat(readTime(L(ln)) + 0.6); }); }, Promise.resolve());
-    }).then(function () { return playAll(0); });
+    }).then(function () { hideCaption(); return cs ? cs.leave() : null; }).then(function () { return playAll(0); });
   }
   /* ---- entry (Claude Design mock "Entry 1 · tap the door", UAE morning): a barjeel-pointed arch in a plum frame
      woven with a sadu band, and a bilingual school plate. Tap: the door swings open, the class greets the teacher,
@@ -466,7 +468,7 @@
   function door(mid, fromCorridor) {
     var o = $('overlay'), ar = lang === 'ar', nm = M.teacher.name;
     Stage.ensure('w1-goal');
-    o.innerHTML = '<div class="entry"><i class="efloor"></i><svg class="emash" aria-hidden="true"></svg><img class="eview" alt="" src="' + Stage.url('w1-goal') + '"><div class="eway"><i class="eroom"></i><i class="elight"></i>' +
+    o.innerHTML = '<div class="entry"><i class="efloor"></i><svg class="emash" aria-hidden="true"></svg><img class="eview" alt="" src="' + (Pact.classUrl() || Stage.url('w1-goal')) + '"><div class="eway"><i class="eroom"></i><i class="elight"></i>' +
       '<button type="button" class="edoor" aria-label="' + esc(L(UI.doorOpen)) + '"><span class="eplate">' +
       '<small lang="ar" dir="rtl">' + esc(UI.doorPlate.ar) + '</small><small lang="en" dir="ltr">' + escText(UI.doorPlate.en) + '</small>' +
       '<b lang="ar" dir="rtl">' + esc(nm.ar) + '</b><b lang="en" dir="ltr">' + escText(nm.en) + '</b></span><i class="ehalo"><i></i></i></button><i class="eslit"></i>' +
@@ -561,10 +563,32 @@
       '<circle cx="100" cy="100" r="8" fill="#4A2A52"/><circle cx="100" cy="100" r="3" fill="#F2B441"/>';
     return { svg: svg, from: from, to: to };
   }
+  /* the scene just played, snapped into a white-bordered photo that lands on the chapter card (where its polaroid is) */
+  function snapshot(target) {
+    var app = $('app'), W = app.clientWidth, H = app.clientHeight, side = W, top = Math.max(0, (H - side) / 2 - H * 0.08);
+    var wrap = document.createElement('div'); wrap.className = 'csnap';
+    wrap.style.cssText = 'width:' + side + 'px;height:' + side + 'px;top:' + top + 'px';
+    var c = $('stage').cloneNode(true); c.removeAttribute('id'); [].forEach.call(c.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
+    c.className = 'csnapstage'; c.style.cssText = 'top:' + (-top) + 'px;height:' + H + 'px;transform:' + ($('stage').style.transform || 'none');
+    wrap.appendChild(c); var fl = document.createElement('i'); fl.className = 'csflash'; wrap.appendChild(fl);
+    app.appendChild(wrap); target.style.visibility = 'hidden';
+    var a = app.getBoundingClientRect(), r = target.getBoundingClientRect(), k = r.width / side;
+    var tl = gsap.timeline()
+      .fromTo(fl, { opacity: 0.9 }, { opacity: 0, duration: 0.35, ease: 'power1.out' }, 0)
+      .to(wrap, { x: r.left - a.left + r.width / 2 - side / 2, y: r.top - a.top + r.height / 2 - (top + side / 2), scale: k, rotation: -4, duration: 0.5, ease: 'expo.inOut' }, 0.05)
+      .add(function () { Snd.sfx('snap'); }, 0.5)
+      .add(function () { /* landed: it becomes the polaroid's picture, so the card's words stay on top */
+        gsap.set(wrap, { clearProps: 'transform' }); wrap.classList.add('in');
+        wrap.style.cssText = 'width:' + r.width + 'px;height:' + r.height + 'px';
+        gsap.set(c, { scale: k, transformOrigin: '0 0', top: -top * k, height: H, width: W });
+        target.parentNode.insertBefore(wrap, target); target.style.display = 'none';
+      }, 0.56);
+    return { el: wrap, tl: tl };
+  }
   function chapterCard(i, mid) {
     var ch = M.challenges[i], st = STAGING[i], s = SLOTS[i], c = clockSvg(i), ar = lang === 'ar', el = document.createElement('div');
     var bars = M.challenges.map(function (x, k) { return '<i class="' + (k < i ? 'done' : k === i ? 'on' : '') + '"></i>'; }).join('');
-    var tag = L(st.who) + ' · ' + L(st.state); if (ar) tag = toArabicMaths(tag);
+    var pst = STAGING[i - 1] || st, tag = L(pst.who) + ' · ' + L(pst.state); if (ar) tag = toArabicMaths(tag); /* the photo is the moment just taught */
     el.className = 'chap'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', L(UI.chTitles[i] || ch.title));
     el.innerHTML = '<div class="cbars">' + bars + '</div><div class="cstack">' +
       '<svg class="clock" viewBox="0 0 200 200" role="img" aria-label="' + esc(L(UI.clockAria).replace('{a}', numL(SLOTS[i - 1][0])).replace('{b}', numL(s[0]))) + '">' + c.svg + '</svg>' +
@@ -572,6 +596,7 @@
       '<figure class="cpol"><img alt="" src="' + Stage.url(st.before.art) + '"><figcaption>' + esc(tag) + '</figcaption></figure>' +
       '<span class="cskip">' + esc(L(UI.chSkip)) + '</span></div>';
     $('app').appendChild(el);
+    var snap = RM() ? null : snapshot(el.querySelector('.cpol img'));
     var hand = el.querySelector('.hand'), taught = el.querySelector('.taught'), hv = { a: c.from }, lastMin = Math.floor(c.from / 36);
     var setHand = function () {
       hand.setAttribute('transform', 'rotate(' + hv.a + ' 100 100)'); taught.setAttribute('d', wedgeD(hv.a));
@@ -583,10 +608,11 @@
       var leave = function () { /* the room behind the card is ready before the card goes */
         if (out) return; out = true; skipT && skipT.kill(); tl && tl.kill(); hv.a = c.to; setHand();
         runMid().then(function () {
+          if (snap) gsap.to(snap.el, { opacity: 0, duration: 0.3 });
           gsap.to(el, RM() ? { opacity: 0, duration: 0.3, onComplete: fin } : { opacity: 0, scale: 1.04, duration: 0.4, ease: 'power2.in', onComplete: fin });
         });
       };
-      var fin = function () { el.remove(); ok(); }, skipT = null, tl = null;
+      var fin = function () { el.remove(); if (snap) snap.el.remove(); ok(); }, skipT = null, tl = null;
       el.addEventListener('pointerdown', function () { Snd.unlock(); leave(); });
       if (RM()) {
         gsap.from(el, { opacity: 0, duration: 0.3 }); hv.a = c.to; setHand();
@@ -597,7 +623,8 @@
       tl = gsap.timeline()
         .from(el, { yPercent: 100, duration: 0.42, ease: 'expo.out' })
         .from(el.querySelectorAll('.cbars, .clock, .cmin, h2, .cskip'), { y: 18, opacity: 0, duration: 0.4, ease: 'expo.out', stagger: 0.05 }, 0.12)
-        .from('.cpol', { y: 40, rotation: ar ? 12 : -12, opacity: 0, duration: 0.5, ease: 'back.out(1.6)' }, 0.3)
+        .add(snap ? snap.tl : gsap.from('.cpol', { y: 40, opacity: 0, duration: 0.5 }), 0)
+        .from('.cpol figcaption', { opacity: 0, duration: 0.3 }, 0.55)
         .add(runMid)
         .to(hv, { a: c.to, duration: 1.2, ease: 'power2.inOut', onUpdate: setHand }, 0.45)
         .add(function () { skipT = gsap.delayedCall(0.8, leave); });
@@ -645,7 +672,7 @@
 
   /* ---- ending ---- */
   /* the whole end picture, as large as fits above the card */
-  function endFit() { var vh = Stage.vh(), vw = Stage.vw(), s = Math.min(vw / 896, Math.max(0.12, (vh - (vh < 700 ? 520 : 600)) / 1200)); document.documentElement.style.setProperty('--pb', Math.round(1200 * s) + 'px'); return { s: s, top: 0 }; }
+  function endFit() { var vh = Stage.vh(), vw = Stage.vw(), s = Math.min(vw / 896, Math.max(0.17, (vh - (vh < 700 ? 520 : 600)) / 1200)); document.documentElement.style.setProperty('--pb', Math.round(1200 * s) + 'px'); return { s: s, top: 0 }; }
   function ending() {
     hud(false); hideCaption(); clearHands(); run.i = 99;
     var good = run.xp >= 75, warm = Math.max(0, (run.ready - 40) / 60);
@@ -655,14 +682,19 @@
       Snd.sfx('done'); Snd.room(run.ready);
       var lines = STAGING.map(function (s) { return L(s.tomorrow); });
       var o = $('overlay');
-      o.innerHTML = '<div class="end"><div class="sp"></div><small>' + esc(L(M.title)) + '</small><h1>' + esc(L(good ? UI.purposeful : UI.developing)) + '</h1><div class="tot"><bdi dir="' + (lang === 'ar' ? 'rtl' : 'ltr') + '"><span id="endXp">' + numL(0) + '</span> / ' + numL(100) + '</bdi> ' + esc(L(UI.xp)) + '</div>' +
+      o.innerHTML = '<div class="end"><div class="sp"></div><div class="pnoon"><div class="pnimg"><img alt="" src="' + Pact.url('karak-table.jpg') + '"></div>' +
+        '<figure class="pnpol"><img alt="" src="' + Pact.classUrl() + '"></figure><p class="pnline">' + esc(L(UI.pNoon)) + '</p></div><small>' + esc(L(M.title)) + '</small><h1>' + esc(L(good ? UI.purposeful : UI.developing)) + '</h1><div class="tot"><bdi dir="' + (lang === 'ar' ? 'rtl' : 'ltr') + '"><span id="endXp">' + numL(0) + '</span> / ' + numL(100) + '</bdi> ' + esc(L(UI.xp)) + '</div>' +
         (good ? '<div class="ach">★ ' + esc(L(M.achievement)) + '</div>' : '<div class="ach"></div>') +
-        '<div class="notes"><h3><span>' + esc(L(UI.tomorrow)) + '</span><button class="copyb" type="button">' + esc(L(UI.copy)) + '</button></h3><ol>' + lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>' +
+        '<div class="notes"><h3><span>' + esc(L(UI.tomorrow)) + '</span><button class="copyb" type="button">' + esc(L(UI.copy)) + '</button></h3><ol class="stick">' + lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>' +
         feedbackHtml() + '<div class="row"><button class="btn" type="button" id="again">' + esc(L(seen >= M.challenges.length ? UI.againPlain : UI.again)) + '</button><div class="seen">' + esc(seen >= M.challenges.length ? L(UI.seenAll) : L(UI.seen).replace('{n}', M.challenges.length - seen)) + '</div><div class="soon">' + esc(L(UI.soon)) + '</div></div></div>';
       /* the ending always opens at the top: photo, then the title */
       o.scrollTop = 0; [].forEach.call(o.querySelectorAll('.end'), function (e) { e.scrollTop = 0; }); window.scrollTo(0, 0);
       var n = { v: 0 }; gsap.to(n, { v: run.xp, duration: 1.1, delay: 0.5, ease: 'power1.out', onUpdate: function () { $('endXp').textContent = numL(Math.round(n.v)); } });
-      if (!RM()) gsap.from('.end > *:not(.sp)', { y: 26, opacity: 0, duration: 0.55, ease: 'expo.out', stagger: 0.08, delay: 0.25 });
+      if (!RM()) {
+        gsap.from('.end > *:not(.sp):not(.pnoon)', { y: 26, opacity: 0, duration: 0.55, ease: 'expo.out', stagger: 0.08, delay: 0.25 });
+        gsap.from('.pnpol', { y: -60, rotation: 14, opacity: 0, duration: 0.7, ease: 'back.out(1.5)', delay: 0.5 });
+        gsap.from('.stick li', { scale: 0.85, opacity: 0, duration: 0.4, ease: 'back.out(1.8)', stagger: 0.09, delay: 0.9 });
+      }
       o.querySelector('.copyb').addEventListener('click', function (e) {
         if (!e.isTrusted || e.currentTarget !== e.target.closest('.copyb')) return;
         e.stopPropagation();
@@ -690,6 +722,7 @@
     var pactApi = { L: L, esc: esc, RM: RM, Cls: Cls, lang: function () { return lang; }, setLang: setLang, warm: warm,
       saved: function () { return !!SAVE.pact; }, markSaved: function () { SAVE.pact = 1; save(); },
       enter: function () { opening(true); } };
+    Pact.api(pactApi);
     if (!jump) (Cls.known() ? Promise.resolve() : Cls.load().then(function (c) { if (c) { Cls.apply(c); setLang(lang); warm(); } })).then(function () { Pact.start(pactApi); });
     if (jump || Cls.known()) warm();
     if (jump) { $('overlay').innerHTML = ''; newRun(); if (jump === 'end') { run.xp = +(q.get('xp') || 75); run.ready = 85; setTimeout(ending, 300); } else setTimeout(function () { $('overlay').innerHTML = ''; hud(true); playAll(+jump - 1); }, 300); }

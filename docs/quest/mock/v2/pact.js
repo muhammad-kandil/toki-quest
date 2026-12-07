@@ -5,10 +5,10 @@
 (function () {
   var A = null; /* the game's api: L, lang, setLang, esc, RM, enter, saved, markSaved, warm */
   var layer = null, timers = [], cur = null, fit = {};
-  var SIZES = { 'courtyard.jpg': [896, 1200], 'karak-table.jpg': [896, 1200], 'corridor.jpg': [1200, 896], 'class-girls.jpg': [1200, 896], 'class-boys.jpg': [1200, 896] };
+  var SIZES = { 'teacher-sara.png': [350, 700], 'teacher-saeed.png': [318, 700], 'courtyard.jpg': [896, 1200], 'karak-table.jpg': [896, 1200], 'corridor.jpg': [1200, 896], 'class-girls.jpg': [1200, 896], 'class-boys.jpg': [1200, 896] };
   /* where things sit in the paintings (image px); recalibrated when the real paintings land */
   var SPOT = {
-    cups: [[418, 520], [788, 465]], thermos: [284, 360],
+    cups: [[421, 516], [475, 276], [618, 204], [788, 504]], thermos: [284, 360],
     /* the corridor recedes: doors get smaller toward the far end (x, y, w, h) */
     doors: [[104, 96, 148, 670], [298, 176, 96, 494], [424, 226, 84, 378], [524, 266, 74, 294], [608, 300, 44, 224], [658, 316, 38, 184]]
   };
@@ -33,8 +33,9 @@
     opt = opt || {};
     var sz = SIZES[name], W = layer.clientWidth, H = layer.clientHeight, s = Math.max(W / sz[0], H / sz[1]);
     if (opt.height) s = H / sz[1];
+    if (opt.cropTop) s = Math.max(W / sz[0], H / (sz[1] * (1 - opt.cropTop)));
     var w = sz[0] * s, h = sz[1] * s, p = el('div', 'pplate');
-    p.style.cssText = 'width:' + w + 'px;height:' + h + 'px;left:' + ((W - w) / 2) + 'px;top:' + ((H - h) / 2) + 'px';
+    p.style.cssText = 'width:' + w + 'px;height:' + h + 'px;left:' + ((W - w) / 2) + 'px;top:' + (opt.cropTop ? H - h : (H - h) / 2) + 'px';
     var img = el('img'); img.alt = ''; img.src = found[name] || ''; img.draggable = false; p.appendChild(img);
     if (opt.mirror) img.style.transform = 'scaleX(-1)';
     p._s = s; p._w = w; p._h = h; p._sz = sz;
@@ -96,7 +97,7 @@
 
   /* ---- 2. the karak table, first person: the pact ---- */
   function karak() {
-    clearTimers(); var s = scene('pkarak'), p = plate('karak-table.jpg'); s.appendChild(p);
+    clearTimers(); var s = scene('pkarak'), p = plate('karak-table.jpg', { cropTop: 0.09 }); s.appendChild(p);
     var steam = '<svg viewBox="0 0 40 90" aria-hidden="true"><path d="M20 88c-9-12 9-20 0-32s9-20 0-32" /><path d="M10 88c-7-10 7-17 0-27s7-17 0-27" /><path d="M30 88c-7-10 7-17 0-27s7-17 0-27" /></svg>';
     SPOT.cups.forEach(function (c) { var w = el('i', 'psteam', steam); w.style.cssText = at(p, c[0], c[1]); p.appendChild(w); });
     if (!A.RM()) [].forEach.call(p.querySelectorAll('.psteam path'), function (x, k) { gsap.fromTo(x, { y: 10, opacity: 0 }, { y: -18, opacity: 0.8, duration: 2.4, ease: 'sine.out', repeat: -1, delay: k * 0.5, yoyo: false }); });
@@ -113,7 +114,7 @@
   function lanyards(fromCorridor) {
     clearTimers();
     var s = cur && cur.classList.contains('pkarak') && !fromCorridor ? cur : scene('pkarak');
-    if (!s.querySelector('.pplate')) s.appendChild(plate('karak-table.jpg'));
+    if (!s.querySelector('.pplate')) s.appendChild(plate('karak-table.jpg', { cropTop: 0.09 }));
     [].forEach.call(s.querySelectorAll('.pband'), function (b) { gsap.to(b, { opacity: 0, duration: 0.25, onComplete: function () { b.remove(); } }); });
     var row = el('div', 'plany'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', L(UI.pWing));
     LANY.forEach(function (o) {
@@ -150,7 +151,7 @@
   function note() {
     clearTimers();
     var s = cur && cur.classList.contains('pkarak') ? cur : scene('pkarak');
-    if (!s.querySelector('.pplate')) s.appendChild(plate('karak-table.jpg'));
+    if (!s.querySelector('.pplate')) s.appendChild(plate('karak-table.jpg', { cropTop: 0.09 }));
     var p = s.querySelector('.pplate');
     [].forEach.call(s.querySelectorAll('.plany, .pband'), function (b) { gsap.to(b, { opacity: 0, duration: 0.3, onComplete: function () { b.remove(); } }); });
     var n = el('div', 'pnote', '<p>' + esc(L(UI.pNote)) + '</p>'); n.dir = ar() ? 'rtl' : 'ltr'; s.appendChild(n);
@@ -171,7 +172,7 @@
     var W = layer.clientWidth, doors = SPOT.doors.map(function (d) { return mir ? [1200 - d[0] - d[2], d[1], d[2], d[3]] : d; });
     doors.forEach(function (d, k) {
       var maths = k === 0, tab = el('span', 'ptab' + (maths ? ' on' : ''), maths ? '<b>' + esc(L(UI.pSubjects[0])).replace(/^([^·]+) · /, '<bdi dir="ltr">$1</bdi> · ') + '</b>' : '<b>' + esc(L(UI.pSubjects[k])) + '</b><small>' + esc(L(UI.pSoon)) + '</small>');
-      tab.style.cssText = at(p, d[0] + d[2] / 2, d[1] + d[3] * 0.1) + ';--k:' + Math.max(0.42, d[3] / 670).toFixed(2); tab.dir = mir ? 'rtl' : 'ltr'; p.appendChild(tab);
+      tab.style.cssText = at(p, d[0] + d[2] / 2, d[1] + d[3] * 0.24) + ';--k:' + Math.max(0.42, d[3] / 670).toFixed(2); tab.dir = mir ? 'rtl' : 'ltr'; p.appendChild(tab);
     });
     var md = doors[0], glow = el('i', 'pglow'); glow.style.cssText = at(p, md[0], md[1]) + ';width:' + (md[2] / 1200 * 100) + '%;height:' + (md[3] / 896 * 100) + '%'; p.appendChild(glow);
     var hit = el('button', 'pdoor'); hit.type = 'button'; hit.setAttribute('aria-label', L(UI.pMathsDoor)); hit.style.cssText = glow.style.cssText; p.appendChild(hit);
@@ -193,10 +194,39 @@
     hit.onclick = enter; onTap(s, enter, A.RM() ? 0.5 : 2.8);
   }
 
+  /* ---- 6. into class: the class painting in the top of the screen, the teacher cut-out at the board ---- */
+  function clsName() { return A.Cls.get() === 'm' ? 'boys' : 'girls'; }
+  function classUrl() { return Pact.url('class-' + clsName() + '.jpg'); }
+  function classScene(app) {
+    var n = clsName(), t = n === 'boys' ? 'teacher-saeed.png' : 'teacher-sara.png';
+    var s = el('div', 'pclass'), W = app.clientWidth, H = app.clientHeight, top = H * 0.62, sc = top / 896, w = 1200 * sc;
+    var p = el('div', 'pplate'); p.style.cssText = 'width:' + w + 'px;height:' + top + 'px;top:0;left:0';
+    var img = el('img'); img.alt = ''; img.src = classUrl(); p.appendChild(img);
+    var tw = el('img', 'pteach'); tw.alt = ''; tw.src = found[t] || ''; p.appendChild(tw);
+    var th = top * 0.58; tw.style.cssText = 'height:' + th + 'px;left:' + (w * 0.26) + 'px;top:' + (top * 0.88 - th) + 'px';
+    s.appendChild(p); app.insertBefore(s, document.getElementById('hud'));
+    var mir = A.lang() === 'ar';
+    /* the camera: from the teacher at the board toward the students */
+    var x0 = Math.min(0, Math.max(W - w, W * 0.4 - w * 0.26)), x1 = Math.min(x0, Math.max(W - w, W * 0.12 - w * 0.26));
+    gsap.set(p, { x: x0 });
+    if (mir) { gsap.set(s, { scaleX: -1 }); gsap.set(tw, { scaleX: 1 }); }
+    if (!A.RM()) {
+      gsap.to(p, { x: x1, scale: 1.04, transformOrigin: '50% 60%', duration: 14, ease: 'sine.inOut' });
+      gsap.fromTo(tw, { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: 'expo.out', delay: 0.5 });
+      gsap.to(tw, { y: -3, scaleY: 1.008, transformOrigin: '50% 100%', duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.2 });
+    }
+    return { el: s, leave: function () { return new Promise(function (ok) { gsap.to(s, { opacity: 0, duration: A.RM() ? 0.3 : 0.5, onComplete: function () { gsap.killTweensOf([p, tw]); s.remove(); ok(); } }); }); } };
+  }
+  Pact.classUrl = classUrl;
+  Pact.url = function (name) { return found[name] || base() + 'opening/' + name; };
+  Pact.api = function (api) { A = api; };
+  Pact.classScene = classScene;
+  Pact.prepClass = function () { return Promise.all(['class-' + clsName() + '.jpg', clsName() === 'boys' ? 'teacher-saeed.png' : 'teacher-sara.png'].map(pic)); };
+
   function start(api) {
     A = api; layer = $('overlay'); layer.innerHTML = ''; cur = null;
     var lay = el('div', 'pact'); layer.appendChild(lay); layer = lay;
-    var need = ['courtyard.jpg', 'karak-table.jpg', 'corridor.jpg'];
+    var need = ['courtyard.jpg', 'karak-table.jpg', 'corridor.jpg', 'class-girls.jpg', 'class-boys.jpg', 'teacher-sara.png', 'teacher-saeed.png'];
     var returning = A.saved() && A.Cls.known();
     return Promise.all(need.map(pic)).then(function () { if (returning) corridor(); else courtyard(); });
   }
