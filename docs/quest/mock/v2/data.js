@@ -239,11 +239,6 @@
     presentMode: { en: 'Present Mode', ar: 'وضع العرض' },
     chOf: d('Challenge {i} of {n}', 'التحدي {i} من {n}'),
     /* entry door and chapter clock (Claude Design mocks, row 2) */
-    doorPlate: d('Grade 7 · Maths', 'الصف السابع · رياضيات'),
-    greet: d('Good morning, Ms. Sara!', 'صباح الخير يا أستاذة!'),
-    doorLine: d('The bell is about to ring.', 'الجرس على وشك أن يُقرَع.'),
-    doorTap: d('Tap the handle', 'لمس المقبض'),
-    doorOpen: d('Open the classroom door', 'فتح باب الصف'),
     minutes: d('Minutes {a}–{b}', 'الدقائق {a}–{b}'),
     chSkip: d('tap to skip', 'اللمس للتخطي'),
     /* the opening, "The First-Ten Pact" (ours): Monday 7:15, a staffroom pact over karak, then the corridor */

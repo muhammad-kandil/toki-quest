@@ -567,125 +567,16 @@
   function opening(fromCorridor) {
     newRun(); hud(false); if (!fromCorridor) Snd.sfx('flick');
     var cs = null;
-    Pact.prepClass().then(function () { return door(function () {
+    Pact.prepClass().then(function () {
       Snd.room(40);
       Stage.cut('w1-goal', CAM.goal, { push: 1.05, drift: -14, dur: 14, quiet: true });
-      cs = Pact.classScene($('app')); /* the class painting above, the story band below */
-      hud(true); pips();
-    }, fromCorridor); }).then(function () { /* the class already murmured at the door */
+      cs = Pact.classScene($('app')); /* the class painting above, the story band below: already there behind the door */
+      /* from the corridor, the door the player tapped swings open and the camera goes through it (one move, no cut) */
+      return fromCorridor ? Pact.through(cs.el) : new Promise(function (ok) { gsap.to('#overlay > *', { opacity: 0, duration: RM() ? 0.3 : 0.5, onComplete: function () { $('overlay').innerHTML = ''; ok(); } }); });
+    }).then(function () { hud(true); pips(); Snd.sfx('chair'); Snd.sfx('chatter'); }).then(function () {
       return M.intro.reduce(function (p, ln) { return p.then(function () { caption(L(ln)); return beat(readTime(L(ln)) + 0.6); }); }, Promise.resolve());
     }).then(function () { hideCaption(); run.cs = cs; return playAll(0); }); /* C1 plays in this same room */
   }
-  /* ---- entry (Claude Design mock "Entry 1 · tap the door", UAE morning): a barjeel-pointed arch in a plum frame
-     woven with a sadu band, and a bilingual school plate. Tap: the door swings open, the class greets the teacher,
-     morning light falls through a mashrabiya across the floor, and the camera pushes into the room. Tap again skips. ---- */
-  var SVGNS = 'http://www.w3.org/2000/svg';
-  /* the door outline grown outward by o px: two arcs (radius 0.68 of the width) meeting in a soft point at the top */
-  function archGeo(W) { var r = W * 0.68; return { r: r, sY: Math.sqrt(r * r - (r - W / 2) * (r - W / 2)) }; }
-  function archPath(W, H, o, closed, dx, dy) {
-    dx = dx || 0; dy = dy || 0;
-    var g = archGeo(W), R = g.r + o, ay = g.sY - Math.sqrt(R * R - (g.r - W / 2) * (g.r - W / 2)), f = function (v) { return v.toFixed(1); };
-    var P = function (x, y) { return f(x + dx) + ',' + f(y + dy); };
-    return 'M' + P(-o, H) + ' L' + P(-o, g.sY) + ' A' + f(R) + ',' + f(R) + ' 0 0 1 ' + P(W / 2, ay) +
-      ' A' + f(R) + ',' + f(R) + ' 0 0 1 ' + P(W + o, g.sY) + ' L' + P(W + o, H) + (closed ? ' Z' : '');
-  }
-  /* sadu: small diamonds, coral and cream in turn, laid along a path between two thin cream rules */
-  function saduAlong(path, svg, step, hl, hw) {
-    var len = path.getTotalLength(), n = Math.floor(len / step), out = '';
-    for (var k = 0; k < n; k++) {
-      var t = (k + 0.5) * len / n, p = path.getPointAtLength(t), q = path.getPointAtLength(Math.min(len, t + 0.5)), a = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI;
-      out += '<path d="M' + (-hl) + ',0 L0,' + (-hw) + ' L' + hl + ',0 L0,' + hw + 'Z" fill="' + (k % 2 ? '#FBF3E4' : '#EE7B5A') + '" transform="translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ') rotate(' + a.toFixed(1) + ')"/>';
-    }
-    var g = document.createElementNS(SVGNS, 'g'); g.innerHTML = out; svg.appendChild(g);
-  }
-  /* mashrabiya light: the lattice's eight-point stars are the bright parts, cast on the floor in perspective from the
-     doorway (rows grow and spread toward the viewer) and fading out; blended as light (screen), so the floor stays terracotta */
-  function mashLight(x0, x1, yb, EH, sp) {
-    var cx = (x0 + x1) / 2, hw0 = (x1 - x0) / 2, out = '', rows = 6, cols = 2;
-    var star = function (x, y, r, sy, op) {
-      var p = [];
-      for (var k = 0; k < 16; k++) { var t = (k * 22.5 - 90) * Math.PI / 180, rr = k % 2 ? r * 0.62 : r; p.push((x + rr * Math.cos(t)).toFixed(1) + ',' + (y + rr * Math.sin(t) * sy).toFixed(1)); }
-      return '<polygon points="' + p.join(' ') + '" fill="#FFF3D6" opacity="' + op.toFixed(2) + '"/>';
-    };
-    for (var j = 0; j < rows; j++) {
-      var t = Math.pow((j + 0.5) / rows, 1.35), y = yb + (EH - yb) * t, hw = hw0 + sp * t, r = hw / (cols * 2 + 1) * 0.6, sy = 0.3 + 0.28 * t, op = 0.9 * Math.pow(1 - t, 1.4);
-      for (var c = -cols; c <= cols; c++) out += star(cx + c * hw / (cols + 0.5), y, r, sy, op);
-    }
-    return out;
-  }
-  function door(mid, fromCorridor) {
-    var o = $('overlay'), ar = lang === 'ar', nm = M.teacher.name;
-    Stage.ensure('w1-goal');
-    o.innerHTML = '<div class="entry"><i class="efloor"></i><svg class="emash" aria-hidden="true"></svg><img class="eview" alt="" src="' + (Pact.classUrl() || Stage.url('w1-goal')) + '"><div class="eway"><i class="eroom"></i><i class="elight"></i>' +
-      '<button type="button" class="edoor" aria-label="' + esc(L(UI.doorOpen)) + '"><span class="eplate">' +
-      '<small lang="ar" dir="rtl">' + esc(UI.doorPlate.ar) + '</small><small lang="en" dir="ltr">' + escText(UI.doorPlate.en) + '</small>' +
-      '<b lang="ar" dir="rtl">' + esc(nm.ar) + '</b><b lang="en" dir="ltr">' + escText(nm.en) + '</b></span><i class="ehalo"><i></i></i></button><i class="eslit"></i>' +
-      '<svg class="eframe" aria-hidden="true"></svg></div>' +
-      '<p class="egreet" aria-live="polite"><span>' + esc(L(UI.greet)) + '</span></p>' +
-      '<p class="ecap">' + (fromCorridor ? '' : '<span class="eline">' + esc(L(UI.doorLine)) + '</span>') + '<span class="etap">' + esc(L(UI.doorTap)) + '</span></p><i class="eflood"></i></div>';
-    var e = o.querySelector('.entry'), way = o.querySelector('.eway'), d = o.querySelector('.edoor'), pulse = [];
-    /* the shapes are drawn at the door's real size */
-    var W = way.offsetWidth, H = way.offsetHeight, F = 20, clip = 'path("' + archPath(W, H, 0, true) + '")';
-    [].forEach.call(way.querySelectorAll('.eroom, .elight, .edoor, .eslit'), function (x) { x.style.clipPath = clip; x.style.webkitClipPath = clip; });
-    /* the room, seen through the doorway: the w1 painting at screen size, clipped to the arch */
-    var wr0 = way.getBoundingClientRect(), er0 = e.getBoundingClientRect(), vclip = 'path("' + archPath(W, H, 0, true, wr0.left - er0.left, wr0.top - er0.top) + '")';
-    var view = o.querySelector('.eview'); view.style.clipPath = vclip; view.style.webkitClipPath = vclip;
-    var fr = way.querySelector('.eframe');
-    fr.setAttribute('width', W + 2 * F); fr.setAttribute('height', H + F); fr.setAttribute('viewBox', (-F) + ' ' + (-F) + ' ' + (W + 2 * F) + ' ' + (H + F));
-    fr.innerHTML = '<path d="' + archPath(W, H, F / 2) + '" fill="none" stroke="#4A2A52" stroke-width="' + F + '"/>' +
-      '<path d="' + archPath(W, H, F / 2 - 5.5) + '" fill="none" stroke="#FBF3E4" stroke-width="1" opacity=".85"/><path d="' + archPath(W, H, F / 2 + 5.5) + '" fill="none" stroke="#FBF3E4" stroke-width="1" opacity=".85"/>' +
-      '<path class="mid" d="' + archPath(W, H, F / 2) + '" fill="none" stroke="none"/>';
-    saduAlong(fr.querySelector('.mid'), fr, 9, 3.6, 3.4);
-    /* the light that falls out of the open door, across the floor, through the lattice */
-    var ms = o.querySelector('.emash'), EW = e.offsetWidth, EH = e.offsetHeight, wr = way.getBoundingClientRect(), er = e.getBoundingClientRect();
-    var x0 = wr.left - er.left, x1 = x0 + W, yb = wr.bottom - er.top, sp = (EH - yb) * 0.9;
-    ms.setAttribute('viewBox', '0 0 ' + EW + ' ' + EH);
-    ms.innerHTML = '<defs><linearGradient id="mf" x1="0" y1="' + yb + '" x2="0" y2="' + EH + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE7A8" stop-opacity=".9"/><stop offset=".6" stop-color="#F2B441" stop-opacity=".35"/><stop offset="1" stop-color="#F2B441" stop-opacity="0"/></linearGradient>' +
-      '<filter id="mb" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>' +
-      '<g filter="url(#mb)"><polygon points="' + [x0, yb, x1, yb, x1 + sp, EH, x0 - sp, EH].join(' ') + '" fill="url(#mf)" opacity=".4"/>' + mashLight(x0, x1, yb, EH, sp) + '</g>';
-    gsap.set(ms, { opacity: 0, transformOrigin: '50% ' + yb + 'px' });
-    if (RM()) gsap.from(e, { opacity: 0, duration: 0.3 });
-    else {
-      gsap.from(e, { opacity: 0, duration: 0.35, ease: 'power1.out' });
-      gsap.from('.eway', { y: 24, duration: 0.6, ease: 'expo.out' });
-      pulse.push(gsap.to('.ehalo', { scale: 1.3, opacity: 0.55, duration: 0.8, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
-      pulse.push(gsap.to('.eslit', { opacity: 0.6, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
-    }
-    return new Promise(function (ok) {
-      var tl = null, ended = false;
-      var done = function () { if (ended) return; ended = true; o.innerHTML = ''; gsap.set('#stage', { clearProps: 'transform,opacity' }); ok(); };
-      var greet = function () { Snd.sfx('chair'); Snd.sfx('chatter'); };
-      var go = function () {
-        if (d.disabled) return; d.disabled = true; Snd.unlock(); pulse.forEach(function (t) { t.kill(); });
-        setTimeout(function () { e.addEventListener('pointerdown', function () { if (tl) tl.timeScale(6); else done(); }); }, 0); /* a second tap skips */
-        if (RM()) { /* crossfades only */
-          mid(); Snd.sfx('bell'); greet();
-          tl = gsap.timeline({ onComplete: done }).to(['.ecap', d, '.eslit'], { opacity: 0, duration: 0.25 }, 0).to(['.eroom'], { opacity: 0, duration: 0.3 }, 0).to(ms, { opacity: 1, duration: 0.3 }, 0).to('.egreet', { opacity: 1, duration: 0.25 }, 0.15).to(e, { opacity: 0, duration: 0.4 }, 1.5);
-          return;
-        }
-        Snd.sfx('creak'); gsap.delayedCall(0.45, function () { Snd.sfx('bell'); });
-        var a = $('app').getBoundingClientRect();
-        tl = gsap.timeline({ onComplete: done })
-          .to('.ecap', { opacity: 0, duration: 0.25 }, 0)
-          .to(d.children, { opacity: 0, duration: 0.18 }, 0.12)
-          .to('.eslit', { opacity: 0, duration: 0.2 }, 0)
-          .to(d, { rotationY: ar ? 104 : -104, backgroundColor: '#173b39', duration: 0.7, ease: 'power2.out' }, 0)
-          .to('.eroom', { opacity: 0, duration: 0.5, ease: 'power1.out' }, 0.05)
-          .to('.elight', { opacity: 0.38, duration: 0.5, ease: 'power1.out' }, 0.05)
-          .fromTo(ms, { opacity: 0, scaleY: 0.25 }, { opacity: 0.7, scaleY: 1, duration: 0.6, ease: 'power2.out' }, 0.25)
-          .fromTo('.egreet', { opacity: 0, scale: 0.6, y: 10 }, { opacity: 1, scale: 1, y: 0, duration: 0.32, ease: 'back.out(2)' }, 0.5)
-          .add(greet, 0.5)
-          .to('.egreet', { opacity: 0, duration: 0.2 }, 1.95)
-          .to('.elight', { opacity: 0, duration: 0.5, ease: 'power1.inOut' }, 1.75)
-          .to(view, { filter: 'blur(0px) brightness(1)', duration: 0.65, ease: 'power1.inOut' }, 1.75)
-          .add(function () { mid(); gsap.fromTo('#stage', { scale: 1.14 }, { scale: 1, duration: 0.6, ease: 'power2.out' }); }, 2.05)
-          .to(ms, { opacity: 0, duration: 0.6, ease: 'power1.out' }, 2.05)
-          .to(e, { scale: 2.6, opacity: 0, transformOrigin: (wr.left + W / 2 - a.left) + 'px ' + (wr.top + H * 0.55 - a.top) + 'px', duration: 0.6, ease: 'power2.in' }, 2.05);
-      };
-      d.onclick = go; way.onclick = go;
-    });
-  }
-
   /* ---- chapter transition (Claude Design mock "Chapter · lesson clock"): a turmeric card with a faint arish weave and
      the ten-minute lesson clock in a sadu ring; the minutes already taught fill coral as the hand sweeps, one soft tick
      per minute. Tap skips. ---- */

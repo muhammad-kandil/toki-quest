@@ -36,8 +36,6 @@
     'ST.1.state': d('remembers?', 'هل يتذكّر؟'),
     'ST.2.state': d('sure of 17', 'واثق من 17'),
     'ST.3.state': d('done early', 'أنهى مبكرًا'),
-    'UI.doorTap': d('Tap the handle', 'المس المقبض'),
-    'UI.doorOpen': d('Open the classroom door', 'افتح باب الصف'),
     'ST.0.nudge': d('Before anyone starts, what do the students need to know about today?', 'قبل أن يبدأ أحد: ماذا يحتاج الطلبة إلى معرفته عن حصة اليوم؟'),
     'ST.0.line': d('Rashid taps his pen. The board is still blank.', 'راشد ينقر بقلمه. السبورة ما زالت فارغة.'),
     'UI.c1Ask': d('“Easy topic today, Ustadh?”', '«درس سهل اليوم، أستاذ؟»'),
@@ -103,7 +101,6 @@
     'UI.pNote': d('Just between us. Practice only. Nothing about you is reported. Bring one story back at noon.', 'بيننا فقط. تدريب لا أكثر، ولا يُرفع أي تقرير عنك. احكِ لنا قصة واحدة عند الظهر.'),
     'UI.pBell': d('Sir, the bell rang!', 'أستاذ، رنّ الجرس!'),
     'UI.pDoor': d('Tap the Maths door', 'المس باب الرياضيات'),
-    'UI.greet': d('Good morning, Mr. Saeed!', 'صباح الخير يا أستاذ!'),
     'UI.seenAll': d('Every path discovered', 'اكتشفتَ المسارات كلّها'),
     /* the unused branching events (M.branches): Mr. Saeed and masculine verbs, so they are safe if ever turned on */
     'M.branches.0.choice.prompt': d('How does Mr. Saeed respond?', 'كيف يستجيب المعلم سعيد؟'),

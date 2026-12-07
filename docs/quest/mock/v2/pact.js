@@ -10,6 +10,8 @@
   var SPOT = {
     cups: [[421, 516], [475, 276], [618, 204], [788, 504]], thermos: [284, 360],
     /* the corridor recedes: doors get smaller toward the far end (x, y, w, h) */
+    /* the Maths door itself (the nearest, on the left wall, in perspective): TL TR BR BL, hinge on the left */
+    mathsDoor: [[106, 94], [252, 150], [252, 695], [106, 768]],
     doors: [[104, 96, 148, 670], [298, 176, 96, 494], [424, 226, 84, 378], [524, 266, 74, 294], [608, 300, 44, 224], [658, 316, 38, 184]]
   };
   function base() { return PATHS.art.replace(/v2\/math(-boys)?\/$/, 'v2/'); }
@@ -193,9 +195,66 @@
       gsap.to(tapL, { opacity: 1, duration: 0.4, delay: 1.0 });
     };
     if (A.RM()) ring(); else gsap.to(p, { x: target, duration: 2.4, ease: 'power2.inOut', delay: 0.3, onComplete: ring });
+    door = { p: p, s: s, mir: mir, glow: glow, bub: bub, tapL: tapL, hit: hit };
     var enter = function () { if (hit.disabled) return; hit.disabled = true; Snd.unlock(); clearTimers(); Snd.amb(null); A.enter(); };
     hit.onclick = enter; onTap(s, enter, A.RM() ? 0.5 : 2.8);
   }
+
+  /* ---- 5b. through the door: one tap, one move. The painted door is cut out of the corridor so the class (already
+     built behind the overlay) shows through it; a leaf cut from the same painting swings open on its hinge while the
+     camera dollies through the doorway and the class grows to fill the screen. ---- */
+  var door = null;
+  /* CSS cubic-bezier as a GSAP ease (x solved by Newton steps, then bisection) */
+  function bezier(x1, y1, x2, y2) {
+    var B = function (t, a, b) { return 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t; };
+    var dB = function (t, a, b) { return 3 * a * (1 - t) * (1 - t) + 6 * (b - a) * t * (1 - t) + 3 * (1 - b) * t * t; };
+    return function (x) {
+      if (x <= 0 || x >= 1) return x;
+      var t = x;
+      for (var i = 0; i < 6; i++) { var e = B(t, x1, x2) - x, dv = dB(t, x1, x2); if (Math.abs(e) < 1e-5) break; if (Math.abs(dv) < 1e-6) break; t -= e / dv; }
+      if (t < 0 || t > 1 || Math.abs(B(t, x1, x2) - x) > 1e-3) { var lo = 0, hi = 1; t = x; for (var j = 0; j < 30; j++) { if (B(t, x1, x2) < x) lo = t; else hi = t; t = (lo + hi) / 2; } }
+      return B(t, y1, y2);
+    };
+  }
+  function through(classEl) {
+    var d = door; if (!d || !d.p.isConnected) { layer.parentNode.innerHTML = ''; return Promise.resolve(); }
+    var p = d.p, s = p._s, img = p.querySelector('img'), app = layer.parentNode.parentNode;
+    var q = SPOT.mathsDoor.map(function (c) { return [d.mir ? 1200 - c[0] : c[0], c[1]]; });
+    var xs = q.map(function (c) { return c[0]; }), ys = q.map(function (c) { return c[1]; });
+    var bx = Math.min.apply(null, xs), by = Math.min.apply(null, ys), bw = Math.max.apply(null, xs) - bx, bh = Math.max.apply(null, ys) - by;
+    var pct = function (c) { return (c[0] / 1200 * 100).toFixed(3) + '% ' + (c[1] / 896 * 100).toFixed(3) + '%'; };
+    /* the leaf: the painted door, exactly where it is, clipped to its outline */
+    var leaf = el('div', 'pleaf'), face = el('i');
+    leaf.style.cssText = 'left:' + bx * s + 'px;top:' + by * s + 'px;width:' + bw * s + 'px;height:' + bh * s + 'px;transform-origin:' + (d.mir ? '100%' : '0%') + ' 50%';
+    face.style.backgroundImage = 'url("' + img.src + '")'; face.style.backgroundSize = p._w + 'px ' + p._h + 'px';
+    face.style.backgroundPosition = (d.mir ? -(1200 - bx - bw) * s : -bx * s) + 'px ' + (-by * s) + 'px';
+    if (d.mir) face.style.transform = 'scaleX(-1)';
+    var lq = q.map(function (c) { return ((c[0] - bx) / bw * 100).toFixed(2) + '% ' + ((c[1] - by) / bh * 100).toFixed(2) + '%'; }).join(',');
+    leaf.style.clipPath = 'polygon(' + lq + ')';
+    p.style.perspective = (bw * s * 6) + 'px'; p.style.perspectiveOrigin = ((bx + bw / 2) / 1200 * 100) + '% ' + ((by + bh / 2) / 896 * 100) + '%';
+    leaf.appendChild(face); p.appendChild(leaf);
+    /* the hole: the corridor painting minus the door outline (even-odd), so whatever is behind the overlay shows */
+    /* (the clip is applied before the painting's RTL mirror, so it takes the unmirrored outline) */
+    var hole = 'polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,' + SPOT.mathsDoor.map(pct).join(',') + ',' + pct(SPOT.mathsDoor[0]) + ')';
+    img.style.clipPath = hole; img.style.webkitClipPath = hole;
+    layer.classList.add('through'); [].forEach.call(layer.querySelectorAll('.pchrome'), function (c) { c.remove(); });
+    gsap.killTweensOf([d.glow, d.bub, d.tapL]); gsap.set([d.glow, d.hit], { autoAlpha: 0 });
+    [].forEach.call(p.querySelectorAll('.ptab'), function (t) { gsap.to(t, { opacity: 0, duration: 0.15 }); });
+    gsap.to([d.bub, d.tapL], { opacity: 0, duration: 0.15 });
+    var cxp = (bx + bw / 2) * s, cyp = (by + bh / 2) * s, pr = p.getBoundingClientRect(), ar0 = app.getBoundingClientRect();
+    var ox = pr.left - ar0.left + cxp, oy = pr.top - ar0.top + cyp; /* the door centre on screen */
+    Snd.sfx('creak');
+    return new Promise(function (ok) {
+      var done = function () { layer.parentNode.innerHTML = ''; door = null; gsap.set(classEl, { clearProps: 'transform' }); ok(); };
+      if (A.RM()) { gsap.set(leaf, { autoAlpha: 0 }); gsap.to(layer, { opacity: 0, duration: 0.3, onComplete: done }); return; }
+      gsap.set(classEl, { scale: 0.88, transformOrigin: ox + 'px ' + oy + 'px' });
+      gsap.timeline({ onComplete: done })
+        .to(leaf, { rotationY: d.mir ? 82 : -82, duration: 0.5, ease: bezier(0.22, 1, 0.36, 1) }, 0)
+        .to(p, { scale: 4, transformOrigin: cxp + 'px ' + cyp + 'px', duration: 0.62, ease: 'power3.inOut' }, 0.12)
+        .to(classEl, { scale: 1, duration: 0.62, ease: 'power3.inOut' }, 0.12);
+    });
+  }
+  Pact.through = function (el) { return through(el); };
 
   /* ---- 6. into class: the class painting in the top of the screen, the teacher cut-out at the board ---- */
   /* the painted whiteboard is blank: the game writes on it. Its inner corners in the painting (image px, TL TR BR BL),
