@@ -198,6 +198,22 @@
   }
 
   /* ---- 6. into class: the class painting in the top of the screen, the teacher cut-out at the board ---- */
+  /* the painted whiteboard is blank: the game writes on it. Its inner corners in the painting (image px, TL TR BR BL),
+     and a CSS matrix3d that lays a flat w x h box onto that quad (a projective map, so the writing sits in the wall's perspective) */
+  var BOARD = [[50, 154], [277, 270], [277, 490], [50, 552]];
+  function quad(w, h, q) {
+    var x0 = q[0][0], y0 = q[0][1], x1 = q[1][0], y1 = q[1][1], x2 = q[2][0], y2 = q[2][1], x3 = q[3][0], y3 = q[3][1];
+    var dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2, sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3;
+    var den = dx1 * dy2 - dx2 * dy1, g = (sx * dy2 - dx2 * sy) / den, hh = (dx1 * sy - sx * dy1) / den;
+    var a = x1 - x0 + g * x1, b = x3 - x0 + hh * x3, d = y1 - y0 + g * y1, e = y3 - y0 + hh * y3;
+    a /= w; d /= w; g /= w; b /= h; e /= h; hh /= h;
+    return 'matrix3d(' + [a, d, 0, g, b, e, 0, hh, 0, 0, 1, 0, x0, y0, 0, 1].map(function (v) { return +v.toFixed(8); }).join(',') + ')';
+  }
+  /* what is on the board: the balance and the equation, in the teacher's marker (Western digits; x is س in Arabic) */
+  function boardInk() {
+    var a = ar(), eq = a ? toArabicMaths('x + 5 = 12') : 'x + 5 = 12';
+    return '<div class="pwb"><div class="pbal">' + (Stage.balance ? Stage.balance(a) : '') + '</div><b dir="' + (a ? 'rtl' : 'ltr') + '">' + eq + '</b></div>';
+  }
   function clsName() { return A.Cls.get() === 'm' ? 'boys' : 'girls'; }
   function classUrl() { return Pact.url('class-' + clsName() + '.jpg'); }
   function classScene(app) {
@@ -206,11 +222,14 @@
     var p = el('div', 'pplate'); p.style.cssText = 'width:' + w + 'px;height:' + top + 'px;top:0;left:0';
     var img = el('img'); img.alt = ''; img.src = classUrl(); p.appendChild(img);
     var tw = el('img', 'pteach'); tw.alt = ''; tw.src = found[t] || ''; p.appendChild(tw);
-    var th = top * 0.58; tw.style.cssText = 'height:' + th + 'px;left:' + (w * 0.26) + 'px;top:' + (top * 0.88 - th) + 'px';
+    var th = top * 0.58; tw.style.cssText = 'height:' + th + 'px;left:' + (w * 0.335) + 'px;top:' + (top * 0.88 - th) + 'px'; /* beside the whiteboard, in front of the screen */
+    /* the writing on the whiteboard, laid onto the painted board (behind the teacher) */
+    var BW = 400, BH = 300, ink = el('div', 'pink', boardInk()); ink.style.cssText = 'width:' + BW + 'px;height:' + BH + 'px;transform:' + quad(BW, BH, BOARD.map(function (c) { return [c[0] * sc, c[1] * sc]; }));
+    p.insertBefore(ink, tw);
     s.appendChild(p); app.insertBefore(s, document.getElementById('hud'));
     var mir = A.lang() === 'ar';
     /* the camera: from the teacher at the board toward the students */
-    var x0 = Math.min(0, Math.max(W - w, W * 0.4 - w * 0.26)), x1 = Math.min(x0, Math.max(W - w, W * 0.12 - w * 0.26));
+    var x0 = Math.min(0, Math.max(W - w, -34 * sc)), x1 = Math.max(W - w, x0 - W * 0.1); /* the whole board in view, then a slow drift */
     gsap.set(p, { x: x0 });
     if (mir) { gsap.set(s, { scaleX: -1 }); gsap.set(tw, { scaleX: 1 }); }
     if (!A.RM()) {
@@ -219,7 +238,9 @@
       gsap.to(tw, { y: -3, scaleY: 1.008, transformOrigin: '50% 100%', duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.2 });
     }
     /* where each student sits in the painting (1200 x 896 px; the front row is nearest the camera) */
-    var SEAT = { dana: [1086, 512, 46], meera: [970, 490, 40], alya: [862, 462, 34], shaikha: [794, 452, 30] };
+    /* measured on each painting: face centre and a head size (headTop = y - 1.55 r) */
+    var SEAT = n === 'boys' ? { dana: [1065, 497, 30], meera: [967, 475, 28], alya: [855, 447, 19], shaikha: [787, 442, 19] }
+      : { dana: [1065, 495, 30], meera: [967, 480, 28], alya: [852, 452, 20], shaikha: [790, 447, 19] };
     var lit = null;
     return { el: s,
       /* the camera: 'teacher' (at the board) or 'kids' (the rows) */
@@ -241,10 +262,10 @@
       top: top,
       /* the board lights up: Present Mode is on (a glow over the painted board; the words are the game's) */
       board: function (label) {
-        if (lit) return; lit = el('div', 'pboard'); lit.innerHTML = '<b>' + label + '</b>';
-        lit.style.cssText = 'left:' + (36 * sc) + 'px;top:' + (140 * sc) + 'px;width:' + (244 * sc) + 'px;height:' + (430 * sc) + 'px';
-        p.insertBefore(lit, tw); if (mir) gsap.set(lit.firstChild, { scaleX: -1 });
-        if (!A.RM()) gsap.from(lit, { opacity: 0, duration: 0.6, ease: 'power2.out' });
+        if (lit) return; lit = el('div', 'pboard'); lit.style.cssText = 'width:' + BW + 'px;height:' + BH + 'px;transform:' + quad(BW, BH, BOARD.map(function (c) { return [c[0] * sc, c[1] * sc]; }));
+        var tag = el('b', 'pbtag', esc(label)); tag.style.cssText = 'left:' + (BOARD[0][0] * sc) + 'px;top:' + (BOARD[0][1] * sc - 6) + 'px';
+        p.insertBefore(lit, ink); p.insertBefore(tag, tw); if (mir) gsap.set(tag, { scaleX: -1 });
+        if (!A.RM()) gsap.from([lit, tag], { opacity: 0, duration: 0.6, ease: 'power2.out' });
       },
       shake: function () { if (!A.RM()) gsap.fromTo(p, { y: 0 }, { y: 3, duration: 0.06, repeat: 5, yoyo: true, ease: 'none', onComplete: function () { gsap.set(p, { y: 0 }); } }); },
       leave: function () { return new Promise(function (ok) { gsap.to(s, { opacity: 0, duration: A.RM() ? 0.3 : 0.5, onComplete: function () { gsap.killTweensOf([p, tw]); s.remove(); ok(); } }); }); } };
