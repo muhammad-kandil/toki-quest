@@ -17,7 +17,8 @@
     "test:quest": "vite-node tools/quest/engine.test.ts",
     "check:quest": "vite-node tools/quest/check-content.ts",
     "scenes:quest": "node tools/quest/scene-masks.mjs",
-    "ci:quest": "tsc --noEmit -p tsconfig.app.json && npm run check:quest && node tools/quest/scene-masks.mjs --check && npm run test:quest",
+    "ci:quest": "tsc --noEmit -p tsconfig.app.json && npm run check:quest && node tools/quest/check-decimals.mjs && node tools/quest/scene-masks.mjs --check && npm run test:quest",
+    "build:decimals": "node tools/quest/build-decimals.mjs",
     "e2e:quest": "node tools/quest/e2e.mjs"
   },
   "dependencies": {

@@ -1,5 +1,15 @@
 # State of the project (updated 2026-12-06, evening)
 
+## Every Minute Matters (Grade 5 decimals Launch) is built on `claude/decimals-launch` (2026-12-09)
+- The owner's storyboard: `docs/quest/source/decimals-launch.md`. The page: `public/play/decimals/` (`npm run build:decimals`).
+  It reuses the Maths v2 opening engine unchanged. Developer notes: `docs/quest/mock/decimals/README.md`.
+- The cast is same-gender: Ms. Sara with Mariam, Huda and Noor; Mr. Saeed with Ahmed, Omar and Khalid.
+- Arabic is a draft that needs native review (`docs/quest/drafts/decimals-strings.md`). The Challenge 3 options and
+  key are a draft for the pedagogy team.
+- Art: the Maths paintings stand in until the owner's set lands in `public/quest/art/v2/decimals/{girls,boys}/`. Then
+  recalibrate `SCENE` in `data.js`.
+- Not on `main`. The bot default is unchanged.
+
 ## Maths v2 is built and live for the team test (2026-12-07)
 - **Link for the team:** https://muhammad-kandil.github.io/toki-quest/play/maths/ (`?lang=ar` for Arabic). A static page
   under `public/play/maths/`; it does not change the bot default or the coach game.
