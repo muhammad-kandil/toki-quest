@@ -63,7 +63,7 @@
   function prepArt() {
     var k = wing(), c = CAST[k];
     var list = [art('room' + k, [folder() + 'class-g5.jpg', PATHS.ph + 'opening/class-' + (k === 'm' ? 'boys' : 'girls') + '.jpg']),
-      art('teacher' + k, [PATHS.ph + 'opening/' + c.cut]), art('laptop' + k, [folder() + 'laptop.jpg']), art('board' + k, [folder() + 'board.jpg'])];
+      art('teacher' + k, [PATHS.ph + 'opening/' + c.cut]), art('laptop', [PATHS.dec + 'laptop.jpg'])];
     Object.keys(c.kids).forEach(function (r) { var kid = c.kids[r]; list.push(art('face' + k + r, [folder() + kid.face + '.jpg', PATHS.ph + kid.ph])); });
     return Promise.all(list);
   }
@@ -78,20 +78,30 @@
     return 'matrix3d(' + [a, d, 0, g, b, e, 0, hh, 0, 0, 1, 0, x0, y0, 0, 1].map(function (v) { return +v.toFixed(8); }).join(',') + ')';
   }
 
-  /* ---- the bottles on Market Day (our own drawing): liquid fills, sloshes and settles; the labels count up ---- */
-  function bottlesSvg() {
-    var one = function (i, x, col) {
-      var body = 'M' + (x + 28) + ' 14h14v24c0 10 24 16 24 34v96q0 12-12 12h-38q-12 0-12-12v-96c0-18 24-24 24-34z';
-      return '<clipPath id="bc' + i + '"><path d="' + body + '"/></clipPath>' +
-        '<g clip-path="url(#bc' + i + ')"><g class="liq" data-i="' + i + '"><rect x="' + (x - 4) + '" y="60" width="80" height="160" fill="' + col + '"/>' +
-        '<path class="wave" d="M' + (x - 40) + ' 60q10-5 20 0t20 0t20 0t20 0t20 0t20 0t20 0v8h-140z" fill="#fff" opacity=".35"/></g></g>' +
-        '<path d="' + body + '" fill="rgba(255,255,255,.08)" stroke="#E1F7FF" stroke-width="2.4"/>' +
-        '<rect x="' + (x + 26) + '" y="6" width="18" height="10" rx="3" fill="' + (i ? '#20BDB6' : '#EE7B5A') + '"/>' +
-        '<path d="M' + (x + 10) + ' 88v60" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45"/>' +
-        '<g class="blab"><rect x="' + (x - 6) + '" y="112" width="82" height="30" rx="6" fill="#FBF3E4"/><text x="' + (x + 35) + '" y="133" text-anchor="middle" class="bt" data-i="' + i + '">0.00</text></g>';
+  /* ---- Market Day (our own drawing): two orange-juice jugs on a market table; the juice fills, sloshes and settles;
+     the labels count up to 1.82 and 1.28 Liters ---- */
+  var JUG = { x: [105, 255], empty: 170, per: 60 }; /* the level is empty - per * litres (2 L at the rim) */
+  function jugsSvg() {
+    var one = function (i, cx) {
+      var body = 'M' + (cx - 26) + ' 44h52q2 18 14 34q12 18 10 52q-2 34-14 40h-72q-12-6-14-40q-2-34 10-52q12-16 14-34z';
+      return '<clipPath id="jc' + i + '"><path d="' + body + '"/></clipPath>' +
+        '<path d="M' + (cx + 40) + ' 72c28 0 30 46 6 56" fill="none" stroke="#E1F7FF" stroke-width="7" stroke-linecap="round" opacity=".85"/>' +
+        '<g clip-path="url(#jc' + i + ')"><g class="liq" data-i="' + i + '"><rect x="' + (cx - 60) + '" y="50" width="120" height="160" fill="#F39A1E"/><rect x="' + (cx - 60) + '" y="50" width="120" height="160" fill="url(#jgl)"/>' +
+        '<path class="wave" d="M' + (cx - 100) + ' 50q10-5 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0v8h-200z" fill="#FFD27A" opacity=".6"/></g></g>' +
+        '<path d="' + body + '" fill="rgba(255,255,255,.07)" stroke="#E1F7FF" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<path d="M' + (cx - 26) + ' 44l-13-7l3 12" fill="rgba(225,247,255,.15)" stroke="#E1F7FF" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<path d="M' + (cx - 33) + ' 92q-7 30 0 62" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".4"/>' +
+        '<g class="blab"><rect x="' + (cx - 58) + '" y="118" width="116" height="32" rx="7" fill="#FBF3E4" stroke="#C9B38E" stroke-width="1.5"/><text x="' + cx + '" y="140" text-anchor="middle" class="bt" data-i="' + i + '">0.00</text></g>';
     };
-    return '<svg class="bot" viewBox="0 0 330 200" aria-hidden="true">' + one(0, 70, '#F2A541') + one(1, 190, '#F4C76A') + '<path d="M20 186h290" stroke="#B9A3D6" stroke-width="5" stroke-linecap="round"/></svg>';
+    var flags = ''; for (var f = 0; f < 12; f++) { var x = 8 + f * 30, y = 4 + Math.sin(f / 11 * Math.PI) * 9; flags += '<path d="M' + x + ' ' + y.toFixed(1) + 'h20l-10 14z" fill="' + ['#EE7B5A', '#F7C55A', '#20BDB6'][f % 3] + '"/>'; }
+    var cloth = ''; for (var c = 0; c < 14; c++) cloth += '<rect x="' + (14 + c * 24) + '" y="183" width="12" height="27" fill="#EE7B5A" opacity=".9"/>';
+    return '<svg class="bot" viewBox="0 0 360 214" aria-hidden="true"><defs><linearGradient id="jgl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#7a3a00" stop-opacity=".18"/></linearGradient></defs>' +
+      '<path d="M0 4q180 22 360 0" fill="none" stroke="#B9A3D6" stroke-width="1.6"/>' + flags +
+      '<path d="M8 172h344v11H8z" fill="#8a5a3c"/><path d="M14 183h332v27H14z" fill="#F7E2B5"/>' + cloth +
+      '<circle cx="168" cy="161" r="11" fill="#F39A1E"/><circle cx="190" cy="163" r="9.5" fill="#F6A93A"/><circle cx="179" cy="146" r="9" fill="#F39A1E"/><path d="M179 137q5-5 9-2q-4 4-9 2z" fill="#3E8E4A"/>' +
+      one(0, JUG.x[0]) + one(1, JUG.x[1]) + '</svg>';
   }
+  function litres(v) { return v.toFixed(2) + ' ' + L(D.litre); }
 
   /* ---- the room: the Grade 5 class in the top of the screen; three depths; the screen, the clock, the light ---- */
   function buildRoom() {
@@ -112,25 +122,35 @@
     var bands = el('div', 'dbands', '<i></i><i></i>'); L0.appendChild(bands);
     var laps = SC.laps.map(function (l) { var e = el('i', 'plap'); e.style.cssText = P(l[0] - l[2] / 2, l[1] - l[2] * 0.35) + ';width:' + l[2] * sc + 'px;height:' + l[2] * 0.7 * sc + 'px'; L0.appendChild(e); return e; });
     /* the interactive screen: off, then a scan line powers it on; the activity and Market Day */
-    var TW = 400, TH = 300, tv = el('div', 'dtv'); tv.style.cssText = 'width:' + TW + 'px;height:' + TH + 'px;transform:' + quad(TW, TH, SC.tv.map(function (c) { return [c[0] * sc, c[1] * sc]; }));
-    tv.innerHTML = '<div class="tvon"><div class="tvbar"><i></i><b>' + esc(L(D.activity)) + '</b></div><div class="tvmk"><small>' + esc(L(D.market)) + '</small>' + bottlesSvg() + '</div></div><i class="tvscan"></i><i class="tvglass"></i>';
+    var TW = 480, TH = 290, tv = el('div', 'dtv'); tv.style.cssText = 'width:' + TW + 'px;height:' + TH + 'px;transform:' + quad(TW, TH, SC.tv.map(function (c) { return [c[0] * sc, c[1] * sc]; }));
+    tv.innerHTML = '<div class="tvon"><div class="tvbar"><i></i><b>' + esc(L(D.activity)) + '</b></div><div class="tvmk"><small>' + esc(L(D.market)) + '</small>' + jugsSvg() + '</div></div><div class="tvwb"></div><i class="tvscan"></i><i class="tvglass"></i>';
     L0.appendChild(tv);
-    var full = function () { var liq = tv.querySelectorAll('.liq'), labs = tv.querySelectorAll('.bt'); [1.82, 1.28].forEach(function (v, i) { gsap.set(liq[i], { y: 168 - 136 * v / 2 - 60 }); labs[i].textContent = v.toFixed(2) + ' ' + L(D.litre); }); };
+    var lvl = function (v) { return JUG.empty - JUG.per * v - 50; }; /* the juice's y offset for v litres */
+    var full = function () { var liq = tv.querySelectorAll('.liq'), labs = tv.querySelectorAll('.bt'); [1.82, 1.28].forEach(function (v, i) { gsap.set(liq[i], { y: lvl(v) }); labs[i].textContent = litres(v); }); };
     full();
     var on = tv.querySelector('.tvon'), scan = tv.querySelector('.tvscan'), tvTitle = tv.querySelector('.tvbar b');
-    /* the whiteboard: the learning intention and success criteria are written here (challenge 4) */
-    var BW = 400, BH = 300, wb = el('div', 'dwb'); wb.style.cssText = 'width:' + BW + 'px;height:' + BH + 'px;transform:' + quad(BW, BH, SC.wb.map(function (c) { return [c[0] * sc, c[1] * sc]; }));
+    /* the wall whiteboard (narrow and steep): the date in marker; the teacher writes the question in challenge 1 */
+    var BW = 200, BH = 560, wb = el('div', 'dwb'); wb.style.cssText = 'width:' + BW + 'px;height:' + BH + 'px;transform:' + quad(BW, BH, SC.wb.map(function (c) { return [c[0] * sc, c[1] * sc]; }));
+    var dd = new Date(); wb.innerHTML = '<div class="wbm" dir="ltr"><span class="wdate">' + dd.getDate() + '/' + (dd.getMonth() + 1) + '</span><div class="wq">' + D.c1.board.split(' ').map(function (x) { return '<b>' + esc(x) + '</b>'; }).join('') + '</div></div>';
+    var wq = wb.querySelectorAll('.wq b'); gsap.set(wq, { clipPath: 'inset(0 100% 0 0)' });
     L0.appendChild(wb);
     /* the wall clock: the lesson starts at 7:30 (the minute hand sweeps there), then 7:32, 7:35, 7:37, 7:40 */
     var cr = SC.clock[2] * sc, clock = el('div', 'dclock'); clock.style.cssText = 'left:' + (SC.clock[0] * sc - cr) + 'px;top:' + (SC.clock[1] * sc - cr) + 'px;width:' + 2 * cr + 'px;height:' + 2 * cr + 'px';
     var ticks = ''; for (var t = 0; t < 12; t++) ticks += '<path d="M50 7v' + (t % 3 ? 5 : 9) + '" transform="rotate(' + t * 30 + ' 50 50)"/>';
     clock.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="cf"/><g class="ct">' + ticks + '</g><path class="ch" d="M50 50V28"/><path class="cm" d="M50 50V14"/><circle cx="50" cy="50" r="3.4" class="cd"/></svg>';
     L0.appendChild(clock);
-    var hh = clock.querySelector('.ch'), mh = clock.querySelector('.cm');
+    var hh = clock.querySelector('.ch'), mh = clock.querySelector('.cm'), clockTw = null;
     var setClock = function (m, dur) {
+      if (clockTw) { clockTw.kill(); clockTw = null; }
       var v = { rotation: 180 + m * 6, svgOrigin: '50 50' }, u = { rotation: 225 + m * 0.5, svgOrigin: '50 50' };
       if (!dur || RM()) { gsap.set(mh, v); gsap.set(hh, u); return; }
       gsap.to(mh, Object.assign({ duration: dur, ease: 'power2.inOut' }, v)); gsap.to(hh, Object.assign({ duration: dur, ease: 'power2.inOut' }, u));
+    };
+    /* the lesson clock is not a countdown: while a challenge is played it creeps on through that slot of the
+       simulated ten minutes, and stops short of the next one */
+    var runClock = function (a, b) {
+      setClock(a); if (RM()) return; var o = { m: a };
+      clockTw = gsap.to(o, { m: b - 0.25, duration: 80, ease: 'sine.out', onUpdate: function () { gsap.set(mh, { rotation: 180 + o.m * 6, svgOrigin: '50 50' }); gsap.set(hh, { rotation: 225 + o.m * 0.5, svgOrigin: '50 50' }); } });
     };
     /* the students: a feathered piece of the painting around each one breathes, out of phase */
     var seats = SC.seats[k], kids = {}, roles = Object.keys(cast.kids);
@@ -141,18 +161,21 @@
     });
     var breathe = function () { if (RM()) return; roles.forEach(function (r) { var o = kids[r]; o.br = gsap.to(o.el, { scale: 1.012, duration: 1.5 + o.j * 0.21, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: o.j * 0.4 }); }); };
     /* the teacher: the cut-out beside the screen */
-    var tch = el('img', 'dteach'); tch.alt = ''; tch.src = found['teacher' + k]; var th = PH * 0.6, tw = th * (k === 'm' ? 318 : 350) / 700;
-    tch.style.cssText = 'height:' + th + 'px;left:' + (SC.teacher * w - tw / 2) + 'px;top:' + (PH * 0.93 - th) + 'px'; L1.appendChild(tch);
+    var tch = el('img', 'dteach'); tch.alt = ''; tch.src = found['teacher' + k]; var T = SC.teacher, th = PH * T[2], tw = th * (k === 'm' ? 318 : 350) / 700;
+    tch.style.cssText = 'height:' + th + 'px;left:' + (T[0] * sc - tw / 2) + 'px;top:' + (T[1] * sc - th) + 'px'; L1.appendChild(tch);
+    /* she steps out of the way when the camera looks at the screen, the board or the clock */
+    var aside = function (v, dur) { var off = typeof v === 'string' && /^(tv|wb|clock)$/.test(v); gsap.to(tch, { opacity: off ? 0 : 1, x: off ? -30 : 0, duration: RM() ? 0.01 : (dur || 0.45), ease: 'sine.inOut', overwrite: 'auto' }); };
     /* the nearest depth: the edge of the teacher's desk, out of focus */
     L2.appendChild(el('i', 'ddesk'));
     app.insertBefore(s, $('hud'));
 
     /* the camera: a point of the painting held at the centre at a scale, kept inside the painting */
+    var tq = SC.tv, wq4 = SC.wb;
     var V = {
-      room: [640, 448, 1], kids: [985, 455, 1.35], teacher: [560, 430, 1.25],
-      tv: [388, 375, Math.min(W * 0.9 / (166 * sc), PH * 0.82 / (150 * sc))],
-      wb: [168, 352, Math.min(W * 0.96 / (230 * sc), PH * 0.94 / (400 * sc))],
-      clock: [SC.clock[0], SC.clock[1] + 30, 3.4]
+      room: [640, 448, 1], kids: [812, 462, 1.3], teacher: [440, 480, 1.2],
+      tv: [(tq[0][0] + tq[1][0]) / 2, (tq[0][1] + tq[3][1]) / 2, Math.min(W * 0.92 / ((tq[1][0] - tq[0][0]) * sc), PH * 0.8 / ((tq[3][1] - tq[0][1]) * sc))],
+      wb: [(wq4[0][0] + wq4[1][0]) / 2, (wq4[0][1] + wq4[3][1]) / 2 - 20, Math.min(W * 0.9 / ((wq4[1][0] - wq4[0][0]) * sc), PH * 1.5 / ((wq4[3][1] - wq4[0][1]) * sc))],
+      clock: [SC.clock[0], SC.clock[1] + 20, 3.2]
     };
     var camAt = function (px, py, z) {
       var x = W / 2 - z * px * sc, y = PH / 2 - z * py * sc;
@@ -163,9 +186,10 @@
     gsap.set(cam, Object.assign({ transformOrigin: '0 0' }, view('room')));
     var drift = null;
     var api = {
-      el: s, PH: PH, sc: sc, kids: kids, cast: cast, tv: tv, wb: wb, tch: tch, clock: setClock, cam: cam,
+      el: s, PH: PH, sc: sc, kids: kids, cast: cast, tv: tv, wb: wb, tch: tch, clock: setClock, runClock: runClock, cam: cam, full: full,
       look: function (v, dur) {
         if (drift) { drift.kill(); drift = null; }
+        aside(v, dur);
         var to = view(v); gsap.killTweensOf(cam);
         if (RM() || !dur) { gsap.set(cam, to); return Promise.resolve(); }
         return new Promise(function (ok) { gsap.to(cam, Object.assign({ duration: dur, ease: 'power3.inOut', onComplete: ok }, to)); });
@@ -193,7 +217,7 @@
             .to(e, { scaleY: 1, scaleX: 1, duration: 0.32, ease: 'back.out(2)' }, '>');
         });
         tl.add(function () { Snd.sfx('chair'); }, 0.4).add(function () { Snd.sfx('chair'); }, 0.85)
-          .to(cam, api.to('tv', 0.9), 1.5)
+          .to(cam, api.to('tv', 0.9), 1.5).to(tch, { opacity: 0, x: -30, duration: 0.4, ease: 'sine.inOut' }, 1.5)
           .add(function () { Snd.sfx('chime'); }, 2.35)
           .set(scan, { opacity: 1, yPercent: -50, top: 0 }, 2.35)
           .to(on, { clipPath: 'inset(0 0 0% 0)', duration: 0.6, ease: 'power2.inOut' }, 2.35)
@@ -202,22 +226,37 @@
           .to(tvTitle, { clipPath: 'inset(0 0% 0 0%)', duration: 0.8, ease: 'steps(18)' }, 3.0)
           .to(cam, api.to('clock', 0.7), 3.6)
           .add(function () { setClock(0, 0.8); Snd.sfx('tick'); }, 4.15)
-          .to(cam, api.to('room', 0.8), 5.0);
-        return play(tl).then(function () { setClock(0); gsap.set(cam, view('room')); api.hold('room'); });
+          .to(cam, api.to('room', 0.8), 5.0).to(tch, { opacity: 1, x: 0, duration: 0.5, ease: 'sine.inOut' }, 5.2);
+        return play(tl).then(function () { setClock(0); gsap.set(cam, view('room')); gsap.set(tch, { opacity: 1, x: 0 }); api.hold('room'); });
       },
-      /* challenge 1: the bottles fill to 1.82 and 1.28 L with a slosh that settles; the labels count up */
+      /* challenge 1: the jugs fill to 1.82 and 1.28 Liters with a slosh that settles; the labels count up */
       bottles: function () {
         var liq = tv.querySelectorAll('.liq'), waves = tv.querySelectorAll('.wave'), labs = tv.querySelectorAll('.bt'), vals = [1.82, 1.28];
         var tl = gsap.timeline();
         [0, 1].forEach(function (i) {
-          var top = 168 - 136 * vals[i] / 2, o = { v: 0 }; /* body from y 168 (empty) to 32 (2 L) */
-          tl.fromTo(liq[i], { y: 108 }, { y: top - 60, duration: 1.3, ease: 'power2.out' }, 0.15 + i * 0.25)
-            .fromTo(liq[i], { rotation: 0 }, { keyframes: [{ rotation: 7, duration: 0.25 }, { rotation: -5, duration: 0.3 }, { rotation: 3, duration: 0.3 }, { rotation: -1.4, duration: 0.3 }, { rotation: 0, duration: 0.3 }], ease: 'sine.inOut', svgOrigin: (i ? 225 : 105) + ' ' + top }, 0.5 + i * 0.25)
-            .to(o, { v: vals[i], duration: 1.3, ease: 'power2.out', onUpdate: function () { labs[i].textContent = o.v.toFixed(2) + ' ' + L(D.litre); } }, 0.15 + i * 0.25);
+          var top = JUG.empty - JUG.per * vals[i], o = { v: 0 };
+          tl.fromTo(liq[i], { y: lvl(0) }, { y: lvl(vals[i]), duration: 1.5, ease: 'power2.out' }, 0.15 + i * 0.3)
+            .fromTo(liq[i], { rotation: 0 }, { keyframes: [{ rotation: 7, duration: 0.25 }, { rotation: -5, duration: 0.3 }, { rotation: 3, duration: 0.3 }, { rotation: -1.4, duration: 0.3 }, { rotation: 0, duration: 0.3 }], ease: 'sine.inOut', svgOrigin: JUG.x[i] + ' ' + top }, 0.55 + i * 0.3)
+            .to(o, { v: vals[i], duration: 1.5, ease: 'power2.out', onUpdate: function () { labs[i].textContent = litres(o.v); } }, 0.15 + i * 0.3);
           if (!RM()) gsap.to(waves[i], { x: -40, duration: 1.2 + i * 0.3, ease: 'none', repeat: -1 });
         });
-        tl.add(function () { Snd.sfx('cup'); }, 0.15);
-        return play(tl).then(function () { labs[0].textContent = '1.82 ' + L(D.litre); labs[1].textContent = '1.28 ' + L(D.litre); });
+        tl.add(function () { Snd.sfx('cup'); }, 0.15).add(function () { Snd.sfx('cup'); }, 0.45);
+        return play(tl).then(function () { labs[0].textContent = litres(1.82); labs[1].textContent = litres(1.28); });
+      },
+      /* the media hook: Alef's own Market Day video on the screen, if a URL is configured (else our drawing) */
+      video: function (url) {
+        return new Promise(function (ok) {
+          var v = el('video', 'tvvid'), done = false; v.src = url; v.setAttribute('playsinline', ''); v.preload = 'auto'; on.appendChild(v);
+          var fin = function (played) { if (done) return; done = true; try { v.pause(); } catch (e) { } gsap.to(v, { opacity: 0, duration: 0.3, onComplete: function () { v.remove(); } }); ok(played); };
+          v.onended = function () { fin(true); }; v.onerror = function () { fin(false); };
+          var pr = v.play(); if (pr && pr.catch) pr.catch(function () { v.muted = true; v.play().catch(function () { fin(false); }); });
+          tapped(1).then(function () { fin(true); });
+        });
+      },
+      /* the teacher writes the question on the wall board */
+      writeQ: function () {
+        var tl = gsap.timeline(); [].forEach.call(wq, function (b, j) { tl.to(b, { clipPath: 'inset(0 0% 0 0)', duration: 0.5, ease: 'power1.inOut' }, 0.15 + j * 0.55).add(function () { Snd.sfx('marker'); }, 0.15 + j * 0.55); });
+        return play(tl);
       },
       laps: laps, sunEl: sun,
       leave: function () { gsap.killTweensOf(s.querySelectorAll('*')); gsap.killTweensOf(cam); s.remove(); }
@@ -282,31 +321,60 @@
   /* ---- speech: a bubble whose tail grows from the speaker's mouth; the words type in ---- */
   function bubble(r, text, opt) {
     opt = opt || {};
-    var h = room.head(r), b = el('div', 'dbub' + (opt.think ? ' think' : '')), name = L(room.cast.kids[r].name);
+    var m = opt.mouth, h = m ? { x: m.x, y: m.y, r: 0 } : opt.at ? { x: opt.at.x, y: opt.at.y, r: 0 } : room.head(r);
+    var b = el('div', 'dbub' + (opt.think ? ' think' : '') + (m ? ' up' : '')), name = L(room.cast.kids[r].name);
     b.dir = ar() ? 'rtl' : 'ltr';
     b.innerHTML = (opt.think ? '' : '<small>' + esc(name) + '</small>') + '<p>' + esc(text) + '</p>' + (opt.think ? '<i class="c1"></i><i class="c2"></i>' : '<i class="tail"></i>');
     app.appendChild(b);
-    var vw = app.clientWidth, bw = b.offsetWidth, bh = b.offsetHeight, top = Math.max(56, h.y - h.r * 1.7 - 16 - bh);
+    var vw = app.clientWidth, bw = b.offsetWidth, bh = b.offsetHeight;
+    var top = m ? Math.min(Math.max(m.y + 44, room.PH * 0.6), room.PH + 34 - bh) : opt.at ? Math.max(52, h.y - bh) : Math.max(56, h.y - h.r * 1.7 - 16 - bh);
     var x = Math.max(10, Math.min(vw - 10 - bw, h.x - bw / 2 + (opt.dx || 0)));
     b.style.left = x + 'px'; b.style.top = top + 'px';
     var tail = b.querySelector('.tail');
-    if (tail) { var ty = h.y + h.r * 0.35 - (top + bh); tail.style.height = Math.max(10, ty) + 'px'; tail.style.left = Math.max(16, Math.min(bw - 16, h.x - x)) + 'px'; }
+    if (tail && m) { tail.style.height = Math.max(10, top - m.y - 14) + 'px'; tail.style.left = Math.max(16, Math.min(bw - 16, m.x - x)) + 'px'; }
+    else if (tail) { var ty = h.y + h.r * 0.35 - (top + bh); tail.style.height = Math.max(10, ty) + 'px'; tail.style.left = Math.max(16, Math.min(bw - 16, h.x - x)) + 'px'; }
     $('live').textContent = name + ': ' + text;
     if (RM()) { gsap.fromTo(b, { opacity: 0 }, { opacity: 1, duration: 0.15 }); return b; }
     var tl = gsap.timeline();
-    if (tail) tl.fromTo(tail, { scaleY: 0 }, { scaleY: 1, duration: 0.16, ease: 'power2.out', transformOrigin: '50% 100%' }, 0);
-    tl.fromTo(b, { scale: 0.5, opacity: 0, transformOrigin: (h.x - x) + 'px 100%' }, { scale: 1, opacity: 1, duration: 0.38, ease: 'back.out(2)' }, tail ? 0.1 : 0);
+    if (tail) tl.fromTo(tail, { scaleY: 0 }, { scaleY: 1, duration: 0.16, ease: 'power2.out', transformOrigin: m ? '50% 0%' : '50% 100%' }, 0);
+    tl.fromTo(b, { scale: 0.5, opacity: 0, transformOrigin: (h.x - x) + 'px ' + (m ? '0%' : '100%') }, { scale: 1, opacity: 1, duration: 0.38, ease: 'back.out(2)' }, tail ? 0.1 : 0);
     var p = b.querySelector('p'); tl.fromTo(p, { clipPath: ar() ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0%)', duration: Math.min(1.1, text.length * 0.028), ease: 'none' }, 0.2);
     Snd.sfx('bpop'); b._tl = tl;
     return b;
   }
   function unbubble(b) { if (!b) return Promise.resolve(); return new Promise(function (ok) { gsap.to(b, { opacity: 0, scale: RM() ? 1 : 0.9, duration: 0.2, onComplete: function () { b.remove(); ok(); } }); }); }
-  function speak(r, text) { var b = bubble(r, text); return Promise.race([needTap(), wait(readS(text) + 1.2)]).then(function () { $('tap').hidden = true; tapWaiters = []; return unbubble(b); }); }
+  function speak(r, text, opt) { var b = bubble(r, text, opt); return Promise.race([needTap(), wait(readS(text) + 1.2)]).then(function () { $('tap').hidden = true; tapWaiters = []; return unbubble(b); }); }
+
+  /* ---- close-ups: the student's portrait crossfades over the room with a slow push-in that keeps the mouth still,
+     so the bubble's tail can come from it ---- */
+  var cuCur = null;
+  function cuShow(r) {
+    var k = wing(), kid = room.cast.kids[r], m = SC.cu[kid.face], u = found['face' + k + r];
+    if (!u || !m || u.indexOf(PATHS.dec) !== 0) return Promise.resolve(null); /* no portrait: the room speaks */
+    var W = app.clientWidth, PH = room.PH, z = Math.max(W / 896, PH / 1200) * 1.04;
+    var left = Math.min(0, Math.max(W - 896 * z, W / 2 - m.f[0] * z)), top = Math.min(0, Math.max(PH - 1200 * z, PH * 0.36 - m.f[1] * z));
+    var d = el('div', 'dcu'), im = el('img'); im.alt = ''; im.src = u; im.draggable = false; d.style.height = PH + 'px';
+    im.style.cssText = 'left:' + left + 'px;top:' + top + 'px;width:' + 896 * z + 'px;height:' + 1200 * z + 'px;transform-origin:' + m.m[0] * z + 'px ' + m.m[1] * z + 'px';
+    d.appendChild(im); room.el.appendChild(d);
+    var prev = cuCur, sq = room.kids[r].seat;
+    cuCur = { el: d, im: im, mouth: { x: left + m.m[0] * z, y: top + m.m[1] * z }, face: { x: left + m.f[0] * z, y: top + m.f[1] * z, r: m.f[2] * z } };
+    if (!prev) room.look([sq[0], sq[1], 2.4], 0.7); /* the room pushes towards the student under the dissolve */
+    var c = cuCur; Snd.sfx('cut');
+    if (RM()) { gsap.set(d, { opacity: 1 }); if (prev) prev.el.remove(); return Promise.resolve(c); }
+    gsap.fromTo(im, { scale: 1 }, { scale: 1.08, duration: 7, ease: 'sine.out' });
+    return new Promise(function (ok) {
+      gsap.fromTo(d, { opacity: 0 }, { opacity: 1, duration: 0.55, ease: 'sine.inOut', delay: prev ? 0 : 0.2, onComplete: function () { if (prev) { gsap.killTweensOf(prev.im); prev.el.remove(); } ok(c); } });
+    });
+  }
+  function cuHide(v) {
+    var c = cuCur; cuCur = null; if (!c) return Promise.resolve();
+    room.look(v || 'kids');
+    return new Promise(function (ok) { gsap.to(c.el, { opacity: 0, duration: RM() ? 0.15 : 0.5, ease: 'sine.inOut', onComplete: function () { gsap.killTweensOf(c.im); c.el.remove(); ok(); } }); });
+  }
 
   /* ---- raised hands (drawn in code, behind the student; they rise with a little overshoot) ---- */
-  var SKIN = { f: { a: '#6b4128', b: '#c08a64', c: '#d8a780' }, m: { a: '#6b4128', b: '#c08a64', c: '#d9a982' } };
   function hand(r) {
-    var o = room.kids[r], sq = o.seat, sc = room.sc, k = wing(), skin = SKIN[k][room.cast.kids[r].seat];
+    var o = room.kids[r], sq = o.seat, sc = room.sc, k = wing(), skin = SC.skin[k][room.cast.kids[r].seat];
     var e = el('div', 'dhand', '<svg viewBox="0 0 40 100" aria-hidden="true"><path d="M13 44h16v60H13z" fill="#F4F1EA" stroke="#D9D2C2" stroke-width="1.4"/>' +
       '<path d="M11 46q0-14 4-30q1-4 3 0l1 10l1-16q1-4 3 0l1 16l1-14q1-4 3 0l1 15l1-10q1-3 3 0q1 10-2 28z" fill="' + skin + '"/><path d="M11 40q-6-8-3-10q3-1 6 6" fill="' + skin + '"/></svg>');
     var hw = sq[2] * 1.5 * sc; e.style.cssText = 'left:' + (sq[0] + sq[2] * 0.9) * sc + 'px;top:' + (sq[1] - sq[2] * 1.2) * sc + 'px;width:' + hw + 'px;height:' + hw * 2.5 + 'px';
@@ -371,7 +439,9 @@
   function c1() {
     run.i = 0; pips(); kicker(0);
     var tried = {};
-    return room.look('tv', 0.9).then(function () { return room.bottles(); }).then(function () { return wait(0.3); }).then(function loop() {
+    room.runClock(0, 2);
+    var media = window.MEDIA && MEDIA.marketDayVideo;
+    return room.look('tv', 0.9).then(function () { return media ? room.video(media).then(function (played) { if (played) { room.full(); return; } return room.bottles(); }) : room.bottles(); }).then(function () { return wait(0.3); }).then(function loop() {
       return choose(L(D.c1.prompt), D.c1.options, tried).then(function (id) {
         if (id === D.c1.correct) return c1Good();
         tried[id] = 1; return c1Bad(id).then(loop);
@@ -380,22 +450,32 @@
   }
   function c1Good() {
     hideKicker(); clearBand(); Snd.sfx('whisper');
-    var k = room.kids, roles = Object.keys(k), extra = [];
-    return room.look('kids', 0.8).then(function () {
-      /* they turn to each other: the outer two lean in, the middle one looks between */
-      var tl = gsap.timeline();
-      tl.to(k[roles[0]].el, { rotation: 3.2 * (ar() ? 1 : 1), duration: 0.45, ease: 'sine.inOut' }, 0)
-        .to(k[roles[2]].el, { rotation: -3.2, duration: 0.45, ease: 'sine.inOut' }, 0.1)
-        .to(k[roles[1]].el, { keyframes: [{ rotation: -2.4, duration: 0.4 }, { rotation: 2.4, duration: 0.5 }], ease: 'sine.inOut' }, 0.15);
-      var t1 = bubble(roles[0], D.c1.think[0], { think: true }), t2 = bubble(roles[2], D.c1.think[1], { think: true }); extra.push(t1, t2);
-      if (!RM()) { gsap.from([t1, t2], { scale: 0.2, opacity: 0, duration: 0.42, ease: 'back.out(2.4)', stagger: 0.25, transformOrigin: '50% 100%' }); gsap.to([t1, t2], { y: -4, duration: 1.4, ease: 'sine.inOut', yoyo: true, repeat: -1 }); }
+    var k = room.kids, extra = [];
+    /* the teacher puts the question on the board; the class turns to it */
+    return room.look('wb', 0.9).then(function () { return room.writeQ(); }).then(function () { return room.look('kids', 0.9); }).then(function () {
+      var tl = gsap.timeline(); /* they turn to each other: front and back lean in, the middle one looks between */
+      tl.to(k.acc.el, { rotation: -3.2, duration: 0.45, ease: 'sine.inOut' }, 0)
+        .to(k.ph.el, { rotation: 3.2, duration: 0.45, ease: 'sine.inOut' }, 0.1)
+        .to(k.eq.el, { keyframes: [{ rotation: -2.4, duration: 0.4 }, { rotation: 2.4, duration: 0.5 }], ease: 'sine.inOut' }, 0.15);
       return play(tl);
-    }).then(function () { return wait(0.4); }).then(function () {
+    }).then(function () { return cuShow('ph'); }).then(function (cu) {
+      /* the one who thinks: two thoughts float up beside her (or his) head */
+      var f = cu && cu.face;
+      var think = function (j) { /* the bubble pops in by itself; then it floats */
+        var t = cu ? bubble('ph', D.c1.think[j], { think: true, at: { x: f.x + (j ? 1 : -1) * f.r * 1.9 * sg(), y: f.y - f.r * (j ? 0.9 : 0.5) } }) : bubble(j ? 'ph' : 'acc', D.c1.think[j], { think: true });
+        extra.push(t); if (!RM()) gsap.to(t, { y: -4, duration: 1.4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 0.4 });
+      };
+      think(0); gsap.delayedCall(RM() ? 0 : 0.5, function () { think(1); });
+      return Promise.race([needTap(), wait(2.8)]);
+    }).then(function () {
+      $('tap').hidden = true; tapWaiters = [];
       extra.forEach(function (x) { gsap.to(x, { opacity: 0, duration: 0.2, onComplete: function () { x.remove(); } }); });
-      return speak(roles[1], L(D.c1.spark));
+      return cuShow('eq');
+    }).then(function (cu) { return speak('eq', L(D.c1.spark), cu ? { mouth: cu.mouth } : null); }).then(function () {
+      return cuHide('kids');
     }).then(function () {
       /* hands go up, one after another, with a little overshoot */
-      var hs = roles.map(hand); Snd.sfx('answer');
+      var roles = ['acc', 'eq', 'ph'], hs = roles.map(hand); Snd.sfx('answer');
       var tl = gsap.timeline();
       hs.forEach(function (h, j) { tl.fromTo(h, { yPercent: 60, rotation: 8 * (j % 2 ? -1 : 1) }, { yPercent: 0, rotation: 0, duration: 0.5, ease: 'back.out(2.2)' }, j * 0.18); });
       roles.forEach(function (r) { tl.to(k[r].el, { rotation: 0, duration: 0.4, ease: 'sine.out' }, 0); });
@@ -434,14 +514,14 @@
 
   /* ---- challenge 2: read the classroom (drag each answer to its box) ---- */
   function avatar(r) {
-    var k = wing(), u = found['face' + k + r], f = SC.face, sz = 44;
-    var s = sz / (2 * f[2]); /* the face fills the chip */
+    var k = wing(), u = found['face' + k + r], m = SC.cu[room.cast.kids[r].face], f = (m && u && u.indexOf(PATHS.dec) === 0) ? m.f : SC.face, sz = 44;
+    var s = sz / (2.3 * f[2]); /* the face fills the chip */
     return '<i class="dav" style="background-image:url(&quot;' + u + '&quot;);background-size:' + (896 * s) + 'px ' + (1200 * s) + 'px;background-position:' + (sz / 2 - f[0] * s) + 'px ' + (sz / 2 - f[1] * s) + 'px"></i>';
   }
   function c2() {
     run.i = 1; pips();
     var order = Object.keys(room.cast.kids), cards = {}, b;
-    return chapter(1, function () { room.look('kids'); room.hold('kids'); }).then(function () {
+    return chapter(1, function () { room.look('kids'); room.hold('kids'); room.runClock(2, 5); }).then(function () {
       kicker(1); b = clearBand();
       var box = el('div', 'dsort');
       box.innerHTML = '<h2>' + esc(L(D.c2.prompt)) + '</h2><div class="dcards">' + order.map(function (r) {
@@ -450,10 +530,10 @@
       b.appendChild(box);
       [].forEach.call(box.querySelectorAll('.dcard'), function (c) { cards[c.dataset.r] = c; gsap.set(c, { opacity: 0 }); });
       gsap.set([box.querySelector('h2'), box.querySelector('.dbins')], { opacity: 0 });
-      /* each student says the answer; the bubble then drops into the band as a card */
+      /* each student says the answer in close-up; the bubble then drops into the band as a card */
       return order.reduce(function (p, r) {
-        return p.then(function () {
-          var bb = bubble(r, L(D.lines[r])); Snd.sfx('tick');
+        return p.then(function () { return cuShow(r); }).then(function (cu) {
+          var bb = bubble(r, L(D.lines[r]), cu ? { mouth: cu.mouth } : null); Snd.sfx('tick');
           return Promise.race([needTap(), wait(readS(L(D.lines[r])) + 0.6)]).then(function () {
             $('tap').hidden = true; tapWaiters = [];
             var c = cards[r], a = bb.getBoundingClientRect(), z = c.getBoundingClientRect();
@@ -465,7 +545,8 @@
             return play(tl);
           });
         });
-      }, Promise.resolve()).then(function () {
+      }, Promise.resolve()).then(function () { return cuHide('kids'); }).then(function () {
+        room.hold('kids');
         gsap.to(box.querySelector('h2'), { opacity: 1, duration: 0.35 });
         gsap.fromTo(box.querySelectorAll('.dbin'), { opacity: 0, y: RM() ? 0 : 24, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: 'back.out(1.6)', stagger: 0.08 });
         gsap.set(box.querySelector('.dbins'), { opacity: 1 });
@@ -556,42 +637,83 @@
     return play(tl).then(function () { return Promise.race([needTap(), wait(2.2)]); }).then(function () { $('tap').hidden = true; tapWaiters = []; });
   }
 
-  /* ---- challenge 3: plan the next move, on the teacher's laptop ---- */
+  /* ---- challenge 3: plan the next move, on the teacher's laptop (laptop.jpg: the desk, the karak, the clipboard) ---- */
   var lap = null;
+  function ncScreen() {
+    var nl = '<svg viewBox="0 0 120 50" aria-hidden="true"><rect width="120" height="50" rx="6" fill="#2BB5A6"/><path d="M12 30h96" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>' +
+      [12, 31.2, 50.4, 69.6, 88.8, 108].map(function (x, j) { return '<path d="M' + x + ' ' + (j % 5 ? 26 : 23) + 'v8" stroke="#fff" stroke-width="2"/>'; }).join('') +
+      '<circle cx="47" cy="30" r="4.6" fill="#F7C55A" stroke="#fff" stroke-width="1.6"/><text x="12" y="45" class="nlt">0</text><text x="108" y="45" class="nlt" text-anchor="end">1</text><text x="47" y="18" class="nlt" text-anchor="middle">?</text></svg>';
+    var vd = '<svg viewBox="0 0 120 50" aria-hidden="true"><rect width="120" height="50" rx="6" fill="#2F6FB5"/><text x="20" y="31" class="nlt big">0.5</text><text x="100" y="31" class="nlt big" text-anchor="end">0.05</text><circle cx="60" cy="25" r="11" fill="rgba(255,255,255,.92)"/><path d="M56 19v12l10-6z" fill="#2F6FB5"/></svg>';
+    return '<div class="nc" dir="' + (ar() ? 'rtl' : 'ltr') + '"><div class="nch"><i></i><b>' + esc(L(D.c3.header)) + '</b></div><div class="ncr">' +
+      '<div class="nct v"><div class="ncth">' + vd + '</div><small>' + esc(L(D.c3.resources[0])) + '</small><span>' + esc(L(D.c3.video)) + '</span><em class="p2" hidden>' + esc(L(D.c3.phase2)) + '</em></div>' +
+      '<div class="nct qz"><div class="ncth">' + nl + '</div><small>' + esc(L(D.c3.resources[1])) + '</small><span>' + esc(L(D.c3.quiz)) + '</span><u>' + esc(L(D.c3.quizSub)) + '</u><em class="qk" hidden>✓</em></div>' +
+      '</div></div><i class="ncoff"></i><i class="ncglow"></i>';
+  }
   function buildLaptop() {
-    var k = wing(), PH = room.PH, W = app.clientWidth, s = el('div', 'dlapv'); s.style.height = PH + 'px';
-    var u = found['laptop' + k], cam = el('div', 'dlcam'); s.appendChild(cam);
-    /* the laptop painting when it lands (its blank screen is SCENE.laptop); until then the room, out of focus, and a laptop drawn in code */
-    var scr;
-    if (u && SC.lapScr) { /* the painting covers the view; the screen UI is laid on its blank screen */
-      var z = Math.max(W / SC.lapSize[0], PH / SC.lapSize[1]), ox = (W - SC.lapSize[0] * z) / 2, oy = (PH - SC.lapSize[1] * z) / 2;
-      var im = el('img'); im.src = u; im.alt = ''; im.style.cssText = 'left:' + ox + 'px;top:' + oy + 'px;width:' + SC.lapSize[0] * z + 'px;height:' + SC.lapSize[1] * z + 'px;object-fit:fill'; cam.appendChild(im);
-      scr = el('div', 'dlscr onpaint'); scr.style.cssText = 'position:absolute;left:0;top:0;width:400px;height:250px;padding:0;transform-origin:0 0;transform:' + quad(400, 250, SC.lapScr.map(function (c) { return [ox + c[0] * z, oy + c[1] * z]; }));
-      cam.appendChild(scr);
-    } else {
-      cam.innerHTML = '<i class="dlbg" style="background-image:url(&quot;' + found['room' + k] + '&quot;)"></i><div class="dlap"><div class="dlscr"></div><i class="dlbase"></i></div>';
+    var PH = room.PH, W = app.clientWidth, s = el('div', 'dlapv'); s.style.height = PH + 'px';
+    var u = found.laptop, cam = el('div', 'dlcam'); s.appendChild(cam);
+    var scr, clip = null, steam = null, views = null, z0 = 1, IW = W, IH = PH;
+    if (u) { /* the painting, with a camera of its own; the screen UI, the steam and the plan are laid on it */
+      z0 = Math.max(W / SC.lapSize[0], PH / SC.lapSize[1]); IW = SC.lapSize[0] * z0; IH = SC.lapSize[1] * z0;
+      cam.style.cssText = 'right:auto;bottom:auto;width:' + IW + 'px;height:' + IH + 'px';
+      var im = el('img'); im.src = u; im.alt = ''; im.draggable = false; im.style.cssText = 'left:0;top:0;width:' + IW + 'px;height:' + IH + 'px'; cam.appendChild(im);
+      var P = function (q) { return q.map(function (c) { return [c[0] * z0, c[1] * z0]; }); }, st = SC.steam;
+      steam = el('div', 'dsteam', '<i></i><i></i><i></i>'); steam.style.cssText = 'left:' + st[0] * z0 + 'px;top:' + st[1] * z0 + 'px;width:' + st[2] * z0 + 'px;height:' + st[3] * z0 + 'px'; cam.appendChild(steam);
+      scr = el('div', 'dlscr onpaint'); scr.style.cssText = 'width:400px;height:259px;transform:' + quad(400, 259, P(SC.lapScr)); cam.appendChild(scr);
+      clip = el('div', 'dclip'); clip.dir = ar() ? 'rtl' : 'ltr'; clip.style.cssText = 'width:240px;height:256px;transform:' + quad(240, 256, P(SC.lapClip)); cam.appendChild(clip);
+      var q = SC.lapScr, sw = q[1][0] - q[0][0], shh = q[3][1] - q[0][1];
+      views = { desk: [448, 700, 1], screen: [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[3][1]) / 2, Math.min(2.3, W * 0.94 / (sw * z0), PH * 0.86 / (shh * z0))], clip: [806, 884, Math.min(3.4, W * 0.62 / (135 * z0))] };
+    } else { /* no painting: the room out of focus and a laptop drawn in code */
+      cam.innerHTML = '<i class="dlbg" style="background-image:url(&quot;' + found['room' + wing()] + '&quot;)"></i><div class="dlap"><div class="dlscr"></div><i class="dlbase"></i></div>';
       scr = cam.querySelector('.dlscr');
     }
-    scr.innerHTML = '<div class="nc" dir="' + (ar() ? 'rtl' : 'ltr') + '"><div class="nch"><i></i><b>' + esc(L(D.c3.header)) + '</b></div><div class="ncr">' +
-      '<div class="nct v"><div class="ncth"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" rx="5" fill="#2F6FB5"/><path d="M25 13v14l12-7z" fill="#fff"/></svg></div><span>' + esc(L(D.c3.resources[0])) + '</span><em class="p2" hidden>' + esc(L(D.c3.phase2)) + '</em></div>' +
-      '<div class="nct qz"><div class="ncth"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" rx="5" fill="#2BB5A6"/><path d="M12 12h6v6h-6zM22 14h26M12 24h6v6h-6zM22 26h20" stroke="#fff" stroke-width="2.4" fill="none"/></svg></div><span>' + esc(L(D.c3.resources[1])) + '</span></div>' +
-      '</div></div><i class="ncoff"></i>';
+    scr.innerHTML = ncScreen();
     app.insertBefore(s, room.el.nextSibling);
-    return { el: s, cam: cam, scr: scr, leave: function () { gsap.killTweensOf(s.querySelectorAll('*')); s.remove(); } };
+    var camAt = function (v) { var z = v[2], x = W / 2 - z * v[0] * z0, y = PH / 2 - z * v[1] * z0; x = Math.min(0, Math.max(W - z * IW, x)); y = Math.min(0, Math.max(PH - z * IH, y)); return { x: x, y: y, scale: z }; };
+    gsap.set(cam, { transformOrigin: '0 0' }); if (views) gsap.set(cam, camAt(views.desk));
+    return {
+      el: s, cam: cam, scr: scr, clip: clip, views: views,
+      at: function (v) { return camAt(typeof v === 'string' ? views[v] : v); },
+      to: function (v, dur) { return Object.assign({ duration: dur, ease: 'power3.inOut' }, camAt(typeof v === 'string' ? views[v] : v)); },
+      /* the karak's steam: three soft wisps that rise, widen, sway and fade, out of step */
+      puff: function () {
+        if (!steam || RM()) return; var H = steam.offsetHeight;
+        [].forEach.call(steam.children, function (w, j) {
+          gsap.timeline({ repeat: -1, delay: j * 1.15 })
+            .fromTo(w, { y: 0, scaleX: 0.6, scaleY: 0.8, rotation: 0 }, { y: -H * 0.62, scaleX: 1.7, scaleY: 1.25, rotation: j % 2 ? 9 : -9, duration: 3.4, ease: 'sine.out' }, 0)
+            .fromTo(w, { opacity: 0 }, { opacity: 0.7, duration: 1, ease: 'sine.out' }, 0).to(w, { opacity: 0, duration: 1.7, ease: 'sine.in' }, 1.7)
+            .fromTo(w, { x: 0 }, { x: j % 2 ? 7 : -7, duration: 1.7, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 0);
+        });
+      },
+      leave: function () { gsap.killTweensOf(s.querySelectorAll('*')); gsap.killTweensOf(cam); s.remove(); }
+    };
   }
   function c3() {
     run.i = 2; pips();
-    return chapter(2, function () { room.el.style.visibility = 'hidden'; lap = buildLaptop(); gsap.set(lap.scr.querySelector('.ncoff'), { opacity: 1 }); }).then(function () {
-      kicker(2);
-      /* the camera glides in to the screen; it wakes */
-      var r = lap.scr.getBoundingClientRect(), a = lap.el.getBoundingClientRect(), cx = r.left - a.left + r.width / 2, cy = r.top - a.top + r.height / 2;
-      var z = Math.min(1.6, a.width * 0.94 / r.width, a.height * 0.9 / r.height);
-      var tl = gsap.timeline();
-      tl.fromTo(lap.cam, { scale: 1 }, { scale: z, x: a.width / 2 - cx, y: a.height / 2 - cy, transformOrigin: cx + 'px ' + cy + 'px', duration: 1.0, ease: 'power3.inOut' }, 0.1)
-        .to(lap.scr.querySelector('.ncoff'), { opacity: 0, duration: 0.45, ease: 'power2.out' }, 0.9)
-        .add(function () { Snd.sfx('chime'); }, 0.9)
-        .from(lap.scr.querySelectorAll('.nct'), { y: 14, opacity: 0, duration: 0.4, ease: 'back.out(1.6)', stagger: 0.1 }, 1.2);
-      return play(tl);
+    return chapter(2, function () { room.look('teacher'); room.runClock(5, 7); lap = buildLaptop(); gsap.set(lap.el, { opacity: 0 }); gsap.set(lap.scr.querySelector('.ncoff'), { opacity: 1 }); }).then(function () {
+      kicker(2); lap.puff();
+      var tl = gsap.timeline(), off = lap.scr.querySelector('.ncoff'), glow = lap.scr.querySelector('.ncglow'), cards = lap.scr.querySelectorAll('.nct');
+      if (lap.views) {
+        /* from the class, a glide towards the teacher dissolves into her desk; then a push in to the laptop's screen */
+        var T = SC.teacher;
+        tl.to(room.cam, room.to([T[0] + 60, T[1] - 260, 1.9], 1.1), 0)
+          .fromTo(lap.el, { opacity: 0 }, { opacity: 1, duration: 0.75, ease: 'sine.inOut' }, 0.35)
+          .fromTo(lap.cam, lap.at([448, 700, 1.14]), lap.to('desk', 1.3), 0.35)
+          .add(function () { Snd.sfx('cup'); }, 1.2)
+          .to(lap.cam, lap.to('screen', 1.2), 1.9)
+          .add(function () { room.el.style.visibility = 'hidden'; }, 1.9);
+      } else {
+        var r = lap.scr.getBoundingClientRect(), a = lap.el.getBoundingClientRect(), cx = r.left - a.left + r.width / 2, cy = r.top - a.top + r.height / 2;
+        var z = Math.min(1.6, a.width * 0.94 / r.width, a.height * 0.9 / r.height);
+        gsap.set(lap.el, { opacity: 1 }); room.el.style.visibility = 'hidden';
+        tl.fromTo(lap.cam, { scale: 1 }, { scale: z, x: a.width / 2 - cx, y: a.height / 2 - cy, transformOrigin: cx + 'px ' + cy + 'px', duration: 1.0, ease: 'power3.inOut' }, 0.1);
+      }
+      /* the screen wakes: a soft flash, the page, the two resources */
+      var w0 = tl.duration() - 0.15;
+      tl.to(off, { opacity: 0, duration: 0.45, ease: 'power2.out' }, w0).add(function () { Snd.sfx('chime'); }, w0)
+        .fromTo(glow, { opacity: 0.9 }, { opacity: 0, duration: 0.7, ease: 'sine.out' }, w0)
+        .from(cards, { y: 14, opacity: 0, duration: 0.42, ease: 'back.out(1.6)', stagger: 0.12 }, w0 + 0.3);
+      return play(tl).then(function () { room.el.style.visibility = 'hidden'; gsap.set(lap.el, { opacity: 1 }); });
     }).then(function () { return planLoop(); }).then(function (rows) { return toPlan(rows); }).then(function () { run.done[2] = 1; pips(); return checkpoint(2); }).then(c4);
   }
   function planLoop() {
@@ -608,8 +730,8 @@
         var btn = row.querySelector('.dsel'), id = row.dataset.row;
         btn.onclick = function (e) {
           e.stopPropagation(); var was = open && open.row === row; close(); if (was) return; Snd.sfx('pick');
-          var dd = el('div', 'ddrop'); dd.setAttribute('role', 'listbox');
-          dd.innerHTML = D.c3.options.map(function (o) { return '<button type="button" class="dopt2" role="option" data-o="' + o.id + '">' + esc(L(o.t)) + '</button>'; }).join('');
+          var dd = el('div', 'ddrop'), rd = D.c3.rows.filter(function (x) { return x.id === id; })[0]; dd.setAttribute('role', 'listbox');
+          dd.innerHTML = rd.options.map(function (o) { return '<button type="button" class="dopt2" role="option" data-o="' + o.id + '"' + (o.card ? ' data-card="' + o.card + '"' : '') + '>' + esc(L(o.t)) + '</button>'; }).join('');
           box.appendChild(dd);
           var br = btn.getBoundingClientRect(), bx = box.getBoundingClientRect(), below = bx.bottom - br.bottom > dd.offsetHeight + 8;
           dd.style.top = (below ? br.bottom - bx.top + 6 : br.top - bx.top - dd.offsetHeight - 6) + 'px';
@@ -621,6 +743,9 @@
               var a = opt.getBoundingClientRect(), em = btn.querySelector('em'); em.textContent = opt.textContent; btn.classList.add('set'); var z = em.getBoundingClientRect();
               if (!RM()) gsap.fromTo(em, { x: a.left - z.left, y: a.top - z.top, opacity: 0.4 }, { x: 0, y: 0, opacity: 1, duration: 0.4, ease: 'power3.out' });
               close();
+              /* the laptop previews the resource that move would use */
+              var cd = opt.dataset.card && lap && lap.scr.querySelector('.nct.' + opt.dataset.card);
+              if (cd) { cd.classList.add('hi'); gsap.delayedCall(1.4, function () { cd.classList.remove('hi'); }); if (!RM()) gsap.fromTo(cd, { scale: 1 }, { scale: 1.05, duration: 0.2, ease: 'power2.out', yoyo: true, repeat: 1 }); }
               if (Object.keys(chosen).length === 3 && go.disabled) { go.disabled = false; if (!RM()) gsap.fromTo(go, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'back.out(1.8)' }); }
             };
           });
@@ -636,38 +761,46 @@
       };
     });
   }
-  /* the chosen moves fly into the Plan clipboard; the video is tagged for Phase 2; a check stamps it */
+  /* the chosen moves fly onto the clipboard's Plan on the desk; the video is tagged for Phase 2; a check stamps it */
   function toPlan(rows) {
-    var b = band(), box = b.querySelector('.dplanq'), p2 = lap.scr.querySelector('.p2');
-    /* the chosen moves lift off their rows (clones), the rows fold away, the plan rises, the moves fly onto it */
+    var b = band(), box = b.querySelector('.dplanq'), p2 = lap.scr.querySelector('.p2'), qk = lap.scr.querySelector('.qk');
     var flies = [].map.call(rows, function (row) {
       var em = row.querySelector('em'), a = em.getBoundingClientRect(), g = el('div', 'dfly', esc(em.textContent));
       g.style.cssText = 'left:' + a.left + 'px;top:' + a.top + 'px;width:' + a.width + 'px'; g.dir = ar() ? 'rtl' : 'ltr'; app.appendChild(g); return g;
     });
+    var hide = ar() ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)';
     return wait(0.35).then(function () { return settle(box); }).then(function () {
       feedback(true, L(D.c3.ok));
-      var plan = el('div', 'dplan', '<b>' + esc(L(D.c3.plan)) + '</b><ol></ol><i class="dstamp">✓</i>'); plan.dir = ar() ? 'rtl' : 'ltr'; b.appendChild(plan); under(b, plan);
-      var ol = plan.querySelector('ol'), stamp = plan.querySelector('.dstamp');
-      var lis = flies.map(function (g) { var li = el('li', '', g.innerHTML); ol.appendChild(li); gsap.set(li, { opacity: 0 }); return li; });
+      var host = lap.clip, plan = null;
+      if (!host) { plan = el('div', 'dplan', '<b></b><ol></ol><i class="dstamp">✓</i>'); plan.dir = ar() ? 'rtl' : 'ltr'; b.appendChild(plan); under(b, plan); host = plan; }
+      host.innerHTML = '<b>' + esc(L(D.c3.plan)) + '</b><ol>' + flies.map(function (g) { return '<li>' + g.innerHTML + '</li>'; }).join('') + '</ol><i class="dstamp">✓</i>';
+      var lis = host.querySelectorAll('li'), stamp = host.querySelector('.dstamp'), head = host.querySelector('b');
+      gsap.set(lis, { clipPath: hide }); gsap.set(head, { opacity: 0 });
       var tl = gsap.timeline();
-      tl.fromTo(plan, { yPercent: 120, rotation: 3 * sg() }, { yPercent: 0, rotation: 0, duration: 0.6, ease: 'expo.out' }, 0.3);
+      /* on the screen first: the video goes to Phase 2, the questions get their tick */
+      tl.add(function () { p2.hidden = false; qk.hidden = false; Snd.sfx('tick'); }, 0)
+        .fromTo([p2, qk], { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(2.2)', stagger: 0.15 }, 0);
+      if (lap.views) tl.to(lap.cam, lap.to('clip', 1.2), 0.7); /* then down to the clipboard */
+      else tl.fromTo(plan, { yPercent: 120 }, { yPercent: 0, duration: 0.6, ease: 'expo.out' }, 0.3);
+      tl.to(head, { opacity: 1, duration: 0.3 }, 1.7);
       flies.forEach(function (g, j) {
         tl.add(function () {
           var a = g.getBoundingClientRect(), z = lis[j].getBoundingClientRect(); Snd.sfx('flick');
-          gsap.to(g, { x: (ar() ? z.right - a.right : z.left - a.left), y: z.top - a.top, duration: RM() ? 0.01 : 0.6, ease: 'power3.inOut', onComplete: function () { g.remove(); gsap.set(lis[j], { opacity: 1 }); } });
-        }, 0.8 + j * 0.28);
+          var done = function () { g.remove(); Snd.sfx('pencil'); gsap.to(lis[j], { clipPath: 'inset(0 0% 0 0%)', duration: RM() ? 0.01 : 0.5, ease: 'power1.inOut' }); };
+          if (RM()) { done(); return; }
+          gsap.to(g, { x: z.left + z.width / 2 - (a.left + a.width / 2), y: z.top + z.height / 2 - (a.top + a.height / 2), scale: Math.max(0.3, Math.min(1, z.width / a.width)), rotation: lap.views ? -11 : 0, opacity: 0.25, duration: 0.65, ease: 'power3.inOut', onComplete: done });
+        }, 1.8 + j * 0.4);
       });
-      tl.add(function () { p2.hidden = false; }, 1.8).fromTo(p2, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(2.2)' }, 1.8)
-        .fromTo(stamp, { scale: 1.8, opacity: 0, rotation: -18 }, { scale: 1, opacity: 1, rotation: -8, duration: 0.4, ease: 'back.out(2.4)' }, 2.2)
-        .add(function () { Snd.sfx('stampHit'); }, 2.35);
-      return play(tl).then(function () { flies.forEach(function (g) { if (g.isConnected) g.remove(); }); gsap.set(lis, { opacity: 1 }); return Promise.race([needTap(), wait(1.8)]); }).then(function () { $('tap').hidden = true; tapWaiters = []; });
+      tl.fromTo(stamp, { scale: 1.8, opacity: 0, rotation: -18 }, { scale: 1, opacity: 1, rotation: -8, duration: 0.4, ease: 'back.out(2.4)' }, 3.4)
+        .add(function () { Snd.sfx('stampHit'); }, 3.55);
+      return play(tl).then(function () { flies.forEach(function (g) { if (g.isConnected) g.remove(); }); gsap.set(lis, { clipPath: 'inset(0 0% 0 0%)' }); gsap.set([head, stamp], { opacity: 1 }); return Promise.race([needTap(), wait(1.8)]); }).then(function () { $('tap').hidden = true; tapWaiters = []; });
     });
   }
 
   /* ---- challenge 4: give learning a direction (draw a line from each action to its purpose) ---- */
   function c4() {
     run.i = 3; pips();
-    return chapter(3, function () { if (lap) { lap.leave(); lap = null; } room.el.style.visibility = ''; room.look('teacher'); room.hold('teacher'); }).then(function () {
+    return chapter(3, function () { if (lap) { lap.leave(); lap = null; } room.el.style.visibility = ''; room.look('teacher'); room.hold('teacher'); room.runClock(7, 10); }).then(function () {
       kicker(3); return matchLoop();
     }).then(function () { return wait(0.7); }).then(function () { return settle(band().querySelector('.dmatch')); }).then(function () {
       feedback(true, L(D.c4.ok)); return wait(0.8);
@@ -676,11 +809,11 @@
   }
   function matchLoop() {
     var b = clearBand(), box = el('div', 'dmatch'), links = {};
-    box.innerHTML = '<h2>' + esc(L(D.c4.prompt)) + '</h2><div class="dmcols"><div class="dcol">' + D.c4.actions.map(function (a) { return '<button type="button" class="dact" data-a="' + a.id + '"><span>' + esc(L(a.t)) + '</span><i></i></button>'; }).join('') +
+    box.innerHTML = '<h2>' + esc(L(D.c4.prompt)) + '</h2><p class="dmcap">' + esc(L(D.c4.cap)) + '</p><div class="dmcols"><div class="dcol">' + D.c4.actions.map(function (a) { return '<button type="button" class="dact" data-a="' + a.id + '"><span>' + esc(L(a.t)) + '</span><i></i></button>'; }).join('') +
       '</div><div class="dcol">' + D.c4.purposes.map(function (p) { return '<button type="button" class="dpur" data-p="' + p.id + '"><i></i><span>' + esc(L(p.t)) + '</span></button>'; }).join('') + '</div><svg class="dlines" aria-hidden="true"></svg></div><div class="dcta"><button type="button" class="dbtn" disabled>' + esc(L(UI.check)) + '</button></div>';
     b.appendChild(box); say(L(D.c4.prompt));
     var acts = [].slice.call(box.querySelectorAll('.dact')), purs = [].slice.call(box.querySelectorAll('.dpur')), svg = box.querySelector('.dlines'), cols = box.querySelector('.dmcols'), go = box.querySelector('.dbtn');
-    gsap.fromTo(box.querySelector('h2'), { opacity: 0 }, { opacity: 1, duration: 0.3 });
+    gsap.fromTo([box.querySelector('h2'), box.querySelector('.dmcap')], { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.1 });
     gsap.fromTo(acts, { opacity: 0, x: RM() ? 0 : -24 * sg() }, { opacity: 1, x: 0, duration: 0.42, ease: 'expo.out', stagger: 0.06 });
     gsap.fromTo(purs, { opacity: 0, x: RM() ? 0 : 24 * sg() }, { opacity: 1, x: 0, duration: 0.42, ease: 'expo.out', stagger: 0.06, delay: 0.1 });
     var dotOf = function (e) { var r = e.querySelector('i').getBoundingClientRect(), c = cols.getBoundingClientRect(); return { x: r.left + r.width / 2 - c.left, y: r.top + r.height / 2 - c.top }; };
@@ -740,40 +873,44 @@
       };
     });
   }
-  /* the board writes the learning intention and the success criteria, line by line, in marker */
+  /* the smart screen turns to its whiteboard page; the learning intention and the success criteria are written row by row */
   function writeBoard() {
-    var wb = room.wb, c = D.c4;
-    wb.innerHTML = '<div class="wbi" dir="' + (ar() ? 'rtl' : 'ltr') + '"><p class="h">' + esc(L(c.liH)) + '</p><p>' + esc(L(c.li)) + '</p><p class="h">' + esc(L(c.scH)) + '</p>' + c.sc.map(function (x) { return '<p class="sc">' + esc(L(x)) + '</p>'; }).join('') + '</div>';
+    var pg = room.tv.querySelector('.tvwb'), c = D.c4;
+    pg.innerHTML = '<div class="wbi" dir="' + (ar() ? 'rtl' : 'ltr') + '"><p class="h">' + esc(L(c.liH)) + '</p><p>' + esc(L(c.li)) + '</p><p class="h">' + esc(L(c.scH)) + '</p>' + c.sc.map(function (x) { return '<p class="sc">' + esc(L(x)) + '</p>'; }).join('') + '</div>';
     var fonts = document.fonts && document.fonts.load ? Promise.all(['600 20px "Caveat"', '500 20px "Playpen Sans Arabic"'].map(function (f) { return document.fonts.load(f).catch(function () { }); })) : Promise.resolve();
     var ps;
+    gsap.set(pg, { clipPath: 'inset(0 0 100% 0)' });
     return fonts.then(function () {
       /* each paragraph becomes its rows as laid out, so the marker writes row by row */
-      [].forEach.call(wb.querySelectorAll('.wbi p'), function (p) {
+      [].forEach.call(pg.querySelectorAll('.wbi p'), function (p) {
         p.innerHTML = p.textContent.split(' ').map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' ');
         var rows = [], top = null;
         [].forEach.call(p.children, function (sp) { if (top === null || Math.abs(sp.offsetTop - top) > 4) { rows.push([]); top = sp.offsetTop; } rows[rows.length - 1].push(sp.textContent); });
         p.innerHTML = rows.map(function (r) { return '<span class="ln">' + esc(r.join(' ')) + '</span>'; }).join('');
       });
-      ps = wb.querySelectorAll('.ln'); gsap.set(ps, { clipPath: ar() ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' });
-      return room.look('wb', 1.0);
+      ps = pg.querySelectorAll('.ln'); gsap.set(ps, { clipPath: ar() ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' });
+      return room.look('tv', 1.0);
     }).then(function () {
-      var tl = gsap.timeline(), t = 0;
+      var tl = gsap.timeline(), t = 0.65;
+      tl.to(pg, { clipPath: 'inset(0 0 0% 0)', duration: 0.5, ease: 'power2.inOut' }, 0).add(function () { Snd.sfx('chime'); }, 0);
       [].forEach.call(ps, function (p) { var d = Math.max(0.4, Math.min(1.1, p.textContent.length * 0.03)); tl.to(p, { clipPath: 'inset(0 0% 0 0%)', duration: d, ease: 'power1.inOut' }, t).add(function () { Snd.sfx('marker'); }, t); t += d + 0.08; });
       return play(tl);
     }).then(function () { say(L(c.liH) + ' ' + L(c.li)); return Promise.race([needTap(), wait(3)]); }).then(function () { $('tap').hidden = true; tapWaiters = []; });
   }
 
-  /* ---- the ending: the clock reaches 10 minutes, the camera pulls back out of the room, the four checkpoints light along the thin circle ---- */
+  /* ---- the ending: the clock reaches 10 minutes, the camera pulls back out of the room; four stars, one per challenge,
+     appear on the thin circle with the four checkpoints. It ends before Phase 2 begins. ---- */
+  var STAR = 'M0 -10L2.35 -3.24L9.51 -3.09L3.8 1.24L5.88 8.09L0 4L-5.88 8.09L-3.8 1.24L-9.51 -3.09L-2.35 -3.24Z';
   function ending() {
     run.i = 4; pips(); hideKicker();
     return Pact.leaf({ rtl: ar(), rm: RM(), from: 7 * 36, to: 360, marks: [0, 2, 5, 7], label: '<small>' + esc(L(UI.minutes).replace('{a}', 7).replace('{b}', 10)) + '</small><b>' + esc(L(D.end.title)) + '</b>', hold: 1.1,
       mid: function () { clearBand(); room.clock(10); Pact.sun(4); room.look('room'); } }).then(function () {
       Snd.sfx('done');
       var e = el('div', 'dend'); e.dir = ar() ? 'rtl' : 'ltr';
-      var C = 2 * Math.PI * 80, dots = [0, 2, 5, 7].map(function (m, j) { var t = (m + 2.5) / 10 * 2 * Math.PI; return '<circle class="ek" data-j="' + j + '" cx="' + (100 + 80 * Math.sin(t)).toFixed(1) + '" cy="' + (100 - 80 * Math.cos(t)).toFixed(1) + '" r="7"/>'; }).join('');
+      var C = 2 * Math.PI * 80, dots = [0, 2, 5, 7].map(function (m, j) { var t = (m + 2.5) / 10 * 2 * Math.PI; return '<g transform="translate(' + (100 + 80 * Math.sin(t)).toFixed(1) + ' ' + (100 - 80 * Math.cos(t)).toFixed(1) + ')"><path class="eko" d="' + STAR + '" transform="scale(1.25)"/><path class="ek" data-j="' + j + '" d="' + STAR + '"/></g>'; }).join('');
       e.innerHTML = '<div class="er"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="erl" cx="100" cy="100" r="80" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + C.toFixed(1) + '"/>' + dots + '</svg><div class="ert"><b dir="ltr">10:00</b></div></div>' +
         '<h1 class="pmask"><span>' + esc(L(D.end.title)) + '</span></h1><p class="edone">' + esc(L(D.end.done)) + '</p>' +
-        '<ol class="echk">' + D.end.checks.map(function (c, j) { return '<li data-j="' + j + '"><i></i><span>' + esc(L(c)) + '</span></li>'; }).join('') + '</ol>' +
+        '<ol class="echk" aria-label="' + esc(L(D.end.stars).replace('{n}', 4)) + '">' + D.end.checks.map(function (c, j) { return '<li data-j="' + j + '"><i><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="' + STAR + '"/></svg></i><span>' + esc(L(c)) + '</span></li>'; }).join('') + '</ol>' +
         '<p class="enext">' + esc(L(D.end.next)) + '</p><p class="eclose">' + esc(L(D.end.closing)) + '</p>' +
         '<div class="erow"><button type="button" class="dbtn" id="again">' + esc(L(UI.again)) + '</button></div>';
       app.appendChild(e); say(L(D.end.title) + '. ' + L(D.end.done) + '. ' + L(D.end.closing));
@@ -785,11 +922,15 @@
         .to(e.querySelector('.erl'), { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut' }, 0.4)
         .from(e.querySelector('.pmask span'), { yPercent: 110, duration: 0.6, ease: 'expo.out' }, 0.5)
         .from(e.querySelector('.edone'), { opacity: 0, y: 8, duration: 0.4 }, 0.8);
+      gsap.set(ks, { scale: 0, rotation: -120, svgOrigin: '0 0' });
       [].forEach.call(ks, function (k, j) {
-        tl.to(k, { attr: { r: 9 }, duration: 0.18, ease: 'power2.out' }, 1.2 + j * 0.35).add(function () { k.classList.add('on'); lis[j].classList.add('on'); Snd.sfx('tick'); }, 1.2 + j * 0.35).to(k, { attr: { r: 7 }, duration: 0.3, ease: 'sine.out' }, 1.38 + j * 0.35)
-          .fromTo(lis[j], { opacity: 0.35, x: RM() ? 0 : -10 * sg() }, { opacity: 1, x: 0, duration: 0.35, ease: 'expo.out' }, 1.2 + j * 0.35);
+        var t = 1.2 + j * 0.45;
+        tl.to(k, { scale: 1.45, rotation: 0, duration: 0.36, ease: 'back.out(2.6)', svgOrigin: '0 0' }, t).add(function () { k.classList.add('on'); lis[j].classList.add('on'); Snd.sfx('points'); }, t).to(k, { scale: 1.2, duration: 0.3, ease: 'sine.out', svgOrigin: '0 0' }, t + 0.36)
+          .fromTo(lis[j], { opacity: 0.35, x: RM() ? 0 : -10 * sg() }, { opacity: 1, x: 0, duration: 0.35, ease: 'expo.out' }, t)
+          .fromTo(lis[j].querySelector('svg'), { scale: 0.3, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.4, ease: 'back.out(2.4)' }, t + 0.05);
       });
-      tl.from(e.querySelectorAll('.enext,.eclose,.erow'), { opacity: 0, y: 12, duration: 0.45, ease: 'expo.out', stagger: 0.15 }, 2.7);
+      tl.add(function () { say(L(D.end.stars).replace('{n}', 4)); }, 3.1)
+        .from(e.querySelectorAll('.enext,.eclose,.erow'), { opacity: 0, y: 12, duration: 0.45, ease: 'expo.out', stagger: 0.15 }, 3.2);
       gsap.set(lis, { opacity: 0.35 });
       $('again').onclick = function () { Snd.sfx('pick'); e.remove(); restart(); };
       return play(tl);

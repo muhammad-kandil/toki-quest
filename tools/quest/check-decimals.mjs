@@ -1,6 +1,6 @@
 /**
  * Checks "Every Minute Matters" (docs/quest/mock/decimals/data.js): every string has English and Arabic in both
- * wings, the owner's storyboard lines are kept word for word, the screen rules hold (titles 2-5 words, prompts
+ * wings, the owner's storyboard lines (the official storyboard where it overrides the first) are kept word for word, the screen rules hold (titles 2-5 words, prompts
  * under 10, options under 7, feedback one sentence), Arabic uses Western digits and is flagged for native review,
  * and every answer key points at real ids. Run: node tools/quest/check-decimals.mjs
  */
@@ -39,6 +39,9 @@ const OWNER = {
   'DEC.c1.c': [DEC.c1.options[2].text, 'Ask students to predict and justify.'], 'DEC.c1.d': [DEC.c1.options[3].text, 'Assign the entire activity.'],
   'DEC.lines.eq': [DEC.lines.eq, "They're equal. Same digits!"], 'DEC.lines.ph': [DEC.lines.ph, '1.28 is greater. Hundredths are greater than tenths.'],
   'DEC.lines.acc': [DEC.lines.acc, '1.82 is greater. 8 tenths is more than 2 tenths.'],
+  'DEC.c1.ok': [DEC.c1.ok, 'Prior knowledge activated!'], 'DEC.c1.no': [DEC.c1.no, 'Reveal student thinking first.'],
+  'DEC.c3.video': [DEC.c3.video, 'Same Digit, Different Value'], 'DEC.c3.quiz': [DEC.c3.quiz, "Decimal's Value"],
+  'DEC.c4.cap': [DEC.c4.cap, 'Give the learning a clear direction.'], 'DEC.litre': [DEC.litre, 'Liters'],
   'DEC.c2.ok': [DEC.c2.ok, 'Learning needs identified!'], 'DEC.c2.no': [DEC.c2.no.f, "Focus on the student's reasoning."],
   'DEC.c3.prompt': [DEC.c3.prompt, 'Choose your instructional approach.'], 'DEC.c3.select': [DEC.c3.select, 'Select action'],
   'DEC.c3.ok': [DEC.c3.ok, 'Instruction informed by evidence!'], 'DEC.c3.no': [DEC.c3.no, 'Match the approach to the learning need.'],
@@ -51,13 +54,18 @@ const OWNER = {
 for (const [k, [o, en]] of Object.entries(OWNER)) if (o.en !== en) fail(`${k}: not the owner's words ("${o.en}")`);
 const lists = { 'DEC.chTitles': [DEC.chTitles, ['Spark Student Thinking', 'Read the Classroom', 'Plan Your Next Move', 'Give Learning a Direction']],
   'DEC.end.checks': [DEC.end.checks, ['Prior knowledge activated', 'Misconceptions identified', 'Instruction informed', 'Learning purpose established']],
+  'DEC.c4.purposes': [DEC.c4.purposes.map((p) => p.t), ['Success criteria', 'Prior knowledge', 'Learning intention', 'Student thinking']],
+  'DEC.c3.rows': [DEC.c3.rows.map((r) => r.t), ['Explore student reasoning', 'Address misconceptions', 'Check understanding']],
+  'DEC.c3.explore': [DEC.c3.rows[0].options.map((o) => o.t), ['Reveal answers', 'Discuss explanations', 'Skip discussion']],
+  'DEC.c3.address': [DEC.c3.rows[1].options.map((o) => o.t), ['Replay opening video', 'Facilitate instructional video', 'Skip to practice']],
+  'DEC.c3.check': [DEC.c3.rows[2].options.map((o) => o.t), ['Check participation', 'Use interactive questions', 'Count completed videos']],
   'DEC.c4.sc': [DEC.c4.sc, ["Identify a digit's place and value.", 'Explain how position affects value.', 'Explain relationships between adjacent place values.']] };
-for (const [k, [arr, en]] of Object.entries(lists)) en.forEach((e, i) => { if (!arr[i] || arr[i].en !== e) fail(`${k}[${i}]: not the owner's words`); });
+for (const [k, [arr, en]] of Object.entries(lists)) { if (arr.length !== en.length) fail(`${k}: ${arr.length} items, the storyboard has ${en.length}`); en.forEach((e, i) => { if (!arr[i] || arr[i].en !== e) fail(`${k}[${i}]: not the owner's words`); }); }
 
 // screen rules (English is the measure; Arabic runs a little longer)
 DEC.chTitles.forEach((t, i) => { const n = words(t.en); if (n < 2 || n > 5) fail(`chTitles[${i}]: ${n} words`); });
 [DEC.c1.prompt, DEC.c3.prompt, DEC.c4.prompt, ...sides(DEC.c2.prompt)].forEach((p) => { if (words(p.en) >= 10) fail(`prompt over 10 words: ${p.en}`); });
-[...DEC.c1.options.map((o) => o.text), ...DEC.c3.options.map((o) => o.t), ...DEC.c4.actions.map((o) => o.t), ...DEC.c4.purposes.map((o) => o.t), ...DEC.c2.cats.map((o) => o.t)]
+[...DEC.c1.options.map((o) => o.text), ...DEC.c3.rows.flatMap((r) => r.options.map((o) => o.t)), ...DEC.c4.actions.map((o) => o.t), ...DEC.c4.purposes.map((o) => o.t), ...DEC.c2.cats.map((o) => o.t)]
   .forEach((o) => { if (words(o.en) >= 7) fail(`option of 7+ words: ${o.en}`); });
 [DEC.c1.ok, DEC.c2.ok, DEC.c3.ok, DEC.c3.no, DEC.c4.ok, DEC.c4.no, ...sides(DEC.c2.no)].forEach((f) => { if (sentences(f.en) !== 1) fail(`feedback not one sentence: ${f.en}`); });
 if (DEC.end.checks.length !== 4) fail('ending: not four checkpoints');
@@ -74,9 +82,12 @@ for (const wing of ['f', 'm']) {
 }
 const STORY2 = { acc: 'acc', eq: 'digit', ph: 'pv' };
 for (const r in STORY2) if (DEC.c2.key[r] !== STORY2[r]) fail(`c2.key.${r}: not the storyboard key`);
-const opts3 = DEC.c3.options.map((o) => o.id);
-for (const r of DEC.c3.rows) if (!opts3.includes(DEC.c3.key[r.id])) fail(`c3.key.${r.id} is not an option`);
-if (new Set(Object.values(DEC.c3.key)).size !== DEC.c3.rows.length) fail('c3.key: two rows share an answer');
+for (const r of DEC.c3.rows) if (!r.options.some((o) => o.id === DEC.c3.key[r.id])) fail(`c3.key.${r.id} is not one of its row's options`);
+const STORY3 = { explore: 'discuss', address: 'facilitate', check: 'interactive' };
+for (const r in STORY3) if (DEC.c3.key[r] !== STORY3[r]) fail(`c3.key.${r}: not the storyboard key`);
+if (JSON.stringify(DEC.c3).includes('pedagogyDraft') || 'keyDraft' in DEC.c3) fail('c3: the key is official now; no draft flag');
+if (!('marketDayVideo' in (win.MEDIA || {}))) fail('MEDIA.marketDayVideo hook missing');
+if (win.MEDIA && win.MEDIA.marketDayVideo && !/^https:\/\//.test(win.MEDIA.marketDayVideo)) fail('MEDIA.marketDayVideo: an https URL hosted by Alef, never a file in this repo');
 const STORY4 = { compare: 'prior', justify: 'thinking', learn: 'li', success: 'sc' };
 for (const a in STORY4) if (DEC.c4.key[a] !== STORY4[a]) fail(`c4.key.${a}: not the storyboard key`);
 const purs = DEC.c4.purposes.map((p) => p.id);

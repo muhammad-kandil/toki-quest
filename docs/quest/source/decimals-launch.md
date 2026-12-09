@@ -1,5 +1,9 @@
 # Every Minute Matters: Grade 5 Maths, Phase 1 Launch (owner storyboard, approved)
 
+> **The official storyboard (TG_Game_Storyboard_Trainer_Style) overrides this file where they differ.** Its
+> changes are listed in "Official storyboard overrides" at the end. Alef's own video and screenshots are never
+> put in this repository.
+
 NCLE activity: "Extending Place Value to Decimals". Instructional Model Phase 1: Launch. 8-10 minutes.
 The English wording below is the owner's and is kept exactly in the game. Arabic is the team's draft
 (simple Fusha, Western digits) and needs native review. Pedagogy explanations live only in developer notes.
@@ -55,3 +59,30 @@ Caption: "A purposeful Launch begins with student thinking and gives direction t
 
 ## Screen rules
 Titles 2-5 words, prompts under 10 words, options under 7 words, feedback one sentence, four visual checkpoints.
+
+## Official storyboard overrides (TG_Game_Storyboard_Trainer_Style)
+1. **C1 feedback.** Correct (C): "Prior knowledge activated!" Incorrect: "Reveal student thinking first."
+   On C the students discuss and raise their hands.
+2. **C3 options and key (official; no longer a draft).** Prompt "Choose your instructional approach."
+   - Explore student reasoning: Reveal answers / Discuss explanations / Skip discussion. Correct: Discuss explanations.
+   - Address misconceptions: Replay opening video / Facilitate instructional video / Skip to practice.
+     Correct: Facilitate instructional video.
+   - Check understanding: Check participation / Use interactive questions / Count completed videos.
+     Correct: Use interactive questions.
+   - The laptop previews show the NCLE resources by name, drawn in our own UI: "Same Digit, Different Value"
+     (instructional video) and "Decimal's Value" with number-line questions (interactive questions). The video is
+     selected for Phase 2, not played.
+3. **C4 purposes, in this order:** Success criteria / Prior knowledge / Learning intention / Student thinking
+   (shuffle OK). Optional caption: "Give the learning a clear direction."
+4. **Ending:** four stars appear, one per challenge, with the four checkpoints, only after all four challenges.
+   It ends before Phase 2 begins.
+5. **Timing guide (how it should feel):** intro 30 s, C1 90 s, C2 120 s, C3 120 s, C4 120 s, closing 30 s. The
+   classroom clock represents the simulated 10 minutes. It is not a countdown.
+6. **Voice:** VO lines stay as captions and bubbles (no voiceover in v1). In C2 the students' lines appear in
+   their bubbles.
+7. **Market Day:** the doc wants Alef's 43-second NCLE "Market Day" opening video. It is not used here. Our own
+   drawn moment stands in: two orange-juice jugs labelled "1.82 Liters" and "1.28 Liters" on a market table, with
+   the fill and slosh. One hook, `MEDIA.marketDayVideo = null` in `data.js`, can take an Alef-hosted URL later if
+   Alef approves.
+
+Cast stays same-gender: girls Mariam / Huda / Noor, boys Khalid / Ahmed / Omar.

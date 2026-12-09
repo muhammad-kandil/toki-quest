@@ -29,6 +29,28 @@
 .tvscan{position:absolute;left:-4%;right:-4%;height:16px;background:linear-gradient(rgba(127,224,214,0),rgba(190,255,245,.95) 50%,rgba(127,224,214,0));box-shadow:0 0 22px 6px rgba(127,224,214,.5);opacity:0}
 .tvglass{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.12),rgba(255,255,255,0) 38%);pointer-events:none}
 
+/* the smart screen's whiteboard page (challenge 4) */
+.tvwb{position:absolute;inset:0;background:#F7F9FB linear-gradient(rgba(47,111,181,.07) 1px,transparent 1px) 0 0/100% 24px;clip-path:inset(0 0 100% 0)}
+[dir] .tvwb .wbi{inset:5% 5%;font-size:27px;line-height:1.04;gap:2px}
+[dir] .tvwb .wbi p.h{font-size:20px;margin-top:4px}
+[dir] .tvwb .wbi p.sc{font-size:25px;padding-inline-start:18px}
+[dir=rtl] .tvwb .wbi{font-size:25px;line-height:1.26;gap:0}
+[dir=rtl] .tvwb .wbi p.h{font-size:18px}
+[dir=rtl] .tvwb .wbi p.sc{font-size:22px}
+.tvvid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+
+/* the wall whiteboard: the date and the question in marker */
+.wbm{position:absolute;inset:5% 8%;display:flex;flex-direction:column;align-items:flex-start}
+.wdate{font:600 34px/1 "Caveat",cursive;color:#B8553A}
+.wq{display:flex;flex-direction:column;align-items:center;margin-top:28%;font:700 62px/1.02 "Caveat",cursive;color:#1F4F8A}
+.wq b{display:block;white-space:nowrap}
+.wq b:nth-child(2){font-size:54px;color:#B8553A}
+
+/* close-ups: the portrait over the room */
+.dcu{position:absolute;left:0;right:0;top:0;z-index:4;overflow:hidden;opacity:0;pointer-events:none;background:#1b1430}
+.dcu img{position:absolute;display:block;max-width:none;will-change:transform}
+.dcu::after{content:"";position:absolute;left:0;right:0;bottom:0;height:52px;background:linear-gradient(rgba(42,22,48,0),var(--ink))}
+
 /* the whiteboard writing */
 .dwb{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
 .wbi{position:absolute;inset:6% 7%;display:flex;flex-direction:column;justify-content:center;gap:4px;font:600 25px/1.06 var(--hand);color:#22305e}
@@ -103,6 +125,8 @@
 [dir=rtl] .dbub p{line-height:1.5}
 .dbub .tail{position:absolute;top:100%;width:12px;margin-left:-6px;background:linear-gradient(#FBF3E4,#FBF3E4) 50% 0/4px 100% no-repeat;transform-origin:50% 0}
 .dbub .tail::before{content:"";position:absolute;left:-2px;top:-2px;border:8px solid transparent;border-top:10px solid #FBF3E4}
+.dbub.up .tail{top:auto;bottom:calc(100% - 1px);width:22px;margin-left:-11px;background:#FBF3E4;clip-path:polygon(50% 0,64% 100%,14% 100%);transform-origin:50% 100%} /* a wedge whose tip points at the mouth */
+.dbub.up .tail::before{display:none}
 .dbub.think{border-radius:22px;padding:8px 16px;background:#fff}
 .dbub.think p{font:800 20px/1 "Nunito",var(--sans);color:#1F4F4D;font-variant-numeric:tabular-nums}
 .dbub.think i{position:absolute;border-radius:50%;background:#fff}
@@ -164,7 +188,7 @@
 .dlapv{position:absolute;left:0;right:0;top:0;overflow:hidden;z-index:3;background:#1b1430}
 .dlcam{position:absolute;inset:0;will-change:transform}
 .dlcam>img{position:absolute;display:block}
-.dlscr.onpaint{box-shadow:none;border-radius:2px;background:none}
+.dlscr.onpaint{position:absolute;left:0;top:0;padding:0;aspect-ratio:auto;transform-origin:0 0;box-shadow:none;border-radius:2px;background:none;overflow:hidden}
 .dlbg{position:absolute;inset:-8%;background-size:cover;background-position:60% 50%;filter:blur(7px) brightness(.62) saturate(.9)}
 .dlap{position:absolute;left:50%;bottom:6%;width:76%;transform:translateX(-50%)}
 .dlscr{position:relative;width:100%;aspect-ratio:16/10;border-radius:10px 10px 0 0;background:#0d0d12;padding:3.2%;box-shadow:0 0 0 2px #3a3a44,0 0 40px rgba(127,224,214,.28)}
@@ -182,6 +206,40 @@
 .p2{position:absolute;top:-6px;inset-inline-end:-4px;padding:3px 6px;border-radius:8px;background:var(--gold);color:#2a1630;font:800 8px/1 "Nunito",var(--sans);font-style:normal;box-shadow:0 2px 4px rgba(0,0,0,.25);white-space:nowrap}
 [dir=rtl] .p2{font:600 9px/1.2 var(--serif)}
 .ncoff{position:absolute;inset:3.2%;border-radius:4px;background:#0d0d12;pointer-events:none}
+.nct small{font:800 7px/1 "Nunito",var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#5b6b86}
+.nct u{text-decoration:none;font:600 8px/1.2 "Nunito",var(--sans);color:#5b6b86}
+.nlt{font:800 9px/1 "Nunito",sans-serif;fill:#fff}.nlt.big{font-size:13px}
+.qk{position:absolute;top:-6px;inset-inline-end:-4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--dteal);color:#fff;font:800 11px/1 "Nunito",var(--sans);font-style:normal;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.nct.hi{box-shadow:0 0 0 2.5px var(--gold),0 4px 12px rgba(29,42,68,.25)}
+.ncglow{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(225,250,255,.95),rgba(225,250,255,.2))}
+/* on the painted laptop: the page fills the blank screen and reads at phone size */
+.onpaint .nc{border-radius:0}
+.onpaint .nch{padding:8px 12px;gap:8px}.onpaint .nch i{width:14px;height:14px}
+.onpaint .nch b{font-size:14px}
+[dir=rtl] .onpaint .nch b{font-size:15px}
+.onpaint .ncr{gap:12px;padding:12px}
+.onpaint .nct{padding:8px;gap:5px;border-radius:10px}
+.onpaint .nct small{font-size:10px}
+.onpaint .nct span{font-size:15px;line-height:1.12}
+[dir=rtl] .onpaint .nct span{font-size:16px;line-height:1.3}
+.onpaint .nct u{font-size:11px}
+[dir=rtl] .onpaint .nct small,[dir=rtl] .onpaint .nct u{letter-spacing:0;font:600 12px/1.3 var(--serif)}
+.onpaint .p2{font-size:11px;padding:4px 8px;top:-8px}
+[dir=rtl] .onpaint .p2{font:600 12px/1.2 var(--serif)}
+.onpaint .qk{width:26px;height:26px;font-size:14px;top:-8px}
+.onpaint .ncoff{inset:0;border-radius:0;background:#cdd3d8}
+/* the karak's steam */
+.dsteam{position:absolute;pointer-events:none}
+.dsteam i{position:absolute;bottom:0;width:46%;height:42%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.75),rgba(255,255,255,0));filter:blur(3px);opacity:0;transform-origin:50% 100%;will-change:transform,opacity}
+.dsteam i:nth-child(1){left:6%}.dsteam i:nth-child(2){left:30%}.dsteam i:nth-child(3){left:52%}
+/* the Plan on the painted clipboard */
+.dclip{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;padding:54px 80px 0 16px;color:#22305e} /* the paper runs off the painting's right edge: keep the writing left of it */
+.dclip b{display:block;font:700 29px/1 "Caveat","Playpen Sans Arabic",cursive;color:#B8553A;margin-bottom:5px}
+.dclip ol{margin:0;padding-inline-start:16px;font:600 21px/.98 "Caveat","Playpen Sans Arabic",cursive}
+.dclip[dir=rtl] ol{font-size:16px;line-height:1.36}
+.dclip li{margin-bottom:6px}
+.dclip .dstamp{right:58px;top:54px;width:42px;height:42px;font-size:22px}
+.dclip[dir=rtl] .dstamp{right:auto;left:14px;top:40px}
 .dplan{position:absolute;left:16px;right:16px;top:116px;bottom:calc(16px + var(--sab));padding:26px 18px 16px;border-radius:8px;background:#FBF3E4 repeating-linear-gradient(transparent 0 37px,rgba(74,42,82,.12) 37px 38px);background-position:0 52px;color:#2a1630;box-shadow:0 14px 30px rgba(10,4,14,.45)}
 .dplan::before{content:"";position:absolute;left:34%;right:34%;top:-9px;height:20px;border-radius:5px;background:linear-gradient(#b9bbc4,#8d8f99);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
 .dplan b{display:block;font:800 12px/1 "Nunito",var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#B8553A;margin-bottom:10px}
@@ -210,6 +268,8 @@
 .dopt2:active{background:#e6faf7}
 
 /* challenge 4: matching lines */
+.dmcap{margin:-6px 0 10px;font:400 italic 15px/1.3 var(--serif);color:rgba(251,243,228,.78)}
+[dir=rtl] .dmcap{font-style:normal;font-size:15px;line-height:1.5}
 .dmatch{position:relative;display:flex;flex-direction:column;height:100%}
 .dmcols{position:relative;display:grid;grid-template-columns:1fr 1fr;column-gap:44px;row-gap:0}
 .dcol{display:flex;flex-direction:column;gap:8px;position:relative;z-index:2}
@@ -238,8 +298,8 @@
 .er{position:relative;width:132px;height:132px;flex:none;margin-top:6px}
 .er svg{width:100%;height:100%;overflow:visible;transform:rotate(0deg)}
 .erl{fill:none;stroke:rgba(251,243,228,.75);stroke-width:2;transform:rotate(-90deg);transform-origin:100px 100px}
-.ek{fill:#3d2a4a;stroke:#FBF3E4;stroke-width:2;transition:fill .2s ease}
-.ek.on{fill:var(--dteal);stroke:#dffaf6}
+.eko{fill:#3d2a4a;stroke:rgba(251,243,228,.6);stroke-width:1.4;stroke-linejoin:round}
+.ek{fill:var(--gold);stroke:#fff6df;stroke-width:1.2;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(247,197,90,.8))}
 .ert{position:absolute;inset:0;display:grid;place-items:center}
 .ert b{font:600 30px/1 var(--serif);font-variant-numeric:tabular-nums;color:#FBF3E4}
 .dend h1{margin:10px 0 2px;font:600 32px/1.05 var(--serif);color:#FBF3E4}
@@ -247,8 +307,10 @@
 .dend[dir=rtl] .edone{letter-spacing:0;font:600 16px/1.3 var(--serif)}
 .echk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;width:100%;max-width:330px;text-align:start}
 .echk li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(251,243,228,.06);font:600 16px/1.2 var(--serif);color:#FBF3E4}
-.echk li i{flex:none;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(251,243,228,.5);transition:background-color .2s ease,box-shadow .2s ease}
-.echk li.on i{background:var(--dteal);box-shadow:0 0 10px rgba(32,189,182,.6)}
+.echk li i{flex:none;width:22px;height:22px;display:block}
+.echk li i svg{width:100%;height:100%;display:block;overflow:visible}
+.echk li i path{fill:none;stroke:rgba(251,243,228,.55);stroke-width:1.6;stroke-linejoin:round;transition:fill .2s ease,stroke .2s ease}
+.echk li.on i path{fill:var(--gold);stroke:#fff6df}
 .enext{margin:14px 0 4px;font:600 16px/1.3 var(--serif);color:#F7C55A}
 .eclose{margin:0 0 12px;font:400 italic 16px/1.4 var(--serif);color:rgba(251,243,228,.82);max-width:330px}
 .dend[dir=rtl] .eclose{font-style:normal;line-height:1.7}
@@ -266,8 +328,9 @@
   .dact,.dpur{min-height:44px;font-size:14px}.dcol{gap:6px}
   .drow{padding:6px 10px 8px}.dsel{min-height:40px}
   .dcap p{font-size:19px}
+  .dmcap{font-size:13px;margin:-4px 0 6px}
   .er{width:104px;height:104px}.dend h1{font-size:27px}.echk li{padding:6px 10px;font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){
-  .dbin,.drow,.ek,.echk li i{transition:none}
+  .dbin,.drow,.echk li i path{transition:none}
 }

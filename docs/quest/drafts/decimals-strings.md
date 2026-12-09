@@ -45,7 +45,7 @@ the girls' class, Mr. Saeed with the boys' class.
 | DEC.ready (Mr.) | Your Grade 5 class is ready. How will you make the first 10 minutes count? | طلبة الصف الخامس جاهزون. كيف تُستثمر الدقائق العشر الأولى؟ | owner storyboard |  |
 | DEC.activity | Extending Place Value to Decimals | توسيع القيمة المكانية إلى الأعداد العشرية | owner storyboard |  |
 | DEC.market | Market Day | يوم السوق | team draft |  |
-| DEC.litre | L | لتر | team draft |  |
+| DEC.litre | Liters | لتر | owner storyboard |  |
 | DEC.chTitles.0 | Spark Student Thinking | إثارة تفكير الطلبة | owner storyboard |  |
 | DEC.chTitles.1 | Read the Classroom | قراءة الصف | owner storyboard |  |
 | DEC.chTitles.2 | Plan Your Next Move | التخطيط للخطوة التالية | owner storyboard |  |
@@ -55,16 +55,15 @@ the girls' class, Mr. Saeed with the boys' class.
 | DEC.c1.options.1.text | Reveal the correct answer. | كشف الإجابة الصحيحة. | owner storyboard |  |
 | DEC.c1.options.2.text | Ask students to predict and justify. | الطلب إلى الطلبة التنبؤ والتبرير. | owner storyboard |  |
 | DEC.c1.options.3.text | Assign the entire activity. | إسناد النشاط كاملًا. | owner storyboard |  |
-| DEC.c1.ok | Student thinking sparked! | انطلق تفكير الطلبة! | team draft |  |
-| DEC.c1.no | The class has gone quiet. Try another move. | هدأ الصف تمامًا. جرّب خطوة أخرى. | team draft |  |
+| DEC.c1.ok | Prior knowledge activated! | تمّ تفعيل المعرفة السابقة! | owner storyboard |  |
+| DEC.c1.no | Reveal student thinking first. | كشف تفكير الطلبة أولًا. | owner storyboard |  |
 | DEC.c1.react.a.line (Ms.) | Another video, Miss? | فيديو آخر يا أستاذة؟ | team draft |  |
 | DEC.c1.react.a.line (Mr.) | Another video, Ustadh? | فيديو آخر يا أستاذ؟ | team draft |  |
 | DEC.c1.react.b.line (Ms.) | Oh. So it’s 1.82. Okay. | آه، إذن الجواب 1.82. حسنًا. | team draft |  |
 | DEC.c1.react.b.line (Mr.) | Oh. So it’s 1.82. Okay. | آه، إذن الجواب 1.82. حسنًا. | team draft |  |
 | DEC.c1.react.d.line (Ms.) | All of it, Miss? Right now? | كلّه يا أستاذة؟ الآن؟ | team draft |  |
 | DEC.c1.react.d.line (Mr.) | All of it, Ustadh? Right now? | كلّه يا أستاذ؟ الآن؟ | team draft |  |
-| DEC.c1.spark (Ms.) | Wait… which bottle has more? | لحظة… أيّ القارورتين فيها أكثر؟ | team draft |  |
-| DEC.c1.spark (Mr.) | Wait… which bottle has more? | لحظة… أيّ القارورتين فيها أكثر؟ | team draft |  |
+| DEC.c1.spark | Wait… which jug has more? | لحظة… أيّ الإبريقين فيه أكثر؟ | team draft |  |
 | DEC.lines.eq | They're equal. Same digits! | إنهما متساويان. الأرقام نفسها! | owner storyboard |  |
 | DEC.lines.ph | 1.28 is greater. Hundredths are greater than tenths. | 1.28 أكبر. أجزاء المئة أكبر من الأعشار. | owner storyboard |  |
 | DEC.lines.acc | 1.82 is greater. 8 tenths is more than 2 tenths. | 1.82 أكبر. 8 أعشار أكثر من 2 أعشار. | owner storyboard |  |
@@ -82,25 +81,35 @@ the girls' class, Mr. Saeed with the boys' class.
 | DEC.c3.header | Grade 5 · Extending Place Value to Decimals | الصف الخامس · توسيع القيمة المكانية إلى الأعداد العشرية | team draft |  |
 | DEC.c3.resources.0 | Instructional video | فيديو تعليمي | owner storyboard |  |
 | DEC.c3.resources.1 | Interactive questions | أسئلة تفاعلية | owner storyboard |  |
+| DEC.c3.video | Same Digit, Different Value | الرقم نفسه، قيمة مختلفة | owner storyboard |  |
+| DEC.c3.quiz | Decimal's Value | قيمة العدد العشري | owner storyboard |  |
+| DEC.c3.quizSub | Number-line questions | أسئلة على خط الأعداد | team draft |  |
 | DEC.c3.rows.0.t | Explore student reasoning | استكشاف تفكير الطلبة | owner storyboard |  |
+| DEC.c3.rows.0.options.0.t | Reveal answers | كشف الإجابات | owner storyboard |  |
+| DEC.c3.rows.0.options.1.t | Discuss explanations | مناقشة التفسيرات | owner storyboard |  |
+| DEC.c3.rows.0.options.2.t | Skip discussion | تخطّي النقاش | owner storyboard |  |
 | DEC.c3.rows.1.t | Address misconceptions | معالجة المفاهيم الخاطئة | owner storyboard |  |
+| DEC.c3.rows.1.options.0.t | Replay opening video | إعادة عرض الفيديو الافتتاحي | owner storyboard |  |
+| DEC.c3.rows.1.options.1.t | Facilitate instructional video | تيسير الفيديو التعليمي | owner storyboard |  |
+| DEC.c3.rows.1.options.2.t | Skip to practice | الانتقال مباشرة إلى التدريب | owner storyboard |  |
 | DEC.c3.rows.2.t | Check understanding | التحقق من الفهم | owner storyboard |  |
+| DEC.c3.rows.2.options.0.t | Check participation | التحقق من المشاركة | owner storyboard |  |
+| DEC.c3.rows.2.options.1.t | Use interactive questions | استخدام الأسئلة التفاعلية | owner storyboard |  |
+| DEC.c3.rows.2.options.2.t | Count completed videos | عدّ مقاطع الفيديو المكتملة | owner storyboard |  |
 | DEC.c3.select | Select action | اختيار إجراء | owner storyboard |  |
-| DEC.c3.options.0.t | Ask students to explain their comparison | الطلب إلى الطلبة شرح مقارنتهم | team draft |  |
-| DEC.c3.options.1.t | Assign the instructional video (Phase 2) | إسناد الفيديو التعليمي (المرحلة 2) | team draft |  |
-| DEC.c3.options.2.t | Assign the interactive questions | إسناد الأسئلة التفاعلية | team draft |  |
 | DEC.c3.ok | Instruction informed by evidence! | تعليم مبنيّ على الأدلة! | owner storyboard |  |
 | DEC.c3.no | Match the approach to the learning need. | مواءمة النهج مع احتياج التعلّم. | owner storyboard |  |
 | DEC.c3.plan | Plan | الخطة | team draft |  |
 | DEC.c3.phase2 | Phase 2 | المرحلة 2 | team draft |  |
 | DEC.c4.prompt | Match each action to its purpose. | ربط كل إجراء بالغرض منه. | team draft |  |
+| DEC.c4.cap | Give the learning a clear direction. | منح التعلّم اتجاهًا واضحًا. | owner storyboard |  |
 | DEC.c4.actions.0.t | Compare decimals | مقارنة الأعداد العشرية | owner storyboard |  |
 | DEC.c4.actions.1.t | Justify answers | تبرير الإجابات | owner storyboard |  |
 | DEC.c4.actions.2.t | What will we learn? | ماذا سنتعلّم؟ | owner storyboard |  |
 | DEC.c4.actions.3.t | What does success look like? | كيف يبدو النجاح؟ | owner storyboard |  |
-| DEC.c4.purposes.0.t | Learning intention | هدف التعلّم | owner storyboard |  |
+| DEC.c4.purposes.0.t | Success criteria | معايير النجاح | owner storyboard |  |
 | DEC.c4.purposes.1.t | Prior knowledge | المعرفة السابقة | owner storyboard |  |
-| DEC.c4.purposes.2.t | Success criteria | معايير النجاح | owner storyboard |  |
+| DEC.c4.purposes.2.t | Learning intention | هدف التعلّم | owner storyboard |  |
 | DEC.c4.purposes.3.t | Student thinking | تفكير الطلبة | owner storyboard |  |
 | DEC.c4.ok | Learning purpose established! | تمّ تحديد الغرض من التعلّم! | owner storyboard |  |
 | DEC.c4.no | Think about the purpose behind each action. | التفكير في الغرض من كل إجراء. | owner storyboard |  |
@@ -111,6 +120,7 @@ the girls' class, Mr. Saeed with the boys' class.
 | DEC.c4.sc.1 | Explain how position affects value. | شرح كيف يؤثر الموقع في القيمة. | owner storyboard |  |
 | DEC.c4.sc.2 | Explain relationships between adjacent place values. | شرح العلاقات بين المنازل المتجاورة. | owner storyboard |  |
 | DEC.end.title | Purposeful Launch | انطلاقة هادفة | owner storyboard |  |
+| DEC.end.stars | {n} of 4 stars | {n} من 4 نجوم | team draft |  |
 | DEC.end.done | Mission completed | اكتملت المهمة | owner storyboard |  |
 | DEC.end.checks.0 | Prior knowledge activated | تفعيل المعرفة السابقة | owner storyboard |  |
 | DEC.end.checks.1 | Misconceptions identified | تحديد المفاهيم الخاطئة | owner storyboard |  |
@@ -119,9 +129,9 @@ the girls' class, Mr. Saeed with the boys' class.
 | DEC.end.next | Ready for Phase 2: Facilitate & Synthesize | الاستعداد للمرحلة 2: التيسير والتوليف | owner storyboard |  |
 | DEC.end.closing | A purposeful Launch begins with student thinking and gives direction to the learning that follows. | تبدأ الانطلاقة الهادفة من تفكير الطلبة، وتمنح التعلّم الذي يليها اتجاهًا واضحًا. | owner storyboard |  |
 | CAST.teacher (Ms.) | Ms. Sara | المعلمة سارة | team draft |  |
-| CAST.kids.acc.name (Ms.) | Mariam | مريم | team draft |  |
 | CAST.kids.eq.name (Ms.) | Huda | هدى | team draft |  |
 | CAST.kids.ph.name (Ms.) | Noor | نور | team draft |  |
+| CAST.kids.acc.name (Ms.) | Mariam | مريم | team draft |  |
 | CAST.teacher (Mr.) | Mr. Saeed | المعلم سعيد | team draft |  |
 | CAST.kids.eq.name (Mr.) | Ahmed | أحمد | team draft |  |
 | CAST.kids.ph.name (Mr.) | Omar | عمر | team draft |  |
