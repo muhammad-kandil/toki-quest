@@ -10,7 +10,6 @@ Source: `micro-scenes-carbon.md` (Gemini Carbon, 2026-12-07). All `draft: true`.
 
 | key | who | girls EN | girls AR | boys EN | boys AR |
 |---|---|---|---|---|---|
-| `c1Open1` | Dana / Rashid | “Morning, Miss! Laptops open, or wait?” | «صباح الخير يا أستاذة! هل نفتح الحواسيب أم ننتظر؟» | “Morning, Ustadh! Laptops open, or wait?” | «صباح الخير يا أستاذ! هل نفتح الحواسيب أم ننتظر؟» |
 | `c1Open2` | Alya / Ali | “Wait… what are we even solving today?” | «لحظة.. ماذا سندرس اليوم أصلًا؟» | (same) | (same) |
 | `c1BadA` | Alya / Ali | “Miss, solve for what? You didn’t say why!” | «أستاذة، نحلّ ماذا؟ لم نعرف ما الهدف!» | “Ustadh, solve for what? You didn’t say why!” | «أستاذ، نحلّ ماذا؟ لم نعرف ما الهدف!» |
 | `c1BadC` | Meera / Majid | “Miss, I’m stuck on question one already!” | «أستاذة، توقفتُ عند السؤال الأول، نسيتُ الطريقة!» | “Ustadh, I’m stuck on question one already!” | «أستاذ، توقفتُ عند السؤال الأول، نسيتُ الطريقة!» |
@@ -45,3 +44,4 @@ Source: `micro-scenes-carbon.md` (Gemini Carbon, 2026-12-07). All `draft: true`.
 |---|---|---|---|---|
 | `boardTitle` | written in marker on the class whiteboard, under today's date | One-step equations | المعادلات ذات الخطوة الواحدة | new; same in both classes. The date is the real day ("7 December" / «7 ديسمبر», Western digits). |
 | `pWho` | (removed) | — | — | the karak table now has no people, so nobody is addressed before the wing is picked |
+| `c1Open1` | (cut) | — | — | the greeting bubble at the start of C1 is cut so the first decision comes sooner; `c1Open2` (Alya / Ali) still sets up the problem |

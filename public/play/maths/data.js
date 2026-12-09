@@ -295,7 +295,6 @@
     /* C1: the student's own question before the cards (no hint of the answer) */
     c1Ask: d('“Easy topic today, Miss?”', '«هل درس اليوم سهل يا أستاذة؟»', true),
     /* C1 micro-scenes (Gemini Carbon draft, 2026-12-07): student speech in simple classroom Fusha (MSA), for native review */
-    c1Open1: d('“Morning, Miss! Laptops open, or wait?”', '«صباح الخير يا أستاذة! هل نفتح الحواسيب أم ننتظر؟»', true),
     c1Open2: d('“Wait… what are we even solving today?”', '«لحظة.. ماذا سندرس اليوم أصلًا؟»', true),
     c1Win: d('“Okay, balancing equations. Got it, Miss. Let’s go.”', '«حسنًا، موازنة المعادلات.. الأمر واضح يا أستاذة، هيا نبدأ.»', true),
     /* C1 wrong cards: the class reacts first (team lines), then Alef's line */

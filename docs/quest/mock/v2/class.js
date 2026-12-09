@@ -41,7 +41,6 @@
     'UI.c1Ask': d('“Easy topic today, Ustadh?”', '«هل درس اليوم سهل يا أستاذ؟»'),
     'UI.c1BadA': d('“Ustadh, solve for what? You didn’t say why!”', '«أستاذ، نحلّ ماذا؟ لم نعرف ما الهدف!»'),
     'UI.c1BadC': d('“Ustadh, I’m stuck on question one already!”', '«أستاذ، توقفتُ عند السؤال الأول، نسيتُ الطريقة!»'),
-    'UI.c1Open1': d('“Morning, Ustadh! Laptops open, or wait?”', '«صباح الخير يا أستاذ! هل نفتح الحواسيب أم ننتظر؟»'),
     'UI.c1Win': d('“Okay, balancing equations. Got it, Ustadh. Let’s go.”', '«حسنًا، موازنة المعادلات.. الأمر واضح يا أستاذ، هيا نبدأ.»'),
     'UI.silBub': d('“Ustadh! Me! I know it, easy!”', '«أستاذ! أنا! أعرف الجواب، إنه سهل جدًا!»'),
     'UI.silHand': d('Call on Rashid', 'سماع إجابة راشد'),

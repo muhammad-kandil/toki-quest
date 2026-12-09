@@ -608,8 +608,7 @@
       hud(true); pips();
       kicker(L(UI.chOf).replace('{i}', numL(1)).replace('{n}', numL(M.challenges.length)), L(ch.title));
       return wait(RM() ? 0.2 : 0.5);
-    }).then(function () { return say(L(UI.c1Open1), 'dana'); })
-      .then(function () { return say(L(UI.c1Open2), 'alya'); })
+    }).then(function () { return say(L(UI.c1Open2), 'alya'); })
       .then(function () { hideKicker(); return run.cs.look('teacher', 0.6); }).then(function () { if (run.cs.write) run.cs.write(); });
   }
   function playAll(i) { if (i >= M.challenges.length) return ending(); return challenge(i).then(function () { return playAll(i + 1); }); }

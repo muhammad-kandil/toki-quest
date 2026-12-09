@@ -43,7 +43,6 @@ All Arabic here needs a native review before release.
 | `UI.c1Ask` | «هل درس اليوم سهل يا أستاذة؟» | «هل درس اليوم سهل يا أستاذ؟» | “Easy topic today, Ustadh?” |
 | `UI.c1BadA` | «أستاذة، نحلّ ماذا؟ لم نعرف ما الهدف!» | «أستاذ، نحلّ ماذا؟ لم نعرف ما الهدف!» | “Ustadh, solve for what? You didn’t say why!” |
 | `UI.c1BadC` | «أستاذة، توقفتُ عند السؤال الأول، نسيتُ الطريقة!» | «أستاذ، توقفتُ عند السؤال الأول، نسيتُ الطريقة!» | “Ustadh, I’m stuck on question one already!” |
-| `UI.c1Open1` | «صباح الخير يا أستاذة! هل نفتح الحواسيب أم ننتظر؟» | «صباح الخير يا أستاذ! هل نفتح الحواسيب أم ننتظر؟» | “Morning, Ustadh! Laptops open, or wait?” |
 | `UI.c1Win` | «حسنًا، موازنة المعادلات.. الأمر واضح يا أستاذة، هيا نبدأ.» | «حسنًا، موازنة المعادلات.. الأمر واضح يا أستاذ، هيا نبدأ.» | “Okay, balancing equations. Got it, Ustadh. Let’s go.” |
 | `UI.silBub` | «أستاذة! أنا! أعرف الجواب، إنه سهل جدًا!» | «أستاذ! أنا! أعرف الجواب، إنه سهل جدًا!» | “Ustadh! Me! I know it, easy!” |
 | `UI.silHand` | سماع إجابة دانة | سماع إجابة راشد | Call on Rashid |
