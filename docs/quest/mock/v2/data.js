@@ -244,7 +244,7 @@
     /* the opening, "The First-Ten Pact" (ours): Monday 7:15, a staffroom pact over karak, then the corridor */
     pTitle: d('The First Ten Minutes', 'الدقائق العشر الأولى'),
     pBrand: d('Alef Classroom Quest', 'مغامرة الصف من ألف'),
-    pWho: d('The coordinator', 'زميلة', true),
+    boardTitle: d('One-step equations', 'المعادلات ذات الخطوة الواحدة', true), /* written on the class whiteboard with the date */
     pLine: d('Monday pact: six of us, six subjects. Everyone tries a fresh first ten minutes today. Doors closed, just between us.', 'اتفاق الاثنين: ستة منّا، وست مواد. يجرّب كلٌّ منّا اليوم بداية جديدة للدقائق العشر الأولى. الأبواب مغلقة، والأمر بيننا فقط.'),
     pWing: d('Which wing are you in today?', 'في أيّ قسم اليوم؟'),
     pNote: d('Just between us. Practice only. Nothing about you is reported. Bring one story back at noon.', 'بيننا فقط. تدريب لا أكثر، ولا يُرفع أي تقرير عنك. وعند الظهر، ننتظر منك قصة واحدة.', true),
@@ -295,7 +295,6 @@
     /* C1: the student's own question before the cards (no hint of the answer) */
     c1Ask: d('“Easy topic today, Miss?”', '«هل درس اليوم سهل يا أستاذة؟»', true),
     /* C1 micro-scenes (Gemini Carbon draft, 2026-12-07): student speech in simple classroom Fusha (MSA), for native review */
-    c1Open1: d('“Morning, Miss! Laptops open, or wait?”', '«صباح الخير يا أستاذة! هل نفتح الحواسيب أم ننتظر؟»', true),
     c1Open2: d('“Wait… what are we even solving today?”', '«لحظة.. ماذا سندرس اليوم أصلًا؟»', true),
     c1Win: d('“Okay, balancing equations. Got it, Miss. Let’s go.”', '«حسنًا، موازنة المعادلات.. الأمر واضح يا أستاذة، هيا نبدأ.»', true),
     /* C1 wrong cards: the class reacts first (team lines), then Alef's line */

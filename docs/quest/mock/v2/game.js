@@ -154,6 +154,11 @@
     /* quiet: the girls' faces are the reward, the points just note it */
     gsap.fromTo(s, { opacity: 0, y: RM() ? 0 : -6 }, { opacity: 1, y: 0, duration: RM() ? 0.15 : 0.4, ease: 'power2.out' });
   }
+  /* a good choice: one calm teal pulse around the room */
+  function okPulse() {
+    if (RM()) return; var e = document.createElement('i'); e.className = 'okpulse'; $('app').appendChild(e);
+    gsap.timeline({ onComplete: function () { e.remove(); } }).to(e, { opacity: 1, duration: 0.35, ease: 'sine.out' }).to(e, { opacity: 0, duration: 0.7, ease: 'sine.in' });
+  }
   /* ---- the pocket: each challenge's "Try this tomorrow" tip, kept as a sticky note ---- */
   function pocketSet(n) { $('pocketN').textContent = numL(n) + '/' + numL(M.challenges.length); $('pocket').classList.toggle('none', !n); $('pocket').setAttribute('aria-label', L(UI.pocketAria).replace('{n}', numL(n)).replace('{t}', numL(M.challenges.length))); }
   function pocketNote(text) {
@@ -168,9 +173,9 @@
       var pk = $('pocket'), a = n.getBoundingClientRect(), b = pk.querySelector('svg').getBoundingClientRect();
       pk.classList.remove('none'); $('hud').hidden = false;
       return new Promise(function (ok) {
-        var land = function () { n.remove(); pocketSet(run.notes); Snd.sfx('snap'); Snd.room(run.ready); if (!RM()) gsap.fromTo(pk, { scale: 1.35 }, { scale: 1, duration: 0.45, ease: 'back.out(3)' }); ok(); };
+        var land = function () { n.remove(); pocketSet(run.notes); Snd.sfx('snap'); Snd.room(run.ready); if (!RM()) gsap.timeline().to(pk, { scale: 1.08, duration: 0.16, ease: 'power2.out' }).to(pk, { scale: 1, duration: 0.3, ease: 'sine.inOut' }); ok(); }; /* the note folds into the counter */
         if (RM()) { gsap.to(n, { opacity: 0, duration: 0.2, onComplete: land }); return; }
-        gsap.to(n, { x: b.left + b.width / 2 - (a.left + a.width / 2), y: b.top + b.height / 2 - (a.top + a.height / 2), scale: 0.08, rotation: 12, duration: 0.6, ease: 'power2.in', onComplete: land });
+        gsap.timeline({ onComplete: land }).to(n, { scaleY: 0.5, duration: 0.14, ease: 'power2.in', transformOrigin: '50% 0%' }).to(n, { x: b.left + b.width / 2 - (a.left + a.width / 2), y: b.top + b.height / 2 - (a.top + a.height / 2), scale: 0.08, rotation: 12, duration: 0.5, ease: 'power2.in' });
       });
     });
   }
@@ -403,7 +408,7 @@
     run.i = i; pips(); hud(true);
     Stage.grade(null);
     var C1 = i === 0;
-    var face = (C1 ? c1Open() : chapterCard(i, function () {
+    var face = (C1 ? c1Open() : chapterLeaf(i, function () {
       hideCaption(); $('stamp').hidden = true; $('tomorrow').hidden = true;
       if (run.cs) { var o = run.cs; run.cs = null; o.leave(); } /* the class painting goes behind the card */
       return Stage.closeup(st.before);
@@ -447,7 +452,7 @@
         if (C1) { /* C1 stays in the class painting: a wrong card, the class reacts first, in its own words */
           if (ok) return ok;
           var mo = MOMENTS.react;
-          return run.cs.look('kids', 0.7).then(function () { run.cs.shake(); Snd.sfx('whisper'); return say(L(UI[mo.lines[a]]), mo.who[a]); }).then(function () { return ok; });
+          return run.cs.look('kids', 0.7).then(function () { Snd.sfx('whisper'); return say(L(UI[mo.lines[a]]), mo.who[a]); }).then(function () { return ok; });
         }
         return playBeats(beatsFor(ch, st, a, ok)).then(function () { clearHands(); return ok; });
       }).then(function (ok) {
@@ -455,8 +460,7 @@
         Stage.grade('cool');
         var rec = recoveryOf(ch), recBeat = (rec.variant && st.recoverBy && st.recoverBy[rec.variant]) || st.recover;
         return (C1 ? run.cs.look('teacher', 0.6) : Stage.closeup(st.badFace)).then(function () {
-          Snd.sfx('low');
-          caption(L(ch.lessEffective), { cls: 'less' });
+          caption(L(ch.lessEffective), { cls: 'less' }); /* a gentle dim and the hint: no shake, no red, no buzzer */
           pips();
           return needTap();
         }).then(function () {
@@ -493,6 +497,7 @@
     }
     /* the pay-off: before face pops to after, Alef's effective line, the takeaway, the stamp */
     function payoff(firstTime) {
+      okPulse();
       if (C1) { /* the board lights in Present Mode, the class settles; then Alef's line and the tip */
         clearHands(); run.cs.board(L(UI.presentMode)); Snd.sfx('hush');
         return wait(RM() ? 0.2 : 0.9).then(function () { return say(L(UI.c1Win), 'dana'); }).then(function () {
@@ -558,7 +563,7 @@
     (window.ART || []).map(function (f) { return f.replace('.jpg', ''); }).sort(function (x, y) { return (x === 'w1-goal' ? -1 : 0) - (y === 'w1-goal' ? -1 : 0); })
       .reduce(function (p, n) { return p.then(function () { return Stage.ensure(n); }); }, Promise.resolve());
   }
-  function newRun() { [].forEach.call(document.querySelectorAll('.pclass'), function (e) { e.remove(); }); Stage.setBoard('title'); run = { i: 0, xp: 0, ready: 40, res: [], notes: 0 }; pocketSet(0); $('xpN').textContent = numL(0); $('xp').classList.add('none'); /* no points counter until the first points */ gsap.set('#meterFill', { scaleX: 0.4 }); }
+  function newRun() { Pact.sun(0); [].forEach.call(document.querySelectorAll('.pclass'), function (e) { e.remove(); }); Stage.setBoard('title'); run = { i: 0, xp: 0, ready: 40, res: [], notes: 0 }; pocketSet(0); $('xpN').textContent = numL(0); $('xp').classList.add('none'); /* no points counter until the first points */ gsap.set('#meterFill', { scaleX: 0.4 }); }
   /* colour-block wipe: three flat panels cross the screen; the room is there when they leave */
   function wipe(mid) {
     var w = document.createElement('div'); w.className = 'wipe'; w.innerHTML = '<i></i><i></i><i></i>'; $('app').appendChild(w);
@@ -580,108 +585,19 @@
       cs = Pact.classScene($('app')); /* the class painting above, the story band below: already there behind the door */
       /* from the corridor, the door the player tapped swings open and the camera goes through it (one move, no cut) */
       return fromCorridor ? Pact.through(cs.el) : new Promise(function (ok) { gsap.to('#overlay > *', { opacity: 0, duration: RM() ? 0.3 : 0.5, onComplete: function () { $('overlay').innerHTML = ''; ok(); } }); });
-    }).then(function () { hud(true); pips(); Snd.sfx('chair'); Snd.sfx('chatter'); hideCaption(); run.cs = cs; return playAll(0); });
+    }).then(function () { if (cs.el._wake) cs.el._wake(); hud(true); pips(); Snd.sfx('chair'); Snd.sfx('chatter'); hideCaption(); run.cs = cs; return playAll(0); });
     /* no narration before C1 (it gave the challenge away): through the door, straight to the first student's bubble, in this same room */
   }
-  /* ---- chapter transition (Claude Design mock "Chapter · lesson clock"): a turmeric card with a faint arish weave and
-     the ten-minute lesson clock in a sadu ring; the minutes already taught fill coral as the hand sweeps, one soft tick
-     per minute. Tap skips. ---- */
+  /* ---- chapter transition: the Leaf Turn (the same move as between the opening's scenes). While the leaf is closed the
+     ring draws, the teal dot moves on the ten-minute lesson clock to this challenge's minute, and the next room is made
+     ready behind it. A tap snaps it to its end. ---- */
   var SLOTS = [[0, 2], [2, 5], [5, 7], [7, 10]];
-  function wedgeD(a) { /* the taught minutes, 0 to a degrees */
-    if (a <= 0.01) return 'M100,100Z';
-    if (a >= 359.9) return 'M100,14 A86,86 0 1 1 99.99,14 Z';
-    var t = a * Math.PI / 180;
-    return 'M100,100 L100,14 A86,86 0 ' + (a > 180 ? 1 : 0) + ' 1 ' + (100 + 86 * Math.sin(t)).toFixed(2) + ',' + (100 - 86 * Math.cos(t)).toFixed(2) + ' Z';
-  }
-  function clockSvg(i) {
-    var pt = function (m, r) { var t = (m / 10) * 2 * Math.PI; return [100 + r * Math.sin(t), 100 - r * Math.cos(t)]; }, f = function (v) { return v.toFixed(1); };
-    var from = SLOTS[i - 1][0] * 36, to = SLOTS[i][0] * 36;
-    var svg = '<circle cx="100" cy="100" r="98" fill="#4A2A52"/><circle cx="100" cy="100" r="86" fill="#FBF3E4"/>' +
-      '<circle cx="100" cy="100" r="89" fill="none" stroke="#FBF3E4" stroke-width=".8" opacity=".85"/><circle cx="100" cy="100" r="95" fill="none" stroke="#FBF3E4" stroke-width=".8" opacity=".85"/>';
-    for (var k = 0; k < 40; k++) { var a = k * 9, p = pt(k / 4, 92); svg += '<path d="M-3.4,0 L0,-2.4 L3.4,0 L0,2.4Z" fill="' + (k % 2 ? '#FBF3E4' : '#EE7B5A') + '" transform="translate(' + f(p[0]) + ' ' + f(p[1]) + ') rotate(' + a + ')"/>'; }
-    svg += '<path class="taught" d="' + wedgeD(from) + '" fill="#EE7B5A" opacity=".9"/><g stroke="#4A2A52" stroke-linecap="round">';
-    for (var m = 0; m < 10; m++) { var big = SLOTS.some(function (s) { return s[0] === m; }), a0 = pt(m, 86), b0 = pt(m, big ? 72 : 80); svg += '<line x1="' + f(a0[0]) + '" y1="' + f(a0[1]) + '" x2="' + f(b0[0]) + '" y2="' + f(b0[1]) + '" stroke-width="' + (big ? 3 : 1.4) + '"/>'; }
-    svg += '</g><g font-family="Nunito, \'Noto Naskh Arabic\', sans-serif" font-weight="800" font-size="13" fill="#4A2A52" text-anchor="middle" dominant-baseline="central">';
-    [[0, 0], [2, 0], [5, 0], [7, 0]].forEach(function (q) { var p = pt(q[0] + q[1], 60); svg += '<text x="' + f(p[0]) + '" y="' + f(p[1]) + '">' + numL(q[0]) + '</text>'; });
-    svg += '</g><line x1="100" y1="100" x2="100" y2="34" stroke="#4A2A52" stroke-width="2" stroke-dasharray="3 4" opacity="0.4" transform="rotate(' + from + ' 100 100)"/>' +
-      '<line class="hand" x1="100" y1="100" x2="100" y2="28" stroke="#4A2A52" stroke-width="6" stroke-linecap="round" transform="rotate(' + from + ' 100 100)"/>' +
-      '<circle cx="100" cy="100" r="8" fill="#4A2A52"/><circle cx="100" cy="100" r="3" fill="#F2B441"/>';
-    return { svg: svg, from: from, to: to };
-  }
-  /* the scene just played, snapped into a white-bordered photo that lands on the chapter card (where its polaroid is) */
-  function snapshot(target) {
-    var app = $('app'), W = app.clientWidth, H = app.clientHeight, side = W, top = Math.max(0, (H - side) / 2 - H * 0.08);
-    var room = app.querySelector('.pclass'); /* C1 played in the class painting: that is the photo */
-    if (room) top = Math.max(0, H * 0.62 - side);
-    var wrap = document.createElement('div'); wrap.className = 'csnap';
-    wrap.style.cssText = 'width:' + side + 'px;height:' + side + 'px;top:' + top + 'px';
-    /* the inner ids stay so the stage's own CSS still sizes the copy; the originals come first in the document, so $() still finds them */
-    var c = (room || $('stage')).cloneNode(true); c.removeAttribute('id');
-    if (room) { c.className = 'pclass csnapstage'; c.style.cssText = 'top:' + (-top) + 'px;height:' + H + 'px;bottom:auto;opacity:1'; }
-    else { c.className = 'csnapstage'; c.style.cssText = 'top:' + (-top) + 'px;height:' + H + 'px;transform:' + ($('stage').style.transform || 'none'); }
-    wrap.appendChild(c); var fl = document.createElement('i'); fl.className = 'csflash'; wrap.appendChild(fl);
-    app.appendChild(wrap); target.style.visibility = 'hidden';
-    var a = app.getBoundingClientRect(), r = target.getBoundingClientRect(), k = r.width / side;
-    /* it develops just below the chapter title and settles into the polaroid: the title is never covered */
-    var h2 = target.closest('.chap').querySelector('h2').getBoundingClientRect(), cy = r.top - a.top + r.height / 2;
-    var s0 = Math.max(k, Math.min(0.62, 2 * (cy - (h2.bottom - a.top) - 8) / side));
-    gsap.set(wrap, { x: r.left - a.left + r.width / 2 - side / 2, y: cy - (top + side / 2), scale: s0, rotation: 0 });
-    var tl = gsap.timeline()
-      .fromTo(fl, { opacity: 0.9 }, { opacity: 0, duration: 0.35, ease: 'power1.out' }, 0)
-      .to(wrap, { scale: k, rotation: lang === 'ar' ? 4 : -4, duration: 0.5, ease: 'expo.inOut' }, 0.05)
-      .add(function () { Snd.sfx('snap'); }, 0.5)
-      .add(function () { /* landed: it becomes the polaroid's picture, so the card's words stay on top */
-        gsap.set(wrap, { clearProps: 'transform' }); wrap.classList.add('in');
-        wrap.style.cssText = 'width:' + r.width + 'px;height:' + r.height + 'px';
-        gsap.set(c, { scale: k, transformOrigin: '0 0', top: -top * k, height: H, width: W });
-        target.parentNode.insertBefore(wrap, target); target.style.display = 'none';
-      }, 0.56);
-    return { el: wrap, tl: tl };
-  }
-  function chapterCard(i, mid) {
-    var ch = M.challenges[i], st = STAGING[i], s = SLOTS[i], c = clockSvg(i), ar = lang === 'ar', el = document.createElement('div');
-    var bars = M.challenges.map(function (x, k) { return '<i class="' + (k < i ? 'done' : k === i ? 'on' : '') + '"></i>'; }).join('');
-    var pst = STAGING[i - 1] || st, tag = pst.snap ? L(pst.snap) : L(pst.who) + ' · ' + L(pst.state); if (ar) tag = toArabicMaths(tag); /* the photo is the moment just taught */
-    el.className = 'chap'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', L(UI.chTitles[i] || ch.title));
-    el.innerHTML = '<div class="cbars">' + bars + '</div><div class="cstack">' +
-      '<svg class="clock" viewBox="0 0 200 200" role="img" aria-label="' + esc(L(UI.clockAria).replace('{a}', numL(SLOTS[i - 1][0])).replace('{b}', numL(s[0]))) + '">' + c.svg + '</svg>' +
-      '<small class="cmin">' + esc(L(UI.minutes).replace('{a}', numL(s[0])).replace('{b}', numL(s[1]))) + '</small><h2>' + esc(L(UI.chTitles[i] || ch.title)) + '</h2>' +
-      '<figure class="cpol"><img alt="" src="' + Stage.url(st.before.art) + '"><figcaption>' + esc(tag) + '</figcaption></figure>' +
-      '<span class="cskip">' + esc(L(UI.chSkip)) + '</span></div>';
-    $('app').appendChild(el);
-    var snap = RM() ? null : snapshot(el.querySelector('.cpol img'));
-    var hand = el.querySelector('.hand'), taught = el.querySelector('.taught'), hv = { a: c.from }, lastMin = Math.floor(c.from / 36);
-    var setHand = function () {
-      hand.setAttribute('transform', 'rotate(' + hv.a + ' 100 100)'); taught.setAttribute('d', wedgeD(hv.a));
-      var mn = Math.floor(hv.a / 36 + 0.001); if (mn > lastMin) { lastMin = mn; if (!out) Snd.sfx('tick'); } /* one soft tick per minute passed */
-    };
-    var out = null;
-    return new Promise(function (ok) {
-      var midP = null, runMid = function () { if (!midP) midP = Promise.resolve(mid()); return midP; };
-      var leave = function () { /* the room behind the card is ready before the card goes */
-        if (out) return; out = true; skipT && skipT.kill(); tl && tl.kill(); hv.a = c.to; setHand();
-        runMid().then(function () {
-          if (snap) gsap.to(snap.el, { opacity: 0, duration: 0.3 });
-          gsap.to(el, RM() ? { opacity: 0, duration: 0.3, onComplete: fin } : { opacity: 0, scale: 1.04, duration: 0.4, ease: 'power2.in', onComplete: fin });
-        });
-      };
-      var fin = function () { el.remove(); if (snap) snap.el.remove(); ok(); }, skipT = null, tl = null;
-      el.addEventListener('pointerdown', function () { Snd.unlock(); leave(); });
-      if (RM()) {
-        gsap.from(el, { opacity: 0, duration: 0.3 }); hv.a = c.to; setHand();
-        runMid().then(function () { if (!out) skipT = gsap.delayedCall(1.4, leave); });
-        return;
-      }
-      Snd.sfx('flick');
-      tl = gsap.timeline()
-        .from(el, { yPercent: 100, duration: 0.42, ease: 'expo.out' })
-        .from(el.querySelectorAll('.cbars, .clock, .cmin, h2, .cskip'), { y: 18, opacity: 0, duration: 0.4, ease: 'expo.out', stagger: 0.05 }, 0.12)
-        .add(snap ? snap.tl : gsap.from('.cpol', { y: 40, opacity: 0, duration: 0.5 }), 0)
-        .from('.cpol figcaption', { opacity: 0, duration: 0.3 }, 0.55)
-        .add(runMid)
-        .to(hv, { a: c.to, duration: 1.2, ease: 'power2.inOut', onUpdate: setHand }, 0.45)
-        .add(function () { skipT = gsap.delayedCall(0.8, leave); });
-    });
+  function chapterLeaf(i, mid) {
+    var ch = M.challenges[i], s = SLOTS[i], title = L(UI.chTitles[i] || ch.title), mins = L(UI.minutes).replace('{a}', numL(s[0])).replace('{b}', numL(s[1]));
+    Snd.sfx('flick');
+    return Pact.leaf({ rtl: lang === 'ar', rm: RM(), from: SLOTS[i - 1][0] * 36, to: s[0] * 36, marks: SLOTS.map(function (x) { return x[0]; }),
+      label: '<small>' + esc(mins) + '</small><b>' + esc(title) + '</b>', aria: mins + ' · ' + title, hold: 1.4,
+      mid: function () { Pact.sun(i); return mid(); } });
   }
 
   /* C1 opens in the class painting: the students speak, the teacher is at the board */
@@ -691,10 +607,9 @@
       if (!run.cs) run.cs = Pact.classScene($('app'));
       hud(true); pips();
       kicker(L(UI.chOf).replace('{i}', numL(1)).replace('{n}', numL(M.challenges.length)), L(ch.title));
-      return wait(RM() ? 0.2 : 0.8);
-    }).then(function () { return say(L(UI.c1Open1), 'dana'); })
-      .then(function () { return say(L(UI.c1Open2), 'alya'); })
-      .then(function () { hideKicker(); return run.cs.look('teacher', 0.8); });
+      return wait(RM() ? 0.2 : 0.5);
+    }).then(function () { return say(L(UI.c1Open2), 'alya'); })
+      .then(function () { hideKicker(); return run.cs.look('teacher', 0.6); }).then(function () { if (run.cs.write) run.cs.write(); });
   }
   function playAll(i) { if (i >= M.challenges.length) return ending(); return challenge(i).then(function () { return playAll(i + 1); }); }
 
@@ -743,7 +658,9 @@
     var good = run.xp >= 75, warm = Math.max(0, (run.ready - 40) / 60);
     var seen = M.challenges.filter(function (c) { return SAVE.seen[c.id]; }).length;
     Stage.cut('w6-end', null, { fit: endFit() }).then(function () {
-      $('grade').className = 'warm'; gsap.to('#grade', { opacity: warm * 0.9, duration: 1.2 });
+      $('grade').className = 'warm'; gsap.to('#grade', { opacity: Math.max(0.35, warm * 0.9), duration: 1.6, ease: 'sine.inOut' });
+      Pact.sun(4);
+      if (!RM()) gsap.fromTo('#stage', { scale: 1.1 }, { scale: 1, duration: 1.8, ease: 'expo.out', transformOrigin: '50% 40%', clearProps: 'transform' }); /* the reverse push */
       Snd.sfx('done'); Snd.room(run.ready);
       var lines = STAGING.map(function (s) { return L(s.tomorrow); });
       var o = $('overlay');
@@ -754,9 +671,9 @@
       /* the ending always opens at the top: photo, then the title */
       o.scrollTop = 0; [].forEach.call(o.querySelectorAll('.end'), function (e) { e.scrollTop = 0; }); window.scrollTo(0, 0);
       if (!RM()) {
-        gsap.from('.end > *:not(.sp):not(.pnoon)', { y: 26, opacity: 0, duration: 0.55, ease: 'expo.out', stagger: 0.08, delay: 0.25 });
-        gsap.from('.pnpol', { y: -60, rotation: 14, opacity: 0, duration: 0.7, ease: 'back.out(1.5)', delay: 0.5 });
-        gsap.from('.stick li', { scale: 0.85, opacity: 0, duration: 0.4, ease: 'back.out(1.8)', stagger: 0.09, delay: 0.9 });
+        gsap.from('.end > *:not(.sp):not(.pnoon)', { y: 26, opacity: 0, duration: 0.52, ease: 'expo.out', stagger: 0.08, delay: 0.25 });
+        gsap.from('.pnpol', { y: -60, rotation: 14, opacity: 0, duration: 0.6, ease: 'expo.out', delay: 0.5 });
+        gsap.from('.stick li', { y: 10, opacity: 0, duration: 0.48, ease: 'expo.out', stagger: 0.09, delay: 0.9 });
       }
       o.querySelector('.copyb').addEventListener('click', function (e) {
         if (!e.isTrusted || e.currentTarget !== e.target.closest('.copyb')) return;

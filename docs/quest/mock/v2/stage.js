@@ -321,7 +321,7 @@
   /* colour of the light: warm for a pay-off, cool when it goes wrong */
   function grade(kind) {
     var g = $('grade'); g.className = kind || ''; var lt = $('light'); lt.classList.remove('warm', 'cool'); if (kind) lt.classList.add(kind);
-    gsap.to(g, { opacity: kind === 'warm' ? 0.55 : kind === 'cool' ? 0.42 : 0, duration: 0.7, ease: 'power1.out' });
+    gsap.to(g, { opacity: kind === 'warm' ? 0.55 : kind === 'cool' ? 0.3 : 0, duration: 0.7, ease: 'power1.out' });
   }
   function flash(color, dur) {
     var f = $('flash'); f.style.background = color || '#fff';
