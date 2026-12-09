@@ -1,8 +1,8 @@
 # Every Minute Matters: Grade 5 Maths, Phase 1 Launch (owner storyboard, approved)
 
 > **The official storyboard (TG_Game_Storyboard_Trainer_Style) overrides this file where they differ.** Its
-> changes are listed in "Official storyboard overrides" at the end. Alef's own video and screenshots are never
-> put in this repository.
+> changes are listed in "Official storyboard overrides" at the end. The owner approved one Alef file for the
+> repository: the Market Day video (`public/quest/media/decimals/market-day.mp4`). Alef's screenshots stay out.
 
 NCLE activity: "Extending Place Value to Decimals". Instructional Model Phase 1: Launch. 8-10 minutes.
 The English wording below is the owner's and is kept exactly in the game. Arabic is the team's draft
@@ -78,11 +78,15 @@ Titles 2-5 words, prompts under 10 words, options under 7 words, feedback one se
    It ends before Phase 2 begins.
 5. **Timing guide (how it should feel):** intro 30 s, C1 90 s, C2 120 s, C3 120 s, C4 120 s, closing 30 s. The
    classroom clock represents the simulated 10 minutes. It is not a countdown.
-6. **Voice:** VO lines stay as captions and bubbles (no voiceover in v1). In C2 the students' lines appear in
-   their bubbles.
-7. **Market Day:** the doc wants Alef's 43-second NCLE "Market Day" opening video. It is not used here. Our own
-   drawn moment stands in: two orange-juice jugs labelled "1.82 Liters" and "1.28 Liters" on a market table, with
-   the fill and slosh. One hook, `MEDIA.marketDayVideo = null` in `data.js`, can take an Alef-hosted URL later if
-   Alef approves.
+6. **Voice (owner update, replaces the first rule):** a narrator only. Five recorded lines in
+   `public/quest/media/decimals/vo/` (its README lists them): the opening question, the prompt after the video,
+   the C3 line, the C4 caption and the closing line. Each plays once with its caption, which stays on screen and
+   matches the audio word for word. The students' C2 lines stay as bubbles, with no voices.
+   The captions follow the recordings: "the first ten minutes" (EN) and the README's Arabic for lines 1, 2, 3, 4
+   and 5.
+7. **Market Day (owner update, replaces the first rule):** Alef's Market Day video (38.5 s, no audio track) plays
+   in C1 on the classroom smart screen, Present Mode style, from 3.0 s (the recording's player bar shows until
+   about 2.8 s). A tap skips it once it has been seen. Our drawn jugs (1.82 Liters, 1.28 Liters) fill right after
+   it, and stand in if the video cannot play or motion is reduced.
 
 Cast stays same-gender: girls Mariam / Huda / Noor, boys Khalid / Ahmed / Omar.

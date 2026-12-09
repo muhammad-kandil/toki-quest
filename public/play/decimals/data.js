@@ -12,9 +12,11 @@
   var ART = '../../quest/art/';
   /* art: the opening's paintings are found from PATHS.art (the engine looks beside it for opening/) */
   window.PATHS = { art: ART + 'v2/math/', audio: '../../audio/', dec: ART + 'v2/decimals/', ph: ART + 'v2/' };
-  /* media hook: if Alef approves hosting its 43-second "Market Day" opening video, put its URL here and the smart
-     screen plays it in challenge 1 in place of our drawn Market Day moment. Never commit Alef's video to this repo. */
-  window.MEDIA = { marketDayVideo: null };
+  /* Alef's NCLE "Market Day" opening video (the owner approved it in the repo; 38.5 s, 960x540, no audio track).
+     It plays on the smart screen in challenge 1 from start (s): the screen recording's player bar shows until 2.8 s.
+     The narrator voice-over: vo/<lang>-<n>.mp3, n = DEC.vo below (the captions match the audio word for word). */
+  var MED = '../../quest/media/decimals/';
+  window.MEDIA = { marketDayVideo: MED + 'market-day.mp4', start: 3.0, vo: MED + 'vo/' };
 
   window.isAr = function () { return document.documentElement.lang === 'ar'; };
   window.toArabicMaths = function (s) { return String(s); }; /* Western digits throughout */
@@ -51,15 +53,17 @@
   window.DEC = {
     title: S('Every Minute Matters', 'كل دقيقة مهمّة'),
     grade: d('Grade 5 · Maths', 'الصف الخامس · الرياضيات'),
-    ready: w(S('Your Grade 5 class is ready. How will you make the first 10 minutes count?', 'طالبات الصف الخامس جاهزات. كيف تُستثمر الدقائق العشر الأولى؟'),
-      S('Your Grade 5 class is ready. How will you make the first 10 minutes count?', 'طلبة الصف الخامس جاهزون. كيف تُستثمر الدقائق العشر الأولى؟')),
+    /* narrator lines 1-5 (vo/README.md): one recording for both wings, so one caption */
+    ready: S('Your Grade 5 class is ready. How will you make the first ten minutes count?', 'طلّابك في الصف الخامس جاهزون. كيف نجعل الدقائق العشر الأولى ذات قيمة؟'),
     activity: S('Extending Place Value to Decimals', 'توسيع القيمة المكانية إلى الأعداد العشرية'),
     market: d('Market Day', 'يوم السوق'),
+    video: d('Opening video', 'الفيديو الافتتاحي'),
+    skip: d('Tap to skip', 'المس للتخطي'),
     bottles: ['1.82', '1.28'], litre: S('Liters', 'لتر'),
     slots: [[0, 2], [2, 5], [5, 7], [7, 10]],
     chTitles: [S('Spark Student Thinking', 'إثارة تفكير الطلبة'), S('Read the Classroom', 'قراءة الصف'), S('Plan Your Next Move', 'التخطيط للخطوة التالية'), S('Give Learning a Direction', 'توجيه التعلّم')],
     c1: {
-      prompt: S("The opening video has ended. What's your next move?", 'انتهى الفيديو الافتتاحي. ما خطوتك التالية؟'),
+      prompt: S("The opening video has ended. What's your next move?", 'انتهى فيديو الافتتاح. ما خطوتك التالية؟'),
       options: [
         { id: 'a', text: S('Play the instructional video.', 'تشغيل الفيديو التعليمي.') },
         { id: 'b', text: S('Reveal the correct answer.', 'كشف الإجابة الصحيحة.') },
@@ -99,6 +103,7 @@
       dragHint: d('Drag each answer to a box.', 'سحب كل إجابة إلى خانتها.')
     },
     c3: {
+      say: S("You've identified the misconceptions. How will you respond?", 'حدّدنا المفاهيم الخاطئة. فكيف نستجيب؟'),
       prompt: S('Choose your instructional approach.', 'اختيار النهج التعليمي.'),
       header: d('Grade 5 · Extending Place Value to Decimals', 'الصف الخامس · توسيع القيمة المكانية إلى الأعداد العشرية'),
       resources: [S('Instructional video', 'فيديو تعليمي'), S('Interactive questions', 'أسئلة تفاعلية')],
@@ -130,7 +135,7 @@
     },
     c4: {
       prompt: d('Match each action to its purpose.', 'ربط كل إجراء بالغرض منه.'),
-      cap: S('Give the learning a clear direction.', 'منح التعلّم اتجاهًا واضحًا.'),
+      cap: S('Give the learning a clear direction.', 'لنمنح التعلّم وجهة واضحة.'),
       actions: [
         { id: 'compare', t: S('Compare decimals', 'مقارنة الأعداد العشرية') },
         { id: 'justify', t: S('Justify answers', 'تبرير الإجابات') },
@@ -157,7 +162,7 @@
       done: S('Mission completed', 'اكتملت المهمة'),
       checks: [S('Prior knowledge activated', 'تفعيل المعرفة السابقة'), S('Misconceptions identified', 'تحديد المفاهيم الخاطئة'), S('Instruction informed', 'تعليم مبنيّ على الأدلة'), S('Learning purpose established', 'تحديد الغرض من التعلّم')],
       next: S('Ready for Phase 2: Facilitate & Synthesize', 'الاستعداد للمرحلة 2: التيسير والتوليف'),
-      closing: S('A purposeful Launch begins with student thinking and gives direction to the learning that follows.', 'تبدأ الانطلاقة الهادفة من تفكير الطلبة، وتمنح التعلّم الذي يليها اتجاهًا واضحًا.')
+      closing: S('A purposeful Launch begins with student thinking and gives direction to the learning that follows.', 'تبدأ الانطلاقة الهادفة بتفكير الطلبة، وتمنح التعلّم الذي يليها وجهة واضحة.')
     }
   };
 

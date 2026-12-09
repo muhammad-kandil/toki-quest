@@ -41,16 +41,17 @@ the girls' class, Mr. Saeed with the boys' class.
 | UI.boardTitle | Extending Place Value to Decimals | توسيع القيمة المكانية إلى الأعداد العشرية | owner storyboard |  |
 | DEC.title | Every Minute Matters | كل دقيقة مهمّة | owner storyboard |  |
 | DEC.grade | Grade 5 · Maths | الصف الخامس · الرياضيات | team draft |  |
-| DEC.ready (Ms.) | Your Grade 5 class is ready. How will you make the first 10 minutes count? | طالبات الصف الخامس جاهزات. كيف تُستثمر الدقائق العشر الأولى؟ | owner storyboard |  |
-| DEC.ready (Mr.) | Your Grade 5 class is ready. How will you make the first 10 minutes count? | طلبة الصف الخامس جاهزون. كيف تُستثمر الدقائق العشر الأولى؟ | owner storyboard |  |
+| DEC.ready | Your Grade 5 class is ready. How will you make the first ten minutes count? | طلّابك في الصف الخامس جاهزون. كيف نجعل الدقائق العشر الأولى ذات قيمة؟ | owner storyboard |  |
 | DEC.activity | Extending Place Value to Decimals | توسيع القيمة المكانية إلى الأعداد العشرية | owner storyboard |  |
 | DEC.market | Market Day | يوم السوق | team draft |  |
+| DEC.video | Opening video | الفيديو الافتتاحي | team draft |  |
+| DEC.skip | Tap to skip | المس للتخطي | team draft |  |
 | DEC.litre | Liters | لتر | owner storyboard |  |
 | DEC.chTitles.0 | Spark Student Thinking | إثارة تفكير الطلبة | owner storyboard |  |
 | DEC.chTitles.1 | Read the Classroom | قراءة الصف | owner storyboard |  |
 | DEC.chTitles.2 | Plan Your Next Move | التخطيط للخطوة التالية | owner storyboard |  |
 | DEC.chTitles.3 | Give Learning a Direction | توجيه التعلّم | owner storyboard |  |
-| DEC.c1.prompt | The opening video has ended. What's your next move? | انتهى الفيديو الافتتاحي. ما خطوتك التالية؟ | owner storyboard |  |
+| DEC.c1.prompt | The opening video has ended. What's your next move? | انتهى فيديو الافتتاح. ما خطوتك التالية؟ | owner storyboard |  |
 | DEC.c1.options.0.text | Play the instructional video. | تشغيل الفيديو التعليمي. | owner storyboard |  |
 | DEC.c1.options.1.text | Reveal the correct answer. | كشف الإجابة الصحيحة. | owner storyboard |  |
 | DEC.c1.options.2.text | Ask students to predict and justify. | الطلب إلى الطلبة التنبؤ والتبرير. | owner storyboard |  |
@@ -77,6 +78,7 @@ the girls' class, Mr. Saeed with the boys' class.
 | DEC.c2.no (Mr.) | Focus on the student's reasoning. | التركيز على طريقة تفكير الطالب. | owner storyboard |  |
 | DEC.c2.notebook | Class notebook | دفتر الصف | team draft |  |
 | DEC.c2.dragHint | Drag each answer to a box. | سحب كل إجابة إلى خانتها. | team draft |  |
+| DEC.c3.say | You've identified the misconceptions. How will you respond? | حدّدنا المفاهيم الخاطئة. فكيف نستجيب؟ | owner storyboard |  |
 | DEC.c3.prompt | Choose your instructional approach. | اختيار النهج التعليمي. | owner storyboard |  |
 | DEC.c3.header | Grade 5 · Extending Place Value to Decimals | الصف الخامس · توسيع القيمة المكانية إلى الأعداد العشرية | team draft |  |
 | DEC.c3.resources.0 | Instructional video | فيديو تعليمي | owner storyboard |  |
@@ -102,7 +104,7 @@ the girls' class, Mr. Saeed with the boys' class.
 | DEC.c3.plan | Plan | الخطة | team draft |  |
 | DEC.c3.phase2 | Phase 2 | المرحلة 2 | team draft |  |
 | DEC.c4.prompt | Match each action to its purpose. | ربط كل إجراء بالغرض منه. | team draft |  |
-| DEC.c4.cap | Give the learning a clear direction. | منح التعلّم اتجاهًا واضحًا. | owner storyboard |  |
+| DEC.c4.cap | Give the learning a clear direction. | لنمنح التعلّم وجهة واضحة. | owner storyboard |  |
 | DEC.c4.actions.0.t | Compare decimals | مقارنة الأعداد العشرية | owner storyboard |  |
 | DEC.c4.actions.1.t | Justify answers | تبرير الإجابات | owner storyboard |  |
 | DEC.c4.actions.2.t | What will we learn? | ماذا سنتعلّم؟ | owner storyboard |  |
@@ -127,7 +129,7 @@ the girls' class, Mr. Saeed with the boys' class.
 | DEC.end.checks.2 | Instruction informed | تعليم مبنيّ على الأدلة | owner storyboard |  |
 | DEC.end.checks.3 | Learning purpose established | تحديد الغرض من التعلّم | owner storyboard |  |
 | DEC.end.next | Ready for Phase 2: Facilitate & Synthesize | الاستعداد للمرحلة 2: التيسير والتوليف | owner storyboard |  |
-| DEC.end.closing | A purposeful Launch begins with student thinking and gives direction to the learning that follows. | تبدأ الانطلاقة الهادفة من تفكير الطلبة، وتمنح التعلّم الذي يليها اتجاهًا واضحًا. | owner storyboard |  |
+| DEC.end.closing | A purposeful Launch begins with student thinking and gives direction to the learning that follows. | تبدأ الانطلاقة الهادفة بتفكير الطلبة، وتمنح التعلّم الذي يليها وجهة واضحة. | owner storyboard |  |
 | CAST.teacher (Ms.) | Ms. Sara | المعلمة سارة | team draft |  |
 | CAST.kids.eq.name (Ms.) | Huda | هدى | team draft |  |
 | CAST.kids.ph.name (Ms.) | Noor | نور | team draft |  |

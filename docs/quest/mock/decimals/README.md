@@ -17,7 +17,8 @@ overrides are listed at its end and win where the two differ. The strings for re
 - Checks: `node tools/quest/check-decimals.mjs` runs inside `npm run ci:quest`. It checks:
   - English and Arabic exist for both wings.
   - The owner's lines are word for word, including the official C3 rows, options and key, and the C4 order.
-  - C3 carries no draft flag, and `MEDIA.marketDayVideo` is null or an https URL (never a file in the repo).
+  - C3 carries no draft flag, and `MEDIA.marketDayVideo` is the owner-approved repo file.
+  - Each narrator caption matches its recording in `public/quest/media/decimals/vo/README.md`, EN and AR.
   - The screen rules: titles 2-5 words, prompts under 10, options under 7, feedback one sentence.
   - Arabic uses Western digits and every Arabic line is flagged for review.
   - Every answer key points at a real id.
@@ -39,8 +40,13 @@ guide (intro 30 s, C1 90 s, C2-C4 120 s each, closing 30 s) is the feel to aim f
    - The screen powers on with a scan line and the title types in.
    - The camera visits the clock as it sweeps to 7:30, then the ready caption shows.
 2. **Spark Student Thinking.**
-   - Market Day on the smart screen: two orange-juice jugs on a market table fill to 1.82 and 1.28 Liters with a
-     slosh, and the labels count up. If `MEDIA.marketDayVideo` holds an Alef-hosted URL, that video plays instead.
+   - Alef's Market Day video plays on the smart screen (Present Mode: the room dims, the camera holds on the
+     screen, the band shows a thin progress line). It starts at `MEDIA.start` (3.0 s, past the recording's player
+     bar); the picture only shows once playback is past that point, so a refused seek never shows the bar.
+   - First viewing plays through. Once seen on that phone (`dec_save.vid`), "Tap to skip" shows and any tap skips.
+   - Then the beat after it: our two orange-juice jugs fill to 1.82 and 1.28 Liters with a slosh, labels counting.
+   - If the video fails (error, refused play, or no progress for 6 s) the jugs stand in. Reduced motion shows the
+     jugs still, with no video. `?vid=0` skips the video for testing.
    - C (correct): the teacher writes "1.82 ? 1.28" on the wall board, the students turn to each other, then two
      close-ups: the "hundredths" student thinks (two thought bubbles), the "same digits" student wonders aloud
      (bubble from the mouth). Back in the room the hands rise with an overshoot. "Prior knowledge activated!"
@@ -78,12 +84,15 @@ General motion rules:
 - Motion uses only transform, opacity and clip-path.
 - A tap settles the running beat.
 - Reduced motion turns moves into short fades.
+- **Narrator:** `vo(n)` plays `MEDIA.vo + lang + '-' + n + '.mp3'` once per run, with its caption: 1 the ready
+  caption, 2 the C1 prompt (after the video), 3 the C3 line (band during the laptop glide, then above the prompt),
+  4 the C4 caption, 5 the closing line. One audio element, blessed on the first touch so phones allow later plays;
+  the mute button silences it; the room bed ducks to 30% under it; it never waits for input.
 - Horizontal motion is mirrored in Arabic.
 
 ## Pedagogy notes (for the pedagogy team; never shown on screen)
 - **Challenge 3 is official** (rows, options and key from the official storyboard; no draft flag).
-- **Challenge 1:** the jugs are our own drawing of the Market Day moment. Alef's video and screens are not embedded
-  or copied. The reactions to A, B and D are team drafts that show why skipping student thinking flattens a Launch:
+- **Challenge 1:** Alef's Market Day video (owner-approved), then our own drawn jugs. Alef's screens are not copied. The reactions to A, B and D are team drafts that show why skipping student thinking flattens a Launch:
   - A: another video.
   - B: the answer is given away.
   - D: the whole activity at once.

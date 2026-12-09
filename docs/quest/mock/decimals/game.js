@@ -51,6 +51,31 @@
   }
   var readS = function (t) { return Math.max(1.8, Math.min(4.2, 0.9 + String(t).length * (ar() ? 0.05 : 0.042))); };
 
+  /* ---- the narrator: five lines, each played once per run when its caption appears. One media element, blessed
+     on the first touch (so phones let it play later), through the game's mute; the room bed ducks under it.
+     It never waits for input and never holds the flow. ---- */
+  var VO = { el: null, done: {}, q: [] }, BED = { k: null, v: 0 };
+  function bed(k, v) { BED.k = k; BED.v = v; Snd.amb(k, v); }
+  function duck(on) { if (BED.k) Snd.amb(BED.k, on ? BED.v * 0.3 : BED.v); }
+  function bless() {
+    if (VO.el) return; var a = VO.el = new Audio(); a.preload = 'auto';
+    try { a.src = 'silence.mp3'; var pr = a.play(); if (pr && pr.then) pr.then(function () { a.pause(); }, function () { }); } catch (e) { }
+    var next = function () { VO.cur = 0; duck(false); var n = VO.q.shift(); if (n) setTimeout(function () { say1(n); }, 250); };
+    a.addEventListener('ended', next); a.addEventListener('error', next);
+  }
+  app.addEventListener('pointerdown', bless, true); document.addEventListener('keydown', bless, true);
+  function vo(n) {
+    if (VO.done[n] || !VO.el || !window.MEDIA || !MEDIA.vo) return; VO.done[n] = 1;
+    if (VO.cur && !VO.el.paused && !VO.el.ended) { VO.q.push(n); return; } /* a line is still speaking: this one follows it */
+    say1(n);
+  }
+  function say1(n) {
+    var a = VO.el; VO.cur = n; try { a.pause(); a.src = MEDIA.vo + lang + '-' + n + '.mp3'; a.currentTime = 0; } catch (e) { }
+    a.muted = Snd.isMuted(); duck(true);
+    var pr = a.play(); if (pr && pr.catch) pr.catch(function () { VO.cur = 0; duck(false); });
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden && VO.el) VO.el.pause(); });
+
   /* ---- art: the decimals painting if it has landed, else the placeholder ---- */
   var found = {};
   function img(url) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { (i.decode ? i.decode() : Promise.resolve()).then(function () { ok(url); }, function () { ok(url); }); }; i.onerror = no; i.src = url; }); }
@@ -124,7 +149,16 @@
     /* the interactive screen: off, then a scan line powers it on; the activity and Market Day */
     var TW = 480, TH = 290, tv = el('div', 'dtv'); tv.style.cssText = 'width:' + TW + 'px;height:' + TH + 'px;transform:' + quad(TW, TH, SC.tv.map(function (c) { return [c[0] * sc, c[1] * sc]; }));
     tv.innerHTML = '<div class="tvon"><div class="tvbar"><i></i><b>' + esc(L(D.activity)) + '</b></div><div class="tvmk"><small>' + esc(L(D.market)) + '</small>' + jugsSvg() + '</div></div><div class="tvwb"></div><i class="tvscan"></i><i class="tvglass"></i>';
-    L0.appendChild(tv);
+    /* Present Mode: the room's lights go down around the screen while the video plays */
+    var dark = el('i', 'dpres'), tcx = (SC.tv[0][0] + SC.tv[1][0]) / 2 * sc, tcy = (SC.tv[0][1] + SC.tv[3][1]) / 2 * sc;
+    dark.style.background = 'radial-gradient(' + Math.round(360 * sc) + 'px ' + Math.round(260 * sc) + 'px at ' + Math.round(tcx) + 'px ' + Math.round(tcy) + 'px,rgba(6,10,16,.2),rgba(6,10,16,.8))';
+    L0.appendChild(dark); L0.appendChild(tv);
+    var vid = null, media = window.MEDIA && MEDIA.marketDayVideo;
+    if (media && q.get('vid') !== '0' && !RM()) {
+      vid = el('video', 'tvvid'); vid.muted = true; vid.defaultMuted = true; vid.setAttribute('muted', ''); vid.setAttribute('playsinline', ''); vid.playsInline = true; vid.preload = 'auto'; vid.src = media;
+      tv.querySelector('.tvon').appendChild(vid); gsap.set(vid, { opacity: 0 });
+      vid.addEventListener('loadedmetadata', function () { try { vid.currentTime = MEDIA.start || 0; } catch (e) { } }, { once: true });
+    }
     var lvl = function (v) { return JUG.empty - JUG.per * v - 50; }; /* the juice's y offset for v litres */
     var full = function () { var liq = tv.querySelectorAll('.liq'), labs = tv.querySelectorAll('.bt'); [1.82, 1.28].forEach(function (v, i) { gsap.set(liq[i], { y: lvl(v) }); labs[i].textContent = litres(v); }); };
     full();
@@ -243,14 +277,33 @@
         tl.add(function () { Snd.sfx('cup'); }, 0.15).add(function () { Snd.sfx('cup'); }, 0.45);
         return play(tl).then(function () { labs[0].textContent = litres(1.82); labs[1].textContent = litres(1.28); });
       },
-      /* the media hook: Alef's own Market Day video on the screen, if a URL is configured (else our drawing) */
-      video: function (url) {
+      /* Alef's Market Day video on the smart screen, Present Mode: the room dims around it, the camera breathes in.
+         The first viewing plays through; once seen (on this phone) a tap skips it. Resolves false if it cannot play
+         (no file, blocked, stalled), so the drawn jugs stand in. */
+      video: function (onTime) {
+        if (!vid) return Promise.resolve(false);
         return new Promise(function (ok) {
-          var v = el('video', 'tvvid'), done = false; v.src = url; v.setAttribute('playsinline', ''); v.preload = 'auto'; on.appendChild(v);
-          var fin = function (played) { if (done) return; done = true; try { v.pause(); } catch (e) { } gsap.to(v, { opacity: 0, duration: 0.3, onComplete: function () { v.remove(); } }); ok(played); };
-          v.onended = function () { fin(true); }; v.onerror = function () { fin(false); };
-          var pr = v.play(); if (pr && pr.catch) pr.catch(function () { v.muted = true; v.play().catch(function () { fin(false); }); });
-          tapped(1).then(function () { fin(true); });
+          var done = false, t0 = MEDIA.start || 0, last = -1, still = 0, seen = !!SAVE.vid, dog = null;
+          var fin = function (played) {
+            if (done) return; done = true; if (dog) dog.kill(); vid.removeEventListener('timeupdate', tick);
+            if (played) { SAVE.vid = 1; save(); }
+            gsap.to(dark, { opacity: 0, duration: 0.6, ease: 'sine.inOut' });
+            gsap.to(vid, { opacity: 0, duration: 0.5, ease: 'sine.inOut', onComplete: function () { try { vid.pause(); } catch (e) { } } });
+            ok(played);
+          };
+          /* the picture shows only past the recording's player bar (if a seek is refused, the screen stays dark until then) */
+          var shown = false, tick = function () {
+            var c = vid.currentTime, d = vid.duration || 38.5;
+            if (!shown && c >= t0 - 0.05) { shown = true; gsap.to(vid, { opacity: 1, duration: 0.6, ease: 'sine.inOut' }); }
+            if (onTime) onTime(Math.max(0, Math.min(1, (c - t0) / (d - t0))));
+          };
+          vid.addEventListener('timeupdate', tick); vid.addEventListener('seeked', tick); vid.onended = function () { fin(true); }; vid.onerror = function () { fin(false); };
+          /* a watchdog: no progress for 6 s (blocked or stalled) and the drawn moment takes over */
+          dog = gsap.to({}, { duration: 1, repeat: -1, onRepeat: function () { var c = vid.currentTime; if (c === last && !vid.paused) still++; else if (vid.paused && !vid.ended) still++; else still = 0; last = c; if (still >= 6) fin(false); } });
+          try { if (vid.readyState >= 1) vid.currentTime = t0; } catch (e) { }
+          gsap.to(dark, { opacity: 1, duration: 0.8, ease: 'sine.inOut' });
+          var pr = vid.play(); if (pr && pr.catch) pr.catch(function () { fin(false); });
+          if (seen) tapped(0.6).then(function () { fin(true); });
         });
       },
       /* the teacher writes the question on the wall board */
@@ -382,7 +435,7 @@
   }
 
   /* ---- the run ---- */
-  function newRun() { run = { i: 0, done: [], notes: 0 }; pocketSet(0); }
+  function newRun() { run = { i: 0, done: [], notes: 0 }; pocketSet(0); VO.done = {}; VO.q = []; }
   function chapter(i, build) {
     var s = D.slots[i], prev = D.slots[i - 1], title = L(D.chTitles[i]), mins = L(UI.minutes).replace('{a}', s[0]).replace('{b}', s[1]);
     Snd.sfx('flick'); hideKicker();
@@ -397,10 +450,10 @@
       if (room) room.leave(); room = buildRoom(); $('ddim').style.height = room.PH + 'px';
       return fromCorridor ? Pact.through(room.el) : new Promise(function (ok) { gsap.to('#overlay > *', { opacity: 0, duration: RM() ? 0.2 : 0.45, onComplete: function () { $('overlay').innerHTML = ''; ok(); } }); });
     }).then(function () {
-      room.wake(); hud(true); pips(); Snd.amb('quiet', 0.16); Snd.sfx('chatter');
+      room.wake(); hud(true); pips(); bed('quiet', 0.16); Snd.sfx('chatter');
       return room.intro();
     }).then(function () {
-      var b = clearBand(), c = el('div', 'dcap', '<small>' + esc(L(D.grade)) + '</small><p>' + esc(L(D.ready)) + '</p>'); b.appendChild(c); say(L(D.ready));
+      var b = clearBand(), c = el('div', 'dcap', '<small>' + esc(L(D.grade)) + '</small><p>' + esc(L(D.ready)) + '</p>'); b.appendChild(c); say(L(D.ready)); vo(1);
       gsap.fromTo(c.children, { opacity: 0, y: RM() ? 0 : 14 }, { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out', stagger: 0.08 });
       return needTap();
     }).then(function () { clearBand(); return c1(); });
@@ -440,8 +493,19 @@
     run.i = 0; pips(); kicker(0);
     var tried = {};
     room.runClock(0, 2);
-    var media = window.MEDIA && MEDIA.marketDayVideo;
-    return room.look('tv', 0.9).then(function () { return media ? room.video(media).then(function (played) { if (played) { room.full(); return; } return room.bottles(); }) : room.bottles(); }).then(function () { return wait(0.3); }).then(function loop() {
+    return room.look('tv', 0.9).then(function () {
+      if (RM()) { room.full(); return; } /* reduced motion: the drawn jugs, still */
+      /* the band during the video: what is playing, a thin progress line, and (once seen) how to skip */
+      var b = clearBand(), info = el('div', 'dvid', '<small>' + esc(L(D.market)) + ' · ' + esc(L(D.video)) + '</small><i><b></b></i>' + (SAVE.vid ? '<p>' + esc(L(D.skip)) + '</p>' : ''));
+      b.appendChild(info); gsap.fromTo(info, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out', delay: 0.4 });
+      var bar = info.querySelector('b'); gsap.set(bar, { scaleX: 0, transformOrigin: ar() ? '100% 50%' : '0% 50%' });
+      room.hold('tv');
+      return room.video(function (f) { gsap.to(bar, { scaleX: f, duration: 0.3, ease: 'none', overwrite: true }); }).then(function () {
+        gsap.to(info, { opacity: 0, duration: 0.3 }); room.look('tv', 0.6);
+        return room.bottles(); /* the beat after the video: our jugs fill, 1.82 and 1.28 Liters */
+      });
+    }).then(function () { return wait(0.3); }).then(function loop() {
+      gsap.delayedCall(0.35, function () { vo(2); });
       return choose(L(D.c1.prompt), D.c1.options, tried).then(function (id) {
         if (id === D.c1.correct) return c1Good();
         tried[id] = 1; return c1Bad(id).then(loop);
@@ -491,7 +555,7 @@
   }
   function c1Bad(id) {
     var re = D.c1.react[id], r = re.who, o = room.kids[r];
-    hideKicker(); clearBand(); dim(true); Snd.amb('quiet', 0.1);
+    hideKicker(); clearBand(); dim(true); bed('quiet', 0.1);
     return room.look('kids', 0.8).then(function () { return speak(r, L(re.line)); }).then(function () {
       var tl = gsap.timeline();
       /* the class goes flat: everyone slumps a little; a yawn */
@@ -692,6 +756,8 @@
     run.i = 2; pips();
     return chapter(2, function () { room.look('teacher'); room.runClock(5, 7); lap = buildLaptop(); gsap.set(lap.el, { opacity: 0 }); gsap.set(lap.scr.querySelector('.ncoff'), { opacity: 1 }); }).then(function () {
       kicker(2); lap.puff();
+      var nb = clearBand(), nc = el('div', 'dcap', '<p>' + esc(L(D.c3.say)) + '</p>'); nb.appendChild(nc); say(L(D.c3.say)); vo(3);
+      gsap.fromTo(nc, { opacity: 0, y: RM() ? 0 : 14 }, { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out', delay: 0.3 });
       var tl = gsap.timeline(), off = lap.scr.querySelector('.ncoff'), glow = lap.scr.querySelector('.ncglow'), cards = lap.scr.querySelectorAll('.nct');
       if (lap.views) {
         /* from the class, a glide towards the teacher dissolves into her desk; then a push in to the laptop's screen */
@@ -718,7 +784,7 @@
   }
   function planLoop() {
     var b = clearBand(), box = el('div', 'dplanq'), chosen = {};
-    box.innerHTML = '<h2>' + esc(L(D.c3.prompt)) + '</h2>' + D.c3.rows.map(function (r) {
+    box.innerHTML = '<p class="dnarr">' + esc(L(D.c3.say)) + '</p><h2>' + esc(L(D.c3.prompt)) + '</h2>' + D.c3.rows.map(function (r) {
       return '<div class="drow" data-row="' + r.id + '"><span>' + esc(L(r.t)) + '</span><button type="button" class="dsel" aria-haspopup="listbox" aria-expanded="false"><em>' + esc(L(D.c3.select)) + '</em><i aria-hidden="true">▾</i></button></div>';
     }).join('') + '<div class="dcta"><button type="button" class="dbtn" disabled>' + esc(L(UI.check)) + '</button></div>';
     b.appendChild(box); say(L(D.c3.prompt));
@@ -811,7 +877,7 @@
     var b = clearBand(), box = el('div', 'dmatch'), links = {};
     box.innerHTML = '<h2>' + esc(L(D.c4.prompt)) + '</h2><p class="dmcap">' + esc(L(D.c4.cap)) + '</p><div class="dmcols"><div class="dcol">' + D.c4.actions.map(function (a) { return '<button type="button" class="dact" data-a="' + a.id + '"><span>' + esc(L(a.t)) + '</span><i></i></button>'; }).join('') +
       '</div><div class="dcol">' + D.c4.purposes.map(function (p) { return '<button type="button" class="dpur" data-p="' + p.id + '"><i></i><span>' + esc(L(p.t)) + '</span></button>'; }).join('') + '</div><svg class="dlines" aria-hidden="true"></svg></div><div class="dcta"><button type="button" class="dbtn" disabled>' + esc(L(UI.check)) + '</button></div>';
-    b.appendChild(box); say(L(D.c4.prompt));
+    b.appendChild(box); say(L(D.c4.prompt) + ' ' + L(D.c4.cap)); vo(4);
     var acts = [].slice.call(box.querySelectorAll('.dact')), purs = [].slice.call(box.querySelectorAll('.dpur')), svg = box.querySelector('.dlines'), cols = box.querySelector('.dmcols'), go = box.querySelector('.dbtn');
     gsap.fromTo([box.querySelector('h2'), box.querySelector('.dmcap')], { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.1 });
     gsap.fromTo(acts, { opacity: 0, x: RM() ? 0 : -24 * sg() }, { opacity: 1, x: 0, duration: 0.42, ease: 'expo.out', stagger: 0.06 });
@@ -929,7 +995,7 @@
           .fromTo(lis[j], { opacity: 0.35, x: RM() ? 0 : -10 * sg() }, { opacity: 1, x: 0, duration: 0.35, ease: 'expo.out' }, t)
           .fromTo(lis[j].querySelector('svg'), { scale: 0.3, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.4, ease: 'back.out(2.4)' }, t + 0.05);
       });
-      tl.add(function () { say(L(D.end.stars).replace('{n}', 4)); }, 3.1)
+      tl.add(function () { say(L(D.end.stars).replace('{n}', 4)); }, 3.1).add(function () { vo(5); }, 3.3)
         .from(e.querySelectorAll('.enext,.eclose,.erow'), { opacity: 0, y: 12, duration: 0.45, ease: 'expo.out', stagger: 0.15 }, 3.2);
       gsap.set(lis, { opacity: 0.35 });
       $('again').onclick = function () { Snd.sfx('pick'); e.remove(); restart(); };
@@ -948,7 +1014,7 @@
   }
   var ICON = { on: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>', off: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>' };
   function muteBtn() { var b = $('mute'); b.innerHTML = Snd.isMuted() ? ICON.off : ICON.on; b.setAttribute('aria-pressed', Snd.isMuted()); }
-  $('mute').onclick = function () { Snd.unlock(); Snd.setMuted(!Snd.isMuted()); muteBtn(); };
+  $('mute').onclick = function () { Snd.unlock(); Snd.setMuted(!Snd.isMuted()); muteBtn(); if (VO.el) VO.el.muted = Snd.isMuted(); };
   muteBtn();
   setLang(lang);
   var jump = q.get('c');

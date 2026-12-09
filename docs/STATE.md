@@ -7,8 +7,9 @@
   Developer notes: `docs/quest/mock/decimals/README.md`.
 - The cast is same-gender: Ms. Sara with Mariam, Huda and Noor; Mr. Saeed with Khalid, Ahmed and Omar.
 - Arabic is a draft that needs native review (`docs/quest/drafts/decimals-strings.md`).
-- Art: the owner's set is wired (class plates, six close-ups, the shared laptop desk). Alef's Market Day video is not
-  in the repo; `MEDIA.marketDayVideo` can take an Alef-hosted URL later.
+- Art: the owner's set is wired (class plates, six close-ups, the shared laptop desk).
+- Alef's Market Day video (owner-approved) plays on the smart screen in C1, then our drawn jugs. A narrator reads
+  five lines (EN/AR, `public/quest/media/decimals/vo/`), each with its caption; Arabic audio needs native review.
 - Not on `main`. The bot default is unchanged.
 
 ## Maths v2 is built and live for the team test (2026-12-07)

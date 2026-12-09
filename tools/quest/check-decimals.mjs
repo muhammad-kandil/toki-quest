@@ -4,7 +4,7 @@
  * under 10, options under 7, feedback one sentence), Arabic uses Western digits and is flagged for native review,
  * and every answer key points at real ids. Run: node tools/quest/check-decimals.mjs
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 
@@ -33,7 +33,7 @@ const sides = (o) => (o && o.f && o.m ? [o.f, o.m] : [o]);
 // the owner's storyboard, word for word
 const OWNER = {
   'DEC.title': [DEC.title, 'Every Minute Matters'], 'UI.pBrand': [UI.pBrand, 'Four decisions. One purposeful Launch.'], 'UI.pDoor': [UI.pDoor, 'Enter the Classroom'],
-  'DEC.ready': [DEC.ready.f, 'Your Grade 5 class is ready. How will you make the first 10 minutes count?'],
+  'DEC.ready': [DEC.ready, 'Your Grade 5 class is ready. How will you make the first ten minutes count?'],
   'DEC.c1.prompt': [DEC.c1.prompt, "The opening video has ended. What's your next move?"],
   'DEC.c1.a': [DEC.c1.options[0].text, 'Play the instructional video.'], 'DEC.c1.b': [DEC.c1.options[1].text, 'Reveal the correct answer.'],
   'DEC.c1.c': [DEC.c1.options[2].text, 'Ask students to predict and justify.'], 'DEC.c1.d': [DEC.c1.options[3].text, 'Assign the entire activity.'],
@@ -87,7 +87,20 @@ const STORY3 = { explore: 'discuss', address: 'facilitate', check: 'interactive'
 for (const r in STORY3) if (DEC.c3.key[r] !== STORY3[r]) fail(`c3.key.${r}: not the storyboard key`);
 if (JSON.stringify(DEC.c3).includes('pedagogyDraft') || 'keyDraft' in DEC.c3) fail('c3: the key is official now; no draft flag');
 if (!('marketDayVideo' in (win.MEDIA || {}))) fail('MEDIA.marketDayVideo hook missing');
-if (win.MEDIA && win.MEDIA.marketDayVideo && !/^https:\/\//.test(win.MEDIA.marketDayVideo)) fail('MEDIA.marketDayVideo: an https URL hosted by Alef, never a file in this repo');
+// Alef's Market Day video: owner-approved in the repo at this one path only
+const MD = '../../quest/media/decimals/market-day.mp4';
+if (win.MEDIA && win.MEDIA.marketDayVideo !== MD) fail('MEDIA.marketDayVideo: must be ' + MD);
+if (!existsSync(join(root, 'public/quest/media/decimals/market-day.mp4'))) fail('market-day.mp4 missing');
+// the narrator: each caption matches its recording word for word (the README lists what was recorded)
+const VO = { 1: DEC.ready, 2: DEC.c1.prompt, 3: DEC.c3.say, 4: DEC.c4.cap, 5: DEC.end.closing };
+const voDir = join(root, 'public/quest/media/decimals/vo');
+const rec = {};
+for (const m of readFileSync(join(voDir, 'README.md'), 'utf8').matchAll(/^\|\s*(en|ar)-(\d)\.mp3\s*\|[^|]*\|\s*(.+?)\s*\|\s*$/gm)) rec[m[1] + m[2]] = m[3];
+if (Object.keys(rec).length !== 10) fail('vo README: expected 10 recorded lines, read ' + Object.keys(rec).length);
+for (const n in VO) for (const l of ['en', 'ar']) {
+  if (!existsSync(join(voDir, `${l}-${n}.mp3`))) fail(`vo/${l}-${n}.mp3 missing`);
+  if (!VO[n] || VO[n][l] !== rec[l + n]) fail(`vo ${l}-${n}: caption "${VO[n] && VO[n][l]}" is not the recorded line "${rec[l + n]}"`);
+}
 const STORY4 = { compare: 'prior', justify: 'thinking', learn: 'li', success: 'sc' };
 for (const a in STORY4) if (DEC.c4.key[a] !== STORY4[a]) fail(`c4.key.${a}: not the storyboard key`);
 const purs = DEC.c4.purposes.map((p) => p.id);
